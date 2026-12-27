@@ -27,8 +27,13 @@ class THTextLineRange {
 
 /// The lines of a text that differ from an earlier version of it.
 class THTextLineDiff {
-  /// The added or modified lines of the current text, sorted and merged.
-  final List<THTextLineRange> changedLines;
+  /// The lines of the current text put where the earlier text had none,
+  /// sorted.
+  final List<THTextLineRange> addedLines;
+
+  /// The lines of the current text that replace lines of the earlier one,
+  /// sorted. They may be more or fewer than the lines they replace.
+  final List<THTextLineRange> modifiedLines;
 
   /// Where lines of the earlier text were removed with nothing put in their
   /// place: each is the 0-based line of the current text the removed lines
@@ -36,30 +41,34 @@ class THTextLineDiff {
   final List<int> removalLines;
 
   const THTextLineDiff({
-    required this.changedLines,
-    required this.removalLines,
+    this.addedLines = const <THTextLineRange>[],
+    this.modifiedLines = const <THTextLineRange>[],
+    this.removalLines = const <int>[],
   });
 
-  static const THTextLineDiff empty = THTextLineDiff(
-    changedLines: <THTextLineRange>[],
-    removalLines: <int>[],
-  );
+  static const THTextLineDiff empty = THTextLineDiff();
 
-  bool get isEmpty => changedLines.isEmpty && removalLines.isEmpty;
+  bool get isEmpty =>
+      addedLines.isEmpty && modifiedLines.isEmpty && removalLines.isEmpty;
 
   @override
   bool operator ==(Object other) =>
       (other is THTextLineDiff) &&
-      _listEquals(other.changedLines, changedLines) &&
+      _listEquals(other.addedLines, addedLines) &&
+      _listEquals(other.modifiedLines, modifiedLines) &&
       _listEquals(other.removalLines, removalLines);
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(changedLines), Object.hashAll(removalLines));
+  int get hashCode => Object.hash(
+    Object.hashAll(addedLines),
+    Object.hashAll(modifiedLines),
+    Object.hashAll(removalLines),
+  );
 
   @override
   String toString() =>
-      'THTextLineDiff(changed: $changedLines, removed: $removalLines)';
+      'THTextLineDiff(added: $addedLines, modified: $modifiedLines, '
+      'removed: $removalLines)';
 }
 
 bool _listEquals<T>(List<T> a, List<T> b) {
@@ -82,7 +91,7 @@ bool _listEquals<T>(List<T> a, List<T> b) {
 /// The lines both texts share at their start and end are skipped, and the
 /// rest is compared with Myers' diff. When that rest is longer than
 /// [maxMiddleLines] on both sides, or needs more than [maxEditDistance]
-/// line insertions and removals, all of it counts as changed.
+/// line insertions and removals, all of it counts as modified.
 THTextLineDiff thTextLineDiff({
   required String saved,
   required String current,
@@ -120,22 +129,17 @@ THTextLineDiff thTextLineDiff({
   final int currentMiddle = currentEnd - prefix;
 
   if (currentMiddle == 0) {
-    return THTextLineDiff(
-      changedLines: const <THTextLineRange>[],
-      removalLines: <int>[prefix],
-    );
+    return THTextLineDiff(removalLines: <int>[prefix]);
   }
 
   if (savedMiddle == 0) {
     return THTextLineDiff(
-      changedLines: <THTextLineRange>[THTextLineRange(prefix, currentEnd)],
-      removalLines: const <int>[],
+      addedLines: <THTextLineRange>[THTextLineRange(prefix, currentEnd)],
     );
   }
 
   final THTextLineDiff wholeMiddle = THTextLineDiff(
-    changedLines: <THTextLineRange>[THTextLineRange(prefix, currentEnd)],
-    removalLines: const <int>[],
+    modifiedLines: <THTextLineRange>[THTextLineRange(prefix, currentEnd)],
   );
 
   if ((savedMiddle > maxMiddleLines) && (currentMiddle > maxMiddleLines)) {
@@ -273,11 +277,12 @@ List<_THLineEdit>? _myersEdits({
   return reversed.reversed.toList();
 }
 
-/// The changed ranges and removal lines of [edits]. A removal next to an
-/// insertion is a modification, already shown by the inserted lines, so it
-/// gives no removal line.
+/// The added and modified ranges and the removal lines of [edits]. A removal
+/// next to an insertion is a modification, already shown by the inserted
+/// lines, so it gives no removal line.
 THTextLineDiff _diffFromEdits(List<_THLineEdit> edits) {
-  final List<THTextLineRange> changed = <THTextLineRange>[];
+  final List<THTextLineRange> added = <THTextLineRange>[];
+  final List<THTextLineRange> modified = <THTextLineRange>[];
   final List<int> removals = <int>[];
   int index = 0;
 
@@ -311,18 +316,15 @@ THTextLineDiff _diffFromEdits(List<_THLineEdit> edits) {
     }
 
     if (runStart != -1) {
-      if (changed.isNotEmpty && (changed.last.end == runStart)) {
-        changed[changed.length - 1] = THTextLineRange(
-          changed.last.start,
-          runEnd,
-        );
-      } else {
-        changed.add(THTextLineRange(runStart, runEnd));
-      }
+      (hasRemoval ? modified : added).add(THTextLineRange(runStart, runEnd));
     } else if (hasRemoval) {
       removals.add(removalLine);
     }
   }
 
-  return THTextLineDiff(changedLines: changed, removalLines: removals);
+  return THTextLineDiff(
+    addedLines: added,
+    modifiedLines: modified,
+    removalLines: removals,
+  );
 }

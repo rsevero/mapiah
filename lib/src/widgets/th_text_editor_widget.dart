@@ -35,6 +35,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_marks_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
@@ -100,8 +101,10 @@ StrutStyle _thTextEditorStrutStyleFor(double fontSize, String fontFamily) {
 /// tree row or another text field, still moves the focus there.
 void _keepFocusOnTapOutside(PointerDownEvent event) {}
 
-const Color _thTextEditorFindMatchColor = Color(0x554DB6AC);
-const Color _thTextEditorActiveFindMatchColor = Color(0x99FFB300);
+/// Those of VS Code's light theme, for its `editor.findMatchHighlightBackground`
+/// and `editor.findMatchBackground`.
+const Color _thTextEditorFindMatchColor = Color(0x55EA5C00);
+const Color _thTextEditorActiveFindMatchColor = Color(0xFFA8AC94);
 
 /// Editor surface for one text buffer: a line-number gutter, an editable
 /// text area with a lexical syntax-highlighting overlay, and diagnostic
@@ -1375,6 +1378,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _scheduleNavigation();
         }
 
+        final THTextEditorOverviewRulerMarks Function(TextEditingValue value)
+        lineMarksOf = _lineMarks(
+          content: content,
+          lineCount: lineCount,
+          diagnostics: diagnostics,
+          findMatches: findMatches,
+          activeMatchIndex: activeMatchIndex,
+        );
+
         Widget mainEditor = Focus(
           focusNode: _buffer.textEditorFocusNode,
           onKeyEvent: _handleKeyEvent,
@@ -1399,6 +1411,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                     fontSize: _fontSize,
                     lineWindow: _overlayWindow,
                     contentHeight: _overlayContentHeight,
+                    lineMarks: _buildLineMarks(lineMarksOf, _overlayWindow),
                   );
                 },
               ),
@@ -1440,13 +1453,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                       ),
                 ),
               ),
-              _buildOverviewRuler(
-                content: content,
-                lineCount: lineCount,
-                diagnostics: diagnostics,
-                findMatches: findMatches,
-                activeMatchIndex: activeMatchIndex,
-              ),
+              _buildOverviewRuler(lineMarksOf),
             ],
           ),
         );
@@ -2735,7 +2742,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  Widget _buildOverviewRuler({
+  /// What the overview ruler and the line number gutter mark, given the
+  /// field's value: the selection changes without the buffer changing.
+  THTextEditorOverviewRulerMarks Function(TextEditingValue value) _lineMarks({
     required String content,
     required int lineCount,
     required List<THTextEditorDiagnostic> diagnostics,
@@ -2760,33 +2769,53 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final Map<int, THTextEditorDiagnosticSeverity> diagnosticLines =
         thTextEditorDiagnosticLines(diagnostics);
 
-    /// The selection changes without the buffer changing, so it is read in
-    /// a builder of its own.
+    return (TextEditingValue value) {
+      final TextSelection selection = value.selection;
+      final THTextLineRange? selectionLines =
+          (selection.isValid &&
+              !selection.isCollapsed &&
+              (selection.end <= value.text.length))
+          ? _linesOfRange(_lineStartsOf(value.text), selection)
+          : null;
+
+      return THTextEditorOverviewRulerMarks(
+        lineCount: lineCount,
+        addedLines: changedLines.addedLines,
+        modifiedLines: changedLines.modifiedLines,
+        removalLines: changedLines.removalLines,
+        findMatchLines: findMatchLines,
+        activeFindMatchLines: activeFindMatchLines,
+        selectionLines: selectionLines,
+        diagnosticLines: diagnosticLines,
+      );
+    };
+  }
+
+  Widget _buildOverviewRuler(
+    THTextEditorOverviewRulerMarks Function(TextEditingValue value) marksOf,
+  ) {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _textEditingController,
-      builder: (BuildContext context, TextEditingValue value, Widget? _) {
-        final TextSelection selection = value.selection;
-        final THTextLineRange? selectionLines =
-            (selection.isValid &&
-                !selection.isCollapsed &&
-                (selection.end <= value.text.length))
-            ? _linesOfRange(_lineStartsOf(value.text), selection)
-            : null;
-
-        return THTextEditorOverviewRulerWidget(
-          marks: THTextEditorOverviewRulerMarks(
-            lineCount: lineCount,
-            changedLines: changedLines.changedLines,
-            removalLines: changedLines.removalLines,
-            findMatchLines: findMatchLines,
-            activeFindMatchLines: activeFindMatchLines,
-            selectionLines: selectionLines,
-            diagnosticLines: diagnosticLines,
+      builder: (BuildContext context, TextEditingValue value, Widget? _) =>
+          THTextEditorOverviewRulerWidget(
+            marks: marksOf(value),
+            geometry: _overviewRulerGeometry,
+            scrollController: _textScrollController,
           ),
-          geometry: _overviewRulerGeometry,
-          scrollController: _textScrollController,
-        );
-      },
+    );
+  }
+
+  Widget _buildLineMarks(
+    THTextEditorOverviewRulerMarks Function(TextEditingValue value) marksOf,
+    THTextEditorLineWindow lineWindow,
+  ) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _textEditingController,
+      builder: (BuildContext context, TextEditingValue value, Widget? _) =>
+          THTextEditorLineMarksWidget(
+            marks: marksOf(value),
+            lineWindow: lineWindow,
+          ),
     );
   }
 

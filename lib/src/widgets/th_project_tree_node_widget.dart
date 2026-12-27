@@ -839,7 +839,6 @@ class THProjectTreeNodeWidget extends StatelessWidget {
 
     final Color badgeColor = thTextEditorDiagnosticColor(
       THTextEditorDiagnosticSeverity.warning,
-      colorScheme,
     );
 
     return Tooltip(
@@ -853,7 +852,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         ),
         child: Text(
           '${warnings.length}',
-          style: TextStyle(color: colorScheme.onTertiary),
+          style: const TextStyle(color: Colors.black),
         ),
       ),
     );

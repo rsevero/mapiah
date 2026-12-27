@@ -269,12 +269,11 @@ A faixa estreita na borda direita do texto representa o arquivo inteiro, da prim
 
 Traços coloridos mostram onde estão as coisas:
 
-* **roxo**: linhas alteradas desde que o arquivo foi salvo pela última vez. Uma linha fina mostra onde linhas foram removidas;
-* **cinza**: linhas selecionadas;
-* **verde-azulado**: ocorrências, enquanto a barra de localizar está aberta. A atual é mais escura;
-* **a cor dos pontos da margem**: linhas com problemas.
+* à esquerda, as alterações desde que o arquivo foi salvo pela última vez: **verde** para linhas adicionadas, **azul** para linhas modificadas e um traço fino **vermelho** onde linhas foram removidas;
+* no meio, **laranja** para as ocorrências, enquanto a barra de localizar está aberta, e **cinza** para as linhas selecionadas. A ocorrência atual é mais escura;
+* à direita, as linhas com problemas, na cor dos seus pontos da margem: **vermelho** para erros, **âmbar** para avisos e **azul** para informações.
 
-Onde eles se sobrepõem, os problemas ficam por cima, depois a seleção, as ocorrências e as alterações.
+As mesmas cores marcam as próprias linhas, em uma faixa entre os números das linhas e o texto. Ali, os problemas têm só o seu ponto. Onde as marcas se sobrepõem nessa faixa, a seleção fica por cima, depois as ocorrências e as alterações.
 
 ## Ordem de desenho e árvore de elementos
 

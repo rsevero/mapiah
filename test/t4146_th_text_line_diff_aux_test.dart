@@ -22,9 +22,14 @@ THTextLineDiff _diff(
 }
 
 THTextLineDiff _expected({
-  List<THTextLineRange> changed = const <THTextLineRange>[],
+  List<THTextLineRange> added = const <THTextLineRange>[],
+  List<THTextLineRange> modified = const <THTextLineRange>[],
   List<int> removed = const <int>[],
-}) => THTextLineDiff(changedLines: changed, removalLines: removed);
+}) => THTextLineDiff(
+  addedLines: added,
+  modifiedLines: modified,
+  removalLines: removed,
+);
 
 void main() {
   group('thTextLineDiff', () {
@@ -39,14 +44,14 @@ void main() {
     test('a modified line', () {
       expect(
         _diff(<String>['a', 'b', 'c'], <String>['a', 'B', 'c']),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 2)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(1, 2)]),
       );
     });
 
     test('inserted lines', () {
       expect(
         _diff(<String>['a', 'c'], <String>['a', 'b1', 'b2', 'c']),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 3)]),
+        _expected(added: <THTextLineRange>[const THTextLineRange(1, 3)]),
       );
     });
 
@@ -54,7 +59,7 @@ void main() {
       expect(
         _diff(<String>['a', 'b'], <String>['x', 'a', 'b', 'y']),
         _expected(
-          changed: <THTextLineRange>[
+          added: <THTextLineRange>[
             const THTextLineRange(0, 1),
             const THTextLineRange(3, 4),
           ],
@@ -87,7 +92,7 @@ void main() {
           <String>['a', 'B', 'c', 'e', 'F', 'g'],
         ),
         _expected(
-          changed: <THTextLineRange>[
+          modified: <THTextLineRange>[
             const THTextLineRange(1, 2),
             const THTextLineRange(4, 6),
           ],
@@ -99,54 +104,54 @@ void main() {
     test('a removal next to an insertion is a modification', () {
       expect(
         _diff(<String>['a', 'b', 'c', 'd'], <String>['a', 'X', 'd']),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 2)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(1, 2)]),
       );
     });
 
     test('CRLF line endings compare as they are', () {
       expect(
         thTextLineDiff(saved: 'a\r\nb\r\nc\r\n', current: 'a\r\nB\r\nc\r\n'),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 2)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(1, 2)]),
       );
       expect(
         thTextLineDiff(saved: 'a\r\nb', current: 'a\nb'),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(0, 1)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(0, 1)]),
       );
     });
 
-    test('an empty saved text makes every line changed', () {
+    test('an empty saved text makes every line modified', () {
       expect(
         thTextLineDiff(saved: '', current: 'a\nb'),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(0, 2)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(0, 2)]),
       );
     });
 
-    test('an emptied text marks its only line as changed', () {
+    test('an emptied text marks its only line as modified', () {
       expect(
         thTextLineDiff(saved: 'a\nb', current: ''),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(0, 1)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(0, 1)]),
       );
     });
 
-    test('a middle part above the line limit is all changed', () {
+    test('a middle part above the line limit is all modified', () {
       expect(
         _diff(
           <String>['a', 'b', 'c', 'd', 'z'],
           <String>['a', 'B', 'c', 'D', 'z'],
           maxMiddleLines: 2,
         ),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 4)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(1, 4)]),
       );
     });
 
-    test('a diff above the edit distance limit is all changed', () {
+    test('a diff above the edit distance limit is all modified', () {
       expect(
         _diff(
           <String>['a', 'b', 'c', 'd', 'z'],
           <String>['a', 'B', 'c', 'D', 'z'],
           maxEditDistance: 3,
         ),
-        _expected(changed: <THTextLineRange>[const THTextLineRange(1, 4)]),
+        _expected(modified: <THTextLineRange>[const THTextLineRange(1, 4)]),
       );
       expect(
         _diff(
@@ -155,7 +160,7 @@ void main() {
           maxEditDistance: 4,
         ),
         _expected(
-          changed: <THTextLineRange>[
+          modified: <THTextLineRange>[
             const THTextLineRange(1, 2),
             const THTextLineRange(3, 4),
           ],
@@ -175,10 +180,8 @@ void main() {
       expect(
         _diff(saved, current),
         _expected(
-          changed: <THTextLineRange>[
-            const THTextLineRange(10, 11),
-            const THTextLineRange(1500, 1501),
-          ],
+          added: <THTextLineRange>[const THTextLineRange(1500, 1501)],
+          modified: <THTextLineRange>[const THTextLineRange(10, 11)],
           removed: <int>[2500],
         ),
       );

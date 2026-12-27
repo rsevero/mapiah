@@ -5,18 +5,19 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The information diagnostic color, distinct from the error and warning
-/// colors of the color scheme.
-const Color thTextEditorInformationDiagnosticColor = Color(0xFF1E88E5);
+/// The colors of the diagnostics: those of VS Code's light theme, for its
+/// `editorError.foreground`, `editorWarning.foreground` and
+/// `editorInfo.foreground`.
+const Color thTextEditorErrorDiagnosticColor = Color(0xFFE51400);
+const Color thTextEditorWarningDiagnosticColor = Color(0xFFBF8803);
+const Color thTextEditorInformationDiagnosticColor = Color(0xFF0063D3);
 
 /// The color of a diagnostic of [severity].
-Color thTextEditorDiagnosticColor(
-  THTextEditorDiagnosticSeverity severity,
-  ColorScheme colorScheme,
-) {
+Color thTextEditorDiagnosticColor(THTextEditorDiagnosticSeverity severity) {
   return switch (severity) {
-    THTextEditorDiagnosticSeverity.error => colorScheme.error,
-    THTextEditorDiagnosticSeverity.warning => colorScheme.tertiary,
+    THTextEditorDiagnosticSeverity.error => thTextEditorErrorDiagnosticColor,
+    THTextEditorDiagnosticSeverity.warning =>
+      thTextEditorWarningDiagnosticColor,
     THTextEditorDiagnosticSeverity.information =>
       thTextEditorInformationDiagnosticColor,
   };
@@ -59,7 +60,6 @@ class THTextEditorDiagnosticMarkerWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color markerColor = thTextEditorDiagnosticColor(
       diagnostics.first.severity,
-      Theme.of(context).colorScheme,
     );
 
     return Container(
@@ -72,7 +72,8 @@ class THTextEditorDiagnosticMarkerWidget extends StatelessWidget {
   }
 }
 
-/// The line-less diagnostics, one message per entry, colored by severity.
+/// The line-less diagnostics, one message per entry, each with a dot in the
+/// color of its severity.
 class THTextEditorLinelessDiagnosticsWidget extends StatelessWidget {
   /// Most severe first.
   final List<THTextEditorDiagnostic> diagnostics;
@@ -84,8 +85,6 @@ class THTextEditorLinelessDiagnosticsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: mpTextEditorLineNumberGutterPadding,
@@ -103,22 +102,13 @@ class THTextEditorLinelessDiagnosticsWidget extends StatelessWidget {
                   height: mpTextEditorDiagnosticMarkerSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: thTextEditorDiagnosticColor(
-                      diagnostic.severity,
-                      colorScheme,
-                    ),
+                    color: thTextEditorDiagnosticColor(diagnostic.severity),
                   ),
                 ),
                 const SizedBox(width: mpTextEditorLineNumberGutterPadding),
                 Expanded(
                   child: Text(
                     diagnostic.userMessage(() => AppLocalizations.of(context)),
-                    style: TextStyle(
-                      color: thTextEditorDiagnosticColor(
-                        diagnostic.severity,
-                        colorScheme,
-                      ),
-                    ),
                   ),
                 ),
               ],
