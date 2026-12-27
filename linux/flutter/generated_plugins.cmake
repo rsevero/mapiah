@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  native_mouse_cursor
   url_launcher_linux
   window_size
 )

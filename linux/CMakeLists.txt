@@ -120,6 +120,11 @@ set(CMAKE_DISABLE_FIND_PACKAGE_JNI TRUE)
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# native_mouse_cursor 1.2.1 has a function that is unused, an error with
+# -Werror, when wayland-protocols isn't installed.
+target_compile_options(native_mouse_cursor_plugin PRIVATE
+  -Wno-error=unused-function)
+
 
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build

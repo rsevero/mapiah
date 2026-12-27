@@ -30,6 +30,7 @@ dependencies:
   material_ui: ^1.2.0
   meta: ^1.0.0
   mobx: ^2.0.0
+  native_mouse_cursor: ^1.2.1
   package_info_plus: ^10.2.0
   path: ^1.9.0
   path_drawing: ^1.0.1

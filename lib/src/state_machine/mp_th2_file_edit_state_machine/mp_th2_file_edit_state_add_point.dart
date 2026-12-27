@@ -11,7 +11,7 @@ class MPTH2FileEditStateAddPoint extends MPTH2FileEditState
 
   @override
   void setCursor() {
-    th2FileEditController.setCanvasCursor(SystemMouseCursors.precise);
+    th2FileEditController.setCanvasCursor(MPCustomMouseCursorAux.addPoint);
   }
 
   @override

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_custom_mouse_cursor_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_painter_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -31,6 +32,9 @@ class TH2FileWidget extends StatelessWidget {
     mpLocator.mpLog.finer("TH2FileWidget.build()");
     th2FileEditController.devicePixelRatio = MediaQuery.of(context)
         .devicePixelRatio;
+    MPCustomMouseCursorAux.updateDevicePixelRatio(
+      th2FileEditController.devicePixelRatio,
+    );
 
     /// Only with `--ide_bridge`: see `docs/plans/2026-12-10-ide-bridge.md`.
     final MPIDEBridgeController? ideBridgeController =
@@ -62,7 +66,9 @@ class TH2FileWidget extends StatelessWidget {
 
         return Observer(
           builder: (_) => MouseRegion(
-            cursor: th2FileEditController.canvasCursor,
+            cursor: MPCustomMouseCursorAux.resolve(
+              th2FileEditController.canvasCursor,
+            ),
             // The pointer can come back over the drawing without moving,
             // when the loupe's grip moves away from under it: the loupe
             // shows again at once.

@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_output_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
+import 'package:mapiah/src/auxiliary/mp_custom_mouse_cursor_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -320,6 +321,15 @@ Future<void> main(List<String> arguments) async {
         MPIDEBridgeEndpoint.optionValue(arguments),
         raisesWithWindowManager: !runsMultiWindow,
       );
+
+      /// Not in the Multiwindow build: under Linux, plugins can't reach the
+      /// window the pointer is in, so the cursor wouldn't change.
+      if (!runsMultiWindow) {
+        MPCustomMouseCursorAux.register(
+          devicePixelRatio:
+              ui.PlatformDispatcher.instance.views.first.devicePixelRatio,
+        );
+      }
 
       MPMenuBarController().start();
 

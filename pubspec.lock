@@ -573,6 +573,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.8.1"
+  native_mouse_cursor:
+    dependency: "direct main"
+    description:
+      name: native_mouse_cursor
+      sha256: "4fcf997f2d5d6b91d9552d47d47235dc13cf4d70afc8b3d31b35649f622859c2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.1"
   native_toolchain_c:
     dependency: transitive
     description:

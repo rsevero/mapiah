@@ -1844,3 +1844,15 @@ const String mpUnsavedTitleMark = '\u2022 ';
 const Duration mpMenuBarRefreshDelay = Duration(milliseconds: 100);
 
 const double mpProjectUndoDialogWidth = 480;
+
+/// Mouse cursors drawn by Mapiah, in logical pixels.
+const double mpCustomMouseCursorSize = 32.0;
+const Offset mpCustomMouseCursorCrossCenter = Offset(12.5, 12.5);
+
+/// The corner of the pixel at the cross' center: a hotspot names a pixel.
+const Offset mpCustomMouseCursorHotspot = Offset(12, 12);
+const double mpCustomMouseCursorCrossArm = 10.0;
+const double mpCustomMouseCursorStrokeWidth = 1.0;
+const double mpCustomMouseCursorBorderStrokeWidth = 3.0;
+const Offset mpCustomMouseCursorBadgeCenter = Offset(23.5, 23.5);
+const double mpCustomMouseCursorBadgeRadius = 3.5;
