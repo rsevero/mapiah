@@ -109,6 +109,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String appTitleWithFile(String fileName) {
+    return '$fileName - Mapiah';
+  }
+
+  @override
   String autosaveRecoveryBackupTime(Object time) {
     return 'Backup from $time';
   }

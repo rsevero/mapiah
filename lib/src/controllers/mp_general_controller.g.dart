@@ -106,6 +106,30 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
     );
   }
 
+  late final _$_textEditorControllersRevisionAtom = Atom(
+    name: 'MPGeneralControllerBase._textEditorControllersRevision',
+    context: context,
+  );
+
+  int get textEditorControllersRevision {
+    _$_textEditorControllersRevisionAtom.reportRead();
+    return super._textEditorControllersRevision;
+  }
+
+  @override
+  int get _textEditorControllersRevision => textEditorControllersRevision;
+
+  @override
+  set _textEditorControllersRevision(int value) {
+    _$_textEditorControllersRevisionAtom.reportWrite(
+      value,
+      super._textEditorControllersRevision,
+      () {
+        super._textEditorControllersRevision = value;
+      },
+    );
+  }
+
   late final _$_clipboardAtom = Atom(
     name: 'MPGeneralControllerBase._clipboard',
     context: context,
@@ -176,6 +200,18 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
     );
     try {
       return super._bumpTH2ControllersRevision();
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _bumpTextEditorControllersRevision() {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase._bumpTextEditorControllersRevision',
+    );
+    try {
+      return super._bumpTextEditorControllersRevision();
     } finally {
       _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
     }

@@ -94,6 +94,8 @@ Algumas coisas não são lembradas:
 
 A configuração _Projetos/arquivos recentes_ diz quantos são guardados (5 por padrão). Para esvaziar a lista, escolha _Limpar lista_ no fim do menu do botão.
 
+No Linux e no macOS, o Mapiah também os adiciona aos arquivos recentes do sistema. _Limpar lista_ não esvazia essa lista.
+
 ## Novo projeto
 
 Cria um pequeno projeto Therion e o abre. O botão fica na árvore do projeto quando nenhum projeto está aberto.
@@ -617,6 +619,8 @@ Se um arquivo não puder ser salvo, o Mapiah interrompe como em _Cancelar_.
 A pergunta segue a ordem da árvore do projeto. Quando você sai, o Mapiah pergunta depois sobre os arquivos fora do projeto, na ordem das abas. Nos outros casos esses arquivos continuam abertos, por isso ele não pergunta sobre eles.
 
 Sair com Ctrl+Q também pergunta e, no macOS, sair pelo Dock também.
+
+O título da janela mostra o nome do arquivo ativo. Enquanto algum arquivo da janela tem alterações não salvas, um `•` aparece antes dele. No macOS, o botão de fechar tem um ponto em vez disso.
 
 ## Barra superior
 

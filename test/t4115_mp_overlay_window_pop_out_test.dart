@@ -119,7 +119,7 @@ class _FakePanelHost implements MPWindowHost {
   }) async {}
 
   @override
-  void setTitle(MPWorkspaceWindowController window, String title) {}
+  void updateTitle(MPWorkspaceWindowController window) {}
 
   @override
   void toggleFullScreen(MPWorkspaceWindowController window) {}

@@ -36,6 +36,9 @@
   * The buttons of the dialogs, the settings, the file properties and the option windows follow the order of the system. On Windows, the main button is the first one and _Cancel_ the last. On Linux and macOS, _Cancel_ comes before the main button, at the right end. They are always at the right side, and _Reset_ is apart, at the left. Added `t4197`.
     * Enter presses the main button, also from most text fields. Where it does something that can't be undone, such as _Replace all_, Enter presses a safe button instead.
     * Esc cancels, now also in the settings and in the file properties. In _Interactive simplify lines_, it now gives up the simplification shown, as _Cancel_ does. On macOS, ⌘. also cancels.
+  * The title of the window shows the name of the active file, as in _cave.th2 - Mapiah_, or only the file's name on macOS. While any file of the window has unsaved changes, the title starts with a `•`; on macOS, the close button has a dot instead. Mapiah Multiwindow has the mark too. Added `t4198`.
+  * Linux and macOS: the projects and files you open are also added to the recent files of the system.
+  * Windows: the title bar stays light, as Mapiah is, when Windows is dark.
   * Setting the _Close_ option of a line to _On_ now closes the line: if its start and its end aren't at the same place, Mapiah adds a line segment that joins them. It is straight if the first and the last line segments are, and otherwise a Bézier curve, smooth where it meets another Bézier curve and with a corner where it meets a straight line segment. New lines that get _Close_ as _On_ from the default options are closed in the same way when their drawing ends. See _Close a line_ in the help. Added `t4190`.
 * Fixes:
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.

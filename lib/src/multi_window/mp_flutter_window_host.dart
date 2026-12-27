@@ -14,7 +14,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/src/widgets/_window_linux.dart'
     show DialogWindowControllerLinux;
 import 'package:flutter/src/widgets/_window_macos.dart'
-    show DialogWindowControllerMacOS;
+    show BaseWindowControllerMacOS, DialogWindowControllerMacOS;
 import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter/src/widgets/_window_win32.dart';
 import 'package:flutter/widgets.dart'
@@ -26,9 +26,10 @@ import 'package:flutter/widgets.dart'
         WidgetBuilder,
         WidgetsBinding,
         WidgetsBindingObserver;
-import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_frame.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
@@ -40,7 +41,6 @@ import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mobx/mobx.dart';
-import 'package:path/path.dart' as p;
 
 /// Creates the native window of a secondary window. Tests give a fake one.
 typedef MPWindowControllerFactory = WindowController Function({
@@ -294,7 +294,7 @@ class MPFlutterWindowHost extends ChangeNotifier
   final Map<int, _MPWindowWatch> _watches = <int, _MPWindowWatch>{};
 
   /// Whether the windows' titles follow their active files: from the first
-  /// [setTitle], the main window page's first build, once the localized
+  /// [updateTitle], the main window page's first build, once the localized
   /// strings are known.
   bool _areTitlesFollowed = false;
 
@@ -791,9 +791,9 @@ class MPFlutterWindowHost extends ChangeNotifier
       return;
     }
 
-    watch.disposeTitle = reaction<String?>(
-      (_) => window.activeFilename,
-      (String? _) => _updateTitle(window),
+    watch.disposeTitle = reaction<MPWindowTitleState>(
+      (_) => MPWindowTitleAux.stateOf(window),
+      (MPWindowTitleState _) => _updateTitle(window),
       fireImmediately: true,
     );
   }
@@ -805,26 +805,16 @@ class MPFlutterWindowHost extends ChangeNotifier
       return;
     }
 
-    controller.setTitle(_titleFor(window));
-  }
+    controller.setTitle(MPWindowTitleAux.multiWindowTitleFor(window));
 
-  /// "`<file name>` — Mapiah Multiwindow (experimental)", or the build's name
-  /// with no tab. The main window's title also says it is the main one.
-  String _titleFor(MPWorkspaceWindowController window) {
-    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
-    final String? filename = window.activeFilename;
+    final Object nativeWindow = controller;
 
-    if (filename == null) {
-      return window.isMainWindow
-          ? appLocalizations.appTitleMultiWindowMain
-          : appLocalizations.appTitleMultiWindow;
+    if (nativeWindow is BaseWindowControllerMacOS) {
+      MPDesktopAux.setDocumentEdited(
+        isEdited: MPWindowTitleAux.stateOf(window).hasUnsavedFiles,
+        windowAddress: nativeWindow.windowHandle.address,
+      );
     }
-
-    final String basename = p.basename(filename);
-
-    return window.isMainWindow
-        ? appLocalizations.appTitleMultiWindowMainWithFile(basename)
-        : appLocalizations.appTitleMultiWindowWithFile(basename);
   }
 
   @override
@@ -838,7 +828,7 @@ class MPFlutterWindowHost extends ChangeNotifier
     final WindowController controller = _createController(
       size: size ?? _activeWindowSize(),
       title: _areTitlesFollowed
-          ? _titleFor(window)
+          ? MPWindowTitleAux.multiWindowTitleFor(window)
           : MPLocator().appLocalizations.appTitleMultiWindow,
       delegate: _MPSecondaryWindowDelegate(host: this, window: window),
     );
@@ -860,14 +850,6 @@ class MPFlutterWindowHost extends ChangeNotifier
         mpMultiWindowMainWindowSize;
   }
 
-  /// The host titles its windows itself, from their active files, so
-  /// [title] isn't used: the main window page's call, from its build, only
-  /// tells that the localized strings are ready, and updates [window]'s
-  /// title, also after a language change.
-  ///
-  /// The titles are set just after that build: on Windows a native window
-  /// tells its listeners of its new title at once, and `Window`, one of them,
-  /// can't be marked to rebuild during a build.
   @override
   void toggleFullScreen(MPWorkspaceWindowController window) {
     final WindowController? controller = _windows[window.windowID]?.controller;
@@ -875,8 +857,15 @@ class MPFlutterWindowHost extends ChangeNotifier
     controller?.setFullscreen(!controller.isFullscreen);
   }
 
+  /// The first call, from the main window page's first build, tells that the
+  /// localized strings are ready: from then on the titles follow the windows'
+  /// files by themselves. Later ones come after a language change.
+  ///
+  /// The titles are set just after that build: on Windows a native window
+  /// tells its listeners of its new title at once, and `Window`, one of them,
+  /// can't be marked to rebuild during a build.
   @override
-  void setTitle(MPWorkspaceWindowController window, String title) {
+  void updateTitle(MPWorkspaceWindowController window) {
     scheduleMicrotask(() => _setTitles(window));
   }
 

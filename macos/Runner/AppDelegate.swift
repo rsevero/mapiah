@@ -11,6 +11,7 @@ class AppDelegate: FlutterAppDelegate {
   private static let openFilesMethod = "openFiles"
 
   private var openFilesChannel: FlutterMethodChannel?
+  private var desktopChannel: FlutterMethodChannel?
 
   /// Files that arrived before Dart asked for them.
   private var pendingFiles: [String] = []
@@ -52,6 +53,51 @@ class AppDelegate: FlutterAppDelegate {
     }
 
     openFilesChannel = channel
+    registerDesktopChannel(binaryMessenger: binaryMessenger)
+  }
+
+  /// What Dart tells macOS about its files: see `MPDesktopAux`.
+  private func registerDesktopChannel(binaryMessenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "org.mapiah.mapiah/desktop",
+      binaryMessenger: binaryMessenger
+    )
+
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "addRecentFile":
+        if let path = call.arguments as? String {
+          NSDocumentController.shared.noteNewRecentDocumentURL(URL(fileURLWithPath: path))
+        }
+        result(nil)
+      case "setDocumentEdited":
+        let arguments = call.arguments as? [String: Any] ?? [:]
+        let isEdited = (arguments["isEdited"] as? NSNumber)?.boolValue ?? false
+        // Without an address, the only window of the regular build. A window
+        // already closed is no error.
+        let window =
+          AppDelegate.window(arguments["window"])
+          ?? NSApp.windows.first { $0 is MainFlutterWindow }
+
+        window?.isDocumentEdited = isEdited
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    desktopChannel = channel
+  }
+
+  // The app's window at an address, only compared, never followed.
+  private static func window(_ address: Any?) -> NSWindow? {
+    guard let address = (address as? NSNumber)?.intValue else {
+      return nil
+    }
+
+    return NSApp.windows.first {
+      Int(bitPattern: Unmanaged.passUnretained($0).toOpaque()) == address
+    }
   }
 
   /// Finder sends the files to open here, both at launch and while Mapiah
@@ -171,17 +217,6 @@ class AppDelegate: FlutterAppDelegate {
 
   private static func number(_ value: Any?) -> CGFloat {
     return CGFloat((value as? NSNumber)?.doubleValue ?? 0)
-  }
-
-  // The app's window at an address, only compared, never followed.
-  private static func window(_ address: Any?) -> NSWindow? {
-    guard let address = (address as? NSNumber)?.intValue else {
-      return nil
-    }
-
-    return NSApp.windows.first {
-      Int(bitPattern: Unmanaged.passUnretained($0).toOpaque()) == address
-    }
   }
 
   // Puts the content's top left corner, or its left edge's middle when

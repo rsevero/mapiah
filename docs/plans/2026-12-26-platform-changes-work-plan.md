@@ -38,7 +38,11 @@ The user decided on 2026-12-26 to go on in the branch `feat_platform_keys`, with
 In this order:
 
 10. **Dialogs (done):** one widget decides order, place, default button, Return and Esc (⌘. on macOS): `MPDialogButtonsWidget`, inside of `MPDialogKeysWidget`. Every window of the table uses it. Tests check order and default on each system.
-11. **Title:** file name and unsaved mark. The Multiwindow build already shows the file name, so both share the code. Then the light title bar on Windows, and recent files on Linux and macOS.
+11. **Title:** file name and unsaved mark. The Multiwindow build already shows the file name, so both share the code. Then the light title bar on Windows, and recent files on Linux and macOS. **Done.**
+   - `MPWindowTitleAux` makes the titles of both builds. The Multiwindow build keeps its own words after the file name, also on macOS, as they tell the main window from the others.
+   - A file changed without a tab, as by a project command, counts as the main window's.
+   - `MPDesktopAux` tells the runners of the recent files and of the dot of macOS. The recent files are the ones Mapiah remembers itself.
+   - Until step 17, macOS shows the recent files only in the menu of the Dock icon, as there is no _Open Recent_ menu yet.
 12. **Linux desktop files:** menu entry, icons, metainfo and AppImage, validated in the _Mapiah Linux_ workflow. No Dart code.
 13. **Small ones:** `--help`, `--version` and unknown options; `…` in the three texts.
 14. **Windows installer:** `Program Files`, for both builds. You try an update from 1.7.0 before the merge.

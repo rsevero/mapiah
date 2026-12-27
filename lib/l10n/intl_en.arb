@@ -122,22 +122,22 @@
   },
   "appTitle": "Mapiah",
   "@appTitle": {
-    "description": "The title of the application. Used on: MapiahApp.build, TH2FileTabsPage.build",
+    "description": "The title of the application, and of its window with no file tab active. Used on: MapiahApp.build, MPWindowTitleAux.titleFor",
     "type": "text"
   },
   "appTitleMultiWindow": "Mapiah Multiwindow (experimental)",
   "@appTitleMultiWindow": {
-    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPFlutterWindowHost",
+    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPWindowTitleAux.multiWindowTitleFor",
     "type": "text"
   },
   "appTitleMultiWindowMain": "Main window — Mapiah Multiwindow (experimental)",
   "@appTitleMultiWindowMain": {
-    "description": "The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPFlutterWindowHost, TH2FileTabsPage.build",
+    "description": "The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPWindowTitleAux.multiWindowTitleFor",
     "type": "text"
   },
   "appTitleMultiWindowMainWithFile": "{fileName} — Main window — Mapiah Multiwindow (experimental)",
   "@appTitleMultiWindowMainWithFile": {
-    "description": "The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPFlutterWindowHost",
+    "description": "The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor",
     "type": "text",
     "placeholders": {
       "fileName": {
@@ -148,7 +148,18 @@
   },
   "appTitleMultiWindowWithFile": "{fileName} — Mapiah Multiwindow (experimental)",
   "@appTitleMultiWindowWithFile": {
-    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPFlutterWindowHost",
+    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "cave.th2"
+      }
+    }
+  },
+  "appTitleWithFile": "{fileName} - Mapiah",
+  "@appTitleWithFile": {
+    "description": "The title of the window with a file tab active, on Linux and Windows: the active file's name, then the application's. Used on: MPWindowTitleAux.titleFor",
     "type": "text",
     "placeholders": {
       "fileName": {

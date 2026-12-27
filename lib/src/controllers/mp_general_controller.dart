@@ -84,6 +84,10 @@ abstract class MPGeneralControllerBase with Store {
   @readonly
   int _th2ControllersRevision = 0;
 
+  /// The same for the text editor controllers.
+  @readonly
+  int _textEditorControllersRevision = 0;
+
   final HashMap<String, THTextEditorController> _textEditorControllers =
       HashMap<String, THTextEditorController>();
 
@@ -273,6 +277,33 @@ abstract class MPGeneralControllerBase with Store {
   @action
   void _bumpTH2ControllersRevision() {
     _th2ControllersRevision++;
+  }
+
+  @action
+  void _bumpTextEditorControllersRevision() {
+    _textEditorControllersRevision++;
+  }
+
+  /// Whether any file of [window] has unsaved changes. The files without a
+  /// tab, such as those a project command changed, count as the main
+  /// window's. Tracked by MobX.
+  bool hasUnsavedFilesIn(MPWorkspaceWindowController window) {
+    // Tracked reads: registry changes must rerun observers of this.
+    _th2ControllersRevision;
+    _textEditorControllersRevision;
+
+    bool isInWindow(String filename) =>
+        (windowForFile(filename) ?? _mainWindow) == window;
+
+    return _t2hFileEditControllers.entries.any(
+          (MapEntry<String, TH2FileEditController> entry) =>
+              entry.value.hasUnsavedChanges && isInWindow(entry.key),
+        ) ||
+        _textEditorControllers.entries.any(
+          (MapEntry<String, THTextEditorController> entry) =>
+              entry.value.isDirty && isInWindow(entry.key),
+        ) ||
+        MPLocator().thProjectController.dirtyFilePaths.any(isInWindow);
   }
 
   /// Whether [filename] has an open tab.
@@ -717,6 +748,7 @@ abstract class MPGeneralControllerBase with Store {
       controller.dispose();
     }
     _textEditorControllers.clear();
+    _bumpTextEditorControllersRevision();
 
     _windows
       ..clear()
@@ -752,10 +784,19 @@ abstract class MPGeneralControllerBase with Store {
       _textEditorControllers.remove(normalizedFilename);
     }
 
-    return _textEditorControllers.putIfAbsent(
-      normalizedFilename,
-      () => THTextEditorController(),
-    );
+    final THTextEditorController? current =
+        _textEditorControllers[normalizedFilename];
+
+    if (current != null) {
+      return current;
+    }
+
+    final THTextEditorController created = THTextEditorController();
+
+    _textEditorControllers[normalizedFilename] = created;
+    _bumpTextEditorControllersRevision();
+
+    return created;
   }
 
   /// Removes and disposes every open canvas/text tab whose canonical path is
@@ -1008,6 +1049,7 @@ abstract class MPGeneralControllerBase with Store {
       )!;
 
       _textEditorControllers[normalizedNewFilename] = controller;
+      _bumpTextEditorControllersRevision();
     }
 
     final MPWorkspaceWindowController? window = windowForFile(
@@ -1040,7 +1082,13 @@ abstract class MPGeneralControllerBase with Store {
       _bumpTH2ControllersRevision();
     }
 
-    _textEditorControllers.remove(normalizedFilename)?.dispose();
+    final THTextEditorController? textController = _textEditorControllers
+        .remove(normalizedFilename);
+
+    if (textController != null) {
+      textController.dispose();
+      _bumpTextEditorControllersRevision();
+    }
   }
 
   @action

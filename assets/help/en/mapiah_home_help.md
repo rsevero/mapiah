@@ -94,6 +94,8 @@ Some things aren't remembered:
 
 The _Recent projects/files_ setting says how many are kept (5 by default). To empty the list, choose _Clear list_ at the end of the button's menu.
 
+On Linux and macOS, Mapiah also adds them to the recent files of the system. _Clear list_ doesn't empty that list.
+
 ## New project
 
 Creates a small Therion project and opens it. The button is in the project tree when no project is open.
@@ -617,6 +619,8 @@ If a file can't be saved, Mapiah stops as with _Cancel_.
 The files are asked about in the order of the project tree. When you quit, Mapiah then asks about the files outside the project, in the order of their tabs. In the other cases those files stay open, so it doesn't ask about them.
 
 Quitting with Ctrl+Q also asks and, on macOS, so does quitting from the Dock.
+
+The title of the window shows the name of the active file. While any file of the window has unsaved changes, a `•` comes before it. On macOS, the close button has a dot instead.
 
 ## Top bar
 

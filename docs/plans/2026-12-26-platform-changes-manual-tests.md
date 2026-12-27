@@ -75,7 +75,13 @@ With the French and the Portuguese (Brazil ABNT2) layouts:
 - [ ] The help pages in English and Portuguese show them too.
 - [ ] The PDF guides in English and Portuguese have the chapter with the keys of macOS, and its symbols, such as ⌘ and ⌥, are readable.
 
+### Title and recent files
+Also in Mapiah Multiwindow, in the main window and in another one:
+- [ ] The title follows the active tab, and has the `•` while a file has unsaved changes. It goes away after saving or undoing.
+
 ## macOS
+- [ ] The title is only the file's name, and the close button has a dot while a file has unsaved changes.
+- [ ] The menu of the Dock icon lists the files opened, and choosing one opens it.
 - [ ] ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return and F6 reach Mapiah.
 - [ ] ⇧⌘A and ⇧⌘M reach Mapiah, also with text selected.
 - [ ] ⌘H hides Mapiah and ⌘M minimizes it.
@@ -92,16 +98,18 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 - [ ] Alt+drag scales from the center, and Alt+click changes the active scrap. Write down the desktops that move the window instead.
 - [ ] F10, F11, Shift+F10 and the Menu key reach Mapiah.
 - [ ] Super with a letter does nothing in Mapiah.
+- [ ] The header bar of GNOME shows the title.
+- [ ] The files opened are in the recent files of the file manager, and open in Mapiah from there. Try it with the AppImage too.
 
 ## Windows
 - [ ] With the Polish (Programmers) layout, AltGr with S, L, Z and X types letters and runs no command.
 - [ ] F10, Shift+F10 and the Menu key open their menus.
 - [ ] Ctrl+F4 closes the tab, and Alt+F4 closes Mapiah.
 - [ ] The Windows key with a letter does nothing in Mapiah.
+- [ ] With Windows in dark mode, the title bar is light, also after changing the mode while Mapiah runs. In Mapiah Multiwindow, also those of the other windows.
 
 ## Later steps
 Each step adds its checks here when it is done. Already known:
-- [ ] **Title (step 11):** the header bar of GNOME shows it.
 - [ ] **Installer of Windows (step 14):** an update from an older version leaves only one copy of Mapiah.
 - [ ] **Settings folders of Linux (step 15):** the settings are carried over to the new folders.
 - [ ] **Accessibility (step 16):** the trial with the screen reader of each system.

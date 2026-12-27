@@ -211,35 +211,41 @@ abstract class AppLocalizations {
   /// **'About Mapiah'**
   String get aboutMapiahDialogWindowTitle;
 
-  /// The title of the application. Used on: MapiahApp.build, TH2FileTabsPage.build
+  /// The title of the application, and of its window with no file tab active. Used on: MapiahApp.build, MPWindowTitleAux.titleFor
   ///
   /// In en, this message translates to:
   /// **'Mapiah'**
   String get appTitle;
 
-  /// The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPFlutterWindowHost
+  /// The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPWindowTitleAux.multiWindowTitleFor
   ///
   /// In en, this message translates to:
   /// **'Mapiah Multiwindow (experimental)'**
   String get appTitleMultiWindow;
 
-  /// The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPFlutterWindowHost, TH2FileTabsPage.build
+  /// The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPWindowTitleAux.multiWindowTitleFor
   ///
   /// In en, this message translates to:
   /// **'Main window — Mapiah Multiwindow (experimental)'**
   String get appTitleMultiWindowMain;
 
-  /// The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPFlutterWindowHost
+  /// The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor
   ///
   /// In en, this message translates to:
   /// **'{fileName} — Main window — Mapiah Multiwindow (experimental)'**
   String appTitleMultiWindowMainWithFile(String fileName);
 
-  /// The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPFlutterWindowHost
+  /// The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor
   ///
   /// In en, this message translates to:
   /// **'{fileName} — Mapiah Multiwindow (experimental)'**
   String appTitleMultiWindowWithFile(String fileName);
+
+  /// The title of the window with a file tab active, on Linux and Windows: the active file's name, then the application's. Used on: MPWindowTitleAux.titleFor
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} - Mapiah'**
+  String appTitleWithFile(String fileName);
 
   /// When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
   ///

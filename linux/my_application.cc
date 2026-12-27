@@ -21,6 +21,10 @@ static const char kOpenCommandLineMethod[] = "openCommandLine";
 static const char kCwdKey[] = "cwd";
 static const char kArgumentsKey[] = "arguments";
 
+// What Dart tells the desktop: see MPDesktopAux.
+static const char kDesktopChannel[] = "org.mapiah.mapiah/desktop";
+static const char kAddRecentFileMethod[] = "addRecentFile";
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -32,6 +36,7 @@ struct _MyApplication {
   GtkWindow* window;
 
   FlMethodChannel* open_files_channel;
+  FlMethodChannel* desktop_channel;
 
   // Whether Dart took the pending command lines: from then on new ones go
   // to it at once.
@@ -98,6 +103,60 @@ static void open_files_method_call_cb(FlMethodChannel* channel,
     fl_value_unref(self->pending_command_lines);
     self->pending_command_lines = fl_value_new_list();
     self->is_dart_ready = TRUE;
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+
+  g_autoptr(GError) error = nullptr;
+  if (!fl_method_call_respond(method_call, response, &error)) {
+    g_warning("Failed to answer %s: %s", fl_method_call_get_name(method_call),
+              error->message);
+  }
+}
+
+// Adds a file to the desktop's recent files. The command that opens it again
+// is this executable, or the AppImage it runs from, whose own path only
+// exists while it runs.
+static void add_recent_file(const gchar* path) {
+  g_autofree gchar* uri = g_filename_to_uri(path, nullptr, nullptr);
+  if (uri == nullptr) {
+    return;
+  }
+
+  const gchar* appimage = g_getenv("APPIMAGE");
+  g_autofree gchar* executable =
+      (appimage != nullptr) ? g_strdup(appimage)
+                            : g_file_read_link("/proc/self/exe", nullptr);
+  if (executable == nullptr) {
+    return;
+  }
+
+  g_autofree gchar* quoted_executable = g_shell_quote(executable);
+  g_autofree gchar* command = g_strdup_printf("%s %%f", quoted_executable);
+  g_autofree gchar* content_type =
+      g_content_type_guess(path, nullptr, 0, nullptr);
+  g_autofree gchar* mime_type = g_content_type_get_mime_type(content_type);
+  gchar application_name[] = "Mapiah";
+  gchar default_mime_type[] = "text/plain";
+  GtkRecentData data = {};
+
+  data.mime_type = (mime_type != nullptr) ? mime_type : default_mime_type;
+  data.app_name = application_name;
+  data.app_exec = command;
+  gtk_recent_manager_add_full(gtk_recent_manager_get_default(), uri, &data);
+}
+
+static void desktop_method_call_cb(FlMethodChannel* channel,
+                                   FlMethodCall* method_call,
+                                   gpointer user_data) {
+  FlValue* arguments = fl_method_call_get_args(method_call);
+  g_autoptr(FlMethodResponse) response = nullptr;
+
+  if ((strcmp(fl_method_call_get_name(method_call), kAddRecentFileMethod) ==
+       0) &&
+      (fl_value_get_type(arguments) == FL_VALUE_TYPE_STRING)) {
+    add_recent_file(fl_value_get_string(arguments));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }
@@ -184,6 +243,11 @@ static void my_application_activate(GApplication* application) {
       kOpenFilesChannel, FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->open_files_channel, open_files_method_call_cb, self, nullptr);
+  self->desktop_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      kDesktopChannel, FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->desktop_channel, desktop_method_call_cb, self, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -291,6 +355,7 @@ static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->open_files_channel);
+  g_clear_object(&self->desktop_channel);
   g_clear_pointer(&self->pending_command_lines, fl_value_unref);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }

@@ -5,6 +5,7 @@ import 'dart:ui' show Rect, Size, VoidCallback;
 
 import 'package:flutter/widgets.dart' show WidgetBuilder;
 
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:window_manager/window_manager.dart';
@@ -21,7 +22,9 @@ abstract interface class MPWindowHost {
   /// Shows [window], a new window of the model, with an optional [size].
   Future<void> openWindow(MPWorkspaceWindowController window, {Size? size});
 
-  void setTitle(MPWorkspaceWindowController window, String title);
+  /// Shows [window]'s active file and unsaved mark in its title: see
+  /// `MPWindowTitleAux`.
+  void updateTitle(MPWorkspaceWindowController window);
 
   /// Brings [window] to the front.
   void activate(MPWorkspaceWindowController window);
@@ -101,8 +104,11 @@ class MPSingleWindowHost implements MPWindowHost {
   }
 
   @override
-  void setTitle(MPWorkspaceWindowController window, String title) {
-    unawaited(mpSetWindowTitleIfAvailable(title));
+  void updateTitle(MPWorkspaceWindowController window) {
+    unawaited(mpSetWindowTitleIfAvailable(MPWindowTitleAux.titleFor(window)));
+    MPDesktopAux.setDocumentEdited(
+      isEdited: MPWindowTitleAux.stateOf(window).hasUnsavedFiles,
+    );
   }
 
   /// The only window is always the one in front.

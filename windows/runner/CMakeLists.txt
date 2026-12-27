@@ -42,7 +42,8 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # docs/plans/2026-12-13-file-associations.md, decisions 17 and 21.
 if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
   target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
-  target_sources(${BINARY_NAME} PRIVATE "panel_move_filter.cpp")
+  target_sources(${BINARY_NAME} PRIVATE
+    "light_title_bar_filter.cpp" "panel_move_filter.cpp")
 else()
   target_compile_definitions(${BINARY_NAME} PRIVATE
     "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
@@ -51,7 +52,9 @@ endif()
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+endif()
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

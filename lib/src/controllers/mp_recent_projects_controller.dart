@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mobx/mobx.dart';
@@ -54,9 +55,11 @@ abstract class MPRecentProjectsControllerBase with Store {
   }
 
   /// Puts [canonicalPath] first, removing its older entry, and drops the
-  /// oldest beyond the setting.
+  /// oldest beyond the setting. The system's list of recent files gets it
+  /// too.
   @action
   void recordOpened(String canonicalPath) {
+    MPDesktopAux.addRecentFile(canonicalPath);
     _replacePaths(<String>[canonicalPath, ..._paths]);
     _save();
   }

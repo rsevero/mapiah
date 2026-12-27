@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "light_title_bar_filter.h"
 #include "panel_move_filter.h"
 #endif
 
@@ -53,6 +54,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterDesktopPluginRegistrarRegisterTopLevelWindowProcDelegate(
       engine->GetRegistrarForPlugin("MapiahPanelMoveFilter"), PanelMoveFilter,
       nullptr);
+  FlutterDesktopPluginRegistrarRegisterTopLevelWindowProcDelegate(
+      engine->GetRegistrarForPlugin("MapiahLightTitleBarFilter"),
+      LightTitleBarFilter, nullptr);
   if (!engine->Run()) {
     return EXIT_FAILURE;
   }
