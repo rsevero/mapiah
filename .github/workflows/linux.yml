@@ -203,6 +203,22 @@ jobs:
       shell: bash
       run: scripts/publish_release_files.sh "$TAG" "$APPIMAGE"
 
+  desktop-files:
+    name: Validate the desktop files
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Validate the menu entries and the metainfo file
+      shell: bash
+      run: |
+        set -ex
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends appstream desktop-file-utils
+        desktop-file-validate packaging/linux/*/*.desktop
+        appstreamcli validate --no-net packaging/linux/org.mapiah.mapiah.metainfo.xml
+
   packages:
     name: Build the deb and the rpm
     runs-on: ubuntu-22.04

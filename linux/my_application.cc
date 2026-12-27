@@ -59,7 +59,7 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 
 // The sizes of the window icons installed in data/icons, next to the
 // executable (see linux/CMakeLists.txt).
-static const int kWindowIconSizes[] = {16, 32, 64, 128, 256};
+static const int kWindowIconSizes[] = {16, 32, 48, 64, 128, 256};
 
 // Sets the window icon (_NET_WM_ICON) in several sizes, so each window
 // manager picks the size it draws. Without it, xfwm4 looks the icon up by

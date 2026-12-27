@@ -20,7 +20,8 @@ import 'dart:io';
 ///
 /// Detects the installed Flutter SDK framework version and replaces
 /// Flutter SDK version pins in the workflow, CI, and Flatpak files listed
-/// below. It also writes the release in the Linux metainfo file.
+/// below. It also writes the release and its highlights in the Linux metainfo
+/// file.
 
 final List<String> targetFiles = [
   '.github/workflows/build-linux.yml',
@@ -266,18 +267,77 @@ String? changelogReleaseDate(String changelog, String version) {
   ).firstMatch(changelog)?.group(1);
 }
 
+/// The highlights of [changelog], the contents of a release's changelog file,
+/// as plain text, without Markdown. Empty without a _Highlights_ section.
+List<String> changelogHighlights(String changelog) {
+  final List<String> highlights = <String>[];
+  bool isInHighlights = false;
+
+  for (final String line in const LineSplitter().convert(changelog)) {
+    if (line.startsWith('* ')) {
+      isInHighlights = line.startsWith('* Highlights');
+    } else if (isInHighlights && line.trimLeft().startsWith('* ')) {
+      highlights.add(_withoutMarkdown(line.trimLeft().substring(2).trim()));
+    }
+  }
+
+  return highlights;
+}
+
+/// [text] without Markdown's links, bold, italics and code marks. An
+/// underscore inside a word, as in a file name, stays.
+String _withoutMarkdown(String text) => text
+    .replaceAllMapped(
+      RegExp(r'\[([^\]]*)\]\([^)]*\)'),
+      (Match match) => match.group(1)!,
+    )
+    .replaceAll('**', '')
+    .replaceAll('`', '')
+    .replaceAll(RegExp(r'(?<!\w)_|_(?!\w)'), '');
+
 /// Replaces the releases of [content], a metainfo file, with [version] of
-/// [date]. Software centers show it as the version of the package.
-String updateMetainfoContent(String content, String version, String date) {
-  return content.replaceFirst(
+/// [date] and its [highlights]. Software centers show it as the version of
+/// the package, with what is new in it.
+String updateMetainfoContent(
+  String content,
+  String version,
+  String date, {
+  List<String> highlights = const <String>[],
+}) {
+  const HtmlEscape escape = HtmlEscape(HtmlEscapeMode.element);
+  final StringBuffer release = StringBuffer()
+    ..writeln('  <releases>')
+    ..writeln('    <release version="$version" date="$date">')
+    ..writeln(
+      '      <url type="details">'
+      'https://github.com/rsevero/mapiah/releases/tag/v$version</url>',
+    );
+
+  if (highlights.isNotEmpty) {
+    release
+      ..writeln('      <description>')
+      ..writeln('        <ul>');
+
+    for (final String highlight in highlights) {
+      release.writeln('          <li>${escape.convert(highlight)}</li>');
+    }
+
+    release
+      ..writeln('        </ul>')
+      ..writeln('      </description>');
+  }
+
+  release
+    ..writeln('    </release>')
+    ..write('  </releases>');
+
+  return content.replaceFirstMapped(
     RegExp(r'^[ \t]*<releases>.*?</releases>', multiLine: true, dotAll: true),
-    '  <releases>\n'
-    '    <release version="$version" date="$date" />\n'
-    '  </releases>',
+    (Match _) => release.toString(),
   );
 }
 
-/// Writes the release [version] in the metainfo file, once `CHANGELOG.md` has
+/// Writes the release [version] and its highlights in the metainfo file, once `CHANGELOG.md` has
 /// its date. Returns true if the file was changed.
 Future<bool> updateMetainfo(String version) async {
   final String? changelog = await readFileIfExists('CHANGELOG.md');
@@ -295,7 +355,15 @@ Future<bool> updateMetainfo(String version) async {
     return false;
   }
 
-  final String newContent = updateMetainfoContent(content, version, date);
+  final String? releaseChangelog = await readFileIfExists(
+    'changelog/CHANGELOG-$version.md',
+  );
+  final String newContent = updateMetainfoContent(
+    content,
+    version,
+    date,
+    highlights: changelogHighlights(releaseChangelog ?? ''),
+  );
 
   if (newContent == content) {
     return false;

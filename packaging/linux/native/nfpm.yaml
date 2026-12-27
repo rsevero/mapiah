@@ -34,6 +34,8 @@ contents:
     dst: /usr/share/icons/hicolor/16x16/apps/@APP_ID@.png
   - src: ./share/icons/hicolor/32x32/apps/@APP_ID@.png
     dst: /usr/share/icons/hicolor/32x32/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/48x48/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/48x48/apps/@APP_ID@.png
   - src: ./share/icons/hicolor/64x64/apps/@APP_ID@.png
     dst: /usr/share/icons/hicolor/64x64/apps/@APP_ID@.png
   - src: ./share/icons/hicolor/128x128/apps/@APP_ID@.png

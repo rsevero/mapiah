@@ -3,13 +3,17 @@
   <id>org.mapiah.mapiah</id>
 
   <name>Mapiah</name>
-  <summary>User friendly multiplatform Therion map editor</summary>
+  <summary>User friendly Therion map editor</summary>
+  <summary xml:lang="pt">Editor de mapas do Therion</summary>
 
   <developer id="org.mapiah">
     <name>Mapiah developers</name>
   </developer>
-  <url type="homepage">https://github.com/rsevero/mapiah</url>
+  <url type="homepage">https://mapiah.org</url>
   <url type="bugtracker">https://github.com/rsevero/mapiah/issues</url>
+  <url type="help">https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-User-Guide-en.pdf</url>
+  <url type="translate">https://github.com/rsevero/mapiah#translations</url>
+  <url type="contribute">https://github.com/rsevero/mapiah#contributing</url>
   <url type="vcs-browser">https://github.com/rsevero/mapiah</url>
 
   <metadata_license>MIT</metadata_license>
@@ -19,13 +23,22 @@
 
   <description>
     <p>
-      User-friendly multiplatform interface to the powerful Therion mapping software.
+      Mapiah is a graphical editor for cave maps made with Therion. It opens the drawings, the survey files and the configuration files of a Therion project, on Linux, macOS and Windows.
+    </p>
+    <p xml:lang="pt">
+      O Mapiah é um editor gráfico de mapas de cavernas feitos com o Therion. Ele abre os desenhos, os arquivos de topografia e os arquivos de configuração de um projeto do Therion, no Linux, no macOS e no Windows.
     </p>
     <p>
-      As an intended side effect, it aims to completely replace xTherion, the venerable but ostensibly ancient Therion graphical interface.
+      Draw points, lines and areas over your sketches, edit the text of the files, and run Therion to make the map, all in the same window. Mapiah aims to replace xTherion, Therion's own graphical interface.
+    </p>
+    <p xml:lang="pt">
+      Desenhe pontos, linhas e áreas sobre os seus croquis, edite o texto dos arquivos e execute o Therion para gerar o mapa, tudo na mesma janela. O Mapiah pretende substituir o xTherion, a interface gráfica do próprio Therion.
     </p>
     <p>
-      Also create a thriving community of users and developers to make it as powerful and user friendly as such community needs and creates.
+      To make maps, Therion must be installed too.
+    </p>
+    <p xml:lang="pt">
+      Para gerar os mapas, o Therion também precisa estar instalado.
     </p>
   </description>
 
@@ -44,17 +57,35 @@
     <screenshot type="default">
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-initial.png</image>
       <caption>Initial window</caption>
+      <caption xml:lang="pt">Janela inicial</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-single_scrap.png</image>
       <caption>Editing a single scrap TH2 file</caption>
+      <caption xml:lang="pt">Edição de um arquivo TH2 com um só croqui</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-options.png</image>
       <caption>Options dialog</caption>
+      <caption xml:lang="pt">Janela de opções</caption>
     </screenshot>
   </screenshots>
   <releases>
-    <release version="1.7.0" date="2026-12-24" />
+    <release version="1.7.0" date="2026-12-24">
+      <url type="details">https://github.com/rsevero/mapiah/releases/tag/v1.7.0</url>
+      <description>
+        <ul>
+          <li>New Join… connects scraps, lines or points for Therion, from the project tree or from what is selected on the canvas. New Joins… lists the joins of the project, to open, edit or remove them.</li>
+          <li>New Rename survey…, in the project tree, renames a survey and every reference to it in all the project's files, after listing every change.</li>
+          <li>Large files are much faster: .th2 files pan smoothly and save quickly, and long texts open in about a second.</li>
+          <li>More .th2 files made by hand or by other programs open: those with join lines, with quotes around words that don't need them, or with extra points that name stations of other surveys.</li>
+          <li>.xvi sketches with passage dimensions now load, and show the outline of the passage around the shots.</li>
+          <li>On macOS, saving project files no longer fails with Operation not permitted, and the check for new versions works. Mac users have to download this version by hand, and Mapiah starts with its default settings once.</li>
+          <li>A new strip at the right edge of the text editor shows where the unsaved changes, search matches and errors of the whole file are. Click it to go there.</li>
+          <li>File tabs show an icon with the kind of file, so cave.th and cave.th2 no longer look the same.</li>
+          <li>New experimental Mapiah Multiwindow, a separate download that installs next to the regular Mapiah. It shows file tabs in windows of their own, on another monitor too. On Linux, this needs a Wayland session.</li>
+        </ul>
+      </description>
+    </release>
   </releases>
 </component>

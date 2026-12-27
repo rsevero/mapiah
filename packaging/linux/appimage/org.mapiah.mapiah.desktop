@@ -2,8 +2,13 @@
 Type=Application
 
 Name=Mapiah
+GenericName=Cave Map Editor
+GenericName[pt]=Editor de mapas de cavernas
 Comment=User friendly Therion map editor
-Categories=Graphics;
+Comment[pt]=Editor de mapas do Therion fácil de usar
+Categories=Science;Geoscience;Maps;
+Keywords=cave;caving;speleology;survey;map;sketch;Therion;xTherion;
+Keywords[pt]=caverna;gruta;espeleologia;topografia;mapa;croqui;Therion;xTherion;
 
 Icon=org.mapiah.mapiah
 Exec=AppRun %F

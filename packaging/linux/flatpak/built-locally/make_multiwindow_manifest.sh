@@ -46,7 +46,7 @@ change 1 '- flutter build linux --release ' 's#--release #--release --flavor mul
 change 1 '- install .*\.metainfo\.xml ' "s~- install.*~- $METAINFO~"
 change 1 '- install .*\.desktop ' "s~- install.*~- $DESKTOP~"
 change 1 '- install .*\.mime\.xml ' 'd'
-change 6 '- install .*/apps/org\.mapiah\.mapiah\.png$' "s#org\\.mapiah\\.mapiah\\.png\$#$ID.png#"
+change 7 '- install .*/apps/org\.mapiah\.mapiah\.png$' "s#org\\.mapiah\\.mapiah\\.png\$#$ID.png#"
 change 1 '^        tag: [0-9.]*$' "s#tag: .*#tag: $FLUTTER#"
 
 {

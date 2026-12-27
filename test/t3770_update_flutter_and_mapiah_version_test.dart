@@ -78,6 +78,14 @@ flutter: "3.44.6"
       metainfo,
       '9.8.7',
       '2030-01-02',
+      highlights: changelogHighlights('''
+## 9.8.7 - 2030-01-02
+
+* Highlights:
+  * New _Join…_ in `a_b.th2` & **more**, see [the page](https://example.com).
+* Fixes:
+  * Not this one.
+'''),
     );
 
     expect(changelogReleaseDate(changelog, '1.7.0'), '2026-12-24');
@@ -85,6 +93,12 @@ flutter: "3.44.6"
     expect(changelogReleaseDate(changelog, '1.7'), isNull);
     expect('<release '.allMatches(updated), hasLength(1));
     expect(updated, contains('version="9.8.7" date="2030-01-02"'));
+    expect(
+      updated,
+      contains('<li>New Join… in a_b.th2 &amp; more, see the page.</li>'),
+    );
+    expect(updated, isNot(contains('Not this one')));
+    expect(updated, contains('/releases/tag/v9.8.7</url>'));
     expect(updated.trimRight(), endsWith('</component>'));
   });
 

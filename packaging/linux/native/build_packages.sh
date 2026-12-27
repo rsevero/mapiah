@@ -92,7 +92,7 @@ if [[ "$MULTIWINDOW" == true ]]; then
 else
   install -Dm644 "$SOURCE_MIME" "$STAGE/share/mime/packages/$APP_ID.xml"
 fi
-for size in 16 32 64 128 256 512; do
+for size in 16 32 48 64 128 256 512; do
   install -Dm644 "$ROOT/assets/icons/m-${size}x$size.png" \
     "$STAGE/share/icons/hicolor/${size}x$size/apps/$APP_ID.png"
 done

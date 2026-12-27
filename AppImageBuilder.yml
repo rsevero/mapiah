@@ -37,24 +37,30 @@ script: |
   mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
   mkdir -p AppDir/usr/share/icons/hicolor/128x128/apps
   mkdir -p AppDir/usr/share/icons/hicolor/64x64/apps
+  mkdir -p AppDir/usr/share/icons/hicolor/48x48/apps
   mkdir -p AppDir/usr/share/icons/hicolor/32x32/apps
   mkdir -p AppDir/usr/share/icons/hicolor/16x16/apps
-  cp assets/icons/m-512x512.png AppDir/usr/share/icons/hicolor/512x512/apps/application-vnd.appimage.png
-  cp assets/icons/m-256x256.png AppDir/usr/share/icons/hicolor/256x256/apps/application-vnd.appimage.png
-  cp assets/icons/m-128x128.png AppDir/usr/share/icons/hicolor/128x128/apps/application-vnd.appimage.png
-  cp assets/icons/m-64x64.png AppDir/usr/share/icons/hicolor/64x64/apps/application-vnd.appimage.png
-  cp assets/icons/m-32x32.png AppDir/usr/share/icons/hicolor/32x32/apps/application-vnd.appimage.png
-  cp assets/icons/m-16x16.png AppDir/usr/share/icons/hicolor/16x16/apps/application-vnd.appimage.png
+  cp assets/icons/m-512x512.png AppDir/usr/share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-256x256.png AppDir/usr/share/icons/hicolor/256x256/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-128x128.png AppDir/usr/share/icons/hicolor/128x128/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-64x64.png AppDir/usr/share/icons/hicolor/64x64/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-48x48.png AppDir/usr/share/icons/hicolor/48x48/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-32x32.png AppDir/usr/share/icons/hicolor/32x32/apps/org.mapiah.mapiah.png
+  cp assets/icons/m-16x16.png AppDir/usr/share/icons/hicolor/16x16/apps/org.mapiah.mapiah.png
   mkdir -p AppDir/usr/share/applications
   cp packaging/linux/appimage/org.mapiah.mapiah.desktop AppDir/usr/share/applications
+  mkdir -p AppDir/usr/share/metainfo
+  cp packaging/linux/org.mapiah.mapiah.metainfo.xml AppDir/usr/share/metainfo
   mkdir -p AppDir/usr/share/mime/packages
   cp packaging/linux/org.mapiah.mapiah.mime.xml AppDir/usr/share/mime/packages/org.mapiah.mapiah.xml
-  ln -sf usr/share/icons/hicolor/512x512/apps/application-vnd.appimage.png AppDir/.DirIcon
+  ln -sf usr/share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png AppDir/.DirIcon
 AppDir:
   path: ./AppDir
   app_info:
     id: org.mapiah.mapiah
     name: Mapiah
+    # Without it, appimage-builder looks for application-vnd.appimage.
+    icon: org.mapiah.mapiah
     version: 0.2.30
     exec: mapiah
     exec_args: $@

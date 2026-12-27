@@ -100,6 +100,9 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 - [ ] Super with a letter does nothing in Mapiah.
 - [ ] The header bar of GNOME shows the title.
 - [ ] The files opened are in the recent files of the file manager, and open in Mapiah from there. Try it with the AppImage too.
+- [ ] The applications menu has Mapiah in _Science_ or _Education_, only once, and searching it for "cave" or "xTherion" finds Mapiah.
+- [ ] The AppImage shows Mapiah's icon in the file manager and, once integrated, in the menu.
+- [ ] The software center shows the description, what is new and the links of Mapiah.
 
 ## Windows
 - [ ] With the Polish (Programmers) layout, AltGr with S, L, Z and X types letters and runs no command.

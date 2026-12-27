@@ -43,7 +43,10 @@ In this order:
    - A file changed without a tab, as by a project command, counts as the main window's.
    - `MPDesktopAux` tells the runners of the recent files and of the dot of macOS. The recent files are the ones Mapiah remembers itself.
    - Until step 17, macOS shows the recent files only in the menu of the Dock icon, as there is no _Open Recent_ menu yet.
-12. **Linux desktop files:** menu entry, icons, metainfo and AppImage, validated in the _Mapiah Linux_ workflow. No Dart code.
+12. **Linux desktop files:** menu entry, icons, metainfo and AppImage, validated in the _Mapiah Linux_ workflow. No Dart code. **Done.**
+   - The original drawing of the icon isn't in the repository: it is a picture made with a marker, not a vector drawing. So there is a 48×48 icon, but no SVG or symbolic one.
+   - The recipe of the AppImage didn't name its icon, so appimage-builder looked for its own default name, `application-vnd.appimage`.
+   - The notes of the release are its highlights, only in English, as the changelog is.
 13. **Small ones:** `--help`, `--version` and unknown options; `…` in the three texts.
 14. **Windows installer:** `Program Files`, for both builds. You try an update from 1.7.0 before the merge.
 15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says.

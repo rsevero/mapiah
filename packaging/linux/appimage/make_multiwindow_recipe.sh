@@ -6,7 +6,8 @@
 #     from `flutter build linux --release --flavor multiwindow`);
 #   * is named Mapiah-multiwindow, so appimage-builder writes
 #     Mapiah-multiwindow-<version>-x86_64.AppImage;
-#   * shows "Mapiah Multiwindow" in the menus (the .desktop file's Name).
+#   * shows "Mapiah Multiwindow" in the menus and software centers (the name in
+#     the .desktop and metainfo files).
 # Each change must apply exactly once: if AppImageBuilder.yml changes so one
 # doesn't, this fails instead of writing a wrong recipe.
 #
@@ -24,11 +25,14 @@ NAME_FROM='    name: Mapiah'
 NAME_TO='    name: Mapiah-multiwindow'
 DESKTOP_FROM='  cp packaging/linux/appimage/org.mapiah.mapiah.desktop AppDir/usr/share/applications'
 DESKTOP_TO="  sed 's/^Name=Mapiah\$/Name=Mapiah Multiwindow/' packaging/linux/appimage/org.mapiah.mapiah.desktop > AppDir/usr/share/applications/org.mapiah.mapiah.desktop"
+METAINFO_FROM='  cp packaging/linux/org.mapiah.mapiah.metainfo.xml AppDir/usr/share/metainfo'
+METAINFO_TO="  sed 's|<name>Mapiah</name>|<name>Mapiah Multiwindow</name>|' packaging/linux/org.mapiah.mapiah.metainfo.xml > AppDir/usr/share/metainfo/org.mapiah.mapiah.metainfo.xml"
 
 python3 -I - "$SOURCE" "$TARGET" \
   "$BUNDLE_FROM" "$BUNDLE_TO" \
   "$NAME_FROM" "$NAME_TO" \
-  "$DESKTOP_FROM" "$DESKTOP_TO" <<'PYTHON'
+  "$DESKTOP_FROM" "$DESKTOP_TO" \
+  "$METAINFO_FROM" "$METAINFO_TO" <<'PYTHON'
 import sys
 
 source, target, *pairs = sys.argv[1:]

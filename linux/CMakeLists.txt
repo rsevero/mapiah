@@ -166,6 +166,7 @@ set(WINDOW_ICON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../assets/icons")
 install(FILES
   "${WINDOW_ICON_DIR}/m-16x16.png"
   "${WINDOW_ICON_DIR}/m-32x32.png"
+  "${WINDOW_ICON_DIR}/m-48x48.png"
   "${WINDOW_ICON_DIR}/m-64x64.png"
   "${WINDOW_ICON_DIR}/m-128x128.png"
   "${WINDOW_ICON_DIR}/m-256x256.png"
