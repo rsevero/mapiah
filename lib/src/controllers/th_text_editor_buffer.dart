@@ -75,6 +75,10 @@ abstract interface class THTextEditorBuffer {
 
   void clearPendingSelectionRange();
 
+  /// How many lines to show above and below the change an undo or redo shows,
+  /// or [pendingSelectionRange], if there are as many.
+  int get contextLinesAroundChange;
+
   /// The main field's scroll offset: its initial offset and the target of the
   /// widget's scroll listener.
   double get lastScrollOffset;
@@ -115,7 +119,15 @@ abstract interface class THTextEditorBuffer {
   /// text session's baseline.
   String get savedContent;
 
-  /// Undoes or redoes canvas history before the first text edit.
+  /// Whether undo, or redo, has anything to do, in the text or in the
+  /// drawing: the toolbar's buttons.
+  bool hasHistory({required bool redo});
+
+  /// Whether the next undo or redo is the drawing's, not the text's: the
+  /// text is the drawing's and has no step of its own to undo or redo.
+  bool wantsCanvasHistory({required bool redo});
+
+  /// Undoes or redoes the drawing's history: see [wantsCanvasHistory].
   Future<void> requestCanvasHistory({required bool redo});
 
   THTextEditorFindController get find;

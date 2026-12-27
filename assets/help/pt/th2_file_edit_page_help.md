@@ -496,11 +496,19 @@ A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a 
 
 ### Desfazer e salvar
 
-* **Antes de você editar o texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as alterações feitas na área de desenho, e o texto acompanha.
-* **Depois da sua primeira edição**, eles só agem sobre o texto, como no [editor de texto do projeto](#desfazer-e-reverter).
-* **De volta à área de desenho**, todas as suas edições do texto são desfeitas em um só passo. As alterações feitas antes delas na área de desenho também podem ser desfeitas.
+* **No modo texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições do texto uma por vez, como no [editor de texto do projeto](#desfazer-e-reverter).
+* **Quando não há mais edições para desfazer**, Ctrl+Z continua nas alterações feitas antes delas na área de desenho, e o texto acompanha.
+* **De volta à área de desenho**, eles também passam pelas suas edições do texto uma por vez.
 
-O histórico de desfazer do texto recomeça cada vez que você entra no modo texto, e cada vez que você salva.
+Os botões _Desfazer_ e _Refazer_ da barra de ferramentas do editor de texto fazem o mesmo.
+
+Na área de desenho, um passo pode levar a um texto com erros, como uma linha que você não tinha terminado de digitar. O Mapiah mostra então o texto em vez do desenho, na linha que mudou e com os erros marcados. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.
+
+Se você digitar nesse texto, fica no modo texto até sair dele.
+
+Se você desfizer algumas edições e depois digitar, as edições desfeitas são descartadas, como no editor de texto do projeto. Se você também tiver desfeito alterações feitas na área de desenho, nada é descartado.
+
+O histórico de desfazer é mantido quando você salva, e quando você sai do modo texto e entra nele de novo.
 
 _Salvar como_ verifica o texto antes de pedir o nome. Se você cancelar, nada muda.
 
@@ -571,6 +579,12 @@ A segunda fileira tem a visualização e os auxílios de edição:
 * _Opções padrão_ (O, sem nada selecionado): define as opções que os novos elementos recebem (veja [Opções padrão](#opções-padrão)).
 
 **Desfazer nunca perde alterações.** Se você desfaz algumas alterações e depois faz uma nova, as desfeitas não são perdidas: continue pressionando Ctrl+Z para voltar também por elas.
+
+**As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
+
+**Salvar mantém o histórico de desfazer.** Você pode desfazer alterações feitas antes de salvar. O arquivo fica então com alterações não salvas, até você refazê-las ou salvá-lo de novo.
+
+**Recarregar o arquivo ou fechar a aba dele limpa o histórico de desfazer.** Em um projeto, fechar a aba mantém o histórico se o arquivo não tem alterações não salvas e a linha dele na árvore do projeto está expandida.
 
 ### Canto inferior direito
 

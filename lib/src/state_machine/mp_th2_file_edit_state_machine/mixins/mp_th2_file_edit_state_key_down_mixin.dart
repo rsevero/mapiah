@@ -121,11 +121,11 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         };
       case MPShortcut.redo when th2FileEditController.hasRedo:
         return () {
-          th2FileEditController.redo();
+          th2FileEditController.requestRedo();
         };
       case MPShortcut.undo when th2FileEditController.hasUndo:
         return () {
-          th2FileEditController.undo();
+          th2FileEditController.requestUndo();
         };
       case MPShortcut.toggleLoupe:
         return () {

@@ -774,6 +774,26 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_hasUnsavedStepsAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasUnsavedSteps',
+    context: context,
+  );
+
+  bool get hasUnsavedSteps {
+    _$_hasUnsavedStepsAtom.reportRead();
+    return super._hasUnsavedSteps;
+  }
+
+  @override
+  bool get _hasUnsavedSteps => hasUnsavedSteps;
+
+  @override
+  set _hasUnsavedSteps(bool value) {
+    _$_hasUnsavedStepsAtom.reportWrite(value, super._hasUnsavedSteps, () {
+      super._hasUnsavedSteps = value;
+    });
+  }
+
   late final _$_undoDescriptionAtom = Atom(
     name: 'TH2FileEditControllerBase._undoDescription',
     context: context,
@@ -2565,6 +2585,31 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase.updateHasMultipleScraps');
     try {
       return super.updateHasMultipleScraps();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
+  }) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._executeTextEdit');
+    try {
+      return super._executeTextEdit(
+        before: before,
+        after: after,
+        text: text,
+        textSteps: textSteps,
+        tidySteps: tidySteps,
+        loadedEdit: loadedEdit,
+      );
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

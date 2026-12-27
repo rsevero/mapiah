@@ -3987,6 +3987,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2TextLeaveBrokenFileTooltip => 'Leave text mode';
 
   @override
+  String get th2TextShownByHistoryMessage =>
+      'This step of the text has errors, so Mapiah shows the text instead of the drawing. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.';
+
+  @override
   String get th2TextUnsupportedLineEndingMessage =>
       'This file contains a carriage return without a line feed, which the text editor doesn\'t support.';
 

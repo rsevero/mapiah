@@ -4045,6 +4045,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2TextLeaveBrokenFileTooltip => 'Sair do modo texto';
 
   @override
+  String get th2TextShownByHistoryMessage =>
+      'Este passo do texto tem erros, por isso o Mapiah mostra o texto em vez do desenho. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.';
+
+  @override
   String get th2TextUnsupportedLineEndingMessage =>
       'Este arquivo contém um retorno de carro sem avanço de linha, que o editor de texto não suporta.';
 

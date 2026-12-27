@@ -238,7 +238,7 @@ To rotate, first click the image or the selected elements.
 
 These shortcuts work in the text of a configuration file, a `.th` file or a `.th2` file in text mode.
 
-In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, until you first edit the text. From then on, they act only on the text.
+In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text and then go on to the changes made on the canvas. On the canvas, they go through your edits to the text too.
 
 | Function                                       | Shortcut                       |
 | ---------------------------------------------- | ------------------------------ |

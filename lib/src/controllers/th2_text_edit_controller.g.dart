@@ -303,6 +303,32 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
   }
 
   @override
+  bool stepIntoTextEdit(
+    List<MPTextUndoStep> textSteps, {
+    required bool redo,
+    int count = 1,
+  }) {
+    final _$actionInfo = _$TH2TextEditControllerBaseActionController
+        .startAction(name: 'TH2TextEditControllerBase.stepIntoTextEdit');
+    try {
+      return super.stepIntoTextEdit(textSteps, redo: redo, count: count);
+    } finally {
+      _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void redoUndoneText(List<MPTextUndoStep> steps, {int count = 1}) {
+    final _$actionInfo = _$TH2TextEditControllerBaseActionController
+        .startAction(name: 'TH2TextEditControllerBase.redoUndoneText');
+    try {
+      return super.redoUndoneText(steps, count: count);
+    } finally {
+      _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   bool setContent(
     String newContent, {
     int? cursorOffset,

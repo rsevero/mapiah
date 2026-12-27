@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
@@ -24,6 +25,15 @@ class TH2TextTestSession implements TH2TextApplySession {
 
   @override
   int cursorLine = 0;
+
+  @override
+  List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[];
+
+  @override
+  TH2LoadedTextEdit? get loadedTextEdit => null;
+
+  @override
+  List<MPTextUndoStep> get undoneTextSteps => const <MPTextUndoStep>[];
 
   @override
   TH2TextValidationCache validationCache;

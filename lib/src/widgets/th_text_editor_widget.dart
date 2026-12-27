@@ -193,6 +193,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// closes it.
   double _completionScrollOffset = 0;
 
+  /// Whether this editor already showed a change with the lines around it: see
+  /// [_jumpToChange].
+  bool _wasChangeShown = false;
+
   /// Set while an inserted item changes the field, so the change doesn't
   /// close or recompute the list.
   bool _isApplyingCompletion = false;
@@ -422,7 +426,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _setFieldValueSilently(value);
     _lastAcceptedValue = value;
     _buffer.setCursorPosition(line: position.line, column: position.column);
-    _jumpToLine(position.line);
+    _jumpToChange(result.text, start: start, end: end);
   }
 
   /// Puts [value] into the field without reporting it as an edit.
@@ -596,14 +600,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     return offset;
   }
 
-  /// TH2 undo/redo: text history after the first text edit, canvas history
-  /// before it. Always consumes the key.
+  /// Undo/redo: the text's steps, then, in `.th2` text mode, the drawing's
+  /// history. Always consumes the key.
   void _handleHistory({required bool redo}) {
     if (_buffer.isReadOnly) {
       return;
     }
 
-    if (_buffer.hasTextEdits) {
+    if (!_buffer.wantsCanvasHistory(redo: redo)) {
       _handleBufferHistory(redo: redo);
 
       return;
@@ -944,6 +948,57 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
   }
 
+  /// Jumps to the changed or selected text from [start] to [end] in
+  /// [content]. When the buffer asks for lines around it, the ones above it
+  /// are shown too, and once a change was shown, the next ones only scroll the
+  /// text if they aren't in view with the lines above and below them.
+  void _jumpToChange(String content, {required int start, required int end}) {
+    final int firstLine = _lineColumnAt(content, start).line;
+    final int contextLines = _buffer.contextLinesAroundChange;
+
+    if (contextLines == 0) {
+      _jumpToLine(firstLine);
+
+      return;
+    }
+
+    /// A change that ends with a line ending doesn't reach the next line.
+    final int lastLine = _lineColumnAt(
+      content,
+      (end > start) ? end - 1 : end,
+    ).line;
+
+    final int firstShownLine = math.max(0, firstLine - contextLines);
+    final int lastShownLine = math.min(
+      lastLine + contextLines,
+      mpUnixLineBreak.allMatches(content).length,
+    );
+
+    if (_wasChangeShown && _areLinesInView(firstShownLine, lastShownLine)) {
+      return;
+    }
+
+    _wasChangeShown = true;
+    _jumpToLine(firstShownLine);
+  }
+
+  /// Whether the lines from [firstLine] to [lastLine] are wholly in view.
+  bool _areLinesInView(int firstLine, int lastLine) {
+    if (_textScrollController.positions.length != 1) {
+      return false;
+    }
+
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
+    final ScrollPosition position = _textScrollController.position;
+
+    return (geometry.lineTop(firstLine) >=
+            position.pixels - mpDoubleComparisonEpsilon) &&
+        (geometry.lineTop(lastLine + 1) <=
+            position.pixels +
+                position.viewportDimension +
+                mpDoubleComparisonEpsilon);
+  }
+
   void _jumpToLine(int line) {
     if (!_textScrollController.hasClients) {
       return;
@@ -992,7 +1047,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       baseOffset: start,
       extentOffset: end,
     );
-    _jumpToLine(_lineColumnAt(content, start).line);
+    _jumpToChange(content, start: start, end: end);
 
     if (focus) {
       _buffer.textFieldFocusNode.requestFocus();
@@ -2028,12 +2083,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final bool isRevertEnabled = _buffer.isDirty && !_buffer.isReadOnly;
 
     /// The history changes only with the text, which the build's [Observer]
-    /// reads, so these stay current. `.th2` text mode has none: before its
-    /// first text edit, Ctrl+Z goes to the drawing's history, whose own
-    /// buttons stay on the canvas.
-    final bool showHistoryButtons = !_isTH2;
-    final bool isUndoEnabled = !_buffer.isReadOnly && _buffer.canUndo;
-    final bool isRedoEnabled = !_buffer.isReadOnly && _buffer.canRedo;
+    /// reads, or with the drawing's history, which is observable, so these
+    /// stay current.
+    final bool isUndoEnabled =
+        !_buffer.isReadOnly && _buffer.hasHistory(redo: false);
+    final bool isRedoEnabled =
+        !_buffer.isReadOnly && _buffer.hasHistory(redo: true);
 
     return Row(
       children: <Widget>[
@@ -2051,28 +2106,22 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
               _buffer.revertTooltip ?? appLocalizations.textEditorRevertTooltip,
           onPressed: isRevertEnabled ? _handleRevert : null,
         ),
-        if (showHistoryButtons) ...<Widget>[
-          IconButton(
-            key: const ValueKey('THTextEditorWidget|UndoButton'),
-            icon: const Icon(Icons.undo),
-            tooltip: MPShortcut.undo.tooltip(
-              appLocalizations.textEditorUndoTooltip,
-            ),
-            onPressed: isUndoEnabled
-                ? () => _handleBufferHistory(redo: false)
-                : null,
+        IconButton(
+          key: const ValueKey('THTextEditorWidget|UndoButton'),
+          icon: const Icon(Icons.undo),
+          tooltip: MPShortcut.undo.tooltip(
+            appLocalizations.textEditorUndoTooltip,
           ),
-          IconButton(
-            key: const ValueKey('THTextEditorWidget|RedoButton'),
-            icon: const Icon(Icons.redo),
-            tooltip: MPShortcut.redo.tooltip(
-              appLocalizations.textEditorRedoTooltip,
-            ),
-            onPressed: isRedoEnabled
-                ? () => _handleBufferHistory(redo: true)
-                : null,
+          onPressed: isUndoEnabled ? () => _handleHistory(redo: false) : null,
+        ),
+        IconButton(
+          key: const ValueKey('THTextEditorWidget|RedoButton'),
+          icon: const Icon(Icons.redo),
+          tooltip: MPShortcut.redo.tooltip(
+            appLocalizations.textEditorRedoTooltip,
           ),
-        ],
+          onPressed: isRedoEnabled ? () => _handleHistory(redo: true) : null,
+        ),
         IconButton(
           key: const ValueKey('THTextEditorWidget|FindButton'),
           icon: const Icon(Icons.search),

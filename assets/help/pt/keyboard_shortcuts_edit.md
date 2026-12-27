@@ -238,7 +238,7 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 
 Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo `.th` ou de um arquivo `.th2` no modo texto.
 
-Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as alterações da área de desenho, até que você edite o texto pela primeira vez. A partir daí, eles agem só no texto.
+Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições do texto e depois passam para as alterações feitas na área de desenho. Na área de desenho, eles também passam pelas suas edições do texto.
 
 | Ação                                          | Atalho                          |
 | --------------------------------------------- | ------------------------------- |

@@ -496,11 +496,19 @@ The canvas moves to show the selection. It zooms out only if the selection doesn
 
 ### Undo and save
 
-* **Before you edit the text**, Ctrl+Z and Ctrl+Shift+Z undo and redo the changes made on the canvas, and the text follows.
-* **After your first edit**, they act only on the text, as in the [project text editor](#undo-and-revert).
-* **Back on the canvas**, all your edits to the text are undone in one step. The changes made on the canvas before them can be undone too.
+* **In text mode**, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text one at a time, as in the [project text editor](#undo-and-revert).
+* **When there are no more edits to undo**, Ctrl+Z goes on to the changes made on the canvas before them, and the text follows.
+* **Back on the canvas**, they go through your edits to the text one at a time too.
 
-The undo history of the text starts again each time you enter text mode, and each time you save.
+The _Undo_ and _Redo_ buttons of the text editor's toolbar do the same.
+
+On the canvas, a step can lead to a text with errors, such as a line you hadn't finished typing. Mapiah then shows the text instead of the drawing, at the line that changed and with the errors marked. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.
+
+If you type in that text, you stay in text mode until you leave it.
+
+If you undo some edits and then type, the undone edits are dropped, as in the project text editor. If you had also undone changes made on the canvas, nothing is dropped.
+
+The undo history is kept when you save, and when you leave text mode and enter it again.
 
 _Save as_ checks the text before asking for the name. If you cancel, nothing changes.
 
@@ -571,6 +579,12 @@ The second row has the view and the editing aids:
 * _Default options_ (O, with nothing selected): sets the options that new elements get (see [Default options](#default-options)).
 
 **Undo never loses changes.** If you undo some changes and then make a new one, the undone changes aren't lost: keep pressing Ctrl+Z to go back through them too.
+
+**Edits to the text are undone here too**, one at a time (see [Undo and save](#undo-and-save)).
+
+**Saving keeps the undo history.** You can undo changes made before you saved. The file then has unsaved changes, until you redo them or save it again.
+
+**Reloading the file or closing its tab clears its undo history.** In a project, closing the tab keeps the history if the file has no unsaved changes and its row in the project tree is expanded.
 
 ### Bottom right corner
 

@@ -1576,6 +1576,14 @@ const int mpTypingPauseMilliseconds = 250;
 /// undo step, as Flutter's text field history does.
 const int mpTextUndoGroupMilliseconds = 500;
 
+/// How long an undo or redo that read a drawing's text goes on ignoring undo
+/// and redo, for the keys pressed while the app was busy reading it.
+const int mpTextHistoryQueuedKeysMilliseconds = 20;
+
+/// The gzip level of what a drawing's undo history keeps compressed: the
+/// fastest one, as it is done on each text edit.
+const int mpUndoHistoryCompressionLevel = 1;
+
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;
@@ -1670,6 +1678,10 @@ const double mpTextEditorLineNumberGutterMinWidth = 32.0;
 const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
+
+/// How many lines the text editor shows above and below the change when an
+/// undo or redo on the canvas shows the text, if it has as many.
+const int mpTextEditorHistoryContextLines = 5;
 
 /// The least number of lines the text editor's syntax overlay lays out
 /// above and below the visible ones.

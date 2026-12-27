@@ -5881,6 +5881,10 @@
   "@th2TextLeaveBrokenFileTooltip": {
     "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
   },
+  "th2TextShownByHistoryMessage": "This step of the text has errors, so Mapiah shows the text instead of the drawing. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.",
+  "@th2TextShownByHistoryMessage": {
+    "description": "Message shown when an undo or redo on the canvas leads to a text with errors, so text mode is opened. Used on: TH2FileEditController"
+  },
   "th2TextUnsupportedLineEndingMessage": "This file contains a carriage return without a line feed, which the text editor doesn't support.",
   "@th2TextUnsupportedLineEndingMessage": {
     "description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"

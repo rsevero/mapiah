@@ -248,12 +248,21 @@ abstract class THTextEditorControllerBase
       ? (_projectController.savedContentOf(canonicalPath) ?? '')
       : _localSavedContent;
 
+  @override
+  int get contextLinesAroundChange => 0;
+
   /// Project tabs keep their scroll behavior: no offset is remembered.
   @override
   double get lastScrollOffset => 0;
 
   @override
   set lastScrollOffset(double offset) {}
+
+  @override
+  bool hasHistory({required bool redo}) => redo ? canRedo : canUndo;
+
+  @override
+  bool wantsCanvasHistory({required bool redo}) => false;
 
   /// Project editors keep their native text undo: never called.
   @override
