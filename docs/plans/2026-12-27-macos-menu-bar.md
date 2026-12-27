@@ -1,0 +1,67 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# The menu bar of macOS
+
+**Status:** approved by the user on 2026-12-27.
+
+**Goal:** on macOS, Mapiah's commands are in the menu bar, translated, with their keys, and disabled when they don't apply. It is step 17 of the [work plan of the platform changes](2026-12-26-platform-changes-work-plan.md). Windows and Linux get no menu bar.
+
+## Today
+- The menu bar comes from `MainMenu.xib`, and `MainMenuMultiWindow.xib` in Mapiah Multiwindow. It is the one Flutter gives every program, in English.
+- _Settings_ has no action there, there is no _File_ menu, and _Edit_ has commands Mapiah doesn't have, such as _Substitutions_ and _Speech_.
+
+## How Flutter treats it
+Read in the source of the Flutter version Mapiah uses. Only a real Mac can confirm it.
+- Dart sends the whole menu bar with `PlatformMenuDelegate.setMenus`, which replaces the one of the xib. There is one for the whole program, also with several windows.
+- **Keys:** Mapiah's window gets a key first. The menu bar gets it only when nothing in Mapiah used it. So no key acts twice, and the handlers of today stay.
+- **A key that Mapiah ignores reaches the menu bar.** With a dialog open, ⌘S would save the file behind it. So the commands must be disabled while a dialog is open.
+- **Keys without ⌘, ⌃ or ⌥**, such as A for _Add area_, would act from the menu bar with the focus in the project tree.
+- The items that Flutter takes from the xib, such as _Hide Mapiah_, keep the xib's English text.
+- Flutter doesn't tell macOS which menus are _Window_ and _Help_. Without that, macOS adds no list of windows and no search field.
+
+## Decisions
+1. **Made in Dart**, for both builds, by one controller that isn't a widget. It follows the active window. The xib files stay only for what shows before Dart starts.
+2. **Every command has its name and its key from the lists that already exist**: `MPShortcut` and the `.arb` files. Only the names of the menus, and of what macOS does itself, are new texts.
+3. **Keys in the menus:** only those with ⌘, ⌃ or ⌥, and the function keys. The item of a command with a single letter shows no key: its tooltip does, as the buttons' tooltips do.
+4. **Disabled, not hidden:** a command that doesn't apply is gray. All of them are, except those of the _Mapiah_ and _Window_ menus, while a dialog is open.
+5. **_Edit_ acts where the focus is:** in a text, on the text; otherwise, on the drawing.
+6. **What macOS does itself** (hide, minimize, zoom, bring all to front) gets Mapiah's own translated items, through the channel `org.mapiah.mapiah/desktop`. _Services_ stays Flutter's.
+7. **⌘\`** is a key of macOS itself, which goes through the windows of a program. Mapiah uses it for nothing, so it should already work in Mapiah Multiwindow. It is first tried on a Mac, and gets code only if it fails.
+8. **The buttons of the window stay as they are.** The menu bar is one more way to reach the commands.
+
+## The menus
+| Menu | Items |
+| --- | --- |
+| **Mapiah** | About Mapiah · Settings… ⌘, · Services · Hide Mapiah ⌘H, Hide others ⌥⌘H, Show all · Quit Mapiah ⌘Q |
+| **File** | New project… ⌘N · Open… ⌘O, Open and run Therion… ⌘T, Open recent ▸ · Close tab ⌘W, Close project · Save ⌘S, Save as… ⇧⌘S, Save all ⇧⌘E |
+| **Edit** | Undo ⌘Z, Redo ⇧⌘Z · Cut ⌘X, Copy ⌘C, Paste ⌘V, Duplicate ⌘D, Delete, Select all ⌘A · Find ⌘F, Find next ⌘G, Find previous ⇧⌘G, Replace ⌥⌘F, Search in files ⇧⌘F · Toggle comment ⌘/, Autocomplete ⌥Esc |
+| **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
+| **Draw** | Select · Add point, line, freehand line, area, image, scrap · Next scrap ⌥K, Change image ⌥I |
+| **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
+| **Project** | Run Therion · Generated files · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Coordinate systems… |
+| **Window** | Minimize ⌘M, Zoom · Next tab ⌃⇥, Previous tab ⌃⇧⇥ · Bring all to front · the list of windows, made by macOS |
+| **Help** | the search field, made by macOS · Mapiah help ⌘?, Keyboard shortcuts ⌘K |
+
+- _Close_ in _Element_ is the option of step 18 of the work plan, and comes with it.
+- _Open recent_ lists the files Mapiah remembers, with _Clear list_. The menu of the Dock icon keeps the list of macOS.
+- The exact names are those of the tooltips and menus of today, without their keys.
+
+## Steps
+Each has its tests, texts in English and Portuguese, help and changelog entry.
+
+1. **Commands apart from keys:** the handlers of the drawing area go from "this key was pressed" to "this command was asked for", with the key only choosing the command. Each state also says whether a command applies. Nothing changes for users. Tests: the existing ones of the keys, and one that every command that applies does the same by its key and by its name.
+2. **The menu bar and its controller:** the _Mapiah_, _File_, _Window_ and _Help_ menus, and the items of macOS in `AppDelegate.swift`. The controller sends the menus again only when a text or a state changed, and never while a menu is open. It knows of open dialogs through an observer of each window's navigator.
+3. **_Edit_, _View_ and _Project_.**
+4. **_Draw_ and _Element_.**
+5. **Several windows:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.
+6. **Review:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+
+Tests run on every system, as the menus are plain data: which items there are, their keys, and when each is disabled. No two items may have the same key.
+
+## What only a Mac can show
+- The menus appear, in the language of Mapiah, and change with it.
+- No command acts twice, by its key or by its item. Try ⌘Z, ⌘C, ⌘S and ⌘W, in the drawing, in a text and with a dialog open.
+- ⌘? opens the help of Mapiah, and not the search field of the _Help_ menu.
+- ⌃F2 reaches the menu bar, and ⌘\` goes through the windows of Mapiah Multiwindow.
+- The list of windows and the search field are there.
+- A menu that is open stays open while Therion runs or a file is saved.
