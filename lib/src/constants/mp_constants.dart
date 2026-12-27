@@ -1574,6 +1574,10 @@ const int mpTypingPauseMilliseconds = 250;
 /// from which the references to rename are looked for in another isolate.
 const int mpBackgroundReferencesSearchMinLength = 50000;
 
+/// How many parsed `.th` texts `THParsedTextCache` keeps: moving a `join`
+/// line to another file reads two.
+const int mpParsedTextCacheSize = 2;
+
 /// The longest pause between two typed changes that still makes them one
 /// undo step, as Flutter's text field history does.
 const int mpTextUndoGroupMilliseconds = 500;

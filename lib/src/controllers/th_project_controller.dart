@@ -13,6 +13,7 @@ import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
 import 'package:mapiah/src/auxiliary/th_object_ids_aux.dart';
+import 'package:mapiah/src/auxiliary/th_parsed_text_cache.dart';
 import 'package:mapiah/src/auxiliary/th_scrap_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_scrap_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
@@ -442,6 +443,7 @@ abstract class THProjectControllerBase with Store {
     _textUndoHistories.clear();
     _undoGroups.clear();
     _referencesSearch = null;
+    THParsedTextCache.clear();
     _rootShape = null;
     _updateIsParsing();
     _notifyProjectFilesChanged();
@@ -4398,6 +4400,7 @@ abstract class THProjectControllerBase with Store {
     _textUndoHistories.clear();
     _undoGroups.clear();
     _referencesSearch = null;
+    THParsedTextCache.clear();
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {
