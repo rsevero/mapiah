@@ -75,6 +75,8 @@
   * The mouse pointer over the title of an option window, or of the interactive _Simplify lines_ dialog, no longer shows that it can be dragged when the window is inside the drawing area. It shows it only in Mapiah Multiwindow, over the windows that are moved by their title. Added tests to `t3151` and `t4115`.
   * Mapiah Multiwindow: the option windows, the lists of choices opened from them and the interactive _Simplify lines_ dialog have rounded corners on Linux too, as in the drawing area. On Windows 11, Mapiah now asks the system for them. Added a test to `t4171`.
 * Infrastructure maintenance:
+  * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4203`.
+  * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
   * The _Mapiah Windows release_ workflow, when run as _Test only_, tests the update from 1.7.0 with both installers: `packaging/windows/test_update.ps1`.
   * Linux: the packages have a 48×48 icon, and the AppImage has the metainfo file and names its icons as its menu entry does. `scripts/update_flutter_and_mapiah_version.dart` also writes the highlights of the release in the metainfo file, and the _Mapiah Linux_ workflow validates it and the menu entries. Added `t4199`.
   * `scripts/test_fast.sh` clears the loaded assets between test files, as a help page left loading by one kept loading forever in the next ones.

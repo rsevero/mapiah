@@ -162,7 +162,7 @@ class MPTH2FileEditStateAddArea extends MPTH2FileEditState
         }
     }
 
-    return _onKeyDownEvent(event);
+    return performCommandOfKeys(event);
   }
 
   @override

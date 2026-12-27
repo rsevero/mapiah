@@ -49,7 +49,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 ## Steps
 Each has its tests, texts in English and Portuguese, help and changelog entry.
 
-1. **Commands apart from keys:** the handlers of the drawing area go from "this key was pressed" to "this command was asked for", with the key only choosing the command. Each state also says whether a command applies. Nothing changes for users. Tests: the existing ones of the keys, and one that every command that applies does the same by its key and by its name.
+1. **Commands apart from keys** (done)**:** the handlers of the drawing area go from "this key was pressed" to "this command was asked for", with the key only choosing the command. Each state also says whether a command applies. Nothing changes for users. Tests: the existing ones of the keys, and one that every command that applies does the same by its key and by its name.
 2. **The menu bar and its controller:** the _Mapiah_, _File_, _Window_ and _Help_ menus, and the items of macOS in `AppDelegate.swift`. The controller sends the menus again only when a text or a state changed, and never while a menu is open. It knows of open dialogs through an observer of each window's navigator.
 3. **_Edit_, _View_ and _Project_.**
 4. **_Draw_ and _Element_.**

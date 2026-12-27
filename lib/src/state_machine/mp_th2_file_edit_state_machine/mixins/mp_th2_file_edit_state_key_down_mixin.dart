@@ -2,134 +2,181 @@
 // Copyright (C) 2023- Mapiah Ltda
 part of '../mp_th2_file_edit_state.dart';
 
+/// The commands that nearly every state has.
 mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
   @override
-  bool onKeyDownEvent(KeyDownEvent event) {
-    return _onKeyDownEvent(event);
-  }
+  bool onKeyDownEvent(KeyDownEvent event) => performCommandOfKeys(event);
 
-  bool _onKeyDownEvent(KeyDownEvent event) {
-    if (MPShortcut.addArea.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.addArea,
-      );
-    } else if (MPShortcut.selectAll.matches(event)) {
-      onSelectAll();
-    } else if (MPShortcut.selectTool.matches(event)) {
-      selectionController.setSelectionState();
-    } else if (MPShortcut.addScrap.matches(event)) {
-      th2FileEditController.elementEditController.addScrap();
-    } else if (MPShortcut.nextScrap.matches(event)) {
-      th2FileEditController.toggleToNextAvailableScrap();
-    } else if (MPShortcut.toggleActiveScrapExpanded.matches(event)) {
-      mpLocator.thProjectTreeUIController.toggleActiveTH2ScrapExpanded(
-        th2FileEditController.th2File.filename,
-      );
-    } else if (MPShortcut.toggleAllScrapsExpanded.matches(event)) {
-      mpLocator.thProjectTreeUIController.toggleAllTH2ScrapsExpanded(
-        th2FileEditController.th2File.filename,
-      );
-    } else if (MPShortcut.addFreehandLine.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.addFreehandLine,
-      );
-    } else if (MPShortcut.toggleGrids.matches(event)) {
-      th2FileEditController.elementEditController.toggleAllGridsVisibility();
-    } else if (MPShortcut.toggleHidden.matches(event)) {
-      th2FileEditController.hideElementController
-          .performHideSelectedOrClearHidden();
-    } else if (MPShortcut.toggleImages.matches(event)) {
-      th2FileEditController.elementEditController.toggleAllImagesVisibility();
-    } else if (MPShortcut.changeImage.matches(event)) {
-      th2FileEditController.overlayWindowController.toggleOverlayWindow(
-        MPWindowType.changeImage,
-      );
-    } else if (MPShortcut.addImage.matches(event)) {
-      unawaited(
-        th2FileEditController.elementEditController.addImage().catchError((
-          Object error,
-          StackTrace stackTrace,
-        ) {
-          mpLocator.mpLog.e(
-            'Failed to add an image',
-            error: error,
-            stackTrace: stackTrace,
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.addArea:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.addArea,
           );
-        }),
-      );
-    } else if (MPShortcut.addLine.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.addLine,
-      );
-    } else if (MPShortcut.editLine.matches(event)) {
-      final Iterable<MPSelectedElement> selectedElements =
-          selectionController.mpSelectedElementsLogical.values;
-
-      if ((selectedElements.length != 1) ||
-          (selectedElements.first is! MPSelectedLine)) {
-        return false;
-      }
-
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.editSingleLine,
-      );
-    } else if (MPShortcut.addPoint.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.addPoint,
-      );
-    } else if (MPShortcut.toggleDirectionTicks.matches(event)) {
-      th2FileEditController.toggleShowDirectionTicksOnNonSelectedLinesSetting();
-    } else if (MPShortcut.runTherion.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.runTherion,
-      );
-    } else if (MPShortcut.paste.matches(event)) {
-      th2FileEditController.copyPasteController.pasteElements();
-    } else if (MPShortcut.redo.matches(event)) {
-      if (!th2FileEditController.hasRedo) {
-        return false;
-      }
-
-      th2FileEditController.redo();
-    } else if (MPShortcut.undo.matches(event)) {
-      if (!th2FileEditController.hasUndo) {
-        return false;
-      }
-
-      th2FileEditController.undo();
-    } else if (MPShortcut.toggleLoupe.matches(event)) {
-      th2FileEditController.toggleShowLoupeSetting();
-    } else if (MPShortcut.remove.matches(event)) {
-      selectionController.removeSelected();
-    } else if (MPShortcut.close.matches(event)) {
-      selectionController.deselectAllElements();
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.selectEmptySelection,
-      );
-    } else if (MPShortcut.zoomOneToOne.matches(event)) {
-      th2FileEditController.zoomOneToOne();
-    } else if (MPShortcut.zoomToSelection.matches(event)) {
-      if (selectionController.mpSelectedElementsLogical.isEmpty) {
-        return false;
-      }
-
-      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.selection);
-    } else if (MPShortcut.zoomToScrap.matches(event)) {
-      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
-    } else if (MPShortcut.zoomToFile.matches(event)) {
-      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
-    } else if (MPShortcut.zoomToSelectionWindow.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.selectionWindowZoom,
-      );
-    } else if (MPShortcut.zoomIn.matches(event)) {
-      th2FileEditController.zoomIn(fineZoom: false);
-    } else if (MPShortcut.zoomOut.matches(event)) {
-      th2FileEditController.zoomOut(fineZoom: false);
-    } else {
-      return false;
+        };
+      case MPShortcut.selectAll:
+        return () {
+          onSelectAll();
+        };
+      case MPShortcut.selectTool:
+        return () {
+          selectionController.setSelectionState();
+        };
+      case MPShortcut.addScrap:
+        return () {
+          th2FileEditController.elementEditController.addScrap();
+        };
+      case MPShortcut.nextScrap:
+        return () {
+          th2FileEditController.toggleToNextAvailableScrap();
+        };
+      case MPShortcut.toggleActiveScrapExpanded:
+        return () {
+          mpLocator.thProjectTreeUIController.toggleActiveTH2ScrapExpanded(
+            th2FileEditController.th2File.filename,
+          );
+        };
+      case MPShortcut.toggleAllScrapsExpanded:
+        return () {
+          mpLocator.thProjectTreeUIController.toggleAllTH2ScrapsExpanded(
+            th2FileEditController.th2File.filename,
+          );
+        };
+      case MPShortcut.addFreehandLine:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.addFreehandLine,
+          );
+        };
+      case MPShortcut.toggleGrids:
+        return () {
+          th2FileEditController.elementEditController
+              .toggleAllGridsVisibility();
+        };
+      case MPShortcut.toggleHidden:
+        return () {
+          th2FileEditController.hideElementController
+              .performHideSelectedOrClearHidden();
+        };
+      case MPShortcut.toggleImages:
+        return () {
+          th2FileEditController.elementEditController
+              .toggleAllImagesVisibility();
+        };
+      case MPShortcut.changeImage:
+        return () {
+          th2FileEditController.overlayWindowController.toggleOverlayWindow(
+            MPWindowType.changeImage,
+          );
+        };
+      case MPShortcut.addImage:
+        return () {
+          unawaited(
+            th2FileEditController.elementEditController.addImage().catchError((
+              Object error,
+              StackTrace stackTrace,
+            ) {
+              mpLocator.mpLog.e(
+                'Failed to add an image',
+                error: error,
+                stackTrace: stackTrace,
+              );
+            }),
+          );
+        };
+      case MPShortcut.addLine:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.addLine,
+          );
+        };
+      case MPShortcut.editLine when selectionController.isSingleLineSelected():
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.editSingleLine,
+          );
+        };
+      case MPShortcut.addPoint:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.addPoint,
+          );
+        };
+      case MPShortcut.toggleDirectionTicks:
+        return () {
+          th2FileEditController
+              .toggleShowDirectionTicksOnNonSelectedLinesSetting();
+        };
+      case MPShortcut.runTherion:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.runTherion,
+          );
+        };
+      case MPShortcut.paste:
+        return () {
+          th2FileEditController.copyPasteController.pasteElements();
+        };
+      case MPShortcut.redo when th2FileEditController.hasRedo:
+        return () {
+          th2FileEditController.redo();
+        };
+      case MPShortcut.undo when th2FileEditController.hasUndo:
+        return () {
+          th2FileEditController.undo();
+        };
+      case MPShortcut.toggleLoupe:
+        return () {
+          th2FileEditController.toggleShowLoupeSetting();
+        };
+      case MPShortcut.remove:
+        return () {
+          selectionController.removeSelected();
+        };
+      case MPShortcut.close:
+        return () {
+          selectionController.deselectAllElements();
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectEmptySelection,
+          );
+        };
+      case MPShortcut.zoomOneToOne:
+        return () {
+          th2FileEditController.zoomOneToOne();
+        };
+      case MPShortcut.zoomToSelection
+          when selectionController.mpSelectedElementsLogical.isNotEmpty:
+        return () {
+          th2FileEditController.zoomToFit(
+            zoomFitToType: MPZoomToFitType.selection,
+          );
+        };
+      case MPShortcut.zoomToScrap:
+        return () {
+          th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
+        };
+      case MPShortcut.zoomToFile:
+        return () {
+          th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
+        };
+      case MPShortcut.zoomToSelectionWindow:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectionWindowZoom,
+          );
+        };
+      case MPShortcut.zoomIn:
+        return () {
+          th2FileEditController.zoomIn(fineZoom: false);
+        };
+      case MPShortcut.zoomOut:
+        return () {
+          th2FileEditController.zoomOut(fineZoom: false);
+        };
+      default:
+        return null;
     }
-
-    return true;
   }
 }

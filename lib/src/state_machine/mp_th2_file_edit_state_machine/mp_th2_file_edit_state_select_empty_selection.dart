@@ -47,21 +47,16 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
   }
 
   @override
-  bool onKeyDownEvent(KeyDownEvent event) {
-    if (handleDrawingOrderShortcut(
-      event,
-      selectionController.selectedScrapMPIDsInFileOrder,
-    )) {
-      return true;
+  VoidCallback? commandAction(MPShortcut command) {
+    if (command == MPShortcut.openOptions) {
+      return openOptionEditOverlayWindowOnSelected;
     }
 
-    if (MPShortcut.openOptions.matches(event)) {
-      openOptionEditOverlayWindowOnSelected();
-
-      return true;
-    }
-
-    return _onKeyDownEvent(event);
+    return drawingOrderCommandAction(
+          command,
+          selectionController.selectedScrapMPIDsInFileOrder,
+        ) ??
+        super.commandAction(command);
   }
 
   /// 1. Clicked on an object?

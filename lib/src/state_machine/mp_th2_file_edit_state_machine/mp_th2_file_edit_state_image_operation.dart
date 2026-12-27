@@ -70,23 +70,31 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
   }
 
   @override
-  bool onKeyDownEvent(KeyDownEvent event) {
-    if (MPShortcut.close.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.selectEmptySelection,
-      );
-    } else if (MPShortcut.mirrorHorizontally.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.mirrorImageHorizontally,
-      );
-    } else if (MPShortcut.mirrorVertically.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.mirrorImageVertically,
-      );
-    } else {
-      return false;
-    }
+  bool onKeyDownEvent(KeyDownEvent event) => performCommandOfKeys(event);
 
-    return true;
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.close:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectEmptySelection,
+          );
+        };
+      case MPShortcut.mirrorHorizontally:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.mirrorImageHorizontally,
+          );
+        };
+      case MPShortcut.mirrorVertically:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.mirrorImageVertically,
+          );
+        };
+      default:
+        return null;
+    }
   }
 }

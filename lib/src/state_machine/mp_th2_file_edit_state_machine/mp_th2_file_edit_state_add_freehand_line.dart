@@ -83,7 +83,7 @@ class MPTH2FileEditStateAddFreehandLine extends MPTH2FileEditState
       }
     }
 
-    return _onKeyDownEvent(event);
+    return performCommandOfKeys(event);
   }
 
   @override

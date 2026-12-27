@@ -45,6 +45,19 @@ class MPTH2FileEditStateSelectionWindowZoom extends MPTH2FileEditState
     );
   }
 
+  /// A command leaves the state, as a key does, and acts in the next one.
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    if (super.commandAction(command) == null) {
+      return null;
+    }
+
+    return () {
+      _leaveState();
+      th2FileEditController.stateController.performCommand(command);
+    };
+  }
+
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
     _leaveState();

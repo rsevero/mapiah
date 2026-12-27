@@ -166,22 +166,30 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
   }
 
   @override
-  bool onKeyDownEvent(KeyDownEvent event) {
-    if (MPShortcut.close.matches(event)) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.selectNonEmptySelection,
-      );
-    } else if (MPShortcut.mirrorHorizontallyWhileRotating.matches(event)) {
-      th2FileEditController.moveScaleRotateElementController
-          .mirrorSelectedElementsHorizontally();
-    } else if (MPShortcut.mirrorVerticallyWhileRotating.matches(event)) {
-      th2FileEditController.moveScaleRotateElementController
-          .mirrorSelectedElementsVertically();
-    } else {
-      return false;
-    }
+  bool onKeyDownEvent(KeyDownEvent event) => performCommandOfKeys(event);
 
-    return true;
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.close:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectNonEmptySelection,
+          );
+        };
+      case MPShortcut.mirrorHorizontallyWhileRotating:
+        return () {
+          th2FileEditController.moveScaleRotateElementController
+              .mirrorSelectedElementsHorizontally();
+        };
+      case MPShortcut.mirrorVerticallyWhileRotating:
+        return () {
+          th2FileEditController.moveScaleRotateElementController
+              .mirrorSelectedElementsVertically();
+        };
+      default:
+        return null;
+    }
   }
 
   @override

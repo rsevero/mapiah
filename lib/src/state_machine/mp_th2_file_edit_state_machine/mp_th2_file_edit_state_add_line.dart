@@ -110,25 +110,40 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
         }
     }
 
-    if (MPShortcut.lastSegmentToStraight.matches(event) &&
-        th2FileEditController.areaLineCreationController
-            .canChangeLastSegmentToStraight()) {
-      th2FileEditController.areaLineCreationController
-          .changeLastSegmentToStraight();
+    /// Before the others, as these keys do something else in other states.
+    for (final MPShortcut command in const <MPShortcut>[
+      MPShortcut.lastSegmentToStraight,
+      MPShortcut.lastSegmentToCurve,
+    ]) {
+      final VoidCallback? action = command.matches(event)
+          ? commandAction(command)
+          : null;
 
-      return true;
+      if (action != null) {
+        action();
+
+        return true;
+      }
     }
 
-    if (MPShortcut.lastSegmentToCurve.matches(event) &&
-        th2FileEditController.areaLineCreationController
-            .canChangeLastSegmentToCurve()) {
-      th2FileEditController.areaLineCreationController
-          .changeLastSegmentToCurve();
+    return performCommandOfKeys(event);
+  }
 
-      return true;
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    final TH2FileEditAreaLineCreationController creationController =
+        th2FileEditController.areaLineCreationController;
+
+    switch (command) {
+      case MPShortcut.lastSegmentToStraight
+          when creationController.canChangeLastSegmentToStraight():
+        return creationController.changeLastSegmentToStraight;
+      case MPShortcut.lastSegmentToCurve
+          when creationController.canChangeLastSegmentToCurve():
+        return creationController.changeLastSegmentToCurve;
+      default:
+        return super.commandAction(command);
     }
-
-    return _onKeyDownEvent(event);
   }
 
   @override

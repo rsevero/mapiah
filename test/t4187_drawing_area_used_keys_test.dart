@@ -165,6 +165,12 @@ void main() {
       isFalse,
     );
 
+    /// Looking for Therion would start a process.
+    mpLocator.mpSettingsController.setTherionAvailableForTesting(true);
+    addTearDown(
+      mpLocator.mpSettingsController.clearTherionAvailabilityOverrideForTesting,
+    );
+
     expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyT), isTrue);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyT);
 

@@ -22,6 +22,7 @@ import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_area_line_creation_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
@@ -97,36 +98,28 @@ abstract class MPTH2FileEditState {
           th2FileEditController.userInteractionController,
       th2File = th2FileEditController.th2File;
 
-  bool handleDrawingOrderShortcut(KeyDownEvent event, List<int> ids) {
+  /// What [command] does to the drawing order of [ids], or `null` when it is
+  /// about something else or there is nothing to order.
+  VoidCallback? drawingOrderCommandAction(MPShortcut command, List<int> ids) {
     if (ids.isEmpty) {
-      return false;
+      return null;
     }
 
-    final MPDrawingOrderAction? action = MPShortcut.bringForward.matches(event)
-        ? MPDrawingOrderAction.bringForward
-        : MPShortcut.sendBackward.matches(event)
-        ? MPDrawingOrderAction.sendBackward
-        : MPShortcut.bringToFront.matches(event)
-        ? MPDrawingOrderAction.bringToFront
-        : MPShortcut.sendToBack.matches(event)
-        ? MPDrawingOrderAction.sendToBack
-        : null;
-
-    if (action == null) {
-      return false;
-    }
-
-    switch (action) {
-      case MPDrawingOrderAction.bringForward:
-        elementEditController.bringForward(elementMPIDs: ids);
-      case MPDrawingOrderAction.sendBackward:
-        elementEditController.sendBackward(elementMPIDs: ids);
-      case MPDrawingOrderAction.bringToFront:
-        elementEditController.bringToFront(elementMPIDs: ids);
-      case MPDrawingOrderAction.sendToBack:
-        elementEditController.sendToBack(elementMPIDs: ids);
-    }
-    return true;
+    return switch (command) {
+      MPShortcut.bringForward => () => elementEditController.bringForward(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.sendBackward => () => elementEditController.sendBackward(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.bringToFront => () => elementEditController.bringToFront(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.sendToBack => () => elementEditController.sendToBack(
+        elementMPIDs: ids,
+      ),
+      _ => null,
+    };
   }
 
   static MPTH2FileEditState getState({
@@ -288,6 +281,86 @@ abstract class MPTH2FileEditState {
   void onTrackpadPanZoomEnd(PointerPanZoomEndEvent event) {}
 
   void onDeselectAll() {}
+
+  /// What [command] does in this state, or `null` when the state doesn't have
+  /// it. The keys and the menu bar of macOS both use it, so that a command
+  /// does the same by either.
+  ///
+  /// A command can be here and still have nothing to do, as its keys count as
+  /// used anyway: see [isCommandUseful].
+  VoidCallback? commandAction(MPShortcut command) => null;
+
+  /// Whether [command], one the state has, would change something now, as the
+  /// buttons of the drawing area tell by being enabled.
+  bool isCommandUseful(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.undo:
+        return th2FileEditController.hasUndo;
+      case MPShortcut.redo:
+        return th2FileEditController.hasRedo;
+      case MPShortcut.paste:
+        return th2FileEditController.hasClipboardContent;
+      case MPShortcut.nextScrap:
+        return th2File.scrapMPIDs.length > 1;
+      case MPShortcut.toggleImages:
+        return th2File.getImages().isNotEmpty;
+      case MPShortcut.toggleGrids:
+        return th2File.getImages().any(
+          (MPRuntimeImageInsertConfigMixin image) => image.asXVIImage != null,
+        );
+      case MPShortcut.toggleHidden:
+        return selectionController.mpSelectedElementsLogical.isNotEmpty ||
+            !th2FileEditController.hideElementController.allElementsVisible;
+      case MPShortcut.remove:
+      case MPShortcut.zoomToSelection:
+        return selectionController.mpSelectedElementsLogical.isNotEmpty;
+      case MPShortcut.convertToBezier:
+      case MPShortcut.convertToStraight:
+      case MPShortcut.toggleReverse:
+      case MPShortcut.toggleSmooth:
+      case MPShortcut.simplifyLines:
+      case MPShortcut.simplifyLinesInteractively:
+      case MPShortcut.simplifyLinesToBezier:
+      case MPShortcut.simplifyLinesToStraight:
+        return th2FileEditController.hasSelectedLines;
+      case MPShortcut.toggleBorder:
+        return selectionController.mpSelectedElementsLogical.values
+            .whereType<MPSelectedLine>()
+            .any(
+              (MPSelectedLine line) =>
+                  th2File.lineByMPID(line.mpID).lineType == THLineType.slope,
+            );
+      case MPShortcut.joinLines:
+      case MPShortcut.splitLinesAtCrossings:
+        return th2FileEditController.hasAtLeastTwoSelectedLines;
+      case MPShortcut.mergeAreas:
+        return th2FileEditController.canMergeAreas;
+      case MPShortcut.panToOtherLineEnd:
+        return th2FileEditController.isSingleLineSelected;
+      default:
+        return true;
+    }
+  }
+
+  /// Does what the keys of [event] ask for. Returns whether the state has
+  /// such a command.
+  bool performCommandOfKeys(KeyDownEvent event) {
+    for (final MPShortcut command in MPShortcut.values) {
+      if (!command.matches(event)) {
+        continue;
+      }
+
+      final VoidCallback? action = commandAction(command);
+
+      if (action != null) {
+        action();
+
+        return true;
+      }
+    }
+
+    return false;
+  }
 
   /// Whether the state used the key.
   bool onKeyDownEvent(KeyDownEvent event) => false;

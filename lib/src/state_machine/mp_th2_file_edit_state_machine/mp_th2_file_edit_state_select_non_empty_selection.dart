@@ -492,84 +492,117 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
-    if (handleDrawingOrderShortcut(
-      event,
-      selectionController.mpSelectedElementsLogical.keys.toList(),
-    )) {
-      return true;
-    }
     if (_handleArrowMoveKey(event.logicalKey)) {
       return true;
     }
 
-    if (onSimplifyLinesKeyDownEvent(event)) {
-      return true;
-    }
+    resetLineSimplificationOnKey(event);
 
+    return performCommandOfKeys(event);
+  }
+
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
     final bool isElementTransformsEnabled = th2FileEditController
         .moveScaleRotateElementController
         .isElementTransformsEnabled;
 
-    if (MPShortcut.toggleBorder.matches(event)) {
-      elementEditController.toggleSelectedLinesBorderOption();
-    } else if (MPShortcut.copy.matches(event)) {
-      th2FileEditController.copyPasteController.copySelectedElements();
-    } else if (MPShortcut.duplicate.matches(event)) {
-      th2FileEditController.copyPasteController.duplicateSelectedElements();
-    } else if (MPShortcut.panToOtherLineEnd.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.panToOtherLineEnd,
-      );
-    } else if (MPShortcut.convertToBezier.matches(event)) {
-      if (th2FileEditController.hasSelectedLines) {
-        th2FileEditController.stateController.onButtonPressed(
-          MPButtonType.convertLineSegmentsToBezier,
-        );
-      }
-    } else if (MPShortcut.convertToStraight.matches(event)) {
-      if (th2FileEditController.hasSelectedLines) {
-        th2FileEditController.stateController.onButtonPressed(
-          MPButtonType.convertLineSegmentsToStraight,
-        );
-      }
-    } else if (MPShortcut.joinLines.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.joinLinesAtCoincidingExtremities,
-      );
-    } else if (MPShortcut.mergeAreas.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.mergeAreas,
-      );
-    } else if (isElementTransformsEnabled &&
-        MPShortcut.mirrorHorizontally.matches(event)) {
-      th2FileEditController.moveScaleRotateElementController
-          .mirrorSelectedElementsHorizontally();
-    } else if (isElementTransformsEnabled &&
-        MPShortcut.mirrorVertically.matches(event)) {
-      th2FileEditController.moveScaleRotateElementController
-          .mirrorSelectedElementsVertically();
-    } else if (MPShortcut.openOptions.matches(event)) {
-      openOptionEditOverlayWindowOnSelected();
-    } else if (MPShortcut.toggleSmooth.matches(event)) {
-      elementEditController.toggleSelectedLinesSmoothOption();
-    } else if (MPShortcut.toggleReverse.matches(event)) {
-      elementEditController.toggleSelectedLinesReverseOption();
-    } else if (MPShortcut.toggleVisibility.matches(event)) {
-      elementEditController.toggleSelectedElementsVisibilityOption();
-    } else if (MPShortcut.splitLinesAtCrossings.matches(event)) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.splitLinesAtCrossings,
-      );
-    } else if (MPShortcut.createMapConnectionLines.matches(event)) {
-      th2FileEditController.areaLineCreationController
-          .createMapConnectionLines();
-    } else if (MPShortcut.cut.matches(event)) {
-      th2FileEditController.copyPasteController.cutSelectedElements();
-    } else {
-      return _onKeyDownEvent(event);
+    switch (command) {
+      case MPShortcut.toggleBorder:
+        return () {
+          elementEditController.toggleSelectedLinesBorderOption();
+        };
+      case MPShortcut.copy:
+        return () {
+          th2FileEditController.copyPasteController.copySelectedElements();
+        };
+      case MPShortcut.duplicate:
+        return () {
+          th2FileEditController.copyPasteController.duplicateSelectedElements();
+        };
+      case MPShortcut.panToOtherLineEnd:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.panToOtherLineEnd,
+          );
+        };
+      case MPShortcut.convertToBezier:
+        return () {
+          if (th2FileEditController.hasSelectedLines) {
+            th2FileEditController.stateController.onButtonPressed(
+              MPButtonType.convertLineSegmentsToBezier,
+            );
+          }
+        };
+      case MPShortcut.convertToStraight:
+        return () {
+          if (th2FileEditController.hasSelectedLines) {
+            th2FileEditController.stateController.onButtonPressed(
+              MPButtonType.convertLineSegmentsToStraight,
+            );
+          }
+        };
+      case MPShortcut.joinLines:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.joinLinesAtCoincidingExtremities,
+          );
+        };
+      case MPShortcut.mergeAreas:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.mergeAreas,
+          );
+        };
+      case MPShortcut.mirrorHorizontally when isElementTransformsEnabled:
+        return () {
+          th2FileEditController.moveScaleRotateElementController
+              .mirrorSelectedElementsHorizontally();
+        };
+      case MPShortcut.mirrorVertically when isElementTransformsEnabled:
+        return () {
+          th2FileEditController.moveScaleRotateElementController
+              .mirrorSelectedElementsVertically();
+        };
+      case MPShortcut.openOptions:
+        return () {
+          openOptionEditOverlayWindowOnSelected();
+        };
+      case MPShortcut.toggleSmooth:
+        return () {
+          elementEditController.toggleSelectedLinesSmoothOption();
+        };
+      case MPShortcut.toggleReverse:
+        return () {
+          elementEditController.toggleSelectedLinesReverseOption();
+        };
+      case MPShortcut.toggleVisibility:
+        return () {
+          elementEditController.toggleSelectedElementsVisibilityOption();
+        };
+      case MPShortcut.splitLinesAtCrossings:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.splitLinesAtCrossings,
+          );
+        };
+      case MPShortcut.createMapConnectionLines:
+        return () {
+          th2FileEditController.areaLineCreationController
+              .createMapConnectionLines();
+        };
+      case MPShortcut.cut:
+        return () {
+          th2FileEditController.copyPasteController.cutSelectedElements();
+        };
+      default:
+        return drawingOrderCommandAction(
+              command,
+              selectionController.mpSelectedElementsLogical.keys.toList(),
+            ) ??
+            simplifyLinesCommandAction(command) ??
+            super.commandAction(command);
     }
-
-    return true;
   }
 
   @override
