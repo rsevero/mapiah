@@ -2,11 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo a project command in all its files
 
-**Status:** approved by the user on 2026-12-26, to do after `2026-12-26-drawing-undo-history.md`.
+**Status:** approved by the user on 2026-12-26; all steps done on 2026-12-27, after `2026-12-26-drawing-undo-history.md`.
 
 **Goal:** one undo (and redo) takes back a project command in every file it changed: `.th`, thconfig and `.th2`.
 
-**What the code does today:** each text step of a project command has a `groupID`, which nothing reads yet. The `.th2` steps have none.
+**What the code did before:** each text step of a project command had a `groupID`, which nothing read. The `.th2` steps had none.
 
 ## Decisions
 1. **No separate stack.** The files' own histories stay the only ones, and a small registry in `THProjectController` lists each group: its command's name and its files. The `TODO.md` item suggests holding the texts and commands again, but two copies could disagree.
@@ -76,3 +76,8 @@
 - `THProjectSearchController.executeReplaceAll` registers its group with all its targets. `registerUndoGroup` keeps only the files with a step of this run, so the skipped ones are left out.
 - The confirmation of _Replace all_ said that it can't be undone as a single action: it now says how to undo it. The help of _Search in files_ was corrected here instead of in step 7.
 - Tests: `t4208`.
+
+**Step 7** (2026-12-27):
+
+- Review of the texts: each step had already corrected the help that said otherwise and written its part of the _New features_ entry, so only `TODO.md` was left.
+- For the French translator: the new messages are shown in English, `projectSearchReplaceConfirmBody` still says that _Replace all_ can't be undone in one action, and `mapiah_home_help.md`, `th2_file_edit_page_help.md` and `keyboard_shortcuts_edit.md` are outdated.
