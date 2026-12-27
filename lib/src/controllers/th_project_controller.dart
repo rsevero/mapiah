@@ -72,6 +72,7 @@ import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_file_rename_plan.dart';
+import 'package:mapiah/src/elements/th_project/th_file_rename_result.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -1042,6 +1043,12 @@ abstract class THProjectControllerBase with Store {
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
     final String path = THProjectPathResolver.canonicalize(
       p.absolute(canonicalPath),
     );
@@ -1363,8 +1370,22 @@ abstract class THProjectControllerBase with Store {
   /// the captured epoch/root, and only publishes it as clean while
   /// [requestedRevision] is still current. Read/re-parse failure, project
   /// replacement, or a newer edit preserves the pending revision.
-  @action
   Future<THTextFileRevertResult> revertTextProjectFile({
+    required String canonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _revertTextProjectFile(
+      canonicalPath: canonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileRevertResult> _revertTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
@@ -1521,8 +1542,22 @@ abstract class THProjectControllerBase with Store {
   /// Typed, revision-aware persistence of one writable text (config/data)
   /// file. Callers consume the result directly and never infer success from
   /// observable state or diagnostics.
-  @action
   Future<THTextFileSaveResult> saveTextProjectFile({
+    required String canonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _saveTextProjectFile(
+      canonicalPath: canonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileSaveResult> _saveTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
@@ -1673,8 +1708,24 @@ abstract class THProjectControllerBase with Store {
   /// normal Save/Save All path. Mirrors [saveTextProjectFile]'s validation
   /// discipline; does not itself flush pending edits (the caller must, per
   /// [saveTextProjectFile]'s own contract).
-  @action
   Future<THTextFileSaveAsResult> saveTextProjectFileAs({
+    required String oldCanonicalPath,
+    required String newCanonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _saveTextProjectFileAs(
+      oldCanonicalPath: oldCanonicalPath,
+      newCanonicalPath: newCanonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileSaveAsResult> _saveTextProjectFileAs({
     required String oldCanonicalPath,
     required String newCanonicalPath,
     required int requestedRevision,
@@ -1908,6 +1959,222 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// The rename of a project file being done, if any: what reads or writes
+  /// the project's files waits for it.
+  Future<void>? _fileRename;
+
+  /// How many saves and reverts are being done.
+  int _fileOperationCount = 0;
+
+  /// Runs [operation], a save or a revert, once no file is being renamed.
+  Future<T> _asFileOperation<T>(Future<T> Function() operation) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
+    _fileOperationCount++;
+
+    try {
+      return await operation();
+    } finally {
+      _fileOperationCount--;
+    }
+  }
+
+  /// Renames the project file [filePath] to [newName], on disk at once, and
+  /// changes the lines that read it as unsaved edits, all in one command
+  /// run. See `docs/plans/2026-12-27-rename-project-file.md`, step 4.
+  ///
+  /// When it can't be done nothing changes: a file already renamed on disk
+  /// gets its old name back.
+  Future<THFileRenameResult> renameProjectFile({
+    required String filePath,
+    required String newName,
+  }) async {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+    final TH2FileEditController? drawing = mpLocator.mpGeneralController
+        .getTH2FileEditControllerIfExists(path);
+    const THFileRenameResult busy = THFileRenameResult(THFileRenameStatus.busy);
+
+    if ((_fileRename != null) ||
+        isParsing ||
+        (_fileOperationCount > 0) ||
+        (drawing?.isLoading ?? false)) {
+      return busy;
+    }
+
+    final int epoch = _projectEpoch;
+    final Completer<void> done = Completer<void>();
+
+    _fileRename = done.future;
+    _beginActivity(epoch);
+
+    try {
+      /// The drawing isn't saved meanwhile either.
+      return (drawing == null)
+          ? await _renameProjectFile(path, newName)
+          : (await drawing.runGatedOperation(
+                  () => _renameProjectFile(path, newName),
+                ) ??
+                busy);
+    } finally {
+      _endActivity(epoch);
+      _fileRename = null;
+      done.complete();
+    }
+  }
+
+  Future<THFileRenameResult> _renameProjectFile(
+    String path,
+    String newName,
+  ) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THFileRenamePlan plan = planFileRename(
+      filePath: path,
+      newName: newName,
+    );
+
+    if (!plan.canRename) {
+      return THFileRenameResult(THFileRenameStatus.refused, plan: plan);
+    }
+
+    try {
+      fileSystem.renameFileSync(source: path, destination: plan.newPath);
+    } on FileSystemException catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] renaming $path to ${plan.newPath} failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return THFileRenameResult(
+        THFileRenameStatus.notRenamedOnDisk,
+        plan: plan,
+        errorMessage: error.osError?.message ?? error.message,
+      );
+    }
+
+    final Map<String, int> revisions = Map<String, int>.of(_currentRevision);
+    final Map<String, THProjectContentOverride> overrides = fileMoveOverrides(
+      oldPath: path,
+      newPath: plan.newPath,
+      newContents: plan.newContents,
+    );
+    THProjectLoadResult? result;
+
+    try {
+      result = await _operations.loadProject(
+        (path == rootPath) ? plan.newPath : rootPath,
+        expectedShape: _rootShape,
+        contentOverrides: overrides,
+      );
+    } catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] parsing with $path renamed to ${plan.newPath} '
+        'failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    /// A text changed or the project closed while it was parsed: [result]
+    /// is outdated.
+    final bool isChanged =
+        !_isCurrent(epoch, rootPath) ||
+        !const MapEquality<String, int>().equals(revisions, _currentRevision);
+
+    if ((result == null) || isChanged) {
+      return THFileRenameResult(
+        !_renameFileBack(path, plan.newPath)
+            ? THFileRenameStatus.notRenamedBack
+            : isChanged
+            ? THFileRenameStatus.projectChanged
+            : THFileRenameStatus.notParsed,
+        plan: plan,
+      );
+    }
+
+    _applyFileRename(
+      path: path,
+      plan: plan,
+      result: result,
+      overrides: overrides,
+    );
+
+    return THFileRenameResult(THFileRenameStatus.renamed, plan: plan);
+  }
+
+  /// The open file follows its new name and the lines that read it change,
+  /// in one action.
+  @action
+  void _applyFileRename({
+    required String path,
+    required THFileRenamePlan plan,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final int undoGroupID = nextUndoGroupID();
+
+    applyFileMove(
+      oldPath: path,
+      newPath: plan.newPath,
+      result: result,
+      overrides: overrides,
+    );
+
+    /// Each gets the revision its override was parsed with, so it isn't
+    /// parsed again.
+    for (final MapEntry<String, String> file in plan.newContents.entries) {
+      final String filePath = (file.key == path) ? plan.newPath : file.key;
+      final THTextEditorController? editor = mpLocator.mpGeneralController
+          .getTextEditorControllerIfExists(filePath);
+
+      if ((editor != null) && editor.matchesCurrentProject()) {
+        editor.setContent(
+          file.value,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      } else {
+        registerTextContentChange(
+          canonicalPath: filePath,
+          content: file.value,
+          expectedProjectEpoch: _projectEpoch,
+          expectedRootPath: rootConfigPath,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      }
+    }
+  }
+
+  /// Gives the file renamed to [newPath] its name [oldPath] back, unless
+  /// another file took it meanwhile, and returns whether it could.
+  bool _renameFileBack(String oldPath, String newPath) {
+    try {
+      if (_isTakenOnDisk(newPath, oldPath)) {
+        return false;
+      }
+
+      fileSystem.renameFileSync(source: newPath, destination: oldPath);
+
+      return true;
+    } on FileSystemException catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] renaming $newPath back to $oldPath failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return false;
+    }
+  }
+
   /// How many project files changed their path while open
   /// ([applyFileMove]).
   @readonly
@@ -1915,7 +2182,8 @@ abstract class THProjectControllerBase with Store {
 
   /// The texts to parse the project with once the file [oldPath] is
   /// [newPath]: those with unsaved changes, and [newContents], the new ones
-  /// of the files that read it. The paths are canonical ones.
+  /// of the files that read it, with the revision they will have once
+  /// registered as edits. The paths are canonical ones.
   Map<String, THProjectContentOverride> fileMoveOverrides({
     required String oldPath,
     required String newPath,
@@ -1927,7 +2195,7 @@ abstract class THProjectControllerBase with Store {
     for (final MapEntry<String, String> entry in newContents.entries) {
       overrides[entry.key] = THProjectContentOverride(
         content: entry.value,
-        revision: _currentRevision[entry.key] ?? 0,
+        revision: (_allocationCounter[entry.key] ?? 0) + 1,
       );
     }
 
@@ -4040,6 +4308,12 @@ abstract class THProjectControllerBase with Store {
   /// Reparses the whole project with every unsaved edit as an override, as
   /// after a change on disk that no text edit stands for.
   Future<void> _reparsePreservingEdits(int epoch, String rootPath) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
     if (!_isCurrent(epoch, rootPath)) {
       return;
     }
@@ -4532,10 +4806,13 @@ abstract class THProjectControllerBase with Store {
   /// open one, or anything on disk. Where file names ignore case, a name
   /// that only changes the case of the file's own isn't taken.
   bool _isFileNameTaken(String oldPath, String newPath) {
-    if (_hasSaveAsDestinationCollision(newPath)) {
-      return true;
-    }
+    return _hasSaveAsDestinationCollision(newPath) ||
+        _isTakenOnDisk(oldPath, newPath);
+  }
 
+  /// Whether anything on disk, other than the file at [oldPath] itself, has
+  /// the path [newPath].
+  bool _isTakenOnDisk(String oldPath, String newPath) {
     if (fileSystem.typeSync(newPath, followLinks: false) ==
         MPFileSystemEntityType.notFound) {
       return false;

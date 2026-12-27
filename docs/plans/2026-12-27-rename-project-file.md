@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 3 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 4 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -23,7 +23,7 @@ Today the closest command is _Save as_. For `.th` and configuration files it lea
 - **Auto save** wouldn't notice that a drawing with unsaved changes was renamed: its backup would keep the old path until the next edit.
 
 ## Decisions (approved by the user on 2026-12-27)
-1. **Entry points:** _Rename file…_ in the right-click menu of the configuration, `.th` and `.th2` file rows, the root file included. On macOS, also in the _Project_ menu of the menu bar, after the other renames: there it renames the file of the active tab, and is disabled when that file isn't part of the project. No shortcut. Not on missing files, nor on files not included in the project.
+1. **Entry points:** _Rename file…_ in the right-click menu of the configuration, `.th` and `.th2` file rows, the root file included. On macOS, also in the _Project_ menu of the menu bar, after the other renames: there it renames the file of the active tab, and is disabled when that file isn't part of the project. Its shortcut is Ctrl+Shift+N, ⇧⌘N on macOS (asked by the user on 2026-12-27, step 8), also for the file of the active tab. Not on missing files, nor on files not included in the project.
 2. **Only the name changes.** Moving to another folder is left out: it would also change the file's own lines and image paths.
 3. **The extension stays** for `.th` and `.th2` files, and is shown beside the field. The name of a configuration file is edited whole, as it can be anything.
 4. **Only the file's name is changed on disk, at once,** as VS Code does (decided by the user). The lines that read it change as unsaved edits, as in the other renames, and are written by _Save_ or _Save all_.
@@ -59,6 +59,7 @@ It can't prevent what happens later, such as a file with that name added outside
 5. **Undo and redo:** `MPProjectUndoGroup` gets the old and new paths, and is registered also with one changed file or none. Undo and redo rename the file on disk first, and change the lines only if that worked. `MPProjectUndoAux.lastCommandItem`, which both menus use, also disables the entry when the old name is taken (decision 10).
 6. **Dialog and entry points:** `MPRenameFileDialogWidget`, the entry of the project tree, the one of the _Project_ menu of macOS (`MPMenuBarController`), the help section _Rename a file_ and the dialog shortcuts.
 7. **Review:** remaining texts, the _New features_ entry and `TODO.md`. Then rename each kind of file in a sample project and run Therion on it, and try a case-only rename on Windows and macOS.
+8. **Shortcut** (asked by the user on 2026-12-27, as the last phase): Ctrl+Shift+N, ⇧⌘N on macOS, opens the dialog for the file of the active tab, on every system. It does nothing when there is no tab or the file isn't part of the project. An entry in `MPShortcut`, which had no use for these keys, its text in the menus, and the keyboard shortcut and help pages.
 
 ## Tests
 From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows:
@@ -97,6 +98,14 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The auto save backups are written again at once (`fileMoveCount`): they name the file they are of.
 - The window knows a renamed tab by its controller, so its content isn't built again, and keeps its focus. It is so after _Save as_ of a text file too.
 - Tests: `t4223`.
+
+**Step 4** (2026-12-27):
+- `THProjectController.renameProjectFile` renames the file and gives a `THFileRenameResult`. The file must have its new name on disk before the project is parsed, so when it can't be parsed, or a text changed or the project closed meanwhile, the file gets its old name back. If another file took the old name meanwhile, that one isn't replaced, and the result says it (`notRenamedBack`).
+- It is refused (`busy`) while the project is parsing or a file is being read, saved or renamed. Saves, reverts and parses asked for during a rename wait for it. So a save can't write the old name again.
+- The changed lines get the revision they were parsed with, so the project is parsed once.
+- For step 5: the edits are in one undo group ID, but the group isn't registered yet.
+- For step 6: the refusal while Therion is running, and the messages of each result.
+- Tests: `t4224`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

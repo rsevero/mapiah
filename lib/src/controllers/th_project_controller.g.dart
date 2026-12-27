@@ -281,20 +281,20 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$revertTextProjectFileAsyncAction = AsyncAction(
-    'THProjectControllerBase.revertTextProjectFile',
+  late final _$_revertTextProjectFileAsyncAction = AsyncAction(
+    'THProjectControllerBase._revertTextProjectFile',
     context: context,
   );
 
   @override
-  Future<THTextFileRevertResult> revertTextProjectFile({
+  Future<THTextFileRevertResult> _revertTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$revertTextProjectFileAsyncAction.run(
-      () => super.revertTextProjectFile(
+    return _$_revertTextProjectFileAsyncAction.run(
+      () => super._revertTextProjectFile(
         canonicalPath: canonicalPath,
         requestedRevision: requestedRevision,
         expectedProjectEpoch: expectedProjectEpoch,
@@ -303,20 +303,20 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$saveTextProjectFileAsyncAction = AsyncAction(
-    'THProjectControllerBase.saveTextProjectFile',
+  late final _$_saveTextProjectFileAsyncAction = AsyncAction(
+    'THProjectControllerBase._saveTextProjectFile',
     context: context,
   );
 
   @override
-  Future<THTextFileSaveResult> saveTextProjectFile({
+  Future<THTextFileSaveResult> _saveTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$saveTextProjectFileAsyncAction.run(
-      () => super.saveTextProjectFile(
+    return _$_saveTextProjectFileAsyncAction.run(
+      () => super._saveTextProjectFile(
         canonicalPath: canonicalPath,
         requestedRevision: requestedRevision,
         expectedProjectEpoch: expectedProjectEpoch,
@@ -325,21 +325,21 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$saveTextProjectFileAsAsyncAction = AsyncAction(
-    'THProjectControllerBase.saveTextProjectFileAs',
+  late final _$_saveTextProjectFileAsAsyncAction = AsyncAction(
+    'THProjectControllerBase._saveTextProjectFileAs',
     context: context,
   );
 
   @override
-  Future<THTextFileSaveAsResult> saveTextProjectFileAs({
+  Future<THTextFileSaveAsResult> _saveTextProjectFileAs({
     required String oldCanonicalPath,
     required String newCanonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$saveTextProjectFileAsAsyncAction.run(
-      () => super.saveTextProjectFileAs(
+    return _$_saveTextProjectFileAsAsyncAction.run(
+      () => super._saveTextProjectFileAs(
         oldCanonicalPath: oldCanonicalPath,
         newCanonicalPath: newCanonicalPath,
         requestedRevision: requestedRevision,
@@ -426,6 +426,28 @@ mixin _$THProjectController on THProjectControllerBase, Store {
         undoGroupID: undoGroupID,
         selectionBefore: selectionBefore,
         selectionAfter: selectionAfter,
+      );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _applyFileRename({
+    required String path,
+    required THFileRenamePlan plan,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._applyFileRename',
+    );
+    try {
+      return super._applyFileRename(
+        path: path,
+        plan: plan,
+        result: result,
+        overrides: overrides,
       );
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);
