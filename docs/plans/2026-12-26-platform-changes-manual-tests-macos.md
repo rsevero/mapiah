@@ -26,3 +26,13 @@ Tick what works. When something fails, write what happened next to it and go on.
 ## Mapiah Multiwindow
 - [ ] Move a tab to a new window: the menus act on the window in use, and ⌘\` goes from one to the other.
 - [ ] Open the options of an element: ⌘W closes only them.
+
+## Pointer after choosing an element
+In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its code was written without a Mac, so this is its first trial.
+
+- [ ] Click where two elements overlap and choose one in _Multiple elements clicked_: the pointer goes back to where you clicked, over the chosen element, and becomes an open hand without moving the mouse.
+- [ ] Move the mouse right after: the pointer follows it at once, without a pause.
+- [ ] Drag at once, without moving the mouse first: the chosen element moves.
+- [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
+- [ ] Do the first test again in full screen and, with two screens, with the window on the second one: the pointer lands on the same place.
+- [ ] macOS asks for no permission, such as _Accessibility_.

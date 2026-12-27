@@ -87,12 +87,59 @@ class AppDelegate: FlutterAppDelegate {
       case "setMenuRoles":
         AppDelegate.setMenuRoles(call.arguments as? [String: Any] ?? [:])
         result(nil)
+      case "movePointer":
+        AppDelegate.movePointer(call.arguments as? [String: Any] ?? [:])
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
     }
 
     desktopChannel = channel
+  }
+
+  // Moves the mouse pointer to a position of the regular build's window, from
+  // the top left corner of its content.
+  private static func movePointer(_ arguments: [String: Any]) {
+    guard let x = (arguments["x"] as? NSNumber)?.doubleValue,
+      let y = (arguments["y"] as? NSNumber)?.doubleValue,
+      let window = NSApp.windows.first(where: { $0 is MainFlutterWindow }),
+      let controller = window.contentViewController as? FlutterViewController,
+      let primaryScreen = NSScreen.screens.first
+    else {
+      return
+    }
+
+    let view = controller.view
+    let viewPoint = NSPoint(
+      x: CGFloat(x),
+      y: view.isFlipped ? CGFloat(y) : view.bounds.height - CGFloat(y)
+    )
+    let windowPoint = view.convert(viewPoint, to: nil)
+    let screenPoint = window.convertPoint(toScreen: windowPoint)
+
+    // Core Graphics measures from the top of the primary screen.
+    CGWarpMouseCursorPosition(
+      CGPoint(x: screenPoint.x, y: primaryScreen.frame.maxY - screenPoint.y)
+    )
+    // Without it, macOS ignores the mouse for a moment after the move.
+    CGAssociateMouseAndMouseCursorPosition(1)
+
+    // macOS doesn't tell the program of this move, so Flutter would only know
+    // of it with the next one.
+    if let event = NSEvent.mouseEvent(
+      with: .mouseMoved,
+      location: windowPoint,
+      modifierFlags: NSEvent.modifierFlags,
+      timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: window.windowNumber,
+      context: nil,
+      eventNumber: 0,
+      clickCount: 0,
+      pressure: 0
+    ) {
+      controller.mouseMoved(with: event)
+    }
   }
 
   // The items of the menu bar that macOS does itself. The names are those of
