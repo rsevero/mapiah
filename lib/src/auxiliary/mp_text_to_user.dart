@@ -490,6 +490,9 @@ class MPTextToUser {
             .toggleBorderOption] =
         localizations.mpCommandDescriptionToggleBorderOption;
     _commandDescriptionTypeAsString[MPCommandDescriptionType
+            .toggleCloseOption] =
+        localizations.mpCommandDescriptionToggleCloseOption;
+    _commandDescriptionTypeAsString[MPCommandDescriptionType
             .toggleReverseOption] =
         localizations.mpCommandDescriptionToggleReverseOption;
     _commandDescriptionTypeAsString[MPCommandDescriptionType

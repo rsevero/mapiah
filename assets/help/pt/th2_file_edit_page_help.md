@@ -762,6 +762,8 @@ Mude a opção _Fechar_ de uma linha para _Ligado_ para fechar a linha. Se o in�
 
 A curva se une de forma suave a uma curva Bézier, e em ângulo a um segmento reto.
 
+Para alternar _Fechar_ entre _Ligado_ e _Desligado_ sem abrir as opções, selecione as linhas e pressione Shift+C. Se a opção não está _Ligado_ em todas, ela passa a _Ligado_ em todas.
+
 Ctrl+Z desfaz a opção e o novo segmento de linha juntos.
 
 Se _Fechar_ está _Ligado_ nas [opções padrão](#opções-padrão), cada nova linha é fechada do mesmo modo quando você termina de desenhá-la.

@@ -1790,6 +1790,11 @@
     "description": "The description for the toggle border option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionToggleCloseOption": "Toggle close option",
+  "@mpCommandDescriptionToggleCloseOption": {
+    "description": "The description for the toggle close option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
   "mpCommandDescriptionToggleReverseOption": "Toggle reverse option",
   "@mpCommandDescriptionToggleReverseOption": {
     "description": "The description for the toggle reverse option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
@@ -5560,6 +5565,11 @@
   "th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip": "Show all scraps",
   "@th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip": {
     "description": "File-row menu label when a scrap is hidden. Used on: THProjectTreeNodeWidget._menuChildren",
+    "type": "text"
+  },
+  "th2FileEditPageToggleCloseOption": "Toggle close option on selected lines",
+  "@th2FileEditPageToggleCloseOption": {
+    "description": "Tooltip of the button that toggles the close option of the selected lines, and its item in the menu bar of macOS. Used on: TH2FileEditStateContextFABs, MPMenuBarController",
     "type": "text"
   },
   "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines",

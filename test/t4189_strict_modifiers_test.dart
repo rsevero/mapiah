@@ -47,7 +47,7 @@ Map<LogicalKeyboardKey, List<Set<_Modifier>>>
 get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.keyA: <Set<_Modifier>>[_none, _main, _mainShift],
   LogicalKeyboardKey.keyB: <Set<_Modifier>>[_none, _mainShift],
-  LogicalKeyboardKey.keyC: <Set<_Modifier>>[_none, _main],
+  LogicalKeyboardKey.keyC: <Set<_Modifier>>[_none, _main, _shift],
   LogicalKeyboardKey.keyD: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyE: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyF: <Set<_Modifier>>[_none],

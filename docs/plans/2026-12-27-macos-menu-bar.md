@@ -42,7 +42,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 | **Window** | Minimize ⌘M, Zoom · Next tab ⌃⇥, Previous tab ⌃⇧⇥ · Bring all to front · the list of windows, made by macOS |
 | **Help** | the search field, made by macOS · Mapiah help ⌘?, Keyboard shortcuts ⌘K |
 
-- _Close_ in _Element_ is the option of step 18 of the work plan, and comes with it.
+- _Close_ in _Element_ is the option of step 18 of the work plan, and came with it.
 - _Open recent_ lists the files Mapiah remembers, with _Clear list_. The menu of the Dock icon keeps the list of macOS.
 - The exact names are those of the tooltips and menus of today, without their keys.
 

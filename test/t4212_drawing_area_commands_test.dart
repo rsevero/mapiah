@@ -129,6 +129,7 @@ void main() {
           MPShortcut.duplicate,
           MPShortcut.cut,
           MPShortcut.remove,
+          MPShortcut.toggleClose,
           MPShortcut.toggleReverse,
           MPShortcut.toggleSmooth,
           MPShortcut.toggleVisibility,
@@ -138,6 +139,7 @@ void main() {
         ],
         MPTH2FileEditStateType.editSingleLine: <MPShortcut>[
           MPShortcut.toggleSmooth,
+          MPShortcut.toggleClose,
           MPShortcut.toggleReverse,
           MPShortcut.convertToStraight,
           MPShortcut.close,

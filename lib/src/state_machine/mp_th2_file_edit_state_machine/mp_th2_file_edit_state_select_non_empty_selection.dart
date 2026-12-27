@@ -572,6 +572,10 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         return () {
           elementEditController.toggleSelectedLinesSmoothOption();
         };
+      case MPShortcut.toggleClose:
+        return () {
+          elementEditController.toggleSelectedLinesCloseOption();
+        };
       case MPShortcut.toggleReverse:
         return () {
           elementEditController.toggleSelectedLinesReverseOption();

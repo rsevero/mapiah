@@ -2094,6 +2094,12 @@ abstract class AppLocalizations {
   /// **'Toggle border option'**
   String get mpCommandDescriptionToggleBorderOption;
 
+  /// The description for the toggle close option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle close option'**
+  String get mpCommandDescriptionToggleCloseOption;
+
   /// The description for the toggle reverse option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:
@@ -6286,6 +6292,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all scraps'**
   String get th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip;
+
+  /// Tooltip of the button that toggles the close option of the selected lines, and its item in the menu bar of macOS. Used on: TH2FileEditStateContextFABs, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle close option on selected lines'**
+  String get th2FileEditPageToggleCloseOption;
 
   /// Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart
   ///

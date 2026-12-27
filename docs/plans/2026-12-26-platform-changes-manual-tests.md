@@ -127,6 +127,9 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 - [ ] With Mapiah 1.7.0 installed and open, the new installer offers to close it and leaves only one Mapiah: in the installed apps, in the Start menu and in `Program Files`. The settings and the recent projects are still there.
 - [ ] With Windows in dark mode, the title bar is light, also after changing the mode while Mapiah runs. In Mapiah Multiwindow, also those of the other windows.
 
+## Every system
+- [ ] Shift+C closes the selected lines, also while editing a line, and the button beside _Reverse line_ has a clear icon.
+
 ## Later steps
 Each step adds its checks here when it is done. Already known:
 - [ ] **Accessibility (step 16):** the trial with the screen reader of each system.

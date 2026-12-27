@@ -762,6 +762,8 @@ Set the _Close_ option of a line to _On_ to close the line. If its start and its
 
 The curve joins another Bézier curve smoothly, and a straight line segment with a corner.
 
+To switch _Close_ between _On_ and _Off_ without opening the options, select the lines and press Shift+C. If it isn't _On_ in all of them, it becomes _On_ in all.
+
 Ctrl+Z takes back the option and the new line segment together.
 
 If _Close_ is _On_ in the [default options](#default-options), each new line is closed in the same way when you finish drawing it.

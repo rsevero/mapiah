@@ -1214,6 +1214,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Changer l\'option de bordure';
 
   @override
+  String get mpCommandDescriptionToggleCloseOption => 'Toggle close option';
+
+  @override
   String get mpCommandDescriptionToggleReverseOption =>
       'Changer l\'option d\'inversion';
 
@@ -3844,6 +3847,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip =>
       'Afficher tous les scraps';
+
+  @override
+  String get th2FileEditPageToggleCloseOption =>
+      'Toggle close option on selected lines';
 
   @override
   String get th2FileEditPageToggleDirectionTicks =>

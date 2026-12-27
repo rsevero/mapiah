@@ -13,6 +13,7 @@ import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
+import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path/path.dart' as p;
 
@@ -211,6 +212,105 @@ void main() {
 
     controller.redo();
     expect(written(), after);
+  });
+
+  group('toggleSelectedLinesCloseOption', () {
+    const List<String> open = <String>['0 0', '30 0', '30 30'];
+    const List<String> closed = <String>['0 0', '30 0', '30 30', '0 0'];
+
+    void toggle() =>
+        controller.elementEditController.toggleSelectedLinesCloseOption();
+
+    test(
+      'turns it on, closing the line, and then off, in undo steps',
+      () async {
+        await loadLines(<List<String>>[open]);
+
+        final String before = written();
+
+        toggle();
+        expect(written(), contains('line wall -close on\n'));
+        expect(segments(), hasLength(4));
+
+        final String on = written();
+
+        toggle();
+        expect(written(), contains('line wall -close off\n'));
+        expect(segments(), hasLength(4));
+
+        controller.undo();
+        expect(written(), on);
+        controller.undo();
+        expect(written(), before);
+        expect(controller.hasUndo, isFalse);
+      },
+    );
+
+    test('auto becomes on', () async {
+      await loadLines(<List<String>>[open]);
+      setClose('auto');
+      toggle();
+      expect(written(), contains('line wall -close on\n'));
+      expect(segments(), hasLength(4));
+    });
+
+    test('a line already closed gets only the option', () async {
+      await loadLines(<List<String>>[closed]);
+      toggle();
+      expect(written(), contains('line wall -close on\n'));
+      expect(segments(), hasLength(4));
+    });
+
+    test('several lines get the same value, in one undo step', () async {
+      await loadLines(<List<String>>[open, open]);
+
+      final List<THLine> lines = controller.th2File.getLines().toList();
+
+      controller.selectionController.setSelectedElements(<THLine>[lines.first]);
+      toggle();
+      controller.selectionController.setSelectedElements(
+        controller.th2File.getLines().toList(),
+      );
+
+      final String mixed = written();
+
+      toggle();
+      expect('-close on'.allMatches(written()), hasLength(2));
+      expect(segments(0), hasLength(4));
+      expect(segments(1), hasLength(4));
+
+      controller.undo();
+      expect(written(), mixed);
+      controller.redo();
+
+      /// An undo or a redo clears the selection.
+      controller.selectionController.setSelectedElements(
+        controller.th2File.getLines().toList(),
+      );
+      toggle();
+      expect('-close off'.allMatches(written()), hasLength(2));
+    });
+
+    test(
+      'while editing the line, its new line point can be selected',
+      () async {
+        await loadLines(<List<String>>[open]);
+        controller.stateController.setState(
+          MPTH2FileEditStateType.editSingleLine,
+        );
+        controller.selectionController.updateSelectableEndAndControlPoints();
+        toggle();
+
+        expect(segments(), hasLength(4));
+        expect(
+          controller.selectionController.selectableEndControlPoints.any(
+            (MPSelectableEndControlPoint point) =>
+                point.element.mpID == segments().last.mpID,
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('new lines with -close on in the default options', () {

@@ -606,6 +606,21 @@ mixin _$TH2FileEditElementEditController
   }
 
   @override
+  void toggleSelectedLinesCloseOption() {
+    final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedLinesCloseOption',
+        );
+    try {
+      return super.toggleSelectedLinesCloseOption();
+    } finally {
+      _$TH2FileEditElementEditControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
   void toggleSelectedLinesReverseOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(

@@ -78,6 +78,7 @@ enum MPCommandDescriptionType {
   splitLineAtSelectedPoints,
   splitLinesAtCrossings,
   toggleBorderOption,
+  toggleCloseOption,
   toggleReverseOption,
   toggleSmoothOption,
   toggleVisibilityOption;

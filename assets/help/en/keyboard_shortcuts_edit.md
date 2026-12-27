@@ -150,6 +150,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Open the options of the selected elements            | O                           |
 | Set an option also on types that don't support it    | Ctrl+click the option value |
 | Toggle the border option of the selected slope lines | B                           |
+| Toggle the close option of the selected lines        | Shift+C                     |
 | Toggle the reverse option of the selected lines      | R                           |
 | Toggle the visibility option                         | V                           |
 

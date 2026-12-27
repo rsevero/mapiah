@@ -342,6 +342,9 @@ enum MPShortcut {
     MPShortcutKeys(LogicalKeyboardKey.keyK, alt: true, shift: true),
   ]),
   toggleBorder(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyB)]),
+  toggleClose(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyC, shift: true),
+  ]),
   toggleDirectionTicks(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyD),
   ]),

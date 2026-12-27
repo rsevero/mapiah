@@ -397,6 +397,10 @@ class MPMenuBarController {
           _texts.th2FileEditPageSmoothLineSegments,
         ),
         _windowItem(
+          MPShortcut.toggleClose,
+          _texts.th2FileEditPageToggleCloseOption,
+        ),
+        _windowItem(
           MPShortcut.toggleVisibility,
           _texts.th2FileEditPageToggleVisibilityOption,
         ),

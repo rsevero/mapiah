@@ -316,6 +316,7 @@ abstract class MPTH2FileEditState {
         return selectionController.mpSelectedElementsLogical.isNotEmpty;
       case MPShortcut.convertToBezier:
       case MPShortcut.convertToStraight:
+      case MPShortcut.toggleClose:
       case MPShortcut.toggleReverse:
       case MPShortcut.toggleSmooth:
       case MPShortcut.simplifyLines:
@@ -510,6 +511,9 @@ abstract class MPTH2FileEditState {
         return true;
       case MPButtonType.reverseLine:
         elementEditController.toggleSelectedLinesReverseOption();
+        return true;
+      case MPButtonType.toggleClose:
+        elementEditController.toggleSelectedLinesCloseOption();
         return true;
       case MPButtonType.runTherion:
         MPDialogAux.rerunTherionForOpenProject(

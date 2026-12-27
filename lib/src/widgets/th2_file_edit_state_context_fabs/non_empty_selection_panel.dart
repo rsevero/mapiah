@@ -122,6 +122,18 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
+                  heroTag: '${heroPrefix}_ctx_toggle_close',
+                  onPressed: hasSelectedLines
+                      ? () => _onButtonPressed(MPButtonType.toggleClose)
+                      : null,
+                  category: TH2FileEditStateContextFABCategory.editTools,
+                  icon: Icons.pentagon_outlined,
+                  tooltip: MPShortcut.toggleClose.tooltip(
+                    appLocalizations.th2FileEditPageToggleCloseOption,
+                  ),
+                ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
                   heroTag: '${heroPrefix}_ctx_smooth_line_segments',
                   onPressed: hasSelectedLines
                       ? () => _onButtonPressed(MPButtonType.smoothLineSegments)

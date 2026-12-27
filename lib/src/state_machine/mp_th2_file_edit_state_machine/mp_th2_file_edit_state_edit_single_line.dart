@@ -217,6 +217,10 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           th2FileEditController.splitMergeController
               .prepareSplitLineAtSelectedEndPoints();
         };
+      case MPShortcut.toggleClose:
+        return () {
+          elementEditController.toggleSelectedLinesCloseOption();
+        };
       case MPShortcut.toggleReverse:
         return () {
           elementEditController.toggleSelectedLinesReverseOption();

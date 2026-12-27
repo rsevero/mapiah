@@ -115,6 +115,16 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
+                  heroTag: '${heroPrefix}_ctx_toggle_close',
+                  onPressed: () => _onButtonPressed(MPButtonType.toggleClose),
+                  category: TH2FileEditStateContextFABCategory.editTools,
+                  icon: Icons.pentagon_outlined,
+                  tooltip: MPShortcut.toggleClose.tooltip(
+                    appLocalizations.th2FileEditPageToggleCloseOption,
+                  ),
+                ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
                   heroTag: '${heroPrefix}_ctx_smooth_line_segments',
                   onPressed: hasSelectedEndPoints
                       ? () => _onButtonPressed(MPButtonType.smoothLineSegments)

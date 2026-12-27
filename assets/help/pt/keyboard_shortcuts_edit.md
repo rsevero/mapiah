@@ -148,6 +148,7 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 | Abrir as opções dos elementos selecionados                   | O                             |
 | Abrir as opções padrão, sem nada selecionado                 | O                             |
 | Alternar a opção de borda das linhas de declive selecionadas | B                             |
+| Alternar a opção de fechamento das linhas selecionadas       | Shift+C                       |
 | Alternar a opção de inversão das linhas selecionadas         | R                             |
 | Alternar a opção de visibilidade                             | V                             |
 | Definir uma opção também em tipos que não a aceitam          | Ctrl+clique no valor da opção |

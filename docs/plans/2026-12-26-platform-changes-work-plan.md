@@ -60,7 +60,7 @@ In this order:
    - A settings file that isn't valid JSON is renamed with `.broken` at the end, and the old settings are used again.
 16. **Accessibility:** first your trial with the screen readers, then a list, then the fixes.
 17. **macOS menu bar and ⌘\`:** [a detailed plan of its own](2026-12-27-macos-menu-bar.md) first. It reuses the list of step 3. **Done,** except for what only a Mac can show.
-18. **Key that toggles `-close` of lines** (asked by the user on 2026-12-26): switches the _Close_ option of the selected lines between on and off, as R does with _Reverse_.
+18. **Key that toggles `-close` of lines** (asked by the user on 2026-12-26, done): switches the _Close_ option of the selected lines between on and off, as R does with _Reverse_.
    - Key: **Shift+C** on every system, confirmed by the user on 2026-12-26. It is free, and C alone is the selection tool.
    - Turning it on goes through the same code as the options window (`feff8159`, in `main`), so it also adds the line segment that closes the line, undone together with the option. Turning it off keeps that line segment, as the options window does.
    - Lines without the option, or with `auto`, become `on`. With several lines selected, all get the same value, in one undo step.

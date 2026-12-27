@@ -1196,6 +1196,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alternar opção de borda de linha';
 
   @override
+  String get mpCommandDescriptionToggleCloseOption =>
+      'Alternar opção de fechamento de linha';
+
+  @override
   String get mpCommandDescriptionToggleReverseOption =>
       'Alternar opção de inversão de linha';
 
@@ -3815,6 +3819,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip =>
       'Mostrar todos os croquis';
+
+  @override
+  String get th2FileEditPageToggleCloseOption =>
+      'Alternar opção de fechamento nas linhas selecionadas';
 
   @override
   String get th2FileEditPageToggleDirectionTicks =>

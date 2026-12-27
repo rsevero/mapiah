@@ -2049,6 +2049,71 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     );
   }
 
+  /// Sets the close option of all the selected lines to the same value: off
+  /// if it is on in all of them, and otherwise on.
+  ///
+  /// The lines that get it on are closed, as in the options window. Turning it
+  /// off keeps their line segments.
+  @action
+  void toggleSelectedLinesCloseOption() {
+    final TH2File th2File = _th2FileEditController.th2File;
+    final List<THLine> lines = _th2FileEditController
+        .selectionController
+        .mpSelectedElementsLogical
+        .values
+        .whereType<MPSelectedLine>()
+        .map((MPSelectedLine selected) => th2File.lineByMPID(selected.mpID))
+        .toList();
+
+    if (lines.isEmpty) {
+      return;
+    }
+
+    final List<THLine> openLines = lines
+        .where(
+          (THLine line) =>
+              !MPCommandOptionAux.hasCloseOn(line.optionsMap.values),
+        )
+        .toList();
+    final bool isTurningOn = openLines.isNotEmpty;
+    final List<MPCommand> toggleCommands = <MPCommand>[];
+
+    for (final THLine line in isTurningOn ? openLines : lines) {
+      toggleCommands.add(
+        MPSetOptionToElementCommand(
+          toOption: THCloseCommandOption(
+            parentMPID: line.mpID,
+            choice: isTurningOn
+                ? THOptionChoicesOnOffAutoType.on
+                : THOptionChoicesOnOffAutoType.off,
+          ),
+          descriptionType: MPCommandDescriptionType.toggleCloseOption,
+        ),
+      );
+
+      final MPCommand? closeLineCommand = isTurningOn
+          ? getCloseLineCommand(line)
+          : null;
+
+      if (closeLineCommand != null) {
+        toggleCommands.add(closeLineCommand);
+      }
+    }
+
+    _th2FileEditController.execute(
+      MPCommandFactory.multipleCommandsFromList(
+        commandsList: toggleCommands,
+        completionType: MPMultipleElementsCommandCompletionType.optionsEdited,
+        descriptionType: MPCommandDescriptionType.toggleCloseOption,
+      ),
+    );
+    _th2FileEditController.optionEditController.updateOptionStateMap();
+    updateControllersAfterElementEditPartial();
+    updateControllersAfterElementEditFinal();
+    _th2FileEditController.triggerSelectedElementsRedraw();
+    _th2FileEditController.triggerEditLineRedraw();
+  }
+
   @action
   void toggleSelectedLinesReverseOption() {
     final TH2FileEditSelectionController selectionController =
