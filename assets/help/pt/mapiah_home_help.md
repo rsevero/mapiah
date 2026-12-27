@@ -73,7 +73,7 @@ O Therion precisa de um arquivo de configuração, por isso _Executar Therion_ f
 
 ### Projetos e arquivos recentes
 
-O Mapiah lembra os projetos e arquivos que você abre, do mais recente ao mais antigo.
+O Mapiah lembra os projetos e arquivos que você abre, do mais recente ao mais antigo. No macOS, eles também estão em _Arquivo → Abrir recente_, na barra de menus.
 
 * **Sem projeto aberto**, eles aparecem na árvore do projeto, abaixo dos botões dela.
 * **Com um projeto aberto**, clique em _Abrir projeto/arquivo recente_ (ícone de relógio), no topo da árvore do projeto.
@@ -633,6 +633,8 @@ O título da janela mostra o nome do arquivo ativo. Enquanto algum arquivo da ja
 * _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
 
 Numa janela estreita, tudo isso fica no menu _Mais ações_.
+
+No macOS, tudo isso também está na barra de menus, no alto da tela, com os comandos de projetos, arquivos, abas e janelas. Os menus agem na janela em uso, e ficam desabilitados enquanto um diálogo ou as configurações estão abertos.
 
 ## Tamanho e posição da janela
 

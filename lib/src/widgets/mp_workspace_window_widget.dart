@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -152,6 +153,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
 
     _tabScrollController = ScrollController();
     widget.window.moveToPane = _moveToPane;
+    widget.window.commandAction = _commandAction;
 
     /// Give keyboard focus to the active tab each time the window asks for
     /// it (a tab switch, a click on a tab or on a file's tree row, also when
@@ -207,6 +209,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     _sidebarFocusNode.dispose();
     if (widget.window.moveToPane == _moveToPane) {
       widget.window.moveToPane = null;
+    }
+    if (widget.window.commandAction == _commandAction) {
+      widget.window.commandAction = null;
     }
     _activeTabFocusReaction();
     super.dispose();
@@ -706,25 +711,19 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.save,
         label: MPShortcut.save.tooltip(appLocalizations.th2FileEditPageSave),
-        enabled:
-            (controller?.canSave ?? false) ||
-            (textController?.canSave ?? false),
+        enabled: _isCommandUseful(MPShortcut.save),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.saveAs,
         label: (controller != null)
             ? MPShortcut.saveAs.tooltip(appLocalizations.th2FileEditPageSaveAs)
             : MPShortcut.saveAs.tooltip(appLocalizations.textEditorTabSaveAs),
-        enabled:
-            ((controller != null) &&
-                (!controller.isBroken ||
-                    (controller.editMode == TH2EditMode.text))) ||
-            (textController != null),
+        enabled: _isCommandUseful(MPShortcut.saveAs),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.saveAll,
         label: MPShortcut.saveAll.tooltip(appLocalizations.mpSaveAllTooltip),
-        enabled: mpLocator.mpGeneralController.unsavedFiles().isNotEmpty,
+        enabled: _isCommandUseful(MPShortcut.saveAll),
       ),
     ];
   }
@@ -1295,10 +1294,12 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     );
   }
 
-  Widget _withShortcuts(Widget child) {
+  /// What each command of the window does.
+  Map<MPShortcut, VoidCallback> _commands() {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final MPGeneralController generalController = mpLocator.mpGeneralController;
-    final Map<MPShortcut, VoidCallback> commands = <MPShortcut, VoidCallback>{
+
+    return <MPShortcut, VoidCallback>{
       MPShortcut.closeTab: _closeActiveTab,
       MPShortcut.help: () => _showHelp(appLocalizations),
       MPShortcut.keyboardShortcuts: () =>
@@ -1312,7 +1313,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           _pickProjectAndRunTherionIfNoProject(),
       MPShortcut.previousPane: () => _moveToPane(-1),
       MPShortcut.previousTab: () => _activateTabAtOffset(-1),
-      MPShortcut.quit: widget.quit ?? _quit,
+      MPShortcut.quit: widget.quit ?? MPDesktopAux.quit,
       MPShortcut.save: () => unawaited(_saveActiveTab(generalController)),
       // All files with unsaved changes, with or without a tab
       MPShortcut.saveAll: () => unawaited(_saveAll()),
@@ -1327,6 +1328,43 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       MPShortcut.toggleTextMode: () =>
           _toggleActiveTH2TabEditMode(generalController),
     };
+  }
+
+  /// What [command] does, or null when it has nothing to act on: see
+  /// [MPWorkspaceWindowController.commandAction].
+  VoidCallback? _commandAction(MPShortcut command) =>
+      (mounted && _isCommandUseful(command)) ? _commands()[command] : null;
+
+  bool _isCommandUseful(MPShortcut command) {
+    final TH2FileEditController? controller = _getActiveController();
+    final THTextEditorController? textController =
+        _getActiveTextEditorController();
+
+    switch (command) {
+      case MPShortcut.closeTab:
+        return widget.window.activeFilename != null;
+      case MPShortcut.nextTab:
+      case MPShortcut.previousTab:
+        return widget.window.openFileOrder.length > 1;
+      case MPShortcut.openProjectAndRunTherion:
+        return mpLocator.thProjectController.rootConfigPath.isEmpty;
+      case MPShortcut.save:
+        return (controller?.canSave ?? false) ||
+            (textController?.canSave ?? false);
+      case MPShortcut.saveAll:
+        return mpLocator.mpGeneralController.unsavedFiles().isNotEmpty;
+      case MPShortcut.saveAs:
+        return ((controller != null) &&
+                (!controller.isBroken ||
+                    (controller.editMode == TH2EditMode.text))) ||
+            (textController != null);
+      default:
+        return true;
+    }
+  }
+
+  Widget _withShortcuts(Widget child) {
+    final Map<MPShortcut, VoidCallback> commands = _commands();
 
     return Focus(
       focusNode: _windowFocusNode,
@@ -1495,14 +1533,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         window: widget.window,
       );
     }
-  }
-
-  /// Asks the system to quit Mapiah, which asks first about unsaved changes,
-  /// as Cmd+Q on macOS.
-  void _quit() {
-    unawaited(
-      ServicesBinding.instance.exitApplication(ui.AppExitType.cancelable),
-    );
   }
 
   /// Whether the currently focused widget is a text-editing field (e.g. a

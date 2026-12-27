@@ -91,6 +91,12 @@ Also in Mapiah Multiwindow, in the main window and in another one:
 - [ ] ⇧⌘A and ⇧⌘M reach Mapiah, also with text selected.
 - [ ] ⌘H hides Mapiah and ⌘M minimizes it.
 - [ ] No key acts twice, once in Mapiah and once in the menu bar. Try ⌘Q, ⌘W, ⌘Z and ⌘C.
+- [ ] The menu bar is in Mapiah's language, and changes with it in the settings.
+- [ ] In the menu bar, _Open recent_ opens a file, and the items of the _Mapiah_ and _Window_ menus work: hide, hide others, show all, minimize, zoom and bring all to front.
+- [ ] _Window_ lists the open windows, each one once, also after opening and closing some in Mapiah Multiwindow. _Help_ has the search field, and ⌘? opens Mapiah's help.
+- [ ] With a dialog open, ⌘S saves nothing and ⌘Q still quits.
+- [ ] ⌃F2 reaches the menu bar, and ⌘\` goes through the windows of Mapiah Multiwindow.
+- [ ] An open menu stays open while Therion runs.
 - [ ] ⌥M, ⌥K and ⌥I run their commands and type no special character.
 - [ ] ⌃A, ⌃E and ⌃K edit text in a text field.
 - [ ] Control+click opens the right-click menu in the project tree, on a tab, in a text and in a field of a dialog.

@@ -73,7 +73,7 @@ Therion needs a configuration file, so _Run Therion_ is disabled in a project op
 
 ### Recent projects and files
 
-Mapiah remembers the projects and files you open, the most recent first.
+Mapiah remembers the projects and files you open, the most recent first. On macOS, they are also in _File → Open recent_, in the menu bar.
 
 * **With no project open**, they are listed in the project tree, below its buttons.
 * **With a project open**, click _Open recent project/file_ (clock icon), at the top of the project tree.
@@ -633,6 +633,8 @@ The title of the window shows the name of the active file. While any file of the
 * _About Mapiah_: shows Mapiah's version and other information.
 
 In a narrow window, all of these are in the _More actions_ menu.
+
+On macOS, they are also in the menu bar, at the top of the screen, with the commands for projects, files, tabs and windows. The menus act on the window in use, and are disabled while a dialog or the settings are open.
 
 ## Window size and position
 

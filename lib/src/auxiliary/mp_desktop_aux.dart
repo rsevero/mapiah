@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:ui' show AppExitType;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+
+/// What macOS does itself, for the items of the menu bar. The names are the
+/// ones `macos/Runner/AppDelegate.swift` reads.
+enum MPSystemMenuAction {
+  bringAllToFront,
+  hide,
+  hideOthers,
+  minimize,
+  showAll,
+  toggleFullScreen,
+  zoom,
+}
 
 /// What Mapiah tells the desktop about its files, over a [channel] that the
 /// runners of Linux (`linux/my_application.cc`) and macOS
@@ -20,6 +33,14 @@ class MPDesktopAux {
   /// Its argument is a map with [isEditedKey] and [windowKey].
   static const String setDocumentEditedMethod = 'setDocumentEdited';
 
+  /// Its argument is the name of a [MPSystemMenuAction].
+  static const String performSystemMenuActionMethod = 'performSystemMenuAction';
+
+  /// Its argument is a map with [windowMenuKey] and [helpMenuKey].
+  static const String setMenuRolesMethod = 'setMenuRoles';
+
+  static const String windowMenuKey = 'windowMenu';
+  static const String helpMenuKey = 'helpMenu';
   static const String isEditedKey = 'isEdited';
   static const String windowKey = 'window';
 
@@ -46,6 +67,30 @@ class MPDesktopAux {
         }),
       );
     }
+  }
+
+  /// Has macOS do [action], as the program or on the window in use.
+  static void performSystemMenuAction(MPSystemMenuAction action) {
+    unawaited(_invoke(performSystemMenuActionMethod, action.name));
+  }
+
+  /// Tells macOS which menus of the menu bar are _Window_, where it lists the
+  /// windows, and _Help_, where it puts a search field.
+  static void setMenuRoles({
+    required int windowMenuIndex,
+    required int helpMenuIndex,
+  }) {
+    unawaited(
+      _invoke(setMenuRolesMethod, <String, Object?>{
+        windowMenuKey: windowMenuIndex,
+        helpMenuKey: helpMenuIndex,
+      }),
+    );
+  }
+
+  /// Asks the system to quit Mapiah, which asks first about unsaved changes.
+  static void quit() {
+    unawaited(ServicesBinding.instance.exitApplication(AppExitType.cancelable));
   }
 
   static Future<void> _invoke(String method, Object arguments) async {

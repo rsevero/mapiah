@@ -1097,6 +1097,90 @@
     "description": "Header line marking the end of Therion output section. Used on: _MPRunTherionDialogWidgetState._onTherionRunFinished",
     "type": "text"
   },
+  "menuBarBringAllToFront": "Bring all to front",
+  "@menuBarBringAllToFront": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarCloseTab": "Close tab",
+  "@menuBarCloseTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFile": "File",
+  "@menuBarFile": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFullScreen": "Full screen",
+  "@menuBarFullScreen": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarHide": "Hide Mapiah",
+  "@menuBarHide": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarHideOthers": "Hide others",
+  "@menuBarHideOthers": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarMapiahHelp": "Mapiah help",
+  "@menuBarMapiahHelp": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarMinimize": "Minimize",
+  "@menuBarMinimize": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNewProject": "New project…",
+  "@menuBarNewProject": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNextTab": "Next tab",
+  "@menuBarNextTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpen": "Open project/file…",
+  "@menuBarOpen": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpenAndRunTherion": "Open project and run Therion…",
+  "@menuBarOpenAndRunTherion": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpenRecent": "Open recent",
+  "@menuBarOpenRecent": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarPreviousTab": "Previous tab",
+  "@menuBarPreviousTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarQuit": "Quit Mapiah",
+  "@menuBarQuit": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarSaveAs": "Save as…",
+  "@menuBarSaveAs": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarSettings": "Settings…",
+  "@menuBarSettings": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarShowAll": "Show all",
+  "@menuBarShowAll": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarView": "View",
+  "@menuBarView": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarWindow": "Window",
+  "@menuBarWindow": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarZoom": "Zoom",
+  "@menuBarZoom": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "mergeAreasLineSegmentsOutsideBoundary": "Merge areas: line segments outside the outer boundary were found — merge aborted",
   "@mergeAreasLineSegmentsOutsideBoundary": {
     "description": "Snackbar message shown when merge areas finds segments outside the chosen bounding path. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",

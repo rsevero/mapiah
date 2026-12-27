@@ -23,7 +23,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 1. **Made in Dart**, for both builds, by one controller that isn't a widget. It follows the active window. The xib files stay only for what shows before Dart starts.
 2. **Every command has its name and its key from the lists that already exist**: `MPShortcut` and the `.arb` files. Only the names of the menus, and of what macOS does itself, are new texts.
 3. **Keys in the menus:** only those with ⌘, ⌃ or ⌥, and the function keys. The item of a command with a single letter shows no key: its tooltip does, as the buttons' tooltips do.
-4. **Disabled, not hidden:** a command that doesn't apply is gray. All of them are, except those of the _Mapiah_ and _Window_ menus, while a dialog is open.
+4. **Disabled, not hidden:** a command that doesn't apply is gray. While a dialog or the settings are open, all of them are, except quitting and what macOS does itself, such as hiding and minimizing.
 5. **_Edit_ acts where the focus is:** in a text, on the text; otherwise, on the drawing.
 6. **What macOS does itself** (hide, minimize, zoom, bring all to front) gets Mapiah's own translated items, through the channel `org.mapiah.mapiah/desktop`. _Services_ stays Flutter's.
 7. **⌘\`** is a key of macOS itself, which goes through the windows of a program. Mapiah uses it for nothing, so it should already work in Mapiah Multiwindow. It is first tried on a Mac, and gets code only if it fails.
@@ -50,7 +50,11 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 Each has its tests, texts in English and Portuguese, help and changelog entry.
 
 1. **Commands apart from keys** (done)**:** the handlers of the drawing area go from "this key was pressed" to "this command was asked for", with the key only choosing the command. Each state also says whether a command applies. Nothing changes for users. Tests: the existing ones of the keys, and one that every command that applies does the same by its key and by its name.
-2. **The menu bar and its controller:** the _Mapiah_, _File_, _Window_ and _Help_ menus, and the items of macOS in `AppDelegate.swift`. The controller sends the menus again only when a text or a state changed, and never while a menu is open. It knows of open dialogs through an observer of each window's navigator.
+2. **The menu bar and its controller** (done)**:** the _Mapiah_, _File_, _Window_ and _Help_ menus, and the items of macOS in `AppDelegate.swift`. The controller, `MPMenuBarController`, sends the menus again only when a text or a state changed, and never while a menu is open.
+   - It makes them shortly after each frame, as every change that enables a command draws one, and not all of those changes can be observed.
+   - It asks the window's navigator whether a dialog or a page is open, so no observer was needed.
+   - _View_ already has _Full screen_, which the old menu bar had.
+   - In _Open recent_, a file that is gone isn't disabled, as looking for it on a slow drive after each frame could freeze Mapiah. Choosing it shows the error of opening it.
 3. **_Edit_, _View_ and _Project_.**
 4. **_Draw_ and _Element_.**
 5. **Several windows:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.

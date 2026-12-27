@@ -81,12 +81,64 @@ class AppDelegate: FlutterAppDelegate {
 
         window?.isDocumentEdited = isEdited
         result(nil)
+      case "performSystemMenuAction":
+        AppDelegate.performSystemMenuAction(call.arguments as? String)
+        result(nil)
+      case "setMenuRoles":
+        AppDelegate.setMenuRoles(call.arguments as? [String: Any] ?? [:])
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
     }
 
     desktopChannel = channel
+  }
+
+  // The items of the menu bar that macOS does itself. The names are those of
+  // `MPSystemMenuAction`.
+  private static func performSystemMenuAction(_ action: String?) {
+    switch action {
+    case "bringAllToFront":
+      NSApp.arrangeInFront(nil)
+    case "hide":
+      NSApp.hide(nil)
+    case "hideOthers":
+      NSApp.hideOtherApplications(nil)
+    case "minimize":
+      NSApp.keyWindow?.performMiniaturize(nil)
+    case "showAll":
+      NSApp.unhideAllApplications(nil)
+    case "toggleFullScreen":
+      NSApp.keyWindow?.toggleFullScreen(nil)
+    case "zoom":
+      NSApp.keyWindow?.performZoom(nil)
+    default:
+      break
+    }
+  }
+
+  // Flutter makes the menu bar, but doesn't tell macOS which menu gets the
+  // list of windows and which one the search field.
+  private static func setMenuRoles(_ arguments: [String: Any]) {
+    func menu(_ key: String) -> NSMenu? {
+      guard let index = (arguments[key] as? NSNumber)?.intValue,
+        let items = NSApp.mainMenu?.items, items.indices.contains(index)
+      else {
+        return nil
+      }
+
+      return items[index].submenu
+    }
+
+    NSApp.windowsMenu = menu("windowMenu")
+    NSApp.helpMenu = menu("helpMenu")
+
+    // The menu is a new one, without the windows already open.
+    for window in NSApp.windows
+    where window.isVisible && window.canBecomeMain && !window.isExcludedFromWindowsMenu {
+      NSApp.addWindowsItem(window, title: window.title, filename: false)
+    }
   }
 
   // The app's window at an address, only compared, never followed.

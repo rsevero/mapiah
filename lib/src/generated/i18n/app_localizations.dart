@@ -1224,6 +1224,132 @@ abstract class AppLocalizations {
   /// **'End Therion output'**
   String get mapiahTherionRunTherionOutputEnd;
 
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Bring all to front'**
+  String get menuBarBringAllToFront;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get menuBarCloseTab;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get menuBarFile;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get menuBarFullScreen;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Mapiah'**
+  String get menuBarHide;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Hide others'**
+  String get menuBarHideOthers;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah help'**
+  String get menuBarMapiahHelp;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get menuBarMinimize;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'New project…'**
+  String get menuBarNewProject;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Next tab'**
+  String get menuBarNextTab;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Open project/file…'**
+  String get menuBarOpen;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Open project and run Therion…'**
+  String get menuBarOpenAndRunTherion;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Open recent'**
+  String get menuBarOpenRecent;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tab'**
+  String get menuBarPreviousTab;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Mapiah'**
+  String get menuBarQuit;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Save as…'**
+  String get menuBarSaveAs;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Settings…'**
+  String get menuBarSettings;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get menuBarShowAll;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get menuBarView;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get menuBarWindow;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get menuBarZoom;
+
   /// Snackbar message shown when merge areas finds segments outside the chosen bounding path. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///
   /// In en, this message translates to:

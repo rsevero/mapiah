@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:mapiah/src/controllers/mp_menu_bar_controller.dart';
 import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_output_aux.dart';
@@ -319,6 +320,8 @@ Future<void> main(List<String> arguments) async {
         MPIDEBridgeEndpoint.optionValue(arguments),
         raisesWithWindowManager: !runsMultiWindow,
       );
+
+      MPMenuBarController().start();
 
       if (runsMultiWindow) {
         mpRunMultiWindowApp(

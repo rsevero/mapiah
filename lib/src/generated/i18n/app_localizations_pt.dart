@@ -740,6 +740,69 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapiahTherionRunTherionOutputEnd => 'Fim da saída do Therion';
 
   @override
+  String get menuBarBringAllToFront => 'Trazer todas para a frente';
+
+  @override
+  String get menuBarCloseTab => 'Fechar aba';
+
+  @override
+  String get menuBarFile => 'Arquivo';
+
+  @override
+  String get menuBarFullScreen => 'Tela cheia';
+
+  @override
+  String get menuBarHide => 'Ocultar o Mapiah';
+
+  @override
+  String get menuBarHideOthers => 'Ocultar outros';
+
+  @override
+  String get menuBarMapiahHelp => 'Ajuda do Mapiah';
+
+  @override
+  String get menuBarMinimize => 'Minimizar';
+
+  @override
+  String get menuBarNewProject => 'Novo projeto…';
+
+  @override
+  String get menuBarNextTab => 'Próxima aba';
+
+  @override
+  String get menuBarOpen => 'Abrir projeto/arquivo…';
+
+  @override
+  String get menuBarOpenAndRunTherion => 'Abrir projeto e executar o Therion…';
+
+  @override
+  String get menuBarOpenRecent => 'Abrir recente';
+
+  @override
+  String get menuBarPreviousTab => 'Aba anterior';
+
+  @override
+  String get menuBarQuit => 'Encerrar o Mapiah';
+
+  @override
+  String get menuBarSaveAs => 'Salvar como…';
+
+  @override
+  String get menuBarSettings => 'Configurações…';
+
+  @override
+  String get menuBarShowAll => 'Mostrar tudo';
+
+  @override
+  String get menuBarView => 'Visualizar';
+
+  @override
+  String get menuBarWindow => 'Janela';
+
+  @override
+  String get menuBarZoom => 'Zoom';
+
+  @override
   String get mergeAreasLineSegmentsOutsideBoundary =>
       'Mesclar áreas: segmentos de linha fora do contorno externo foram encontrados — mesclagem cancelada';
 

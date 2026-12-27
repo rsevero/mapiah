@@ -745,6 +745,69 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahTherionRunTherionOutputEnd => 'Fin de la sortie de Therion';
 
   @override
+  String get menuBarBringAllToFront => 'Bring all to front';
+
+  @override
+  String get menuBarCloseTab => 'Close tab';
+
+  @override
+  String get menuBarFile => 'File';
+
+  @override
+  String get menuBarFullScreen => 'Full screen';
+
+  @override
+  String get menuBarHide => 'Hide Mapiah';
+
+  @override
+  String get menuBarHideOthers => 'Hide others';
+
+  @override
+  String get menuBarMapiahHelp => 'Mapiah help';
+
+  @override
+  String get menuBarMinimize => 'Minimize';
+
+  @override
+  String get menuBarNewProject => 'New project…';
+
+  @override
+  String get menuBarNextTab => 'Next tab';
+
+  @override
+  String get menuBarOpen => 'Open project/file…';
+
+  @override
+  String get menuBarOpenAndRunTherion => 'Open project and run Therion…';
+
+  @override
+  String get menuBarOpenRecent => 'Open recent';
+
+  @override
+  String get menuBarPreviousTab => 'Previous tab';
+
+  @override
+  String get menuBarQuit => 'Quit Mapiah';
+
+  @override
+  String get menuBarSaveAs => 'Save as…';
+
+  @override
+  String get menuBarSettings => 'Settings…';
+
+  @override
+  String get menuBarShowAll => 'Show all';
+
+  @override
+  String get menuBarView => 'View';
+
+  @override
+  String get menuBarWindow => 'Window';
+
+  @override
+  String get menuBarZoom => 'Zoom';
+
+  @override
   String get mergeAreasLineSegmentsOutsideBoundary =>
       'Fusionner les aires : des segments de ligne sont en dehors du contour extérieur. La fusion est annulée';
 

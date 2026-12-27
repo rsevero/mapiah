@@ -1810,3 +1810,6 @@ const double mpIDEBridgeStatusIconSize = 14.0;
 
 /// Starts the title of a window with unsaved changes, on Linux and Windows.
 const String mpUnsavedTitleMark = '\u2022 ';
+
+/// How long after a frame the menu bar of macOS is made again.
+const Duration mpMenuBarRefreshDelay = Duration(milliseconds: 100);
