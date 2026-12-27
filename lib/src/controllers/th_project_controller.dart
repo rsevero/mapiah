@@ -8,6 +8,7 @@ import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
@@ -47,6 +48,7 @@ import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
+import 'package:mapiah/src/controllers/mp_undo_redo_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller_operations.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
@@ -259,6 +261,8 @@ abstract class THProjectControllerBase with Store {
 
   int _undoGroupCounter = 0;
 
+  final MPProjectUndoGroups _undoGroups = MPProjectUndoGroups();
+
   /// The shape the current project's root was opened with (`null`: detected
   /// from its content); carried into reloads and dirty-preserving full
   /// re-parses.
@@ -428,6 +432,7 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.clear();
     _savedContent.clear();
     _textUndoHistories.clear();
+    _undoGroups.clear();
     _rootShape = null;
     _updateIsParsing();
     _notifyProjectFilesChanged();
@@ -541,6 +546,99 @@ abstract class THProjectControllerBase with Store {
   /// A new id for the steps of one project command run, in every file it
   /// changes (decision 7).
   int nextUndoGroupID() => ++_undoGroupCounter;
+
+  /// The project commands that can be undone or redone in all their files,
+  /// the oldest first.
+  List<MPProjectUndoGroup> get undoGroups => _undoGroups.all;
+
+  /// Registers the run [id] of a project command, once it changed its files:
+  /// those of [filePaths] whose last step it is. A run that changed only one
+  /// file isn't a group.
+  void _registerUndoGroup(
+    int id,
+    MPProjectUndoGroupType type,
+    Iterable<String> filePaths,
+  ) {
+    final Set<String> changedPaths = <String>{
+      for (final String filePath in filePaths)
+        THProjectPathResolver.canonicalize(p.absolute(filePath)),
+    }..removeWhere((String path) => _nextUndoGroupIDOf(path) != id);
+
+    if (changedPaths.length > 1) {
+      _undoGroups.add(
+        MPProjectUndoGroup(id: id, type: type, filePaths: changedPaths),
+      );
+    }
+  }
+
+  /// The project command run the next step to undo, or to [redo], of the file
+  /// [canonicalPath] belongs to; null when it belongs to none, or when the
+  /// file has none.
+  int? _nextUndoGroupIDOf(String canonicalPath, {bool redo = false}) {
+    if (!isTH2Tab(canonicalPath)) {
+      final String? content = fileContentsCache[canonicalPath];
+
+      return (content == null)
+          ? null
+          : _textUndoHistories[canonicalPath]
+                ?.nextStep(content, redo: redo)
+                ?.groupID;
+    }
+
+    final TH2FileEditController? controller = mpLocator.mpGeneralController
+        .getTH2FileEditControllerIfExists(canonicalPath);
+
+    if ((controller == null) ||
+        !controller.isFileLoaded ||
+        controller.isBroken ||
+        (controller.textEditController?.isDirty ?? false)) {
+      return null;
+    }
+
+    final MPUndoRedoController undoRedoController =
+        controller.undoRedoController;
+
+    if (!redo) {
+      return undoRedoController.nextUndo?.groupID;
+    }
+
+    /// Text typed and undone is redone first.
+    return undoRedoController.undoneText.isEmpty
+        ? undoRedoController.nextRedo?.groupID
+        : null;
+  }
+
+  /// The project command that changed several files whose step is the next one
+  /// to undo, or to [redo], in the file [filePath]; null when there is none.
+  MPProjectUndoGroup? nextUndoGroupOf(String filePath, {required bool redo}) =>
+      _undoGroups.byID(
+        _nextUndoGroupIDOf(
+          THProjectPathResolver.canonicalize(p.absolute(filePath)),
+          redo: redo,
+        ),
+      );
+
+  /// The files that prevent [group] from being undone, or with [redo] redone,
+  /// in all its files: those that changed since, or whose undo history was
+  /// lost.
+  List<String> filesBlockingUndoGroup(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) => <String>[
+    for (final String path in group.filePaths)
+      if (_nextUndoGroupIDOf(path, redo: redo) != group.id) path,
+  ];
+
+  /// From now on, the steps of [group] are ordinary ones of their files.
+  void splitUndoGroup(MPProjectUndoGroup group) {
+    _undoGroups.split(group.id);
+  }
+
+  /// The undo history of a file went with it from [oldPath] to [newPath], in
+  /// a _Save as_.
+  void renameFileInUndoGroups(String oldPath, String newPath) {
+    _undoGroups.renameFile(oldPath, newPath);
+  }
 
   /// Undoes ([redo] false) or redoes the last step of the project text file
   /// [canonicalPath] without a tab: the text changes as an unsaved edit, and
@@ -1575,6 +1673,8 @@ abstract class THProjectControllerBase with Store {
       _textUndoHistories[newPath] = movedHistory;
     }
 
+    renameFileInUndoGroups(oldPath, newPath);
+
     // Make every rewritten dependent visibly dirty, exactly like a normal
     // edit; the user still saves it explicitly through Save/Save All.
     final int dependentsGroupID = nextUndoGroupID();
@@ -1998,16 +2098,16 @@ abstract class THProjectControllerBase with Store {
   }
 
   /// Applies [newContents], the new content of each file by its path, in
-  /// their order, as [_applyIncludingFileEdit] does, all in one command run.
+  /// their order, as [_applyIncludingFileEdit] does, all in the command run
+  /// [undoGroupID].
   /// False when the project changed meanwhile: the files already changed keep
   /// their changes.
   Future<bool> _applyFileEdits(
     Map<String, String> newContents, {
     required int epoch,
     required String rootPath,
+    required int undoGroupID,
   }) async {
-    final int undoGroupID = nextUndoGroupID();
-
     for (final MapEntry<String, String> file in newContents.entries) {
       if (!await _applyIncludingFileEdit(
         file.key,
@@ -2156,20 +2256,31 @@ abstract class THProjectControllerBase with Store {
       return THProjectCommandStatus.projectChanged;
     }
 
+    final THProjectCommandPlan? plan = planJoin(
+      entries: entries,
+      place: place,
+      isSmooth: isSmooth,
+      count: count,
+    );
+    final int undoGroupID = nextUndoGroupID();
     final THProjectCommandStatus status = await _addPlannedLine(
-      planJoin(
-        entries: entries,
-        place: place,
-        isSmooth: isSmooth,
-        count: count,
-      ),
+      plan,
+      undoGroupID: undoGroupID,
     );
 
     if (status == THProjectCommandStatus.added) {
       newTHIDs.forEach(
         (TH2FileEditController controller, List<MPPlannedTHID> planned) =>
-            controller.elementEditController.prepareCreatePlannedTHIDs(planned),
+            controller.elementEditController.prepareCreatePlannedTHIDs(
+              planned,
+              undoGroupID: undoGroupID,
+            ),
       );
+      _registerUndoGroup(undoGroupID, MPProjectUndoGroupType.join, <String>[
+        plan!.filePath,
+        for (final TH2FileEditController controller in newTHIDs.keys)
+          controller.th2File.filename,
+      ]);
     }
 
     return status;
@@ -2317,14 +2428,25 @@ abstract class THProjectControllerBase with Store {
     }
 
     final ({String filePath, String newContent})? leftFile = plan.leftFile;
+    final Map<String, String> newContents = <String, String>{
+      plan.filePath: plan.newContent,
+      if (leftFile != null) leftFile.filePath: leftFile.newContent,
+    };
+    final int undoGroupID = nextUndoGroupID();
     final bool isApplied = await _applyFileEdits(
-      <String, String>{
-        plan.filePath: plan.newContent,
-        if (leftFile != null) leftFile.filePath: leftFile.newContent,
-      },
+      newContents,
       epoch: epoch,
       rootPath: rootPath,
+      undoGroupID: undoGroupID,
     );
+
+    if (isApplied) {
+      _registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.editJoin,
+        newContents.keys,
+      );
+    }
 
     return isApplied
         ? THProjectCommandStatus.added
@@ -2350,8 +2472,9 @@ abstract class THProjectControllerBase with Store {
 
   /// Writes [plan] as an unsaved edit of its file, right after it was made.
   Future<THProjectCommandStatus> _addPlannedLine(
-    THProjectCommandPlan? plan,
-  ) async {
+    THProjectCommandPlan? plan, {
+    int? undoGroupID,
+  }) async {
     if (plan == null) {
       return THProjectCommandStatus.failed;
     }
@@ -2361,6 +2484,7 @@ abstract class THProjectControllerBase with Store {
       plan.newContent,
       epoch: _projectEpoch,
       rootPath: rootConfigPath,
+      undoGroupID: undoGroupID,
     );
 
     return isApplied
@@ -2597,6 +2721,7 @@ abstract class THProjectControllerBase with Store {
     final ({THNameRenameStatus status, String? filePath}) result =
         await _applyNameRename(
           descriptionType: MPCommandDescriptionType.renameStation,
+          undoGroupType: MPProjectUndoGroupType.renameStation,
           planOf: () async {
             final THStationRenamePlan plan = await planStationRename(
               station: station,
@@ -2657,8 +2782,9 @@ abstract class THProjectControllerBase with Store {
   void _applyTH2Renames(
     List<TH2NameRenameEdit> edits,
     List<(TH2FileNode, TH2FileEditController)> files,
-    MPCommandDescriptionType descriptionType,
-  ) {
+    MPCommandDescriptionType descriptionType, {
+    required int undoGroupID,
+  }) {
     final Map<String, TH2FileEditController> controllers =
         <String, TH2FileEditController>{
           for (final (TH2FileNode node, TH2FileEditController controller)
@@ -2766,6 +2892,7 @@ abstract class THProjectControllerBase with Store {
                     : MPMultipleElementsCommandCompletionType.optionsEdited,
                 descriptionType: descriptionType,
               ),
+        undoGroupID: undoGroupID,
       );
     }
   }
@@ -3029,6 +3156,7 @@ abstract class THProjectControllerBase with Store {
     final ({THNameRenameStatus status, String? filePath}) result =
         await _applyNameRename(
           descriptionType: MPCommandDescriptionType.renameSurvey,
+          undoGroupType: MPProjectUndoGroupType.renameSurvey,
           planOf: () async {
             final THSurveyRenamePlan plan = await planSurveyRename(
               surveyFullPath: surveyFullPath,
@@ -3055,6 +3183,7 @@ abstract class THProjectControllerBase with Store {
   /// loaded and out of text mode, where they go back at the end.
   Future<({THNameRenameStatus status, String? filePath})> _applyNameRename({
     required MPCommandDescriptionType descriptionType,
+    required MPProjectUndoGroupType undoGroupType,
     required Future<
       ({Map<String, String> newContents, List<TH2NameRenameEdit> th2Edits})?
     >
@@ -3097,15 +3226,27 @@ abstract class THProjectControllerBase with Store {
         return (status: THNameRenameStatus.failed, filePath: null);
       }
 
+      final int undoGroupID = nextUndoGroupID();
+
       if (!await _applyFileEdits(
         plan.newContents,
         epoch: epoch,
         rootPath: rootPath,
+        undoGroupID: undoGroupID,
       )) {
         return (status: THNameRenameStatus.projectChanged, filePath: null);
       }
 
-      _applyTH2Renames(plan.th2Edits, th2.files, descriptionType);
+      _applyTH2Renames(
+        plan.th2Edits,
+        th2.files,
+        descriptionType,
+        undoGroupID: undoGroupID,
+      );
+      _registerUndoGroup(undoGroupID, undoGroupType, <String>[
+        ...plan.newContents.keys,
+        for (final (TH2FileNode node, _) in th2.files) node.absolutePath,
+      ]);
 
       return (status: THNameRenameStatus.renamed, filePath: null);
     } finally {
@@ -3255,6 +3396,7 @@ abstract class THProjectControllerBase with Store {
     final ({THNameRenameStatus status, String? filePath}) result =
         await _applyNameRename(
           descriptionType: MPCommandDescriptionType.renameScrap,
+          undoGroupType: MPProjectUndoGroupType.renameScrap,
           planOf: () async {
             final THScrapRenamePlan plan = await planScrapRename(
               scrapID: scrapID,
@@ -3318,11 +3460,21 @@ abstract class THProjectControllerBase with Store {
       return THCoordinateSystemsStatus.failed;
     }
 
+    final int undoGroupID = nextUndoGroupID();
     final bool isApplied = await _applyFileEdits(
       plan.newContents,
       epoch: epoch,
       rootPath: rootPath,
+      undoGroupID: undoGroupID,
     );
+
+    if (isApplied) {
+      _registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.coordinateSystems,
+        plan.newContents.keys,
+      );
+    }
 
     return isApplied
         ? THCoordinateSystemsStatus.applied
@@ -3960,6 +4112,7 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.clear();
     _savedContent.clear();
     _textUndoHistories.clear();
+    _undoGroups.clear();
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {

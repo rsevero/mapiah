@@ -26,12 +26,18 @@ class MPUndoStep {
   /// For a text edit with [textSteps], the text of one of its two states.
   final MPTextEditBase? textBase;
 
+  /// The run of a project command the step belongs to, the same as in the
+  /// steps of the other files it changed; null for any other change. See
+  /// `docs/plans/2026-12-26-project-undo.md`.
+  final int? groupID;
+
   const MPUndoStep({
     required this.command,
     required this.fromState,
     required this.toState,
     this.textSteps = const <MPTextUndoStep>[],
     this.textBase,
+    this.groupID,
   });
 
   /// The step that takes the drawing back, for the other stack.
@@ -43,6 +49,15 @@ class MPUndoStep {
     fromState: toState,
     toState: fromState,
     textSteps: MPTextUndoStepsAux.inverseOfAll(textSteps),
+    textBase: textBase,
+    groupID: groupID,
+  );
+
+  MPUndoStep get withoutGroup => MPUndoStep(
+    command: command,
+    fromState: fromState,
+    toState: toState,
+    textSteps: textSteps,
     textBase: textBase,
   );
 
@@ -56,6 +71,7 @@ class MPUndoStep {
     toState: toState,
     textSteps: textSteps ?? this.textSteps,
     textBase: textBase ?? this.textBase,
+    groupID: groupID,
   );
 
   /// The text of [toState], from which [textSteps] start. Null when it isn't

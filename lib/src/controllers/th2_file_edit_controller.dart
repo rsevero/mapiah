@@ -4578,9 +4578,10 @@ abstract class TH2FileEditControllerBase
     updateUndoRedoStatus();
   }
 
+  /// [undoGroupID] is the run of the project command [command] is part of.
   @action
-  void execute(MPCommand command) {
-    undoRedoController.execute(command);
+  void execute(MPCommand command, {int? undoGroupID}) {
+    undoRedoController.execute(command, groupID: undoGroupID);
     elementEditController.updateControllersAfterElementEditPartial();
     elementEditController.updateControllersAfterElementEditFinal();
     updateUndoRedoStatus();

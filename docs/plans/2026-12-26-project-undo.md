@@ -34,3 +34,19 @@
 - One file edited, or a drawing reloaded, in between: nothing changes in the others, and the message names the right file.
 - _Only in this file_, then Ctrl+Z in another file of the group: no question.
 - `flutter analyze` and the tests it touches after each step; at the end, `scripts/test_fast.sh`.
+
+## Implementation notes
+
+**Checked against the undo history of drawings** (2026-12-27), as it was built after this plan was written. No decision changes, only these details:
+
+- The `groupID` is in `MPUndoStep`, the entry of the undo stacks that history added, not in `MPUndoRedoCommand`.
+- Step 4, "text mode before its first edit": undo in text mode now goes on to the drawing's history after the text edits, so the question comes whenever the command's step is the next one there.
+- Steps 1 and 2 are one commit: the marks do nothing without what reads them.
+
+**Steps 1 and 2** (2026-12-27):
+
+- `TH2FileEditController.execute` takes an `undoGroupID`. The renames and _Join…_ pass the one of their `.th` files. Steps copied back into the history by a new change lose it (`MPUndoStep.withoutGroup`).
+- `MPProjectUndoGroups` (`lib/src/auxiliary/mp_project_undo_groups.dart`) is the registry. A group has a type instead of a description, so that its text follows the interface's language. A command is registered once it is done, with only the files whose next step to undo is its own, and only when there are at least two.
+- `THProjectController`: `nextUndoGroupOf`, `filesBlockingUndoGroup`, `splitUndoGroup`. A drawing whose text is being edited, or that isn't loaded, blocks its groups.
+- A drawing's _Save as_ updates the groups in `MPGeneralController.renameFileController`, and a text file's in `saveTextProjectFileAs`.
+- Tests: `t4204`.
