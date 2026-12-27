@@ -1105,8 +1105,20 @@
   "@menuBarCloseTab": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
+  "menuBarConvert": "Convert",
+  "@menuBarConvert": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarDraw": "Draw",
+  "@menuBarDraw": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "menuBarEdit": "Edit",
   "@menuBarEdit": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarElement": "Element",
+  "@menuBarElement": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarFile": "File",
@@ -1141,8 +1153,16 @@
   "@menuBarMinimize": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
+  "menuBarMirror": "Mirror",
+  "@menuBarMirror": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "menuBarNewProject": "New project…",
   "@menuBarNewProject": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNextScrap": "Next scrap",
+  "@menuBarNextScrap": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarNextTab": "Next tab",
@@ -1159,6 +1179,10 @@
   },
   "menuBarOpenRecent": "Open recent",
   "@menuBarOpenRecent": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOrder": "Order",
+  "@menuBarOrder": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarPaste": "Paste",

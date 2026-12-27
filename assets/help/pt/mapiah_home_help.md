@@ -638,6 +638,8 @@ No macOS, tudo isso também está na barra de menus, no alto da tela, com os com
 
 Na barra de menus, _Editar_ age onde você está trabalhando: em um texto, no texto; fora dele, no desenho.
 
+_Desenhar_ cria pontos, linhas e outras coisas no desenho, e _Elemento_ altera os elementos selecionados. Um comando com uma só letra como atalho, como A para _Criar área_, não a mostra ali. As letras funcionam na área de desenho.
+
 ## Tamanho e posição da janela
 
 O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com o mesmo tamanho e posição.

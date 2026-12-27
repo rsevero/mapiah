@@ -1239,8 +1239,26 @@ abstract class AppLocalizations {
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
   /// In en, this message translates to:
+  /// **'Convert'**
+  String get menuBarConvert;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get menuBarDraw;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
   /// **'Edit'**
   String get menuBarEdit;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Element'**
+  String get menuBarElement;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
@@ -1293,8 +1311,20 @@ abstract class AppLocalizations {
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
   /// In en, this message translates to:
+  /// **'Mirror'**
+  String get menuBarMirror;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
   /// **'New project…'**
   String get menuBarNewProject;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Next scrap'**
+  String get menuBarNextScrap;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
@@ -1319,6 +1349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open recent'**
   String get menuBarOpenRecent;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get menuBarOrder;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///

@@ -136,6 +136,8 @@ void main() {
       'File',
       'Edit',
       'View',
+      'Draw',
+      'Element',
       'Project',
       'Window',
       'Help',
@@ -269,6 +271,57 @@ void main() {
     final String textMode = AppLocalizationsEn().th2EditModeTextTooltip;
 
     expect(itemOf(menuBar, textMode).onSelected, isNotNull);
+  }, variant: macOS);
+
+  testWidgets('Draw and Element act on the drawing', (
+    WidgetTester tester,
+  ) async {
+    final TH2FileEditController controller = await openFile(tester);
+    final MPMenuBarController menuBar = MPMenuBarController();
+
+    PlatformMenu menuOf(String label) => menuBar.buildMenus().singleWhere(
+      (PlatformMenu menu) => menu.label == label,
+    );
+
+    Iterable<String> enabledIn(String label) =>
+        flatten(menuOf(label).menus)
+            .where((PlatformMenuItem item) => item.onSelected != null)
+            .map((PlatformMenuItem item) => item.label);
+
+    // A letter alone would act wherever the focus is.
+    expect(itemOf(menuBar, 'Add point').shortcut, isNull);
+    expect(itemOf(menuBar, 'Change image').shortcut, isNotNull);
+
+    itemOf(menuBar, 'Add point').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.stateController.state, isA<MPTH2FileEditStateAddPoint>());
+    itemOf(menuBar, 'Select').onSelected!();
+    await tester.pumpAndSettle();
+    expect(enabledIn('Element'), <String>['Options…']);
+
+    itemOf(menuBar, 'Select all').onSelected!();
+    await tester.pumpAndSettle();
+    expect(
+      enabledIn('Element'),
+      containsAll(<String>[
+        'Options…',
+        'Toggle visibility option on selected elements',
+        'Bring to front',
+      ]),
+    );
+    // There are only points.
+    expect(enabledIn('Element'), isNot(contains('Merge areas')));
+    expect(enabledIn('Element'), isNot(contains('Simplify lines')));
+    expect(
+      enabledIn('Element'),
+      isNot(contains('Create map connection lines')),
+    );
+    itemOf(
+      menuBar,
+      'Toggle visibility option on selected elements',
+    ).onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.hasUndo, isTrue);
   }, variant: macOS);
 
   testWidgets('Edit acts on the text, and on the field with the focus', (
@@ -453,8 +506,8 @@ void main() {
     expect(delegate.sent, hasLength(1));
     expect(desktopCalls.last.method, MPDesktopAux.setMenuRolesMethod);
     expect(desktopCalls.last.arguments, <String, Object?>{
-      MPDesktopAux.windowMenuKey: 5,
-      MPDesktopAux.helpMenuKey: 6,
+      MPDesktopAux.windowMenuKey: 7,
+      MPDesktopAux.helpMenuKey: 8,
     });
 
     locator.appLocalizations = AppLocalizationsPt();

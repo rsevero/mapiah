@@ -37,7 +37,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 | **Edit** | Undo ⌘Z, Redo ⇧⌘Z · Cut ⌘X, Copy ⌘C, Paste ⌘V, Duplicate ⌘D, Delete, Select all ⌘A · Find ⌘F, Find next ⌘G, Find previous ⇧⌘G, Replace ⌥⌘F, Search in files ⇧⌘F · Toggle comment ⌘/, Autocomplete ⌥Esc |
 | **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
 | **Draw** | Select · Add point, line, freehand line, area, image, scrap · Next scrap ⌥K, Change image ⌥I |
-| **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
+| **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Add line segments, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
 | **Project** | Run Therion · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Joins…, Coordinate systems… |
 | **Window** | Minimize ⌘M, Zoom · Next tab ⌃⇥, Previous tab ⌃⇧⇥ · Bring all to front · the list of windows, made by macOS |
 | **Help** | the search field, made by macOS · Mapiah help ⌘?, Keyboard shortcuts ⌘K |
@@ -59,7 +59,9 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
    - _Edit_ acts on the text field with the focus. With none, it acts on the text or the drawing of the active tab: see `MPEditCommandAux`.
    - _Project_ also has _Joins…_, which this plan had left out.
    - _Generated files_ isn't in _Project_: only the _Run Therion_ dialog has it, and the menus are disabled while a dialog is open.
-4. **_Draw_ and _Element_.**
+4. **_Draw_ and _Element_** (done)**.**
+   - _Element_ also has _Add line segments between selected line segments_, beside _Split at selected line points_.
+   - _Create map connection lines_ is disabled without a section point selected.
 5. **Several windows:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.
 6. **Review:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
 

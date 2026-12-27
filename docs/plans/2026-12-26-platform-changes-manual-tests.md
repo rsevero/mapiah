@@ -95,6 +95,7 @@ Also in Mapiah Multiwindow, in the main window and in another one:
 - [ ] In the menu bar, _Open recent_ opens a file, and the items of the _Mapiah_ and _Window_ menus work: hide, hide others, show all, minimize, zoom and bring all to front.
 - [ ] _Window_ lists the open windows, each one once, also after opening and closing some in Mapiah Multiwindow. _Help_ has the search field, and ⌘? opens Mapiah's help.
 - [ ] In _Edit_, _Copy_, _Paste_ and _Undo_ act on the drawing, on a text and on the find field, wherever the focus is. macOS may add items of its own to _Edit_, such as _Emoji & Symbols_.
+- [ ] _Draw_ and _Element_ work, and _Element_ enables only what applies to the elements selected. The commands with a single letter show no key.
 - [ ] With a dialog open, ⌘S saves nothing and ⌘Q still quits.
 - [ ] ⌃F2 reaches the menu bar, and ⌘\` goes through the windows of Mapiah Multiwindow.
 - [ ] An open menu stays open while Therion runs.

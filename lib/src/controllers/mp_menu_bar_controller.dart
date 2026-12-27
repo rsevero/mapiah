@@ -90,6 +90,8 @@ class MPMenuBarController {
     _fileMenu(),
     _editMenu(),
     _viewMenu(),
+    _drawMenu(),
+    _elementMenu(),
     _projectMenu(),
     _windowMenu(),
     _helpMenu(),
@@ -326,6 +328,150 @@ class MPMenuBarController {
       ],
     ]);
   }
+
+  PlatformMenu _drawMenu() => _menu(
+    _texts.menuBarDraw,
+    <List<PlatformMenuItem>>[
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.selectTool, _texts.th2FileEditPageSelectTool),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.addPoint, _texts.th2FileEditPageAddPoint),
+        _windowItem(MPShortcut.addLine, _texts.th2FileEditPageAddLine),
+        _windowItem(
+          MPShortcut.addFreehandLine,
+          _texts.th2FileEditPageAddFreehandLine,
+        ),
+        _windowItem(MPShortcut.addArea, _texts.th2FileEditPageAddArea),
+        _windowItem(MPShortcut.addImage, _texts.th2FileEditPageAddImageButton),
+        _windowItem(MPShortcut.addScrap, _texts.th2FileEditPageAddScrapButton),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.nextScrap, _texts.menuBarNextScrap),
+        _windowItem(
+          MPShortcut.changeImage,
+          _texts.th2FileEditPageChangeImageTool,
+        ),
+      ],
+    ],
+  );
+
+  /// What changes the selected elements.
+  PlatformMenu _elementMenu() => _menu(
+    _texts.menuBarElement,
+    <List<PlatformMenuItem>>[
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.openOptions, _texts.th2ElementTreeScrapOptions),
+        _windowItem(MPShortcut.editLine, _texts.th2FileEditPageNodeEditTool),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(
+          MPShortcut.toggleReverse,
+          _texts.th2FileEditPageReverseLine,
+        ),
+        _windowItem(
+          MPShortcut.toggleSmooth,
+          _texts.th2FileEditPageSmoothLineSegments,
+        ),
+        _windowItem(
+          MPShortcut.toggleVisibility,
+          _texts.th2FileEditPageToggleVisibilityOption,
+        ),
+        _windowItem(
+          MPShortcut.toggleBorder,
+          _texts.th2FileEditPageToggleSlopeBorderOption,
+        ),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(
+          MPShortcut.joinLines,
+          _texts.th2FileEditPageJoinLinesAtCoincidingExtremities,
+        ),
+        _windowItem(
+          MPShortcut.splitLinesAtCrossings,
+          _texts.th2FileEditPageSplitLinesAtCrossings,
+        ),
+        _windowItem(
+          MPShortcut.splitLineAtPoints,
+          _texts.th2FileEditPageSplitLineAtSelectedEndPoints,
+        ),
+        _windowItem(
+          MPShortcut.addLinePoints,
+          _texts.th2FileEditPageAddLineSegments,
+        ),
+        _menu(_texts.th2FileEditPageSimplifyLines, <List<PlatformMenuItem>>[
+          <PlatformMenuItem>[
+            _windowItem(
+              MPShortcut.simplifyLines,
+              _texts.th2FileEditPageSimplifyLines,
+            ),
+            _windowItem(
+              MPShortcut.simplifyLinesToBezier,
+              _texts.th2FileEditPageSimplifyLinesForcingBezier,
+            ),
+            _windowItem(
+              MPShortcut.simplifyLinesToStraight,
+              _texts.th2FileEditPageSimplifyLinesForcingStraight,
+            ),
+            _windowItem(
+              MPShortcut.simplifyLinesInteractively,
+              _texts.th2FileEditPageInteractiveSimplifyLines,
+            ),
+          ],
+        ]),
+        _menu(_texts.menuBarConvert, <List<PlatformMenuItem>>[
+          <PlatformMenuItem>[
+            _windowItem(
+              MPShortcut.convertToBezier,
+              _texts.th2FileEditPageConvertLineSegmentsToBezier,
+            ),
+            _windowItem(
+              MPShortcut.convertToStraight,
+              _texts.th2FileEditPageConvertLineSegmentsToStraight,
+            ),
+          ],
+        ]),
+        _windowItem(
+          MPShortcut.createMapConnectionLines,
+          _texts.th2FileEditPageCreateMapConnectionLines,
+        ),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.mergeAreas, _texts.th2FileEditPageMergeAreas),
+      ],
+      <PlatformMenuItem>[
+        _menu(_texts.menuBarMirror, <List<PlatformMenuItem>>[
+          <PlatformMenuItem>[
+            _windowItem(
+              MPShortcut.mirrorHorizontally,
+              _texts.th2FileEditPageMirrorElementsHorizontally,
+            ),
+            _windowItem(
+              MPShortcut.mirrorVertically,
+              _texts.th2FileEditPageMirrorElementsVertically,
+            ),
+          ],
+        ]),
+        _menu(_texts.menuBarOrder, <List<PlatformMenuItem>>[
+          <PlatformMenuItem>[
+            _windowItem(
+              MPShortcut.bringForward,
+              _texts.th2ElementTreeBringForward,
+            ),
+            _windowItem(
+              MPShortcut.sendBackward,
+              _texts.th2ElementTreeSendBackward,
+            ),
+            _windowItem(
+              MPShortcut.bringToFront,
+              _texts.th2ElementTreeBringToFront,
+            ),
+            _windowItem(MPShortcut.sendToBack, _texts.th2ElementTreeSendToBack),
+          ],
+        ]),
+      ],
+    ],
+  );
 
   /// The commands of the project's row in the project tree.
   PlatformMenu _projectMenu() => _menu(

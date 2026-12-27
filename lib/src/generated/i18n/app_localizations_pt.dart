@@ -746,7 +746,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuBarCloseTab => 'Fechar aba';
 
   @override
+  String get menuBarConvert => 'Converter';
+
+  @override
+  String get menuBarDraw => 'Desenhar';
+
+  @override
   String get menuBarEdit => 'Editar';
+
+  @override
+  String get menuBarElement => 'Elemento';
 
   @override
   String get menuBarFile => 'Arquivo';
@@ -773,7 +782,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuBarMinimize => 'Minimizar';
 
   @override
+  String get menuBarMirror => 'Espelhar';
+
+  @override
   String get menuBarNewProject => 'Novo projeto…';
+
+  @override
+  String get menuBarNextScrap => 'Próximo croqui';
 
   @override
   String get menuBarNextTab => 'Próxima aba';
@@ -786,6 +801,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get menuBarOpenRecent => 'Abrir recente';
+
+  @override
+  String get menuBarOrder => 'Ordem';
 
   @override
   String get menuBarPaste => 'Colar';

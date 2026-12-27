@@ -333,6 +333,15 @@ abstract class MPTH2FileEditState {
       case MPShortcut.joinLines:
       case MPShortcut.splitLinesAtCrossings:
         return th2FileEditController.hasAtLeastTwoSelectedLines;
+      case MPShortcut.createMapConnectionLines:
+        return selectionController.mpSelectedElementsLogical.values.any((
+          MPSelectedElement selected,
+        ) {
+          final THElement element = selected.originalElementClone;
+
+          return (element is THPoint) &&
+              (element.pointType == THPointType.section);
+        });
       case MPShortcut.mergeAreas:
         return th2FileEditController.canMergeAreas;
       case MPShortcut.panToOtherLineEnd:

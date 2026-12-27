@@ -751,7 +751,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarCloseTab => 'Close tab';
 
   @override
+  String get menuBarConvert => 'Convert';
+
+  @override
+  String get menuBarDraw => 'Draw';
+
+  @override
   String get menuBarEdit => 'Edit';
+
+  @override
+  String get menuBarElement => 'Element';
 
   @override
   String get menuBarFile => 'File';
@@ -778,7 +787,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarMinimize => 'Minimize';
 
   @override
+  String get menuBarMirror => 'Mirror';
+
+  @override
   String get menuBarNewProject => 'New project…';
+
+  @override
+  String get menuBarNextScrap => 'Next scrap';
 
   @override
   String get menuBarNextTab => 'Next tab';
@@ -791,6 +806,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get menuBarOpenRecent => 'Open recent';
+
+  @override
+  String get menuBarOrder => 'Order';
 
   @override
   String get menuBarPaste => 'Paste';
