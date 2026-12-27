@@ -2275,7 +2275,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$fileCount files',
       one: '1 file',
     );
-    return 'Replace $_temp0 in $_temp1? The affected project files will be saved. This cannot be undone as a single action.';
+    return 'Replace $_temp0 in $_temp1? The affected project files will be saved. To undo it, press Ctrl+Z in any of these files.';
   }
 
   @override

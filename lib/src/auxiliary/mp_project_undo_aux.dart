@@ -194,6 +194,8 @@ class MPProjectUndoAux {
         appLocalizations.mpCommandDescriptionRenameStation,
       MPProjectUndoGroupType.renameSurvey =>
         appLocalizations.mpCommandDescriptionRenameSurvey,
+      MPProjectUndoGroupType.replaceAll =>
+        appLocalizations.projectSearchReplaceConfirmTitle,
     };
   }
 

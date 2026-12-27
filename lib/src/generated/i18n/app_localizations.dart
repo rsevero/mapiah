@@ -3876,7 +3876,7 @@ abstract class AppLocalizations {
   /// Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.'**
+  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. To undo it, press Ctrl+Z in any of these files.'**
   String projectSearchReplaceConfirmBody(int matchCount, int fileCount);
 
   /// Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget

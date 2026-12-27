@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:ui' show TextRange;
 
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
@@ -752,6 +753,15 @@ abstract class THProjectSearchControllerBase with Store {
           failedTemporaryTargets.add(target.canonicalPath);
         }
       }
+
+      /// The skipped files, which have no step of this replace, are left out.
+      _projectController.registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.replaceAll,
+        ordered.map(
+          (THProjectSearchReplaceTarget target) => target.canonicalPath,
+        ),
+      );
     } finally {
       isReplacing = false;
     }

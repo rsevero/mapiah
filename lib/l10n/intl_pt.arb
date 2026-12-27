@@ -685,7 +685,7 @@
   "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 arquivo foi ignorado} other {{count} arquivos foram ignorados}} porque seu conteúdo ou vínculo com o projeto mudou.",
   "projectSearchReplaceCompleteSummary": "{matchCount, plural, one {1 ocorrência salva} other {{matchCount} ocorrências salvas}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}.",
   "projectSearchReplaceCompleteTitle": "Substituição em massa concluída",
-  "projectSearchReplaceConfirmBody": "Substituir {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.",
+  "projectSearchReplaceConfirmBody": "Substituir {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}? Os arquivos do projeto afetados serão salvos. Para desfazer, pressione Ctrl+Z em qualquer um desses arquivos.",
   "projectSearchReplaceConfirmButton": "Substituir todas",
   "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 ocorrência somente de pesquisa} other {{matchCount} ocorrências somente de pesquisa}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}} {matchCount, plural, one {não será alterada} other {não serão alteradas}}.",
   "projectSearchReplaceConfirmTitle": "Substituir todas",

@@ -70,3 +70,9 @@
 - The root row's menu has the undo of the last command done and the redo of the last one undone (`THProjectController.nextUndoGroup`), each only when there is one. They act at once, with no question, as their text already says what they do.
 - `MPProjectUndoGroup.isUndone` tells the two apart. A new command drops the undone ones, whose steps a new change drops, or makes ordinary, in the files too.
 - Tests: `t4207`.
+
+**Step 6** (2026-12-27):
+
+- `THProjectSearchController.executeReplaceAll` registers its group with all its targets. `registerUndoGroup` keeps only the files with a step of this run, so the skipped ones are left out.
+- The confirmation of _Replace all_ said that it can't be undone as a single action: it now says how to undo it. The help of _Search in files_ was corrected here instead of in step 7.
+- Tests: `t4208`.

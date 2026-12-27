@@ -574,7 +574,8 @@ Estes comandos podem alterar vários arquivos, e podem ser desfeitos em todos el
 
 * _Renomear base…_, _Renomear croqui…_ e _Renomear topografia…_;
 * _Juntar…_, quando também cria IDs, e _Editar join_, quando a linha vai para outro arquivo;
-* _Sistemas de coordenadas…_.
+* _Sistemas de coordenadas…_;
+* _Substituir todas_ em _Pesquisar nos arquivos_, que salva os arquivos que altera.
 
 Para desfazer um deles:
 

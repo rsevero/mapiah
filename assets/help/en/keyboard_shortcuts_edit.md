@@ -241,6 +241,6 @@ Click a match to open its file with the match selected. If the file has changed 
 
 _Replace all_ shows how many matches and files will change, and asks before it starts. It then replaces the text and saves the files.
 
-There is no way to undo all the files in one step.
+To undo it, press Ctrl+Z in one of the files. Mapiah asks whether to undo it in all of them or only in that one. The undone files then have unsaved changes: save them to finish.
 
 An open file that isn't part of the project is marked _Search only_. You can go to its matches, but _Replace all_ never changes or saves it.

@@ -2300,7 +2300,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return 'Substituir $_temp0 em $_temp1? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.';
+    return 'Substituir $_temp0 em $_temp1? Os arquivos do projeto afetados serão salvos. Para desfazer, pressione Ctrl+Z em qualquer um desses arquivos.';
   }
 
   @override

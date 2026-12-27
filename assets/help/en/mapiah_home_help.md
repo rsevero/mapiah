@@ -574,7 +574,8 @@ These commands can change several files, and can be undone in all of them at onc
 
 * _Rename station…_, _Rename scrap…_ and _Rename survey…_;
 * _Join…_, when it also creates IDs, and _Edit join_, when the line moves to another file;
-* _Coordinate systems…_.
+* _Coordinate systems…_;
+* _Replace all_ in _Search in files_, which saves the files it changes.
 
 To undo one:
 

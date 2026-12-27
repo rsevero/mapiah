@@ -3393,7 +3393,7 @@
     "description": "Title of the Replace All completion dialog. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.",
+  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. To undo it, press Ctrl+Z in any of these files.",
   "@projectSearchReplaceConfirmBody": {
     "description": "Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
     "type": "text",

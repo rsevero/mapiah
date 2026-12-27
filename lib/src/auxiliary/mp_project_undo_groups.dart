@@ -9,6 +9,7 @@ enum MPProjectUndoGroupType {
   renameScrap,
   renameStation,
   renameSurvey,
+  replaceAll,
 }
 
 /// One run of a project command that changed several files, to undo or redo

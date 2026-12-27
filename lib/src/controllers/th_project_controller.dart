@@ -562,7 +562,7 @@ abstract class THProjectControllerBase with Store {
   /// Registers the run [id] of a project command, once it changed its files:
   /// those of [filePaths] whose last step it is. A run that changed only one
   /// file isn't a group.
-  void _registerUndoGroup(
+  void registerUndoGroup(
     int id,
     MPProjectUndoGroupType type,
     Iterable<String> filePaths,
@@ -2464,7 +2464,7 @@ abstract class THProjectControllerBase with Store {
               undoGroupID: undoGroupID,
             ),
       );
-      _registerUndoGroup(undoGroupID, MPProjectUndoGroupType.join, <String>[
+      registerUndoGroup(undoGroupID, MPProjectUndoGroupType.join, <String>[
         plan!.filePath,
         for (final TH2FileEditController controller in newTHIDs.keys)
           controller.th2File.filename,
@@ -2629,7 +2629,7 @@ abstract class THProjectControllerBase with Store {
     );
 
     if (isApplied) {
-      _registerUndoGroup(
+      registerUndoGroup(
         undoGroupID,
         MPProjectUndoGroupType.editJoin,
         newContents.keys,
@@ -3431,7 +3431,7 @@ abstract class THProjectControllerBase with Store {
         descriptionType,
         undoGroupID: undoGroupID,
       );
-      _registerUndoGroup(undoGroupID, undoGroupType, <String>[
+      registerUndoGroup(undoGroupID, undoGroupType, <String>[
         ...plan.newContents.keys,
         for (final (TH2FileNode node, _) in th2.files) node.absolutePath,
       ]);
@@ -3657,7 +3657,7 @@ abstract class THProjectControllerBase with Store {
     );
 
     if (isApplied) {
-      _registerUndoGroup(
+      registerUndoGroup(
         undoGroupID,
         MPProjectUndoGroupType.coordinateSystems,
         plan.newContents.keys,
