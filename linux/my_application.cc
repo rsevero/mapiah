@@ -57,6 +57,17 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 }
 #endif
 
+#ifndef MAPIAH_MULTI_WINDOW
+// Whether Mapiah only writes its help or its version in the terminal.
+static gboolean asks_for_information(gchar** arguments) {
+  const gchar* const* list = const_cast<const gchar* const*>(arguments);
+
+  return (list != nullptr) && (g_strv_contains(list, "--help") ||
+                               g_strv_contains(list, "-h") ||
+                               g_strv_contains(list, "--version"));
+}
+#endif
+
 // The sizes of the window icons installed in data/icons, next to the
 // executable (see linux/CMakeLists.txt).
 static const int kWindowIconSizes[] = {16, 32, 48, 64, 128, 256};
@@ -230,7 +241,12 @@ static void my_application_activate(GApplication* application) {
                            self);
   gtk_widget_realize(GTK_WIDGET(view));
 #else
-  gtk_widget_show(GTK_WIDGET(window));
+  // --help and --version need Dart to run, but no window.
+  if (asks_for_information(self->dart_entrypoint_arguments)) {
+    gtk_widget_realize(GTK_WIDGET(view));
+  } else {
+    gtk_widget_show(GTK_WIDGET(window));
+  }
 #endif
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));

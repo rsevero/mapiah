@@ -103,7 +103,7 @@ Creates a small Therion project and opens it. The button is in the project tree 
 Ctrl+N also works with a project open. The new project then takes its place, and Mapiah asks first about unsaved changes.
 
 1. Click _New project_, or press Ctrl+N.
-2. Click _Browse..._ to choose an existing folder, or _Create folder_ to make a new one.
+2. Click _Browse…_ to choose an existing folder, or _Create folder_ to make a new one.
 3. Check the project's name and the files listed.
 4. Click _Create_.
 
@@ -201,7 +201,7 @@ Creates a `.th` or `.th2` file and adds the line that makes Therion read it.
 2. Choose _Include new file before_, _Include new file inside_ or _Include new file after_.
 3. Choose _.th file…_ or _.th2 file…_.
 4. Type the file name, without extension.
-5. To use another folder, click _Browse..._.
+5. To use another folder, click _Browse…_.
 6. Check the file and the line that will be added.
 7. Click _Create_.
 8. Save the including file.
@@ -790,6 +790,17 @@ MAPIAH_IDE_BRIDGE_TOKEN=<key> mapiah --ide_bridge=127.0.0.1:41234 cave.th2
 * `--ide_bridge 127.0.0.1:<port>`, with a space, also works.
 * A Mapiah started this way always runs on its own, as with `--new_instance`.
 
+#### --help and --version
+
+Write the list of options, or the version of Mapiah, in the terminal. Mapiah doesn't open. `-h` is the same as `--help`.
+
+```bash
+mapiah --help
+mapiah --version
+```
+
 #### Errors
+
+An option that Mapiah doesn't know is ignored, and the files still open. A message in the terminal names it, unless the files open in a Mapiah already running.
 
 Mapiah exits with an error when an option misses its value, or when `--thconfig` is used more than once.

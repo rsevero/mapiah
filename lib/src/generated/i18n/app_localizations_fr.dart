@@ -190,6 +190,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de couper une ligne qui fait partie du contour d\'une aire';
 
   @override
+  String get commandLineHelp =>
+      'Usage: mapiah [options] [files]\n\nFiles: drawings (.th2) and projects (configuration files) to open.\n\nOptions:\n  --th2 <file>                       Open a drawing. Repeat it for more.\n  --thconfig <file>                  Open a project and run Therion on it.\n  --therion_run_parameters <options> Set the extra options for Therion.\n  --new_instance                     Start another Mapiah.\n  --ide_bridge <host:port>           Link with an IDE, which adds it itself.\n  -h, --help                         Show this help.\n  --version                          Show the version of Mapiah.';
+
+  @override
+  String commandLineUnknownOption(String option) {
+    return 'Mapiah: unknown option ignored: $option. See mapiah --help.';
+  }
+
+  @override
   String get coordinateSystemsDialogTitle => 'Systèmes de coordonnées';
 
   @override

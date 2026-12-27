@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_command_line_output_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -162,14 +163,24 @@ Future<void> _startIDEBridge(MPIDEBridgeEndpoint endpoint) async {
   );
 }
 
-void main(List<String> arguments) {
+Future<void> main(List<String> arguments) async {
   late final MPCommandLine commandLine;
 
   try {
     commandLine = MPCommandLineAux.parse(arguments);
   } on MPCommandLineException catch (e) {
-    print(e.message);
+    await MPCommandLineOutputAux.writeError(e.message);
     exit(1);
+  }
+
+  if (commandLine.asksForHelp || commandLine.asksForVersion) {
+    await MPCommandLineOutputAux.writeInformationAndExit(commandLine);
+  }
+
+  if (commandLine.unknownOptions.isNotEmpty) {
+    await MPCommandLineOutputAux.writeUnknownOptions(
+      commandLine.unknownOptions,
+    );
   }
 
   /// Files given without a flag, as file managers pass them: see

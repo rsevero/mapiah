@@ -75,6 +75,11 @@ With the French and the Portuguese (Brazil ABNT2) layouts:
 - [ ] The help pages in English and Portuguese show them too.
 - [ ] The PDF guides in English and Portuguese have the chapter with the keys of macOS, and its symbols, such as ⌘ and ⌥, are readable.
 
+### Command line
+With the release version, from a terminal. On Windows, try the Command Prompt and PowerShell:
+- [ ] `--help` and `--version` write in the terminal and open no window, also with Mapiah already open.
+- [ ] With an unknown option, such as `--th3`, a message names it and the files still open.
+
 ### Title and recent files
 Also in Mapiah Multiwindow, in the main window and in another one:
 - [ ] The title follows the active tab, and has the `•` while a file has unsaved changes. It goes away after saving or undoing.

@@ -278,6 +278,19 @@
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
   },
+  "commandLineHelp": "Usage: mapiah [options] [files]\n\nFiles: drawings (.th2) and projects (configuration files) to open.\n\nOptions:\n  --th2 <file>                       Open a drawing. Repeat it for more.\n  --thconfig <file>                  Open a project and run Therion on it.\n  --therion_run_parameters <options> Set the extra options for Therion.\n  --new_instance                     Start another Mapiah.\n  --ide_bridge <host:port>           Link with an IDE, which adds it itself.\n  -h, --help                         Show this help.\n  --version                          Show the version of Mapiah.",
+  "@commandLineHelp": {
+    "description": "Written in the terminal by mapiah --help. The options stay as they are; the descriptions are in one column"
+  },
+  "commandLineUnknownOption": "Mapiah: unknown option ignored: {option}. See mapiah --help.",
+  "@commandLineUnknownOption": {
+    "description": "Written in the terminal when Mapiah is started with an option it doesn't know",
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
   "coordinateSystemsDialogTitle": "Coordinate systems",
   "@coordinateSystemsDialogTitle": {
     "description": "Title of the coordinate systems dialog."
@@ -3815,7 +3828,7 @@
     "description": "Caption above the path of the new file. Used on: MPNewProjectFileDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectBrowse": "Browse...",
+  "projectTreeNewProjectBrowse": "Browse…",
   "@projectTreeNewProjectBrowse": {
     "description": "Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget",
     "type": "text"
@@ -3925,7 +3938,7 @@
       "max": {}
     }
   },
-  "projectTreeNewProjectNoFolder": "No folder chosen. Choose one with Browse... or Create folder.",
+  "projectTreeNewProjectNoFolder": "No folder chosen. Choose one with Browse… or Create folder.",
   "@projectTreeNewProjectNoFolder": {
     "description": "Shown in the New project dialog before a folder is chosen. Used on: MPNewProjectDialogWidget",
     "type": "text"
@@ -5096,7 +5109,7 @@
     "description": "The label for the load image button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPageLoadingFile": "Loading file {filename} ...",
+  "th2FileEditPageLoadingFile": "Loading file {filename}…",
   "@th2FileEditPageLoadingFile": {
     "description": "The label for the loading file message. Used on: _TH2FileEditPageState.build",
     "type": "text",

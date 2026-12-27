@@ -1401,6 +1401,13 @@ class MPDialogAux {
       return;
     }
 
+    if (commandLine.unknownOptions.isNotEmpty) {
+      mpLocator.mpLog.w(
+        'Ignoring unknown options of a received command line: '
+        '${commandLine.unknownOptions.join(' ')}',
+      );
+    }
+
     final String? therionRunParameters = commandLine.therionRunParameters;
 
     if (therionRunParameters != null) {

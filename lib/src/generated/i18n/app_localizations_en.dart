@@ -187,6 +187,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot split a line that is part of an area border';
 
   @override
+  String get commandLineHelp =>
+      'Usage: mapiah [options] [files]\n\nFiles: drawings (.th2) and projects (configuration files) to open.\n\nOptions:\n  --th2 <file>                       Open a drawing. Repeat it for more.\n  --thconfig <file>                  Open a project and run Therion on it.\n  --therion_run_parameters <options> Set the extra options for Therion.\n  --new_instance                     Start another Mapiah.\n  --ide_bridge <host:port>           Link with an IDE, which adds it itself.\n  -h, --help                         Show this help.\n  --version                          Show the version of Mapiah.';
+
+  @override
+  String commandLineUnknownOption(String option) {
+    return 'Mapiah: unknown option ignored: $option. See mapiah --help.';
+  }
+
+  @override
   String get coordinateSystemsDialogTitle => 'Coordinate systems';
 
   @override
@@ -2562,7 +2571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeNewFileToBeCreated => 'File to be created:';
 
   @override
-  String get projectTreeNewProjectBrowse => 'Browse...';
+  String get projectTreeNewProjectBrowse => 'Browse…';
 
   @override
   String get projectTreeNewProjectButton => 'New project';
@@ -2635,7 +2644,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeNewProjectNoFolder =>
-      'No folder chosen. Choose one with Browse... or Create folder.';
+      'No folder chosen. Choose one with Browse… or Create folder.';
 
   @override
   String get projectTreeNewTH2File => '.th2 file…';
@@ -3442,7 +3451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String th2FileEditPageLoadingFile(Object filename) {
-    return 'Loading file $filename ...';
+    return 'Loading file $filename…';
   }
 
   @override

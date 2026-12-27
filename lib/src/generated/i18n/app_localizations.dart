@@ -361,6 +361,18 @@ abstract class AppLocalizations {
   /// **'Cannot split a line that is part of an area border'**
   String get cannotSplitAreaBorderLine;
 
+  /// Written in the terminal by mapiah --help. The options stay as they are; the descriptions are in one column
+  ///
+  /// In en, this message translates to:
+  /// **'Usage: mapiah [options] [files]\n\nFiles: drawings (.th2) and projects (configuration files) to open.\n\nOptions:\n  --th2 <file>                       Open a drawing. Repeat it for more.\n  --thconfig <file>                  Open a project and run Therion on it.\n  --therion_run_parameters <options> Set the extra options for Therion.\n  --new_instance                     Start another Mapiah.\n  --ide_bridge <host:port>           Link with an IDE, which adds it itself.\n  -h, --help                         Show this help.\n  --version                          Show the version of Mapiah.'**
+  String get commandLineHelp;
+
+  /// Written in the terminal when Mapiah is started with an option it doesn't know
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah: unknown option ignored: {option}. See mapiah --help.'**
+  String commandLineUnknownOption(String option);
+
   /// Title of the coordinate systems dialog.
   ///
   /// In en, this message translates to:
@@ -4294,7 +4306,7 @@ abstract class AppLocalizations {
   /// Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'Browse...'**
+  /// **'Browse…'**
   String get projectTreeNewProjectBrowse;
 
   /// Label for the button that creates a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
@@ -4408,7 +4420,7 @@ abstract class AppLocalizations {
   /// Shown in the New project dialog before a folder is chosen. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'No folder chosen. Choose one with Browse... or Create folder.'**
+  /// **'No folder chosen. Choose one with Browse… or Create folder.'**
   String get projectTreeNewProjectNoFolder;
 
   /// Item of the Include new file submenus that creates a .th2 file. Used on: THProjectTreeNodeWidget
@@ -5702,7 +5714,7 @@ abstract class AppLocalizations {
   /// The label for the loading file message. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Loading file {filename} ...'**
+  /// **'Loading file {filename}…'**
   String th2FileEditPageLoadingFile(Object filename);
 
   /// Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart

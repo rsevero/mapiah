@@ -188,6 +188,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível dividir uma linha que faz parte da borda de uma área';
 
   @override
+  String get commandLineHelp =>
+      'Uso: mapiah [opções] [arquivos]\n\nArquivos: desenhos (.th2) e projetos (arquivos de configuração) para abrir.\n\nOpções:\n  --th2 <arquivo>                    Abre um desenho. Repita para abrir mais.\n  --thconfig <arquivo>               Abre um projeto e executa o Therion nele.\n  --therion_run_parameters <opções>  Define as opções extras do Therion.\n  --new_instance                     Inicia outro Mapiah.\n  --ide_bridge <host:porta>          Conecta a uma IDE, que a acrescenta sozinha.\n  -h, --help                         Mostra esta ajuda.\n  --version                          Mostra a versão do Mapiah.';
+
+  @override
+  String commandLineUnknownOption(String option) {
+    return 'Mapiah: opção desconhecida ignorada: $option. Veja mapiah --help.';
+  }
+
+  @override
   String get coordinateSystemsDialogTitle => 'Sistemas de coordenadas';
 
   @override
@@ -2595,7 +2604,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeNewFileToBeCreated => 'Arquivo que será criado:';
 
   @override
-  String get projectTreeNewProjectBrowse => 'Procurar...';
+  String get projectTreeNewProjectBrowse => 'Procurar…';
 
   @override
   String get projectTreeNewProjectButton => 'Novo projeto';
@@ -2669,7 +2678,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeNewProjectNoFolder =>
-      'Nenhuma pasta escolhida. Escolha uma com Procurar... ou Criar pasta.';
+      'Nenhuma pasta escolhida. Escolha uma com Procurar… ou Criar pasta.';
 
   @override
   String get projectTreeNewTH2File => 'Arquivo .th2…';

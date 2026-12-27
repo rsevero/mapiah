@@ -103,7 +103,7 @@ Cria um pequeno projeto Therion e o abre. O botão fica na árvore do projeto qu
 Ctrl+N também funciona com um projeto aberto. O novo projeto então toma o lugar dele, e o Mapiah pergunta antes sobre as alterações não salvas.
 
 1. Clique em _Novo projeto_, ou pressione Ctrl+N.
-2. Clique em _Procurar..._ para escolher uma pasta que já existe, ou em _Criar pasta_ para criar uma nova.
+2. Clique em _Procurar…_ para escolher uma pasta que já existe, ou em _Criar pasta_ para criar uma nova.
 3. Confira o nome do projeto e os arquivos listados.
 4. Clique em _Criar_.
 
@@ -201,7 +201,7 @@ Cria um arquivo `.th` ou `.th2` e adiciona a linha que faz o Therion lê-lo.
 2. Escolha _Incluir novo arquivo antes_, _Incluir novo arquivo dentro_ ou _Incluir novo arquivo depois_.
 3. Escolha _Arquivo .th…_ ou _Arquivo .th2…_.
 4. Digite o nome do arquivo, sem extensão.
-5. Para usar outra pasta, clique em _Procurar..._.
+5. Para usar outra pasta, clique em _Procurar…_.
 6. Confira o arquivo e a linha que será adicionada.
 7. Clique em _Criar_.
 8. Salve o arquivo que inclui.
@@ -790,6 +790,17 @@ MAPIAH_IDE_BRIDGE_TOKEN=<chave> mapiah --ide_bridge=127.0.0.1:41234 caverna.th2
 * `--ide_bridge 127.0.0.1:<porta>`, com um espaço, também funciona.
 * Um Mapiah iniciado assim sempre roda por conta própria, como com `--new_instance`.
 
+#### --help e --version
+
+Escrevem a lista de opções, ou a versão do Mapiah, no terminal. O Mapiah não abre. `-h` é o mesmo que `--help`.
+
+```bash
+mapiah --help
+mapiah --version
+```
+
 #### Erros
+
+Uma opção que o Mapiah não conhece é ignorada, e os arquivos abrem mesmo assim. Uma mensagem no terminal diz qual é, a não ser que os arquivos abram em um Mapiah que já está em execução.
 
 O Mapiah sai com um erro quando falta o valor de uma opção, ou quando `--thconfig` é usado mais de uma vez.

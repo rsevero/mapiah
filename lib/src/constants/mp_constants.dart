@@ -1198,6 +1198,8 @@ const String mpHttpHeaderAcceptEncoding = 'Accept-Encoding';
 const String mpHttpHeaderUserAgent = 'User-Agent';
 const String mpHttpHeaderAcceptEncodingGzip = 'gzip';
 const String mpHttpUserAgent = 'Mapiah';
+const String mpApplicationName = 'Mapiah';
+const String mpMultiWindowApplicationName = 'Mapiah Multiwindow';
 const String mpMapiahGithubReleasesURL =
     'https://github.com/rsevero/mapiah/releases/tag/';
 // The GitHub API address of a release, by its tag name, listing its assets.
