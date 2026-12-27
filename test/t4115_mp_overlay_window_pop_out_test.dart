@@ -884,6 +884,37 @@ void main() {
       await gesture.removePointer();
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+    testWidgets('in the drawing area its title has no drag pointer, and the '
+        'secondary button still moves it', (WidgetTester tester) async {
+      useSingleWindowHost();
+      await pumpPageWithDefaultOptions(tester);
+
+      final Finder title = find.descendant(
+        of: find.byType(MPOverlayWindowWidget),
+        matching: find.text('Default options'),
+      );
+      final Offset start = tester.getCenter(title);
+      final TestGesture gesture = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
+      MouseCursor? cursor() =>
+          RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+
+      await gesture.addPointer(location: start);
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.basic);
+
+      await gesture.down(start);
+      await gesture.moveBy(const Offset(-20, -10));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.basic);
+      expect(tester.getCenter(title), isNot(start));
+
+      await gesture.up();
+      await gesture.removePointer();
+    });
+
     testWidgets('its title does nothing with the system\'s title bar', (
       WidgetTester tester,
     ) async {

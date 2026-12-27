@@ -356,6 +356,7 @@ const double mpDegreesInCircle = 360.0;
 const double mpLineSimplifyEpsilonOnScreen = 1.0;
 const int mpInteractiveLineSimplificationInitialIntensity = 1;
 const int mpInteractiveLineSimplificationMaxIntensity = 40;
+const double mpInteractiveLineSimplificationDialogWidth = 720;
 const double mpJoinLineExtremityToleranceOnScreen = 3.0;
 const double mpJoinLineExtremityToleranceOnScreenSquared =
     mpJoinLineExtremityToleranceOnScreen * mpJoinLineExtremityToleranceOnScreen;
@@ -772,6 +773,12 @@ const double mpOverlayWindowPadding = 16;
 /// window's title (detachable tabs phase 3A, step 7D).
 const double mpOverlayWindowTitleButtonIconSize = 18;
 const double mpOverlayWindowCornerRadius = 18;
+
+/// The corners of a popped-out window on Linux, where Mapiah draws them: the
+/// ones it would have in the drawing area.
+const BorderRadius mpPanelBorderRadius = BorderRadius.all(
+  Radius.circular(mpOverlayWindowCornerRadius),
+);
 const double mpOverlayWindowBlockPadding = 12;
 const double mpOverlayWindowBlockCornerRadius = 14;
 const double mpOverlayWindowBlockElevation = 2;

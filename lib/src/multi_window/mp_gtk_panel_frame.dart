@@ -7,6 +7,7 @@
 // ignore_for_file: implementation_imports
 
 import 'dart:ffi' as ffi;
+import 'dart:ui' show Color;
 
 import 'package:flutter/src/widgets/_window_linux.dart'
     show BaseWindowControllerLinux, WindowDragEdge;
@@ -62,8 +63,17 @@ class MPGtkPanelFrame implements MPPanelFrame {
   static MPGtkPanelFrame withoutTitleBar(BaseWindowControllerLinux controller) {
     controller.setDecorated(false);
     _refuseDesktopTitleBar(controller.windowHandle);
+    makeTransparent(controller);
 
     return MPGtkPanelFrame._(controller);
+  }
+
+  /// Leaves transparent what the content of [controller]'s window doesn't
+  /// paint, such as what is outside its rounded corners: no desktop rounds a
+  /// window without its title bar.
+  static void makeTransparent(BaseWindowControllerLinux controller) {
+    controller.setAppPaintable(true);
+    controller.setBackgroundColor(const Color(0x00000000));
   }
 
   /// On Wayland, GTK asks the desktop, such as KDE, for a title bar for every

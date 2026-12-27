@@ -595,6 +595,13 @@ Where the implementation differs from the steps above, or adds to them.
 * **macOS:** `MPMacOSPanelFrame` asks `AppDelegate.takeTitleBarOff`, already used for the sub-panels, which hides the title bar and its buttons and lets the content fill the window (`fullSizeContentView`). The window stays a titled one: the first version left it only the resizable style, but on the user's Mac the title bar was still there, as macOS said that such a window can't take the keyboard and the code then put the bar back. The window follows the mouse, as on Windows, with `startMovingPanel` and `movePanel`; `isMovable` is off, so that the hidden title bar doesn't move it too. Flutter only follows the mouse over the window with the keyboard, so `followMouseWhenInactive` widens that for these windows: otherwise the pointer didn't change over the title while the user typed in an attached window.
 * Tests: `t4171` (new) and `t4110`. The native part was tried by hand on KDE with Wayland; not yet on GNOME or macOS. X11 has no popped-out windows.
 
+**Rounded corners** (2026-12-27, asked by the user):
+
+* **Linux:** no desktop rounds a window without its title bar. `MPGtkPanelFrame.makeTransparent` makes the windows of the panels and of the second-level popups transparent, with Flutter's `setAppPaintable` and `setBackgroundColor`, and `MPPanelBorderWidget` and `MPMultiWindowRoot` clip their content with `mpPanelBorderRadius`. Tried by hand on KDE with Wayland.
+* **Windows:** `MPWin32PanelFrame` asks Windows 11 for them (`DWMWA_WINDOW_CORNER_PREFERENCE`). Not yet tried by hand.
+* **macOS:** nothing to change: the windows are still titled ones, which the system rounds.
+* Tests: `t4171`.
+
 **Panels that stay in place and lists that fit their content on Windows** (2026-12-22, asked by the user):
 
 * Flutter's engine moves a satellite window along with its parent (`HostWindowSatellite::OnParentMoved`), with no option to leave it. `windows/runner/panel_move_filter.cpp`, only in the Multiwindow build, sees the messages of every window Flutter creates and takes the move out of those requests (`WM_WINDOWPOSCHANGING`), known by their exact `SetWindowPos` flags. It is in the runner, not in Dart, as a window procedure can be called when no Dart code can run.

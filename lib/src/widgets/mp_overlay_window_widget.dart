@@ -10,16 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
+import 'package:mapiah/src/widgets/mp_panel_title_mover_widget.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,8 +65,6 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
   bool _isRightDragging = false;
 
-  /// Whether a mouse button is down on the title that moves the panel.
-  bool _isMovingPanel = false;
   Offset? _rightDragStartGlobal;
   Offset? _rightDragStartPosition;
 
@@ -372,20 +369,18 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children:
                               <Widget>[
-                                MouseRegion(
-                                  cursor: _isRightDragging
-                                      ? MPMouseCursorAux.moving
-                                      : MPMouseCursorAux.move,
-                                  child: Listener(
-                                    behavior: HitTestBehavior.translucent,
-                                    onPointerDown: _onPointerDown,
-                                    onPointerMove: _onPointerMove,
-                                    onPointerUp: (_) => _stopRightDrag(),
-                                    onPointerCancel: (_) => _stopRightDrag(),
-                                    child: _opensInPanel(context)
-                                        ? _buildPanelTitleRow(context)
-                                        : _buildTitle(context),
-                                  ),
+                                /// No drag pointer here: only the
+                                /// secondary button moves the window in the
+                                /// drawing area.
+                                Listener(
+                                  behavior: HitTestBehavior.translucent,
+                                  onPointerDown: _onPointerDown,
+                                  onPointerMove: _onPointerMove,
+                                  onPointerUp: (_) => _stopRightDrag(),
+                                  onPointerCancel: (_) => _stopRightDrag(),
+                                  child: _opensInPanel(context)
+                                      ? _buildPanelTitleRow(context)
+                                      : _buildTitle(context),
                                 ),
                               ] +
                               widget.children,
@@ -453,7 +448,12 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
     return Row(
       children: <Widget>[
-        Expanded(child: _buildPanelTitle(context, type)),
+        Expanded(
+          child: MPPanelTitleMoverWidget(
+            panel: overlayWindowController.panelOf(type),
+            child: _buildTitle(context),
+          ),
+        ),
         IconButton(
           key: const ValueKey<String>('MPOverlayWindowCloseButton'),
           icon: const Icon(Icons.close),
@@ -466,40 +466,6 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
         ),
       ],
     );
-  }
-
-  /// The title in a panel, which moves the panel's window where the system
-  /// gives it no title bar: with the main button, as a title bar, or with the
-  /// secondary one, as in the drawing area.
-  Widget _buildPanelTitle(BuildContext context, MPWindowType type) {
-    final MPPanelHandle? panel = overlayWindowController.panelOf(type);
-
-    if ((panel == null) || !panel.isMovedByContent) {
-      return _buildTitle(context);
-    }
-
-    return MouseRegion(
-      cursor: _isMovingPanel ? MPMouseCursorAux.moving : MPMouseCursorAux.move,
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: (_) {
-          _setIsMovingPanel(true);
-          panel.startMove();
-        },
-        onPointerMove: (_) => panel.move(),
-        onPointerUp: (_) => _setIsMovingPanel(false),
-        onPointerCancel: (_) => _setIsMovingPanel(false),
-        child: _buildTitle(context),
-      ),
-    );
-  }
-
-  void _setIsMovingPanel(bool isMovingPanel) {
-    if (!mounted || (isMovingPanel == _isMovingPanel)) {
-      return;
-    }
-
-    setState(() => _isMovingPanel = isMovingPanel);
   }
 
   /// Calls [_popOutIfNeeded] once the current frame is done. On Windows,

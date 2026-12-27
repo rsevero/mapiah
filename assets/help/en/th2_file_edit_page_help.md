@@ -777,6 +777,8 @@ In the Mapiah Multiwindow build, these windows always open in a window of their 
 * the images and the snap targets;
 * the lists _Multiple elements clicked_ and _Multiple points clicked_, shown when a click hits more than one.
 
+The dialog _Interactive simplify lines_ also does: see [Simplify with a preview](#simplify-with-a-preview).
+
 You can move such a window anywhere, including to another monitor. Drag its title to move it and its edges to resize it.
 
 It opens where it would open on the canvas. On Linux, the desktop chooses the place.
@@ -999,6 +1001,10 @@ _Interactive simplify lines_ (Ctrl+Shift+I) shows the result as you choose the m
 
 * **To keep the result**, click _Save_ or _Close_, or click outside the dialog. Ctrl+Z undoes it in one step.
 * **To give it up**, click _Cancel_ or press Esc. The lines stay as they were.
+
+In the Mapiah Multiwindow build, it opens in a [window of its own](#options-in-a-window-of-their-own), which you can move to another monitor. While it is open, you can zoom and pan the drawing with the mouse, the trackpad and the zoom keys, to see the result up close. Zooming doesn't change the result: the tolerance stays that of the zoom it was opened with.
+
+Everything else in the drawing's window waits until you close it. A click there closes it and keeps the result.
 
 ### How lines are simplified
 
