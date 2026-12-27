@@ -108,3 +108,4 @@
   * The version is 2.0.0 instead of 1.8.0, as users will have to relearn some keys and gestures, and it waits for all the platform changes. The installation instructions in English and Portuguese follow it.
   * The drawing area, and the option windows apart from it in Mapiah Multiwindow, now tell which keys they used, also while a key is held, so nothing else in Mapiah or in the system acts on them too. It is step 1 of the work plan of the platform changes. Added `t4187`.
   * On Linux, `scripts/task_run.sh` builds Mapiah Multiwindow with the Flutter version the release workflow uses for it, 3.50.1, instead of the one in the `PATH`, with which its windows open black on Wayland with NVIDIA's driver.
+  * `AGENTS.md` tells AI agents to check the CPU load before a timing test, and to ask the user if the computer is free enough for it.

@@ -35,6 +35,20 @@ flutter gen-l10n                   # Generate localizations after .arb edits
 * The test files of a shard share one process, so before each file its shard resets the state a fresh process starts with: settings, the project and its operations, tabs (`MPGeneralController.reset()`), the unincluded files scan, the loaded assets, and the test surface and view (in a `(reset the test surface)` test of its own). `scripts/test_fast_shards.dart` writes this reset.
 * A test that passes on its own or with `flutter test` but fails with `scripts/test_fast.sh` depends on state an earlier file left behind: an earlier test changes shared state it doesn't reset, such as a controller, a static or the test binding. Reset that state in the reset of `scripts/test_fast_shards.dart` (or in the test that changes it), rather than run the suite with `flutter test` instead.
 
+### Timing Tests
+
+A timing test is any run whose purpose is to measure how long something takes: benchmarks, before and after comparisons, profiling. Other processes change its results, so run it only on a computer that is free enough, and only after the user says it is:
+
+1. Finish your own builds and other background work first, including the build of what will be measured.
+2. Check the current CPU load. On Linux, `vmstat 5 2` shows it in its last line: `id` is the percentage of idle CPU, and `r` the number of processes running or waiting for a processor. `top -b -d 5 -n 2 | grep -A 8 '^ *PID' | tail -8` shows the processes that use the most CPU (the first sample of `top` shows 0% for all of them, so it takes two).
+3. Ask the user if the computer is ready for the timing tests. Tell them the current load, the processes that use the most CPU, if any, and about how long the tests will take. Ask even when the load is low, since the user may be about to use the computer or know of other agents about to start something.
+4. Start only after the user confirms. If the load is high, recommend waiting.
+
+* One confirmation covers one round of timing tests. Check the load again before a later round, and ask again.
+* Check the load again right after the tests. If it went up because of other processes, say so and don't present the timings as reliable.
+* Alternate the versions being compared, repeat each one several times, and report the median and the spread.
+* This is not for the usual test runs, such as `scripts/test_fast.sh`, which don't need to ask.
+
 ## Architecture Summary
 
 ### State Management: MobX
