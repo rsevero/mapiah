@@ -351,23 +351,12 @@ class MPInteractionAux {
     required MPTherionPointSymbol therionSymbol,
     required MPSymbolUnit symbolUnit,
   }) {
-    if (pointPaint.highlightBorders.isNotEmpty) {
-      int highlightBorderCount = pointPaint.highlightBorders.length;
-
-      for (final Paint highlightBorder
-          in pointPaint.highlightBorders.reversed) {
-        _drawCirclePoint(
-          canvas,
-          position,
-          pointPaint.radius,
-          highlightBorder
-            ..strokeWidth =
-                highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
-        );
-
-        highlightBorderCount--;
-      }
-    }
+    _drawHighlightBorders(
+      canvas: canvas,
+      position: position,
+      pointPaint: pointPaint,
+      drawMethod: _drawCirclePoint,
+    );
 
     final MPTherionSymbolPaint symbolPaint =
         mpTherionSymbolPaints[therionSymbol]!;
@@ -602,29 +591,44 @@ class MPInteractionAux {
     canvas.drawCircle(position, radius, paint);
   }
 
+  /// Draws each of the point's highlight borders wider than the ones inside
+  /// it. The widened paints are copies: a painter paints again on each new
+  /// recording of the canvas, and widening its own paints would make the
+  /// borders grow.
+  static void _drawHighlightBorders({
+    required Canvas canvas,
+    required Offset position,
+    required THPointPaint pointPaint,
+    required void Function(Canvas, Offset, double, Paint) drawMethod,
+  }) {
+    int highlightBorderCount = pointPaint.highlightBorders.length;
+
+    for (final Paint highlightBorder in pointPaint.highlightBorders.reversed) {
+      drawMethod(
+        canvas,
+        position,
+        pointPaint.radius,
+        Paint.from(highlightBorder)
+          ..strokeWidth =
+              highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
+      );
+
+      highlightBorderCount--;
+    }
+  }
+
   static void _drawPoint({
     required Canvas canvas,
     required Offset position,
     required THPointPaint pointPaint,
     required void Function(Canvas, Offset, double, Paint) customDrawMethod,
   }) {
-    if (pointPaint.highlightBorders.isNotEmpty) {
-      int highlightBorderCount = pointPaint.highlightBorders.length;
-
-      for (final Paint highlightBorder
-          in pointPaint.highlightBorders.reversed) {
-        customDrawMethod(
-          canvas,
-          position,
-          pointPaint.radius,
-          highlightBorder
-            ..strokeWidth =
-                highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
-        );
-
-        highlightBorderCount--;
-      }
-    }
+    _drawHighlightBorders(
+      canvas: canvas,
+      position: position,
+      pointPaint: pointPaint,
+      drawMethod: customDrawMethod,
+    );
 
     if (pointPaint.fill != null) {
       customDrawMethod(canvas, position, pointPaint.radius, pointPaint.fill!);

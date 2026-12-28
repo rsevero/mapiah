@@ -102,6 +102,7 @@
   * Shift+drag on a selected element, or on a selected line point or control point in line edit, moves the selection without snap, as the help says. It drew a selection window, unless Shift was pressed after starting to drag. Added `t4244` and `t4245`.
   * A short, quick drag of the selected elements, with a single mouse move before the button was released, gave an error and moved nothing. Added a test to `t4244`.
   * The special borders of lines with an ID, lines with `visibility off` and slope lines without `l-size` were missing on the lines drawn with Therion's symbols, such as `slope` and `pit`, in the Therion visualization methods. They are now drawn under the symbols. The special borders of lines also no longer get wider each time the same drawing is painted again. Added `t4243`.
+  * The special borders of points with an ID or with `visibility off` no longer get wider each time the drawing is panned far enough. Added `t4246`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.
   * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
