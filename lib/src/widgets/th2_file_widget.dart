@@ -61,8 +61,6 @@ class TH2FileWidget extends StatelessWidget {
 
         th2FileEditController.applyPendingReveal();
 
-        /// Out of the [Observer] of the mouse pointer, which changes often:
-        /// changing it only rebuilds the [MouseRegion].
         final Widget canvasStack = Stack(
           key: ValueKey("TH2FileWidgetStack|$thFileMPID"),
           children: [
@@ -140,31 +138,29 @@ class TH2FileWidget extends StatelessWidget {
           ),
         );
 
-        return Observer(
-          builder: (_) => MouseRegion(
-            cursor: th2FileEditController.canvasCursor,
-            // The pointer can come back over the drawing without moving,
-            // when the loupe's grip moves away from under it: the loupe
-            // shows again at once.
-            onEnter: (PointerEnterEvent event) {
-              th2FileEditController.performSetLoupeFocus(event.localPosition);
-            },
-            onHover: (PointerHoverEvent event) {
-              th2FileEditController.performSetMousePosition(
-                event.localPosition,
-              );
-              th2FileEditController.performSetLoupeFocus(event.localPosition);
-            },
-            onExit: (PointerExitEvent event) {
-              th2FileEditController.performSetMousePosition(
-                mpMousePositionOutsideCanvas,
-              );
-              th2FileEditController.performSetLoupeFocus(
-                mpMousePositionOutsideCanvas,
-              );
-            },
-            child: canvas,
-          ),
+        return MouseRegion(
+          /// Always the same object: see [MPCanvasMouseCursor].
+          cursor: th2FileEditController.canvasMouseCursor,
+          // The pointer can come back over the drawing without moving,
+          // when the loupe's grip moves away from under it: the loupe
+          // shows again at once.
+          onEnter: (PointerEnterEvent event) {
+            th2FileEditController.performSetLoupeFocus(event.localPosition);
+          },
+          onHover: (PointerHoverEvent event) {
+            th2FileEditController.performSetMousePosition(event.localPosition);
+            th2FileEditController.performSetLoupeFocus(event.localPosition);
+          },
+          onExit: (PointerExitEvent event) {
+            th2FileEditController.canvasMouseCursor.removeDevice(event.device);
+            th2FileEditController.performSetMousePosition(
+              mpMousePositionOutsideCanvas,
+            );
+            th2FileEditController.performSetLoupeFocus(
+              mpMousePositionOutsideCanvas,
+            );
+          },
+          child: canvas,
         );
       },
     );

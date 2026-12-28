@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_canvas_mouse_cursor.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -369,6 +370,9 @@ abstract class TH2FileEditControllerBase
 
   @readonly
   MouseCursor _canvasCursor = SystemMouseCursors.basic;
+
+  /// Shows [_canvasCursor] over the drawing area.
+  final MPCanvasMouseCursor canvasMouseCursor = MPCanvasMouseCursor();
 
   @computed
   MPButtonType get activeAddElementButton {
@@ -1593,6 +1597,7 @@ abstract class TH2FileEditControllerBase
   @action
   void setCanvasCursor(MouseCursor cursor) {
     _canvasCursor = cursor;
+    canvasMouseCursor.cursor = cursor;
   }
 
   @action

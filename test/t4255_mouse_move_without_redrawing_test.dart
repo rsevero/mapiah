@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_image_transform_aux.dart';
@@ -94,6 +95,69 @@ void main() {
     for (int i = 0; i < 5; i++) {
       expect(await movesWithFrame(tester, Offset(6.0 + i, 5)), isFalse);
     }
+  });
+
+  testWidgets('the mouse pointer changes without a frame', (
+    WidgetTester tester,
+  ) async {
+    await openDrawing(tester);
+
+    final List<Object?> shownCursors = <Object?>[];
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.mouseCursor,
+      (MethodCall call) async {
+        shownCursors.add((call.arguments as Map<Object?, Object?>)['kind']);
+
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.mouseCursor,
+        null,
+      ),
+    );
+
+    final Offset canvasOrigin = tester.getTopLeft(
+      find.byKey(
+        ValueKey<String>('TH2FileWidgetStack|${controller.th2FileMPID}'),
+      ),
+    );
+    final Offset overLine =
+        canvasOrigin + controller.offsetCanvasToScreen(const Offset(25, 40));
+    final Offset overNothing =
+        canvasOrigin + controller.offsetCanvasToScreen(const Offset(100, 40));
+    final TestGesture mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+
+    await mouse.addPointer(location: overNothing);
+    await mouse.moveTo(overNothing + const Offset(1, 0));
+    await tester.pumpAndSettle();
+    expect(shownCursors.last, SystemMouseCursors.basic.kind);
+
+    await mouse.moveTo(overLine);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(shownCursors.last, SystemMouseCursors.click.kind);
+
+    await mouse.moveTo(overNothing);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(shownCursors.last, SystemMouseCursors.basic.kind);
+
+    /// Out of the window, the drawing no longer changes the pointer.
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    shownCursors.clear();
+    controller.setCanvasCursor(SystemMouseCursors.precise);
+    expect(shownCursors, isEmpty);
+
+    /// Back over the drawing, it shows the pointer of that moment.
+    await mouse.addPointer(location: overLine);
+    await mouse.moveTo(overLine + const Offset(1, 0));
+    expect(shownCursors.last, SystemMouseCursors.click.kind);
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the station tooltip shows, follows the mouse and hides', (

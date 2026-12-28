@@ -134,14 +134,7 @@ void main() {
     controller.setCanvasCursor(SystemMouseCursors.click);
     await tester.pump();
 
-    expect(
-      tester
-          .widgetList<MouseRegion>(
-            find.ancestor(of: layers, matching: find.byType(MouseRegion)),
-          )
-          .map((MouseRegion region) => region.cursor),
-      contains(SystemMouseCursors.click),
-    );
+    expect(controller.canvasMouseCursor.cursor, SystemMouseCursors.click);
     expect(tester.widget(layers), same(before));
   });
 

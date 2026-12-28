@@ -81,6 +81,8 @@ In the try by hand, moving the mouse without stopping kept a core at 100%, also 
 * The loupe draws the base layers from tiles of its own, made at its magnification and only around the pointer, up to `mpLoupeTilesMaxCount` (24 MB).
 * The files in tabs that aren't active release their recordings and tiles.
 * The station tooltip and the transform handles only ask for a frame when what they show changes.
+* Changing the pointer makes no frame. `MouseRegion` asks for one whenever its cursor changes, only to notice it, so the canvas always gives it the same `MPCanvasMouseCursor`, which tells the system about each change. Made after the measurements below, which don't include it.
+* The loupe does need a frame at each move, and a frame always draws the whole window: Flutter's engine can redraw only the part that changed, but only where the platform's code gives it `populate_existing_damage`, which the ones for Linux, Windows and macOS don't.
 
 Median of 6 measures of `benchmark/pointer_move_benchmark.dart`, release build:
 
