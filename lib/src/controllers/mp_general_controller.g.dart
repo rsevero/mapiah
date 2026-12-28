@@ -401,6 +401,24 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   }
 
   @override
+  void moveProjectRootInControllers({
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase.moveProjectRootInControllers',
+    );
+    try {
+      return super.moveProjectRootInControllers(
+        oldRootPath: oldRootPath,
+        newRootPath: newRootPath,
+      );
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void renameFileController({
     required String oldFilename,
     required String newFilename,

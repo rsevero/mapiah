@@ -2012,10 +2012,7 @@ abstract class THProjectControllerBase with Store {
 
     for (final MapEntry<String, String> entry
         in plan.dependentRewrittenContent.entries) {
-      overrides[entry.key] = THProjectContentOverride(
-        content: entry.value,
-        revision: _currentRevision[entry.key] ?? 0,
-      );
+      overrides[entry.key] = _overrideOfNewText(entry.key, entry.value);
     }
 
     final THProjectLoadResult loadResult;
@@ -2061,6 +2058,10 @@ abstract class THProjectControllerBase with Store {
 
     if (isRootChange) {
       rootConfigPath = newPath;
+      mpLocator.mpGeneralController.moveProjectRootInControllers(
+        oldRootPath: oldPath,
+        newRootPath: newPath,
+      );
     }
 
     _applyDirtyPreservingReparseResult(loadResult, overridesUsed: overrides);
@@ -2095,19 +2096,10 @@ abstract class THProjectControllerBase with Store {
 
     // Make every rewritten dependent visibly dirty, exactly like a normal
     // edit; the user still saves it explicitly through Save/Save All.
-    final int dependentsGroupID = nextUndoGroupID();
-
-    for (final MapEntry<String, String> entry
-        in plan.dependentRewrittenContent.entries) {
-      registerTextContentChange(
-        canonicalPath: entry.key,
-        content: entry.value,
-        expectedProjectEpoch: _projectEpoch,
-        expectedRootPath: rootConfigPath,
-        undoMode: MPTextUndoMode.command,
-        undoGroupID: dependentsGroupID,
-      );
-    }
+    _setTextsByCommand(
+      plan.dependentRewrittenContent,
+      undoGroupID: nextUndoGroupID(),
+    );
 
     return make(
       THTextFileSaveAsStatus.saved,
@@ -2317,30 +2309,10 @@ abstract class THProjectControllerBase with Store {
       overrides: outcome.overrides,
     );
 
-    /// Each gets the revision its override was parsed with, so it isn't
-    /// parsed again.
-    for (final MapEntry<String, String> file in plan.newContents.entries) {
-      final String filePath = (file.key == path) ? plan.newPath : file.key;
-      final THTextEditorController? editor = mpLocator.mpGeneralController
-          .getTextEditorControllerIfExists(filePath);
-
-      if ((editor != null) && editor.matchesCurrentProject()) {
-        editor.setContent(
-          file.value,
-          undoMode: MPTextUndoMode.command,
-          undoGroupID: undoGroupID,
-        );
-      } else {
-        registerTextContentChange(
-          canonicalPath: filePath,
-          content: file.value,
-          expectedProjectEpoch: _projectEpoch,
-          expectedRootPath: rootConfigPath,
-          undoMode: MPTextUndoMode.command,
-          undoGroupID: undoGroupID,
-        );
-      }
-    }
+    _setTextsByCommand(<String, String>{
+      for (final MapEntry<String, String> file in plan.newContents.entries)
+        ((file.key == path) ? plan.newPath : file.key): file.value,
+    }, undoGroupID: undoGroupID);
 
     registerUndoGroup(
       undoGroupID,
@@ -2351,6 +2323,36 @@ abstract class THProjectControllerBase with Store {
       ],
       fileRename: (oldPath: path, newPath: plan.newPath),
     );
+  }
+
+  /// Gives each project file its new text in [contents], by canonical path,
+  /// as an unsaved edit of a command, through its tab when it has one. Each
+  /// gets the revision of [_overrideOfNewText], so a text the project was
+  /// parsed with isn't parsed again.
+  void _setTextsByCommand(
+    Map<String, String> contents, {
+    required int undoGroupID,
+  }) {
+    for (final MapEntry<String, String> file in contents.entries) {
+      final THTextEditorController? editor = _textTabOf(file.key);
+
+      if (editor != null) {
+        editor.setContent(
+          file.value,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      } else {
+        registerTextContentChange(
+          canonicalPath: file.key,
+          content: file.value,
+          expectedProjectEpoch: _projectEpoch,
+          expectedRootPath: rootConfigPath,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      }
+    }
   }
 
   /// Gives the file renamed to [newPath] its name [oldPath] back, unless
@@ -2393,16 +2395,21 @@ abstract class THProjectControllerBase with Store {
         Map<String, THProjectContentOverride>.of(_buildOverrideMap());
 
     for (final MapEntry<String, String> entry in newContents.entries) {
-      overrides[entry.key] = THProjectContentOverride(
-        content: entry.value,
-        revision: (_allocationCounter[entry.key] ?? 0) + 1,
-      );
+      overrides[entry.key] = _overrideOfNewText(entry.key, entry.value);
     }
 
     THFileMoveAux.moveKey(overrides, oldPath, newPath);
 
     return Map<String, THProjectContentOverride>.unmodifiable(overrides);
   }
+
+  /// The override of [content], the new text of the file at [path], with the
+  /// revision it gets once registered as an edit.
+  THProjectContentOverride _overrideOfNewText(String path, String content) =>
+      THProjectContentOverride(
+        content: content,
+        revision: (_allocationCounter[path] ?? 0) + 1,
+      );
 
   /// The project file [oldPath] is now [newPath], in the same folder, on
   /// disk too: everything kept by its path goes to the new one, with its
@@ -2496,10 +2503,12 @@ abstract class THProjectControllerBase with Store {
     return false;
   }
 
-  /// Builds the destination bytes/content for the moved file (its own
-  /// relative directives rewritten against its new directory) and the
-  /// rewritten content for every dependent that references [oldPath] (its
-  /// matching directive(s) retargeted at [newPath]). Operates on freshly
+  /// Builds the destination bytes/content for the moved file and the
+  /// rewritten content of every other file with lines that need it, so all
+  /// the lines keep reading the same files ([THDirectiveMove]). A moved
+  /// configuration file, the root above all, can change where the lines of
+  /// any file look for theirs; a moved data file, only those that read it.
+  /// Operates on freshly
   /// shallow-parsed copies of each file's *effective* (pending-if-dirty)
   /// content, never on the live tree's nodes, so nothing is mutated before
   /// the caller has decided to commit.
@@ -2511,6 +2520,23 @@ abstract class THProjectControllerBase with Store {
     final THProjectShape ownShape = (node is THConfigFileNode)
         ? THProjectShape.config
         : THProjectShape.data;
+
+    final THIncludePathResolver resolver = includePathResolver();
+    final String newRootPath = (oldPath == rootConfigPath)
+        ? newPath
+        : rootConfigPath;
+    final THDirectiveMove move = THDirectiveMove(
+      oldPath: oldPath,
+      newPath: newPath,
+      newRootPath: newRootPath,
+      oldResolver: resolver,
+      newResolver: resolver.afterMove(
+        oldPath: oldPath,
+        newPath: newPath,
+        isConfig: node is THConfigFileNode,
+        newProjectRootDirectory: p.dirname(newRootPath),
+      ),
+    );
 
     final THProjectFileNode ownParsedNode = await _operations.parseFileContent(
       canonicalPath: oldPath,
@@ -2524,10 +2550,10 @@ abstract class THProjectControllerBase with Store {
     final String destinationContent;
 
     if (ownParsedNode is THConfigFileNode) {
-      THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+      THDirectiveRewriteAux.rewriteConfigDirectives(
         configFile: ownParsedNode.configFile,
-        oldAbsolutePath: oldPath,
-        newAbsolutePath: newPath,
+        canonicalPath: oldPath,
+        move: move,
       );
 
       destinationContent = THConfigFileWriter().serialize(
@@ -2537,10 +2563,10 @@ abstract class THProjectControllerBase with Store {
         ownParsedNode.configFile,
       );
     } else if (ownParsedNode is THDataFileNode) {
-      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+      THDirectiveRewriteAux.rewriteDataDirectives(
         dataFile: ownParsedNode.dataFile,
-        oldAbsolutePath: oldPath,
-        newAbsolutePath: newPath,
+        canonicalPath: oldPath,
+        move: move,
       );
 
       destinationContent = THFileWriter().serialize(ownParsedNode.dataFile);
@@ -2556,7 +2582,12 @@ abstract class THProjectControllerBase with Store {
 
     final Map<String, String> dependentRewrittenContent = <String, String>{};
 
-    for (final String dependentPath in dependentsOf(oldPath)) {
+    final Set<String> dependentPaths = <String>{
+      if (node is THConfigFileNode) ...writableTextFileCanonicalPaths(),
+      ...dependentsOf(oldPath),
+    }..remove(oldPath);
+
+    for (final String dependentPath in dependentPaths) {
       final THProjectFileNode? dependentNode =
           _nodesByCanonicalPath[dependentPath];
 
@@ -2582,11 +2613,10 @@ abstract class THProjectControllerBase with Store {
       final String rewrittenContent;
 
       if (dependentParsedNode is THConfigFileNode) {
-        rewrittenCount = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
-          dependentConfigFile: dependentParsedNode.configFile,
-          dependentAbsolutePath: dependentPath,
-          oldTargetCanonicalPath: oldPath,
-          newTargetCanonicalPath: newPath,
+        rewrittenCount = THDirectiveRewriteAux.rewriteConfigDirectives(
+          configFile: dependentParsedNode.configFile,
+          canonicalPath: dependentPath,
+          move: move,
         );
         rewrittenContent = THConfigFileWriter().serialize(
           dependentParsedNode.configFile,
@@ -2595,11 +2625,10 @@ abstract class THProjectControllerBase with Store {
         final THDataFileNode dataDependentNode =
             dependentParsedNode as THDataFileNode;
 
-        rewrittenCount = THDirectiveRewriteAux.rewriteIncomingDataDirectives(
-          dependentDataFile: dataDependentNode.dataFile,
-          dependentAbsolutePath: dependentPath,
-          oldTargetCanonicalPath: oldPath,
-          newTargetCanonicalPath: newPath,
+        rewrittenCount = THDirectiveRewriteAux.rewriteDataDirectives(
+          dataFile: dataDependentNode.dataFile,
+          canonicalPath: dependentPath,
+          move: move,
         );
         rewrittenContent = THFileWriter().serialize(dataDependentNode.dataFile);
       }

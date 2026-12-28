@@ -1015,6 +1015,22 @@ abstract class MPGeneralControllerBase with Store {
     _t2hFileEditControllers[oldPath]?.setFilename(newPath);
   }
 
+  /// Tells the open text tabs that the project's root [oldRootPath] is now
+  /// [newRootPath], as each keeps the root of its project.
+  @action
+  void moveProjectRootInControllers({
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    for (final THTextEditorController controller
+        in _textEditorControllers.values) {
+      controller.followRootMove(
+        oldRootPath: oldRootPath,
+        newRootPath: newRootPath,
+      );
+    }
+  }
+
   /// Migrates a tab's registry entry (and, in its window's tab list, its
   /// display position — hence active index/selection, since the window's
   /// active tab index is an index into that list, not a filename) from

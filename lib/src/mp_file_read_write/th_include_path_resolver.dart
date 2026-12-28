@@ -75,6 +75,35 @@ class THIncludePathResolver {
     },
   );
 
+  /// This resolver as it is once a copy of the file at [oldPath], a
+  /// configuration one when [isConfig], takes its place in the project at
+  /// [newPath], in whatever folder. The file at [oldPath] stays on disk.
+  /// [newProjectRootDirectory] is the folder of the root file by then.
+  THIncludePathResolver afterMove({
+    required String oldPath,
+    required String newPath,
+    required bool isConfig,
+    required String newProjectRootDirectory,
+  }) => THIncludePathResolver(
+    projectRootDirectory: newProjectRootDirectory,
+    fileExists: (String path) =>
+        (THProjectPathResolver.canonicalize(p.absolute(path)) == newPath) ||
+        _fileExists(path),
+
+    /// The folder of a configuration file moves with it: a file found there
+    /// needs another path from then on.
+    searchFolders: <String>[
+      for (final String folder in _searchFolders)
+        (isConfig && (folder == p.dirname(oldPath)))
+            ? p.dirname(newPath)
+            : folder,
+    ],
+    namesWithDirectory: <String>{
+      for (final String path in _namesWithDirectory)
+        (path == oldPath) ? newPath : path,
+    },
+  );
+
   /// Adds to [searchFolders] the folder of the configuration file at
   /// [canonicalPath], which has a single-line `source` line, when its name
   /// has a directory part.

@@ -141,6 +141,6 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - **Something kept by path is forgotten** in step 3. Before writing it, search the controllers for every map and set with paths as keys.
 
 ## Found on the way, not part of this plan
-From reading the code, not reproduced yet:
-- _Save as_ of a file read by a `source` line in a configuration file of another folder may not update that line. The finder of step 1 would make this easy to fix.
-- After _Save as_ of the root file, the other open text tabs keep the old root path and may refuse edits and saves. Step 3 writes the function that fixes this.
+Reproduced and fixed on 2026-12-28, with `t4250`:
+- _Save as_ of a file read by a `source` line in a configuration file of another folder didn't update that line. `THDirectiveRewriteAux` now finds the files with `THIncludePathResolver` (`THDirectiveMove`), as the project tree and _Rename file…_ do.
+- After _Save as_ of the root file, the other open text tabs kept the old root path and refused edits and saves.

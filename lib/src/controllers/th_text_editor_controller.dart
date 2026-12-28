@@ -811,6 +811,15 @@ abstract class THTextEditorControllerBase
       canonicalPath = newPath;
     }
 
+    followRootMove(oldRootPath: oldRootPath, newRootPath: newRootPath);
+  }
+
+  /// The root [oldRootPath] of the project is now [newRootPath]: this editor
+  /// is still of the same project.
+  void followRootMove({
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
     if ((_ownedProjectEpoch == _projectController.projectEpoch) &&
         (_ownedRootPath == oldRootPath)) {
       _ownedRootPath = newRootPath;
