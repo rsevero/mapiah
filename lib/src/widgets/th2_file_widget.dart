@@ -8,6 +8,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/widgets/mp_ide_bridge_overlay_widget.dart';
@@ -60,6 +61,85 @@ class TH2FileWidget extends StatelessWidget {
 
         th2FileEditController.applyPendingReveal();
 
+        /// Out of the [Observer] of the mouse pointer, which changes often:
+        /// changing it only rebuilds the [MouseRegion].
+        final Widget canvasStack = Stack(
+          key: ValueKey("TH2FileWidgetStack|$thFileMPID"),
+          children: [
+            TH2FileCanvasLayersWidget(
+              key: ValueKey("TH2FileCanvasLayersWidget|$thFileMPID"),
+              th2FileEditController: th2FileEditController,
+            ),
+            MPStationHoverTooltipWidget(
+              key: ValueKey("MPStationHoverTooltipWidget|$thFileMPID"),
+              th2FileEditController: th2FileEditController,
+            ),
+            if (ideBridgeController != null)
+              MPIDEBridgeOverlayTooltipWidget(
+                key: ValueKey("MPIDEBridgeOverlayTooltipWidget|$thFileMPID"),
+                th2FileEditController: th2FileEditController,
+                bridgeController: ideBridgeController,
+              ),
+            if (mpDebugMousePosition)
+              Positioned(
+                bottom: 32,
+                left: 16,
+                child: Observer(
+                  builder: (_) {
+                    final Offset screenPosition =
+                        th2FileEditController.mousePosition;
+                    final Offset canvasPosition = th2FileEditController
+                        .offsetScreenToCanvas(screenPosition);
+
+                    th2FileEditController.redrawTriggerAllElements;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Mouse Screen Position: (x: ${screenPosition.dx.toStringAsFixed(1)}, y: ${screenPosition.dy.toStringAsFixed(1)})',
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'Mouse Canvas Position: (x: ${canvasPosition.dx.toStringAsFixed(2)}, y: ${canvasPosition.dy.toStringAsFixed(2)})',
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+        final Widget canvas = MPListenerWidget(
+          key: ValueKey("MPListenerWidget|$thFileMPID"),
+          actuator: th2FileEditController.stateController,
+          th2FileEditController: th2FileEditController,
+          child: Observer(
+            builder: (_) {
+              mpLocator.mpSettingsController.getTrigger(
+                MPSettingID.TH2Edit_VisualizationMethod,
+              );
+
+              return Container(
+                color: MPPainterAux.canvasInteriorColor(
+                  Theme.of(context).brightness,
+                  mpLocator.mpSettingsController.tH2EditVisualizationMethod,
+                ),
+                child: canvasStack,
+              );
+            },
+          ),
+        );
+
         return Observer(
           builder: (_) => MouseRegion(
             cursor: th2FileEditController.canvasCursor,
@@ -83,75 +163,7 @@ class TH2FileWidget extends StatelessWidget {
                 mpMousePositionOutsideCanvas,
               );
             },
-            child: MPListenerWidget(
-              key: ValueKey("MPListenerWidget|$thFileMPID"),
-              actuator: th2FileEditController.stateController,
-              th2FileEditController: th2FileEditController,
-              child: Container(
-                color: MPPainterAux.canvasInteriorColor(
-                  Theme.of(context).brightness,
-                  mpLocator.mpSettingsController.tH2EditVisualizationMethod,
-                ),
-                child: Stack(
-                  key: ValueKey("TH2FileWidgetStack|$thFileMPID"),
-                  children: [
-                    TH2FileCanvasLayersWidget(
-                      key: ValueKey("TH2FileCanvasLayersWidget|$thFileMPID"),
-                      th2FileEditController: th2FileEditController,
-                    ),
-                    MPStationHoverTooltipWidget(
-                      key: ValueKey("MPStationHoverTooltipWidget|$thFileMPID"),
-                      th2FileEditController: th2FileEditController,
-                    ),
-                    if (ideBridgeController != null)
-                      MPIDEBridgeOverlayTooltipWidget(
-                        key: ValueKey(
-                          "MPIDEBridgeOverlayTooltipWidget|$thFileMPID",
-                        ),
-                        th2FileEditController: th2FileEditController,
-                        bridgeController: ideBridgeController,
-                      ),
-                    if (mpDebugMousePosition)
-                      Positioned(
-                        bottom: 32,
-                        left: 16,
-                        child: Observer(
-                          builder: (_) {
-                            final Offset screenPosition =
-                                th2FileEditController.mousePosition;
-                            final Offset canvasPosition = th2FileEditController
-                                .offsetScreenToCanvas(screenPosition);
-
-                            th2FileEditController.redrawTriggerAllElements;
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Mouse Screen Position: (x: ${screenPosition.dx.toStringAsFixed(1)}, y: ${screenPosition.dy.toStringAsFixed(1)})',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  'Mouse Canvas Position: (x: ${canvasPosition.dx.toStringAsFixed(2)}, y: ${canvasPosition.dy.toStringAsFixed(2)})',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            child: canvas,
           ),
         );
       },

@@ -224,6 +224,12 @@ abstract class MPTH2FileEditState {
     th2FileEditController.setCanvasCursor(SystemMouseCursors.basic);
   }
 
+  /// Whether the mouse pointer shows what is under it: it is over the canvas
+  /// and no selection window is being drawn.
+  bool get isPointerShowingWhatIsUnder =>
+      th2FileEditController.isMousePositionOnCanvas &&
+      !th2FileEditController.showSelectionWindow;
+
   bool get keepOverlayOpenOnCanvasClick => false;
 
   bool shouldKeepOverlayOpenOnCanvasPointerUp(

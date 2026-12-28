@@ -21,9 +21,6 @@ class MPSelectableScrap extends MPSelectableElement {
   }
 
   @override
-  List<THElement> get selectedElements => List<THScrap>.from([element]);
-
-  @override
   bool contains(Offset point) {
     return MPNumericAux.rectContainsPointInclusive(
       rect: boundingBox,

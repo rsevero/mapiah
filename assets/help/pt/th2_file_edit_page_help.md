@@ -618,6 +618,8 @@ Na edição de linha, você altera os pontos e a forma de uma linha.
 
 **Para sair dela**, pressione Esc. Se há pontos de linha selecionados, o primeiro Esc só os desseleciona. A linha continua selecionada.
 
+**Para selecionar um ponto de linha ou um ponto de controle**, clique nele. O ponteiro, que é uma cruz, vira uma mão apontando sobre um deles.
+
 **Para curvar uma curva Bézier**, arraste-a por um ponto da própria curva:
 
 * O ponto que você agarrou acompanha o ponteiro, e as pontas do segmento de linha ficam no lugar.
@@ -693,6 +695,8 @@ Com a ferramenta _Selecionar_ (C):
 * **Selecionar vários de uma vez**: arraste a partir de uma parte vazia da área de desenho para desenhar uma janela de seleção. Segure Shift para acrescentar à seleção.
 
 A janela de seleção seleciona os pontos e as linhas que estão inteiramente dentro dela. Ela não seleciona áreas.
+
+O ponteiro vira uma mão apontando onde um clique seleciona um elemento: sobre um ponto ou uma linha, ou sobre a linha de borda de uma área.
 
 Se há mais de um elemento onde você clica, o diálogo _Vários elementos clicados_ deixa você escolher um deles ou todos. Depois o ponteiro volta para onde você clicou, sobre o que você escolheu, e você já pode arrastar. No Linux com Wayland, isso depende do ambiente gráfico.
 
@@ -938,7 +942,7 @@ As mesmas teclas funcionam quando você move imagens, elementos selecionados e p
 
 ### Mover com o mouse
 
-Arraste o que está selecionado. O ponteiro vira uma mão aberta onde você pode começar a arrastar: sobre um ponto ou uma linha selecionados, ou sobre a linha de borda de uma área selecionada.
+Arraste o que está selecionado. O ponteiro vira uma mão aberta onde você pode começar a arrastar: sobre um ponto ou uma linha selecionados, ou sobre a linha de borda de uma área selecionada. No Windows, ele vira quatro setas.
 
 Enquanto arrasta, você pode segurar:
 

@@ -135,6 +135,15 @@ abstract class TH2FileEditSelectionControllerBase with Store {
   /// Used to search for selected elements by list of selectable coordinates.
   Map<int, MPSelectable>? _mpSelectableElements;
 
+  /// The points and lines of [_mpSelectableElements], without the line
+  /// segments, which are most of it: what [isOverSelectableElement] searches.
+  final Map<int, MPSelectableElement> _mpSelectablePointsAndLines =
+      <int, MPSelectableElement>{};
+
+  /// The element [isOverSelectableElement] last found: it is checked first,
+  /// as the mouse pointer usually stays over it for several moves.
+  int? _lastElementUnderPointerMPID;
+
   Offset dragStartCanvasCoordinates = Offset.zero;
 
   Rect get selectedElementsBoundingBox {
@@ -201,6 +210,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
   void updateMPSelectableElements() {
     _mpSelectableElements = {};
+    _mpSelectablePointsAndLines.clear();
 
     if (_th2FileEditController.activeScrapID <= 0) {
       return;
@@ -686,6 +696,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
   void resetSelectableElements() {
     _mpSelectableElements = null;
+    _mpSelectablePointsAndLines.clear();
   }
 
   void addUpdateSelectableElement(THElement element) {
@@ -730,6 +741,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     final int pointMPID = point.mpID;
 
     _mpSelectableElements![pointMPID] = selectablePoint;
+    _mpSelectablePointsAndLines[pointMPID] = selectablePoint;
 
     _isSelected.remove(pointMPID);
   }
@@ -748,6 +760,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     final int lineMPID = line.mpID;
 
     _mpSelectableElements![lineMPID] = selectableLine;
+    _mpSelectablePointsAndLines[lineMPID] = selectableLine;
 
     /// Adding line segments as selectable elements so on 'single line edit'
     /// mode its possible to select end point clicking on line segments.
@@ -817,6 +830,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
   void removeElementFromSelectable(int mpID) {
     _mpSelectableElements?.remove(mpID);
+    _mpSelectablePointsAndLines.remove(mpID);
     _isSelected.remove(mpID);
   }
 
@@ -879,6 +893,50 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     }
 
     return false;
+  }
+
+  /// Whether a click on [screenCoordinates] with the Select tool finds an
+  /// element: a point or a line, which may be the border line of an area.
+  ///
+  /// It changes nothing in the selection and stops at the first element found,
+  /// so it can be called on each move of the mouse pointer.
+  bool isOverSelectableElement(Offset screenCoordinates) {
+    final Offset canvasCoordinates = _th2FileEditController
+        .offsetScreenToCanvas(screenCoordinates);
+
+    /// Fills [_mpSelectablePointsAndLines] too, when needed.
+    getMPSelectableElements();
+
+    final MPSelectableElement? lastFound =
+        _mpSelectablePointsAndLines[_lastElementUnderPointerMPID];
+
+    if (lastFound?.contains(canvasCoordinates) ?? false) {
+      return true;
+    }
+
+    for (final MPSelectableElement selectable
+        in _mpSelectablePointsAndLines.values) {
+      if (selectable.contains(canvasCoordinates)) {
+        _lastElementUnderPointerMPID = selectable.element.mpID;
+
+        return true;
+      }
+    }
+
+    _lastElementUnderPointerMPID = null;
+
+    return false;
+  }
+
+  /// Whether [screenCoordinates] is over a line point or a control point of the
+  /// line being edited, which a click there selects. It changes nothing.
+  bool isOverSelectableEndControlPoint(Offset screenCoordinates) {
+    final Offset canvasCoordinates = _th2FileEditController
+        .offsetScreenToCanvas(screenCoordinates);
+
+    return _selectableEndControlPoints.any(
+      (MPSelectableEndControlPoint point) => point.contains(canvasCoordinates),
+    );
   }
 
   Map<int, THElement> _getSelectableElementsClicked({
@@ -1481,12 +1539,19 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     return _selectedEndControlPoints.containsKey(lineSegment.mpID);
   }
 
+  /// Makes the selectable elements, line points and control points forget what
+  /// they calculated from the zoom or the selection tolerance.
   void warmSelectableElementsCanvasScaleChanged() {
     final Iterable<MPSelectable> selectableElements =
-        getMPSelectableElements().values;
+        _mpSelectableElements?.values ?? const <MPSelectable>[];
 
     for (final MPSelectable selectableElement in selectableElements) {
       selectableElement.canvasTransformChanged();
+    }
+
+    for (final MPSelectableEndControlPoint endControlPoint
+        in _selectableEndControlPoints) {
+      endControlPoint.canvasTransformChanged();
     }
   }
 

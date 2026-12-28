@@ -231,6 +231,10 @@ abstract class TH2FileEditControllerBase
 
   bool get isMousePositionOutsideCanvas => _isMousePositionOutsideCanvas;
 
+  /// Whether the mouse pointer will be worked out again after this frame.
+  /// Plain state: nothing is drawn from it.
+  bool _isCursorRefreshScheduled = false;
+
   @readonly
   Rect _canvasBoundingBox = Rect.zero;
 
@@ -1450,6 +1454,9 @@ abstract class TH2FileEditControllerBase
       autorun((_) {
         _selectionToleranceSquaredOnCanvas =
             (_selectionToleranceOnCanvas * _selectionToleranceOnCanvas);
+
+        /// Also when only the setting changes, without a zoom.
+        untracked(selectionController.warmSelectableElementsCanvasScaleChanged);
       }),
     );
 
@@ -1472,6 +1479,20 @@ abstract class TH2FileEditControllerBase
         _selectionHandleLineThicknessOnCanvas =
             mpSelectionHandleLineThickness / (_canvasScale * devicePixelRatio);
       }),
+    );
+
+    /// What is under the mouse pointer may change without moving it.
+    _disposers.add(
+      reaction(
+        (_) => (
+          _redrawTriggerAllElements,
+          _redrawTriggerSelectedElements,
+          _redrawTriggerNonSelectedElements,
+          _redrawTriggerSelectedElementsListChanged,
+          _redrawTriggerEditLine,
+        ),
+        (_) => _scheduleCursorRefresh(),
+      ),
     );
 
     /// The insertion anchor follows the selection: see
@@ -2140,11 +2161,15 @@ abstract class TH2FileEditControllerBase
     _calculateCanvasOffset();
     _canvasScaleTranslationUndefined = false;
     userInteractionController.markStationPointNameCoordinateCacheDirty();
-    selectionController.warmSelectableElementsCanvasScaleChanged();
-    selectionController
-        .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
 
     final bool isPan = (_canvasScale == _lastTransformCanvasScale);
+
+    if (!isPan) {
+      selectionController.warmSelectableElementsCanvasScaleChanged();
+    }
+
+    selectionController
+        .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
 
     _lastTransformCanvasScale = _canvasScale;
     triggerAllElementsRedraw(isPan: isPan);
@@ -5025,6 +5050,33 @@ abstract class TH2FileEditControllerBase
     _isMousePositionOnCanvas = (position != mpMousePositionOutsideCanvas);
     _isMousePositionOutsideCanvas = !_isMousePositionOnCanvas;
     stateController.state.setCursor();
+  }
+
+  /// Works out the mouse pointer again after the frame, once for all the
+  /// changes made until then.
+  void _scheduleCursorRefresh() {
+    if (_isCursorRefreshScheduled || !_isMousePositionOnCanvas) {
+      return;
+    }
+
+    _isCursorRefreshScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _isCursorRefreshScheduled = false;
+
+      if (_disposed || !_isMousePositionOnCanvas) {
+        return;
+      }
+
+      stateController.state.setCursor();
+    });
+  }
+
+  /// The mouse position isn't updated during a drag: this is where it ends.
+  /// Outside the drawing area, the last position remains.
+  void performSetMousePositionAfterDrag(Offset position) {
+    if (_isMousePositionOnCanvas && _screenBoundingBox.contains(position)) {
+      performSetMousePosition(position);
+    }
   }
 
   @action

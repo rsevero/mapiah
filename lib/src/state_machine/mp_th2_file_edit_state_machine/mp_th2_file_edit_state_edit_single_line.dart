@@ -452,7 +452,18 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   @override
   void setCursor() {
-    th2FileEditController.setCanvasCursor(SystemMouseCursors.precise);
+    /// While the l-size and orientation are edited, a click doesn't select
+    /// points.
+    final bool isOverPoint =
+        !_isLSizeOrientationEdit &&
+        isPointerShowingWhatIsUnder &&
+        selectionController.isOverSelectableEndControlPoint(
+          th2FileEditController.mousePosition,
+        );
+
+    th2FileEditController.setCanvasCursor(
+      isOverPoint ? SystemMouseCursors.click : SystemMouseCursors.precise,
+    );
   }
 
   @override
@@ -632,6 +643,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       selectionController.setSelectionWindowScreenEndCoordinates(
         event.localPosition,
       );
+      setCursor();
     }
   }
 
@@ -707,6 +719,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     _isLSizeOrientationEdit = _isLSizeOrientation(newOptionType);
 
     _lSizeOrientationInitialization();
+    setCursor();
     updateStatusBarMessage();
   }
 

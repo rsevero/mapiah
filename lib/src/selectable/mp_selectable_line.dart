@@ -3,7 +3,6 @@
 part of 'mp_selectable.dart';
 
 class MPSelectableLine extends MPSelectableElement {
-  final List<THLineSegment> _selectedElements = [];
   final List<MPSelectableLineSegment> _seleactableLineSegments = [];
 
   MPSelectableLine({required THLine line, required super.th2fileEditController})
@@ -68,21 +67,20 @@ class MPSelectableLine extends MPSelectableElement {
       return false;
     }
 
-    _selectedElements.clear();
+    return _seleactableLineSegments.any(
+      (MPSelectableLineSegment selectableLineSegment) =>
+          selectableLineSegment.contains(point),
+    );
+  }
 
-    bool isPointOnLine = false;
+  /// The line segments keep what they calculated for the zoom too.
+  @override
+  void canvasTransformChanged() {
+    super.canvasTransformChanged();
 
     for (final MPSelectableLineSegment selectableLineSegment
         in _seleactableLineSegments) {
-      if (selectableLineSegment.contains(point)) {
-        _selectedElements.add(selectableLineSegment.element as THLineSegment);
-        isPointOnLine = true;
-      }
+      selectableLineSegment.canvasTransformChanged();
     }
-
-    return isPointOnLine;
   }
-
-  @override
-  List<THElement> get selectedElements => _selectedElements;
 }

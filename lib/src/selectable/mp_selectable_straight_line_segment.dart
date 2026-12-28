@@ -18,8 +18,4 @@ class MPSelectableStraightLineSegment extends MPSelectableLineSegment {
       toleranceSquared: th2fileEditController.selectionToleranceSquaredOnCanvas,
     );
   }
-
-  @override
-  List<THElement> get selectedElements =>
-      List<THStraightLineSegment>.from([element]);
 }

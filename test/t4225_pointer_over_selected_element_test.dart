@@ -83,8 +83,8 @@ void main() {
     select(<String>['p1']);
 
     expect(cursorAt(_overPoint1), SystemMouseCursors.grab);
-    expect(cursorAt(_overPoint2), SystemMouseCursors.basic);
-    expect(cursorAt(_overLine), SystemMouseCursors.basic);
+    expect(cursorAt(_overPoint2), SystemMouseCursors.click);
+    expect(cursorAt(_overLine), SystemMouseCursors.click);
     expect(cursorAt(_overNothing), SystemMouseCursors.basic);
   });
 
@@ -92,7 +92,7 @@ void main() {
     select(<String>['l1']);
 
     expect(cursorAt(_overLine), SystemMouseCursors.grab);
-    expect(cursorAt(_overPoint1), SystemMouseCursors.basic);
+    expect(cursorAt(_overPoint1), SystemMouseCursors.click);
   });
 
   test('over a selected area, the pointer is an open hand on its border line, '
@@ -108,18 +108,18 @@ void main() {
 
     expect(cursorAt(_overPoint1), SystemMouseCursors.grab);
     expect(cursorAt(_overLine), SystemMouseCursors.grab);
-    expect(cursorAt(_overPoint2), SystemMouseCursors.basic);
+    expect(cursorAt(_overPoint2), SystemMouseCursors.click);
   });
 
-  test('with nothing selected, the pointer does not change', () {
-    expect(cursorAt(_overPoint1), SystemMouseCursors.basic);
-    expect(cursorAt(_overLine), SystemMouseCursors.basic);
+  test('with nothing selected, the pointer is never an open hand', () {
+    expect(cursorAt(_overPoint1), SystemMouseCursors.click);
+    expect(cursorAt(_overLine), SystemMouseCursors.click);
   });
 
   test('a click that selects another element changes the pointer without '
       'moving it', () async {
     select(<String>['p1']);
-    expect(cursorAt(_overPoint2), SystemMouseCursors.basic);
+    expect(cursorAt(_overPoint2), SystemMouseCursors.click);
 
     final MPTH2FileEditState state = controller.stateController.state;
 

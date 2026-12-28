@@ -16,6 +16,19 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
   });
 
   @override
+  void setCursor() {
+    final bool isOverSelectable =
+        isPointerShowingWhatIsUnder &&
+        selectionController.isOverSelectableElement(
+          th2FileEditController.mousePosition,
+        );
+
+    th2FileEditController.setCanvasCursor(
+      isOverSelectable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+    );
+  }
+
+  @override
   void onSelectAll() {
     selectionController.selectAllElements();
   }
@@ -147,6 +160,7 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
     selectionController.setSelectionWindowScreenEndCoordinates(
       event.localPosition,
     );
+    setCursor();
   }
 
   /// 1. Create a list of objects inside the selection window.

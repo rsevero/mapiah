@@ -618,6 +618,8 @@ In line edit, you change the points and the shape of one line.
 
 **To leave it**, press Esc. If line points are selected, the first Esc only deselects them. The line stays selected.
 
+**To select a line point or a control point**, click it. The pointer changes from a cross to a pointing hand over one.
+
 **To bend a Bézier curve**, drag it by a point of the curve itself:
 
 * The point you grabbed follows the pointer, and the ends of the line segment stay in place.
@@ -693,6 +695,8 @@ With the _Select_ tool (C):
 * **Select several at once**: drag from an empty part of the canvas to draw a selection window. Hold Shift to add to the selection.
 
 The selection window selects the points and lines that are entirely inside it. It doesn't select areas.
+
+The pointer changes to a pointing hand where a click selects an element: over a point or a line, or over the border line of an area.
 
 If more than one element is where you click, the _Multiple elements clicked_ dialog lets you choose one of them or all. The pointer then goes back to where you clicked, over what you chose, so you can drag it at once. On Linux with Wayland, this depends on the desktop.
 
@@ -938,7 +942,7 @@ The same keys work when you move images, selected elements and selected points o
 
 ### Move with the mouse
 
-Drag what is selected. The pointer changes to an open hand where you can start dragging: over a selected point or line, or over the border line of a selected area.
+Drag what is selected. The pointer changes to an open hand where you can start dragging: over a selected point or line, or over the border line of a selected area. On Windows, it changes to four arrows instead.
 
 While you drag, you can hold:
 

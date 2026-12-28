@@ -258,6 +258,9 @@ abstract class TH2FileEditStateControllerBase
   @override
   void onPrimaryButtonDragEnd(PointerUpEvent event) {
     _state.onPrimaryButtonDragEnd(event);
+    _th2FileEditController.performSetMousePositionAfterDrag(
+      event.localPosition,
+    );
   }
 
   @override

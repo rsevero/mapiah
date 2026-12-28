@@ -37,6 +37,12 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
+    if (!isPointerShowingWhatIsUnder) {
+      th2FileEditController.setCanvasCursor(SystemMouseCursors.basic);
+
+      return;
+    }
+
     final Offset mousePosition = th2FileEditController.mousePosition;
     final MPSelectionHandleType? hoveredHandle =
         th2FileEditController
@@ -77,11 +83,17 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
-    th2FileEditController.setCanvasCursor(
-      selectionController.isOverSelectedElement(mousePosition)
-          ? SystemMouseCursors.grab
-          : SystemMouseCursors.basic,
-    );
+    final MouseCursor cursor;
+
+    if (selectionController.isOverSelectedElement(mousePosition)) {
+      cursor = MPMouseCursorAux.overSelected;
+    } else if (selectionController.isOverSelectableElement(mousePosition)) {
+      cursor = SystemMouseCursors.click;
+    } else {
+      cursor = SystemMouseCursors.basic;
+    }
+
+    th2FileEditController.setCanvasCursor(cursor);
   }
 
   @override
@@ -381,6 +393,8 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     selectionController.setSelectionWindowScreenEndCoordinates(
       event.localPosition,
     );
+    setCursor();
+
     final bool altPressed = MPInteractionAux.isAltPressed();
 
     if (altPressed) {

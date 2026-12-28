@@ -6,6 +6,10 @@ class MPSelectableBezierCurveLineSegment extends MPSelectableLineSegment {
   List<Offset>? _controlPointsOnCanvas;
   int? _numOfSegmentsToCalculate;
 
+  /// Kept until the zoom changes, as the mouse pointer checks the curve at
+  /// each move. A changed curve gets a new selectable.
+  List<Offset>? _pointsOnCurve;
+
   MPSelectableBezierCurveLineSegment({
     required THBezierCurveLineSegment bezierCurveLineSegment,
     required super.startPoint,
@@ -48,11 +52,16 @@ class MPSelectableBezierCurveLineSegment extends MPSelectableLineSegment {
 
   @override
   bool _isPointOnLine(Offset point) {
-    return MPNumericAux.isPointNearBezierCurve(
+    final List<Offset> pointsOnCurve = _pointsOnCurve ??=
+        MPNumericAux.bezierCurvePoints(
+          controlPoints: controlPointsOnCanvas,
+          numOfSegmentsToCreate: numOfSegmentsToCreate,
+        );
+
+    return MPNumericAux.isPointNearPolyline(
       point: point,
-      controlPoints: controlPointsOnCanvas,
+      pointsOnCurve: pointsOnCurve,
       toleranceSquared: th2fileEditController.selectionToleranceSquaredOnCanvas,
-      numOfSegmentsToCreate: numOfSegmentsToCreate,
     );
   }
 
@@ -60,9 +69,6 @@ class MPSelectableBezierCurveLineSegment extends MPSelectableLineSegment {
   void canvasTransformChanged() {
     super.canvasTransformChanged();
     _numOfSegmentsToCalculate = null;
+    _pointsOnCurve = null;
   }
-
-  @override
-  List<THElement> get selectedElements =>
-      List<THBezierCurveLineSegment>.from([element]);
 }
