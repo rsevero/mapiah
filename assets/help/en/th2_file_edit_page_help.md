@@ -620,6 +620,8 @@ In line edit, you change the points and the shape of one line.
 
 **To select a line point or a control point**, click it. The pointer changes from a cross to a pointing hand over one.
 
+**To add a line point to the selection, or take it out**, Ctrl+click it. Ctrl+click a line segment to do the same with the points at its two ends. To add several points at once, hold Ctrl while you draw a selection window.
+
 **To bend a Bézier curve**, drag it by a point of the curve itself:
 
 * The point you grabbed follows the pointer, and the ends of the line segment stay in place.
@@ -689,10 +691,10 @@ The `-scrap` option of each point must end with `-xs-` and the name of the stati
 With the _Select_ tool (C):
 
 * **Select an element**: click it. What was selected before is deselected.
-* **Add an element to the selection, or take it out**: Shift+click or Ctrl+click it.
+* **Add an element to the selection, or take it out**: Ctrl+click it.
 * **Select all**: press Ctrl+A.
 * **Deselect all**: press Esc, or click an empty part of the canvas.
-* **Select several at once**: drag from an empty part of the canvas to draw a selection window. Hold Shift to add to the selection.
+* **Select several at once**: drag from an empty part of the canvas to draw a selection window. Hold Ctrl to add to the selection.
 
 The selection window selects the points and lines that are entirely inside it. It doesn't select areas.
 
@@ -705,11 +707,17 @@ If more than one element is where you click, the _Multiple elements clicked_ dia
 Click the border line of an area to select the area, the line or both. The keys you hold decide:
 
 * **No key**: the _Multiple elements clicked_ dialog lets you choose.
-* **Shift**: the same, but your choice is added to the selection or taken out of it.
-* **Ctrl**: selects only border lines, with no dialog.
-* **Ctrl+Alt**: selects only the area, with no dialog.
+* **Ctrl**: the same, but your choice is added to the selection or taken out of it.
+* **Shift**: selects the area, with no dialog. Click again to select its border lines instead.
+* **Ctrl+Shift**: the same as Shift, but the other selected elements stay selected.
 
-If the area has several border lines, the first Ctrl+click selects all of them. The next ones select one line at a time, in the order they have in the area, and then all of them again.
+Keep holding Shift and click again to go through the choices:
+
+1. The area.
+2. All its border lines.
+3. If it has several, each border line, in the order they have in the area.
+
+Then it starts again with the area. If you click where border lines of several areas meet, the choices of each area come one after the other.
 
 ## Element operations
 
@@ -1117,7 +1125,7 @@ This replaces the selected areas with a single one, with as few border lines as 
 
 Together, the areas must have two or more border lines. A single area with several border lines also works.
 
-To select an area without the dialog, Ctrl+Alt+click its border line (see [Areas and their border lines](#areas-and-their-border-lines)).
+To select an area without the dialog, Shift+click its border line (see [Areas and their border lines](#areas-and-their-border-lines)).
 
 The new area is selected, and Ctrl+Z undoes the merge.
 

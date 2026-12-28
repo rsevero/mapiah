@@ -15,6 +15,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 const String _fixture =
@@ -46,6 +47,9 @@ const Offset _overNothing = Offset(-100, -50);
 const Offset _dragDelta = Offset(40, 25);
 final Set<LogicalKeyboardKey> _shift = <LogicalKeyboardKey>{
   LogicalKeyboardKey.shiftLeft,
+};
+Set<LogicalKeyboardKey> get _mainModifier => <LogicalKeyboardKey>{
+  MPShortcutTestAux.mainModifier,
 };
 
 void main() {
@@ -210,15 +214,15 @@ void main() {
     expect(stateType(), MPTH2FileEditStateType.movingElements);
   });
 
-  test('Shift+drag from an empty place or from an element that is not selected '
-      'still adds with a selection window, also when it crosses a selected '
+  test('the main modifier+drag from an empty place or an unselected element '
+      'adds with a selection window, also when it crosses a selected '
       'element', () {
     for (final Offset start in <Offset>[
       _overNothing,
       _overPoint2 + const Offset(-1, 1),
     ]) {
       select(<String>['p1']);
-      MPInteractionAux.debugPressedKeysOverride = _shift;
+      MPInteractionAux.debugPressedKeysOverride = _mainModifier;
 
       pressButton(start);
       dragTo(_overPoint1);
@@ -235,9 +239,9 @@ void main() {
     }
   });
 
-  test('Shift+click on a selected element still takes it out', () async {
+  test('the main modifier+click on a selected element takes it out', () async {
     select(<String>['p1', 'p2']);
-    MPInteractionAux.debugPressedKeysOverride = _shift;
+    MPInteractionAux.debugPressedKeysOverride = _mainModifier;
 
     pressButton(_overPoint1);
     await controller.stateController.onPrimaryButtonClick(
@@ -258,5 +262,44 @@ void main() {
     dragTo(_overNothing + _dragDelta);
 
     expect(stateType(), MPTH2FileEditStateType.selectNonEmptySelection);
+  });
+
+  test(
+    'Shift+drag on an element that is not selected selects and moves it',
+    () {
+      select(<String>['p1']);
+      MPInteractionAux.debugPressedKeysOverride = _shift;
+
+      pressButton(_overPoint2);
+      dragTo(_overPoint2 + _dragDelta);
+      expect(stateType(), MPTH2FileEditStateType.movingElements);
+      releaseButton(_overPoint2 + _dragDelta);
+
+      expect(isSelected('p1'), isFalse);
+      expect(isSelected('p2'), isTrue);
+      expect(
+        pointPosition('p2'),
+        within<Offset>(distance: 0.01, from: _overPoint2 + _dragDelta),
+      );
+    },
+  );
+
+  test('the main modifier+drag on a selected element moves the selection on '
+      'one axis', () {
+    select(<String>['p1']);
+    MPInteractionAux.debugPressedKeysOverride = _mainModifier;
+
+    pressButton(_overPoint1);
+    dragTo(_overPoint1 + _dragDelta);
+    expect(stateType(), MPTH2FileEditStateType.movingElements);
+    releaseButton(_overPoint1 + _dragDelta);
+
+    expect(
+      pointPosition('p1'),
+      within<Offset>(
+        distance: 0.01,
+        from: _overPoint1 + Offset(_dragDelta.dx, 0),
+      ),
+    );
   });
 }

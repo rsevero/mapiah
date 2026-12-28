@@ -620,6 +620,8 @@ Na edição de linha, você altera os pontos e a forma de uma linha.
 
 **Para selecionar um ponto de linha ou um ponto de controle**, clique nele. O ponteiro, que é uma cruz, vira uma mão apontando sobre um deles.
 
+**Para acrescentar um ponto de linha à seleção, ou tirá-lo dela**, use Ctrl+clique nele. Use Ctrl+clique em um segmento de linha para fazer o mesmo com os pontos das duas pontas dele. Para acrescentar vários pontos de uma vez, segure Ctrl enquanto desenha uma janela de seleção.
+
 **Para curvar uma curva Bézier**, arraste-a por um ponto da própria curva:
 
 * O ponto que você agarrou acompanha o ponteiro, e as pontas do segmento de linha ficam no lugar.
@@ -689,10 +691,10 @@ A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, c
 Com a ferramenta _Selecionar_ (C):
 
 * **Selecionar um elemento**: clique nele. O que estava selecionado antes é desselecionado.
-* **Acrescentar um elemento à seleção, ou tirá-lo dela**: use Shift+clique ou Ctrl+clique nele.
+* **Acrescentar um elemento à seleção, ou tirá-lo dela**: use Ctrl+clique nele.
 * **Selecionar tudo**: pressione Ctrl+A.
 * **Desselecionar tudo**: pressione Esc, ou clique em uma parte vazia da área de desenho.
-* **Selecionar vários de uma vez**: arraste a partir de uma parte vazia da área de desenho para desenhar uma janela de seleção. Segure Shift para acrescentar à seleção.
+* **Selecionar vários de uma vez**: arraste a partir de uma parte vazia da área de desenho para desenhar uma janela de seleção. Segure Ctrl para acrescentar à seleção.
 
 A janela de seleção seleciona os pontos e as linhas que estão inteiramente dentro dela. Ela não seleciona áreas.
 
@@ -705,11 +707,17 @@ Se há mais de um elemento onde você clica, o diálogo _Vários elementos clica
 Clique na linha de borda de uma área para selecionar a área, a linha ou as duas. As teclas que você segura decidem:
 
 * **Nenhuma tecla**: o diálogo _Vários elementos clicados_ deixa você escolher.
-* **Shift**: o mesmo, mas a sua escolha é acrescentada à seleção ou tirada dela.
-* **Ctrl**: seleciona só linhas de borda, sem diálogo.
-* **Ctrl+Alt**: seleciona só a área, sem diálogo.
+* **Ctrl**: o mesmo, mas a sua escolha é acrescentada à seleção ou tirada dela.
+* **Shift**: seleciona a área, sem diálogo. Clique de novo para selecionar as linhas de borda dela.
+* **Ctrl+Shift**: o mesmo que Shift, mas os outros elementos selecionados continuam selecionados.
 
-Se a área tem várias linhas de borda, o primeiro Ctrl+clique seleciona todas elas. Os próximos selecionam uma linha por vez, na ordem que elas têm na área, e depois todas de novo.
+Continue segurando Shift e clique de novo para percorrer as escolhas:
+
+1. A área.
+2. Todas as linhas de borda dela.
+3. Se há várias, cada linha de borda, na ordem que elas têm na área.
+
+Depois recomeça pela área. Se você clica onde linhas de borda de várias áreas se encontram, as escolhas de cada área vêm uma depois da outra.
 
 ## Operações com elementos
 
@@ -1117,7 +1125,7 @@ Isto troca as áreas selecionadas por uma só, com o menor número possível de 
 
 Juntas, as áreas precisam ter duas ou mais linhas de borda. Uma só área com várias linhas de borda também serve.
 
-Para selecionar uma área sem o diálogo, use Ctrl+Alt+clique na linha de borda dela (veja [Áreas e as suas linhas de borda](#áreas-e-as-suas-linhas-de-borda)).
+Para selecionar uma área sem o diálogo, use Shift+clique na linha de borda dela (veja [Áreas e as suas linhas de borda](#áreas-e-as-suas-linhas-de-borda)).
 
 A nova área fica selecionada, e Ctrl+Z desfaz a mesclagem.
 

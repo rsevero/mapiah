@@ -87,14 +87,15 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 
 ## Selecionar
 
-| Ação                                                                                     | Atalho                      |
-| ---------------------------------------------------------------------------------------- | --------------------------- |
-| Acrescentar um elemento à seleção, ou tirá-lo                                            | Shift+clique ou Ctrl+clique |
-| Clicar na linha de borda de uma área: selecionar só a área                               | Ctrl+Alt+clique             |
-| Clicar na linha de borda de uma área: selecionar só linhas de borda, uma depois da outra | Ctrl+clique                 |
-| Desselecionar tudo                                                                       | Esc                         |
-| Ferramenta de seleção                                                                    | C                           |
-| Selecionar tudo                                                                          | Ctrl+A                      |
+| Ação                                                                                    | Atalho            |
+| --------------------------------------------------------------------------------------- | ----------------- |
+| Acrescentar um elemento ou um ponto de linha à seleção, ou tirá-lo                      | Ctrl+clique       |
+| Acrescentar à seleção o que está dentro de uma janela de seleção                        | Ctrl+arrastar     |
+| Clicar na linha de borda de uma área: o mesmo, mantendo o resto da seleção              | Ctrl+Shift+clique |
+| Clicar na linha de borda de uma área: selecionar a área, depois as linhas de borda dela | Shift+clique      |
+| Desselecionar tudo                                                                      | Esc               |
+| Ferramenta de seleção                                                                   | C                 |
+| Selecionar tudo                                                                         | Ctrl+A            |
 
 ## Desenhar
 

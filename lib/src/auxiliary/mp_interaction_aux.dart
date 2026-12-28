@@ -87,6 +87,13 @@ class MPInteractionAux {
     return isMainModifierPressed() && !isShiftPressed() && !isAltPressed();
   }
 
+  /// Whether a click adds to the selection or takes out of it, and a selection
+  /// window adds to it: with the main modifier, also with Shift, but not with
+  /// Alt.
+  static bool isSelectionToggleModifierPressed() {
+    return isMainModifierPressed() && !isAltPressed();
+  }
+
   /// Whether Ctrl or Meta (Command, Super or the Windows key) is held.
   static bool isCtrlOrMetaPressed() {
     return isCtrlPressed() || isMetaPressed();

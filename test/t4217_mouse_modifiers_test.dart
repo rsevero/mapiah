@@ -114,88 +114,186 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Shift and the main modifier add to the selection and take out', (
+  Set<int> selectedMPIDs(TH2FileEditController controller) =>
+      controller.selectionController.mpSelectedElementsLogical.keys.toSet();
+
+  /// The elements that aren't the border line of an area, with where to click
+  /// each one.
+  List<MapEntry<THElement, Offset>> hitsOutsideAreas(
+    TH2FileEditController controller,
+  ) => singleHits(controller).entries
+      .where(
+        (MapEntry<THElement, Offset> hit) =>
+            controller.th2File.getAreaMPIDByLineMPID(hit.key.mpID) == null,
+      )
+      .toList();
+
+  testWidgets('the main modifier adds to the selection and takes out', (
     WidgetTester tester,
   ) async {
     final TH2FileEditController controller = await openFile(tester, areaFile);
-    final Set<int> selected = <int>{};
-    void readSelected() {
-      selected
-        ..clear()
-        ..addAll(controller.selectionController.mpSelectedElementsLogical.keys);
-    }
-
-    final List<MapEntry<THElement, Offset>> hits = singleHits(controller)
-        .entries
-        .where(
-          (MapEntry<THElement, Offset> hit) =>
-              controller.th2File.getAreaMPIDByLineMPID(hit.key.mpID) == null,
-        )
-        .toList();
+    final List<MapEntry<THElement, Offset>> hits = hitsOutsideAreas(controller);
 
     expect(hits.length, greaterThanOrEqualTo(2));
 
     final MapEntry<THElement, Offset> first = hits[0];
     final MapEntry<THElement, Offset> second = hits[1];
-
-    for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
-      LogicalKeyboardKey.shiftLeft,
+    final Set<LogicalKeyboardKey> main = <LogicalKeyboardKey>{
       MPShortcutTestAux.mainModifier,
-    ]) {
-      await click(tester, controller, first.value, <LogicalKeyboardKey>{});
-      await click(tester, controller, second.value, <LogicalKeyboardKey>{key});
-      readSelected();
-      expect(selected, <int>{first.key.mpID, second.key.mpID});
+    };
 
-      /// A click on an empty place keeps the selection.
-      await click(tester, controller, const Offset(-5000, -5000), {key});
-      readSelected();
-      expect(selected, <int>{first.key.mpID, second.key.mpID});
+    await click(tester, controller, first.value, <LogicalKeyboardKey>{});
+    await click(tester, controller, second.value, main);
+    expect(selectedMPIDs(controller), <int>{first.key.mpID, second.key.mpID});
 
-      await click(tester, controller, first.value, <LogicalKeyboardKey>{key});
-      readSelected();
-      expect(selected, <int>{second.key.mpID});
+    /// A click on an empty place keeps the selection.
+    await click(tester, controller, const Offset(-5000, -5000), main);
+    expect(selectedMPIDs(controller), <int>{first.key.mpID, second.key.mpID});
 
-      controller.selectionController.deselectAllElements();
-      controller.stateController.setState(
-        MPTH2FileEditStateType.selectEmptySelection,
-      );
-      await tester.pumpAndSettle();
-    }
+    await click(tester, controller, first.value, main);
+    expect(selectedMPIDs(controller), <int>{second.key.mpID});
   }, variant: TargetPlatformVariant.desktop());
 
+  testWidgets('Shift does not add to the selection', (
+    WidgetTester tester,
+  ) async {
+    final TH2FileEditController controller = await openFile(tester, areaFile);
+    final List<MapEntry<THElement, Offset>> hits = hitsOutsideAreas(controller);
+
+    await click(tester, controller, hits[0].value, <LogicalKeyboardKey>{});
+    await click(tester, controller, hits[1].value, <LogicalKeyboardKey>{
+      LogicalKeyboardKey.shiftLeft,
+    });
+    expect(selectedMPIDs(controller), <int>{hits[1].key.mpID});
+  }, variant: TargetPlatformVariant.desktop());
+
+  /// The border line of an area in the active scrap, its area and where to
+  /// click it.
+  ({int lineMPID, int areaMPID, Offset position}) areaBorder(
+    TH2FileEditController controller,
+  ) {
+    final TH2File th2File = controller.th2File;
+    final THLine border = th2File.getLines().firstWhere(
+      (THLine line) =>
+          (line.parentMPID == controller.activeScrapID) &&
+          (th2File.getAreaMPIDByLineMPID(line.mpID) != null),
+    );
+    final List<THLineSegment> segments = border.getLineSegments(th2File);
+
+    return (
+      lineMPID: border.mpID,
+      areaMPID: th2File.getAreaMPIDByLineMPID(border.mpID)!,
+      position: controller.offsetCanvasToScreen(
+        Offset.lerp(
+          segments[0].endPoint.coordinates,
+          segments[1].endPoint.coordinates,
+          0.3,
+        )!,
+      ),
+    );
+  }
+
+  for (final bool areTransformsEnabled in <bool>[false, true]) {
+    testWidgets(
+      'on the border line of an area, Shift selects the area and then its '
+      'border line, and with the main modifier keeps the rest'
+      '${areTransformsEnabled ? ', also with transforms' : ''}',
+      (WidgetTester tester) async {
+        locator.mpSettingsController.setBool(
+          MPSettingID.TH2Edit_EnableElementTransforms,
+          areTransformsEnabled,
+        );
+
+        final TH2FileEditController controller = await openFile(
+          tester,
+          areaFile,
+        );
+        final (:int lineMPID, :int areaMPID, :Offset position) = areaBorder(
+          controller,
+        );
+        final MapEntry<THElement, Offset> other = hitsOutsideAreas(controller)
+            .first;
+
+        /// Not under a handle: the press on one starts to scale.
+        void expectNoHandle() {
+          expect(
+            controller.moveScaleRotateElementController
+                .getSelectionHandleAtScreenPosition(position),
+            isNull,
+          );
+        }
+
+        for (final bool keepsOthers in <bool>[false, true]) {
+          final Set<int> kept = <int>{if (keepsOthers) other.key.mpID};
+
+          await click(tester, controller, other.value, <LogicalKeyboardKey>{});
+
+          for (final int expected in <int>[areaMPID, lineMPID, areaMPID]) {
+            await click(tester, controller, position, <LogicalKeyboardKey>{
+              LogicalKeyboardKey.shiftLeft,
+              if (keepsOthers) MPShortcutTestAux.mainModifier,
+            });
+            expect(selectedMPIDs(controller), <int>{...kept, expected});
+            expectNoHandle();
+            expect(
+              controller.stateController.state.type,
+              MPTH2FileEditStateType.selectNonEmptySelection,
+            );
+          }
+
+          /// Quick clicks aren't a double-click, which edits the line.
+          MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
+            LogicalKeyboardKey.shiftLeft,
+          };
+          await controller.stateController.onPrimaryButtonDoubleClick(
+            PointerUpEvent(position: position),
+          );
+          MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{};
+          expect(
+            controller.stateController.state.type,
+            MPTH2FileEditStateType.selectNonEmptySelection,
+          );
+        }
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+  }
+
   testWidgets(
-    'on the border line of an area, the main modifier selects only its lines',
+    'on the border line of an area, the main modifier adds the choice of the '
+    'dialog',
     (WidgetTester tester) async {
       final TH2FileEditController controller = await openFile(tester, areaFile);
-      final TH2File th2File = controller.th2File;
-      final int scrapMPID = controller.activeScrapID;
-      final THLine border = th2File.getLines().firstWhere(
-        (THLine line) =>
-            (line.parentMPID == scrapMPID) &&
-            (th2File.getAreaMPIDByLineMPID(line.mpID) != null),
+      final (:int lineMPID, :int areaMPID, :Offset position) = areaBorder(
+        controller,
       );
-      final MapEntry<THElement, Offset> other = singleHits(controller).entries
-          .firstWhere(
-            (MapEntry<THElement, Offset> hit) =>
-                th2File.getAreaMPIDByLineMPID(hit.key.mpID) == null,
-          );
+      final MapEntry<THElement, Offset> other = hitsOutsideAreas(controller)
+          .first;
 
       await click(tester, controller, other.value, <LogicalKeyboardKey>{});
-      await click(
-        tester,
-        controller,
-        controller.offsetCanvasToScreen(
-          border.getLineSegments(th2File).first.endPoint.coordinates,
-        ),
-        <LogicalKeyboardKey>{MPShortcutTestAux.mainModifier},
-      );
 
-      final Iterable<int> selected =
-          controller.selectionController.mpSelectedElementsLogical.keys;
+      for (final Set<int> expected in <Set<int>>[
+        <int>{other.key.mpID, areaMPID},
+        <int>{other.key.mpID},
+      ]) {
+        final Future<void> clicked = click(
+          tester,
+          controller,
+          position,
+          <LogicalKeyboardKey>{MPShortcutTestAux.mainModifier},
+        );
 
-      expect(selected, contains(border.mpID));
-      expect(selected, isNot(contains(other.key.mpID)));
+        await tester.pump();
+        expect(
+          controller.selectionController.clickedElements.keys,
+          containsAll(<int>[areaMPID, lineMPID]),
+        );
+        controller.selectionController.performMultipleElementsClickedChoosen(
+          areaMPID,
+        );
+        await clicked;
+        expect(selectedMPIDs(controller), expected);
+      }
     },
     variant: TargetPlatformVariant.desktop(),
   );

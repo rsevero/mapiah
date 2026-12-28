@@ -154,9 +154,10 @@ Agreed with the user on 2026-12-26. Holding one of these keys repeats its comman
 
 | Action                                                | Today                                                      | Windows and Linux           | macOS                               |
 | ----------------------------------------------------- | ---------------------------------------------------------- | --------------------------- | ----------------------------------- |
-| Add to the selection of the drawing area, or take out | Shift+click                                                | Shift+click, **Ctrl+click** | Shift+click, **⌘+click**            |
-| Select only the border lines of an area               | Ctrl+click on the border line                              | Ctrl+click                  | ⌘+click                             |
-| Select only the area                                  | Ctrl+Alt+click on the border line                          | Ctrl+Alt+click              | ⌥⌘+click                            |
+| Add to the selection of the drawing area, or take out | Shift+click                                                | **Ctrl+click**              | **⌘+click**                         |
+| Add with a selection window                           | Shift+drag                                                 | **Ctrl+drag**               | **⌘+drag**                          |
+| Select an area, then its border lines                 | Ctrl+click (lines) or Ctrl+Alt+click (area) on the border line | **Shift+click**         | **⇧+click**                         |
+| The same, keeping the rest of the selection           | —                                                          | **Ctrl+Shift+click**        | **⇧⌘+click**                        |
 | Scale with the same proportions                       | Ctrl+drag a handle                                         | **Shift+drag**              | **⇧+drag**                          |
 | Scale from the center                                 | Shift+drag a handle                                        | **Alt+drag**                | **⌥+drag**                          |
 | Scale with finer control                              | Alt+drag a handle                                          | **Ctrl+drag**               | **⌘+drag**                          |
@@ -171,8 +172,9 @@ Agreed with the user on 2026-12-26. Holding one of these keys repeats its comman
 
 - **"Today" shows Ctrl for the three systems.** On macOS, ⌘ does the same today, except where the table says "also on macOS". So a macOS cell with ⌘ that isn't bold is what a Mac user can already do. What changes there for all of them is that Control stops working as ⌘: see [Main modifier](#main-modifier).
 - **Every gesture not listed here** stays the same, with ⌘ instead of Ctrl on macOS: Shift or Alt while dragging elements, Alt+click, Shift while rotating, Shift or Alt while drawing a line, and the keys with the size handle of a line point. `2026-12-26-current-platform-behavior.md` describes them.
-- **On the border line of an area,** Ctrl+click keeps its own meaning instead of adding to the selection.
-- **Ctrl+Alt+click** stays, although the keys with Ctrl+Alt go: AltGr is only a problem while typing.
+- **One key adds to the selection** (decided by the user on 2026-12-28): Ctrl, as in Windows and in the project tree. Until then, Shift+click and Ctrl+click both did it, except on the border line of an area, where Ctrl+click replaced the selection. It is the same for clicks, selection windows and line points.
+- **On the border line of an area,** Shift+click goes through the area, all its border lines and each one of them. With Ctrl too, each choice only replaces the previous one. Ctrl+Alt+click is no longer used.
+- **Shift+drag** starts to move an element or line point that isn't selected, without snap. Ctrl+drag there draws a selection window that adds.
 - **Ctrl+wheel** doesn't change to zoom, as other Windows programs do: the plain wheel already zooms.
 - File tabs have a right-click menu only in Mapiah Multiwindow. There, Ctrl+click already opens it on macOS.
 - On macOS, Control held down makes the whole press one of the right button, so a drag with it follows the setting of the pan button.

@@ -47,27 +47,29 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
 
   /// 1. Clicked on an object?
   /// 1.1. Yes. Was the object already selected?
-  /// 1.1.1. Yes. Is Shift pressed?
+  /// 1.1.1. Yes. Is the main modifier pressed?
   /// 1.1.1.1. Yes. Remove the object from the selection. Is the selection empty?
   /// 1.1.1.1.1. Yes. Change to [MPTH2FileEditStateType.selectEmptySelection];
   /// 1.1.1.1.2. No. Do nothing;
   /// 1.1.1.2. No. Do nothing.
-  /// 1.1.2. No. Is Shift pressed?
+  /// 1.1.2. No. Is the main modifier pressed?
   /// 1.1.2.1. Yes. Add object to the selection;
   /// 1.1.2.2. No. Replace current selection with the clicked object.
-  /// 1.2. No. Is Shift pressed?
+  /// 1.2. No. Is the main modifier pressed?
   /// 1.2.1. Yes. Do nothing;
   /// 1.2.2. No. Clear selection. Change to
   /// [MPTH2FileEditStateType.selectEmptySelection];
+  ///
+  /// On the border line of an area, Shift chooses between the area and its
+  /// border lines instead. The choice replaces the selection or, with the main
+  /// modifier too, only the previous choice.
   @override
   Future<void> onPrimaryButtonClick(PointerUpEvent event) async {
     if (onAltPrimaryButtonClick(event)) {
       return Future.value();
     }
 
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
-    final bool onlyMainModifierPressed =
-        MPInteractionAux.isOnlyMainModifierPressed();
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
     final List<THElement> clickedElements =
         (await selectionController.getSelectableElementsClickedWithDialog(
           screenCoordinates: event.localPosition,
@@ -78,11 +80,14 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
 
     selectionController.clearClickedElementsAtPointerDown();
 
-    final bool isToggle = selectionController.isSelectionToggleClick(
-      clickedElements,
-      isShiftPressed: shiftPressed,
-      isOnlyMainModifierPressed: onlyMainModifierPressed,
-    );
+    if (selectionController.isAreaBorderCycleClick) {
+      selectionController.selectAreaBorderCycleChoice(
+        clickedElements,
+        keepsOthers: isToggle,
+      );
+
+      return;
+    }
 
     if (clickedElements.isNotEmpty) {
       bool clickedElementAlreadySelected = true;

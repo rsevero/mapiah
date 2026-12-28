@@ -69,7 +69,7 @@
 2. **Add the missing keys.** All are additions: Ctrl+Shift+Z still redoes, and Ctrl+H still hides elements in the drawing area. What Ctrl+N creates is still open, as in the Linux study.
 3. **Ctrl+wheel zooms**, and Alt+wheel pans vertically. The plain wheel and Shift+wheel stay.
 4. **Scaling:** Shift keeps the proportions, Alt scales from the center, Ctrl gives finer control. It matches decision 4 of the macOS plan.
-5. **Ctrl+click also adds to the selection**, and Shift+click stays. On the border line of an area, Ctrl+click keeps its current use.
+5. **Ctrl+click also adds to the selection**, and Shift+click stays. On the border line of an area, Ctrl+click keeps its current use. _Replaced on 2026-12-28:_ only Ctrl+click adds, also on border lines. See _Mouse with keys_ in `2026-12-26-platform-changes.md`.
 6. **Dialog buttons:** the action, then _Cancel_, only on Windows. macOS and Linux have the opposite order.
 7. **Title bar:** follow Mapiah's own appearance, so light until the dark appearance plan is done. Show the active file's name.
 8. **Installer:** use `Program Files`, after testing the update from an older version, which could otherwise leave two copies installed.

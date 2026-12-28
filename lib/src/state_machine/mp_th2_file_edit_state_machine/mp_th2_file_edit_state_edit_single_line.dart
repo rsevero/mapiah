@@ -312,7 +312,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       return;
     }
 
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
     final List<MPSelectableEndControlPoint> clickedEndControlPoints =
         await selectionController.selectableEndControlPointsClicked(
           screenCoordinates: event.localPosition,
@@ -331,7 +331,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       final bool clickedEndControlPointAlreadySelected = selectionController
           .isEndControlPointSelected(clickedEndControlPoint);
 
-      if (shiftPressed) {
+      if (isToggle) {
         if (clickedEndControlPointAlreadySelected) {
           selectionController.removeSelectedEndControlPointsByMPID([
             clickedEndControlPoint.lineSegment.mpID,
@@ -384,7 +384,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       );
 
       if (!isLineSegmentSelected || !isPreviousLineSegmentSelected) {
-        if (shiftPressed) {
+        if (isToggle) {
           if (!isLineSegmentSelected) {
             selectionController.addSelectedEndPoint(clickedLineSegment);
           }
@@ -402,7 +402,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         selectionController.updateSelectableEndAndControlPoints();
         th2FileEditController.triggerEditLineRedraw();
       } else {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.removeSelectedEndControlPointsByMPID([
             previousLineSegment.mpID,
             clickedLineSegment.mpID,
@@ -481,7 +481,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     elementEditController.resetOriginalFileForLineSimplification();
 
     final bool altPressed = MPInteractionAux.isAltPressed();
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
     final List<MPSelectableEndControlPoint> clickedEndControlPoints =
         await selectionController.selectableEndControlPointsClicked(
           screenCoordinates: event.localPosition,
@@ -502,13 +502,14 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         dragStartCanvasCoordinates: clickedEndControlPoint.position,
       );
 
-      /// With Shift, dragging a selected point moves it without snap, and
-      /// dragging any other one draws a selection window that adds.
+      /// With the main modifier, dragging a selected point moves it only
+      /// horizontally or vertically, and dragging any other one draws a
+      /// selection window that adds.
       if (selectionController.isEndControlPointSelected(
         clickedEndControlPoint,
       )) {
         _dragShouldMovePoints = true;
-      } else if (!shiftPressed) {
+      } else if (!isToggle) {
         _dragShouldMovePoints = true;
         selectionController.setSelectedEndControlPoint(clickedEndControlPoint);
       }
@@ -662,11 +663,11 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
     final List<THLineSegment> endpointsInsideSelectionWindow =
         getEndPointsInsideSelectionWindow(event.localPosition);
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
 
     selectionController.clearSelectionWindow();
 
-    if (shiftPressed) {
+    if (isToggle) {
       if (endpointsInsideSelectionWindow.isNotEmpty) {
         selectionController.addSelectedEndPoints(
           endpointsInsideSelectionWindow,

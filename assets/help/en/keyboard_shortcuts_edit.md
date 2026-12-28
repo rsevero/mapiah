@@ -87,14 +87,15 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 ## Selecting
 
-| Function                                                                        | Shortcut                  |
-| ------------------------------------------------------------------------------- | ------------------------- |
-| Add an element to the selection, or take it out                                 | Shift+click or Ctrl+click |
-| Click the border line of an area: select only border lines, one after the other | Ctrl+click                |
-| Click the border line of an area: select only the area                          | Ctrl+Alt+click            |
-| Deselect all                                                                    | Esc                       |
-| Select all                                                                      | Ctrl+A                    |
-| Select tool                                                                     | C                         |
+| Function                                                                      | Shortcut         |
+| ----------------------------------------------------------------------------- | ---------------- |
+| Add an element or a line point to the selection, or take it out               | Ctrl+click       |
+| Add to the selection what is inside a selection window                        | Ctrl+drag        |
+| Click the border line of an area: select the area, then its border lines      | Shift+click      |
+| Click the border line of an area: the same, keeping the rest of the selection | Ctrl+Shift+click |
+| Deselect all                                                                  | Esc              |
+| Select all                                                                    | Ctrl+A           |
+| Select tool                                                                   | C                |
 
 ## Drawing
 

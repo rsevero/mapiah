@@ -2,7 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 part of '../mp_th2_file_edit_state.dart';
 
-mixin MPTH2FileEditStateResetAreaBorderCtrlMetaCycleMixin
+mixin MPTH2FileEditStateResetAreaBorderCycleMixin
     on MPTH2FileEditState {
   @override
   void onKeyUpEvent(KeyUpEvent event) {
@@ -16,7 +16,7 @@ mixin MPTH2FileEditStateResetAreaBorderCtrlMetaCycleMixin
       case LogicalKeyboardKey.metaRight:
       case LogicalKeyboardKey.shiftLeft:
       case LogicalKeyboardKey.shiftRight:
-        selectionController.resetAreaBorderCtrlMetaCycle();
+        selectionController.resetAreaBorderCycle();
       default:
     }
 

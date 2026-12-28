@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -102,12 +103,13 @@ abstract class TH2FileEditSelectionControllerBase with Store {
   @readonly
   int? _multipleElementsClickedHighlightedMPID;
 
-  int? _areaBorderCtrlMetaCycleAreaMPID;
+  /// The areas whose border lines were under the last click with Shift. Empty
+  /// when the last click didn't choose between an area and its border lines.
+  List<int> _areaBorderCycleAreaMPIDs = <int>[];
 
-  // -1 means "all border lines"; 0..N-1 mean individual border line at that index.
-  int _areaBorderCtrlMetaCycleChoiceIndex = -1;
-
-  bool _suppressMultipleClickedDialog = false;
+  /// The position, in the choices of [_getAreaBorderCycleChoices], of the next
+  /// one.
+  int _areaBorderCycleNextChoiceIndex = 0;
 
   Completer<void> multipleClickedSemaphore = Completer<void>();
 
@@ -834,13 +836,18 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     _isSelected.remove(mpID);
   }
 
+  /// With [isAreaBorderCycleAllowed] false, Shift doesn't choose between an
+  /// area and its border lines: for what isn't a click, such as the press of a
+  /// button or a drag, which must not go to the next choice.
   Map<int, THElement> getSelectableElementsClickedWithoutDialog({
     required Offset screenCoordinates,
     required THSelectionType selectionType,
+    bool isAreaBorderCycleAllowed = true,
   }) {
     final Map<int, THElement> clicked = _getSelectableElementsClicked(
       screenCoordinates: screenCoordinates,
       selectionType: selectionType,
+      isAreaBorderCycleAllowed: isAreaBorderCycleAllowed,
     );
 
     clickedElements.clear();
@@ -849,21 +856,31 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     return clickedElements;
   }
 
-  /// Whether a click on [clickedElements] adds them to the selection, or takes
-  /// them out of it: with Shift, or with only the main modifier. On the border
-  /// line of an area, the main modifier selects only border lines instead.
-  bool isSelectionToggleClick(
-    Iterable<THElement> clickedElements, {
-    required bool isShiftPressed,
-    required bool isOnlyMainModifierPressed,
+  /// Whether the last click chose, with Shift, between an area and its border
+  /// lines.
+  bool get isAreaBorderCycleClick => _areaBorderCycleAreaMPIDs.isNotEmpty;
+
+  /// Selects [choice], the one of the last click with Shift on the border line
+  /// of an area. It takes the place of the previous choice: with [keepsOthers],
+  /// everything else stays selected, except the clicked areas and their border
+  /// lines.
+  bool selectAreaBorderCycleChoice(
+    Iterable<THElement> choice, {
+    required bool keepsOthers,
   }) {
-    return isShiftPressed ||
-        (isOnlyMainModifierPressed &&
-            !clickedElements.any(
-              (THElement element) =>
-                  (element is THLine) &&
-                  (_th2File.getAreaMPIDByLineMPID(element.mpID) != null),
-            ));
+    final Set<int> replacedMPIDs = <int>{
+      for (final int areaMPID in _areaBorderCycleAreaMPIDs) ...<int>[
+        areaMPID,
+        ..._th2File.areaByMPID(areaMPID).getLineMPIDs(_th2File),
+      ],
+    };
+
+    return setSelectedElements(<THElement>[
+      if (keepsOthers)
+        for (final int mpID in _mpSelectedElementsLogical.keys)
+          if (!replacedMPIDs.contains(mpID)) _th2File.elementByMPID(mpID),
+      ...choice,
+    ], setState: true);
   }
 
   /// Whether [screenCoordinates] is over a selected element, where dragging
@@ -942,21 +959,14 @@ abstract class TH2FileEditSelectionControllerBase with Store {
   Map<int, THElement> _getSelectableElementsClicked({
     required Offset screenCoordinates,
     required THSelectionType selectionType,
+    bool isAreaBorderCycleAllowed = true,
   }) {
     final Offset canvasCoordinates = _th2FileEditController
         .offsetScreenToCanvas(screenCoordinates);
     final Iterable<MPSelectable> selectableElements =
         getMPSelectableElements().values;
     final Map<int, THElement> clickedElementsMap = {};
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isOnlyMainModifierPressed =
-        isMainModifierPressed && !isShiftPressed && !isAltPressed;
-
-    if (!isOnlyMainModifierPressed) {
-      resetAreaBorderCtrlMetaCycle();
-    }
+    final Set<int> clickedBorderAreaMPIDs = <int>{};
 
     for (final MPSelectable selectableElement in selectableElements) {
       if (!selectableElement.contains(canvasCoordinates) ||
@@ -986,88 +996,71 @@ abstract class TH2FileEditSelectionControllerBase with Store {
                 element.mpID,
               );
 
-              if (areaMPID == null) {
-                resetAreaBorderCtrlMetaCycle();
-                clickedElementsMap[element.mpID] = element;
-              } else {
-                if (isOnlyMainModifierPressed) {
-                  _addAreaBorderLineSelection(
-                    areaMPID: areaMPID,
-                    clickedLineMPID: element.mpID,
-                    clickedElementsMap: clickedElementsMap,
-                  );
-                } else if (isMainModifierPressed &&
-                    isAltPressed &&
-                    !isShiftPressed) {
-                  resetAreaBorderCtrlMetaCycle();
-                  clickedElementsMap[areaMPID] = _th2File.elementByMPID(
-                    areaMPID,
-                  );
-                } else {
-                  resetAreaBorderCtrlMetaCycle();
-                  clickedElementsMap[element.mpID] = element;
-                  clickedElementsMap[areaMPID] = _th2File.elementByMPID(
-                    areaMPID,
-                  );
-                }
+              clickedElementsMap[element.mpID] = element;
+
+              if (areaMPID != null) {
+                clickedBorderAreaMPIDs.add(areaMPID);
+                clickedElementsMap[areaMPID] = _th2File.elementByMPID(areaMPID);
               }
           }
       }
     }
 
-    return clickedElementsMap;
+    if (!isAreaBorderCycleAllowed) {
+      return clickedElementsMap;
+    }
+
+    if (clickedBorderAreaMPIDs.isEmpty ||
+        !MPInteractionAux.isShiftPressed() ||
+        MPInteractionAux.isAltPressed()) {
+      resetAreaBorderCycle();
+
+      return clickedElementsMap;
+    }
+
+    return _nextAreaBorderCycleChoice(clickedBorderAreaMPIDs.toList());
   }
 
-  void _addAreaBorderLineSelection({
-    required int areaMPID,
-    required int clickedLineMPID,
-    required Map<int, THElement> clickedElementsMap,
-  }) {
-    final THArea area = _th2File.areaByMPID(areaMPID);
-    final List<THAreaBorderTHID> areaBorderTHIDs = area.getAreaBorderTHIDs(
-      _th2File,
-    );
-
-    if (areaBorderTHIDs.length <= 1) {
-      _areaBorderCtrlMetaCycleAreaMPID = areaMPID;
-      _areaBorderCtrlMetaCycleChoiceIndex = -1;
-      clickedElementsMap[clickedLineMPID] = _th2File.elementByMPID(
-        clickedLineMPID,
-      );
-      return;
+  /// The next choice between the areas of [areaMPIDs] and their border lines.
+  /// It starts again when the click is on the border lines of other areas.
+  Map<int, THElement> _nextAreaBorderCycleChoice(List<int> areaMPIDs) {
+    if (!listEquals(areaMPIDs, _areaBorderCycleAreaMPIDs)) {
+      _areaBorderCycleAreaMPIDs = areaMPIDs;
+      _areaBorderCycleNextChoiceIndex = 0;
     }
 
-    if (_areaBorderCtrlMetaCycleAreaMPID != areaMPID) {
-      _areaBorderCtrlMetaCycleAreaMPID = areaMPID;
-      _areaBorderCtrlMetaCycleChoiceIndex = -1;
-    }
+    final List<List<int>> choices = _getAreaBorderCycleChoices(areaMPIDs);
+    final List<int> choice =
+        choices[_areaBorderCycleNextChoiceIndex % choices.length];
 
-    if (_areaBorderCtrlMetaCycleChoiceIndex == -1) {
-      _suppressMultipleClickedDialog = true;
+    _areaBorderCycleNextChoiceIndex =
+        (_areaBorderCycleNextChoiceIndex + 1) % choices.length;
 
-      for (final THAreaBorderTHID borderTHID in areaBorderTHIDs) {
-        final int? lineMPID = _th2File.mpIDByTHID(borderTHID.thID);
+    return <int, THElement>{
+      for (final int mpID in choice) mpID: _th2File.elementByMPID(mpID),
+    };
+  }
 
-        if (lineMPID != null) {
-          clickedElementsMap[lineMPID] = _th2File.elementByMPID(lineMPID);
-        }
+  /// For each area: the area, all its border lines and then, when it has
+  /// several, each one of them.
+  List<List<int>> _getAreaBorderCycleChoices(List<int> areaMPIDs) {
+    final List<List<int>> choices = <List<int>>[];
+
+    for (final int areaMPID in areaMPIDs) {
+      final List<int> lineMPIDs = _th2File
+          .areaByMPID(areaMPID)
+          .getLineMPIDs(_th2File);
+
+      choices
+        ..add(<int>[areaMPID])
+        ..add(lineMPIDs);
+
+      if (lineMPIDs.length > 1) {
+        choices.addAll(lineMPIDs.map((int lineMPID) => <int>[lineMPID]));
       }
-
-      _areaBorderCtrlMetaCycleChoiceIndex = 0;
-    } else {
-      final THAreaBorderTHID borderTHID =
-          areaBorderTHIDs[_areaBorderCtrlMetaCycleChoiceIndex];
-      final int? lineMPID = _th2File.mpIDByTHID(borderTHID.thID);
-
-      if (lineMPID != null) {
-        clickedElementsMap[lineMPID] = _th2File.elementByMPID(lineMPID);
-      }
-
-      _areaBorderCtrlMetaCycleChoiceIndex =
-          _areaBorderCtrlMetaCycleChoiceIndex + 1 < areaBorderTHIDs.length
-          ? _areaBorderCtrlMetaCycleChoiceIndex + 1
-          : -1;
     }
+
+    return choices;
   }
 
   Future<Map<int, THElement>> getSelectableLineSegmentsOfLineClickedWithDialog({
@@ -1131,13 +1124,9 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     clickedElements.clear();
     clickedElements.addAll(clicked);
 
-    final bool suppress = _suppressMultipleClickedDialog;
-
-    _suppressMultipleClickedDialog = false;
-
     if (presentMultipleElementsClickedWidget &&
         (clickedElements.length > 1) &&
-        !suppress) {
+        !isAreaBorderCycleClick) {
       final Offset clickedCanvasPosition = _th2FileEditController
           .offsetScreenToCanvas(screenCoordinates);
 
@@ -1788,10 +1777,9 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     _multipleElementsClickedChoice = choiceID;
   }
 
-  void resetAreaBorderCtrlMetaCycle() {
-    _areaBorderCtrlMetaCycleAreaMPID = null;
-    _areaBorderCtrlMetaCycleChoiceIndex = -1;
-    _suppressMultipleClickedDialog = false;
+  void resetAreaBorderCycle() {
+    _areaBorderCycleAreaMPIDs = <int>[];
+    _areaBorderCycleNextChoiceIndex = 0;
   }
 
   void performMultipleElementsClickedChoosen(int choiceID) {

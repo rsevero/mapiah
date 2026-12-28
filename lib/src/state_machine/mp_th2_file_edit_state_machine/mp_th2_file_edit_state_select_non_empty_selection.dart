@@ -15,7 +15,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         MPTH2FileEditStateMoveCanvasMixin,
         MPTH2FileEditStateKeyDownMixin,
         MPTH2FileEditStateOptionsEditMixin,
-        MPTH2FileEditStateResetAreaBorderCtrlMetaCycleMixin {
+        MPTH2FileEditStateResetAreaBorderCycleMixin {
   _MPSelectedElementsTransformDragMode _dragMode =
       _MPSelectedElementsTransformDragMode.none;
   Rect? _scaleStartBounds;
@@ -128,18 +128,22 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   /// 1. Clicked on an object?
   /// 1.1. Yes. Was the object already selected?
-  /// 1.1.1. Yes. Is Shift pressed?
+  /// 1.1.1. Yes. Is the main modifier pressed?
   /// 1.1.1.1. Yes. Remove the object from the selection. Is the selection empty?
   /// 1.1.1.1.1. Yes. Change to [MPTH2FileEditStateType.selectEmptySelection];
   /// 1.1.1.1.2. No. Do nothing;
   /// 1.1.1.2. No. Do nothing.
-  /// 1.1.2. No. Is Shift pressed?
+  /// 1.1.2. No. Is the main modifier pressed?
   /// 1.1.2.1. Yes. Add object to the selection;
   /// 1.1.2.2. No. Replace current selection with the clicked object.
-  /// 1.2. No. Is Shift pressed?
+  /// 1.2. No. Is the main modifier pressed?
   /// 1.2.1. Yes. Do nothing;
   /// 1.2.2. No. Clear selection. Change to
   /// [MPTH2FileEditStateType.selectEmptySelection];
+  ///
+  /// On the border line of an area, Shift chooses between the area and its
+  /// border lines instead. The choice replaces the selection or, with the main
+  /// modifier too, only the previous choice.
   @override
   Future<void> onPrimaryButtonClick(PointerUpEvent event) async {
     if (_ignoreNextClick) {
@@ -152,9 +156,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return Future.value();
     }
 
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
-    final bool onlyMainModifierPressed =
-        MPInteractionAux.isOnlyMainModifierPressed();
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
 
     // Fast path: if transforms are enabled and no modifiers are pressed, check
     // without a dialog whether all elements at this position are already
@@ -162,17 +164,21 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     if (th2FileEditController
             .moveScaleRotateElementController
             .shouldShowElementTransformHandles &&
-        !shiftPressed &&
-        !onlyMainModifierPressed) {
+        !isToggle) {
       final List<THElement> quickClicked = selectionController
           .getSelectableElementsClickedWithoutDialog(
             screenCoordinates: event.localPosition,
             selectionType: THSelectionType.pla,
+            isAreaBorderCycleAllowed: false,
           )
           .values
           .toList();
+      final bool isAreaBorderChoice =
+          MPInteractionAux.isShiftPressed() &&
+          quickClicked.any((THElement element) => element is THArea);
 
       if (quickClicked.isNotEmpty &&
+          !isAreaBorderChoice &&
           quickClicked.every(selectionController.isElementSelected)) {
         selectionController.clearClickedElementsAtPointerDown();
         th2FileEditController.stateController.setState(
@@ -193,11 +199,15 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
     selectionController.clearClickedElementsAtPointerDown();
 
-    final bool isToggle = selectionController.isSelectionToggleClick(
-      clickedElements,
-      isShiftPressed: shiftPressed,
-      isOnlyMainModifierPressed: onlyMainModifierPressed,
-    );
+    if (selectionController.isAreaBorderCycleClick) {
+      selectionController.selectAreaBorderCycleChoice(
+        clickedElements,
+        keepsOthers: isToggle,
+      );
+      _updateCursorAfterClick();
+
+      return;
+    }
 
     if (clickedElements.isNotEmpty) {
       bool clickedElementAlreadySelected = true;
@@ -212,11 +222,6 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       if (clickedElementAlreadySelected) {
         if (isToggle) {
           selectionController.removeSelectedElementsByElements(clickedElements);
-        } else if (onlyMainModifierPressed) {
-          selectionController.setSelectedElements(
-            clickedElements,
-            setState: true,
-          );
         }
 
         _updateCursorAfterClick();
@@ -266,6 +271,12 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   @override
   Future<void> onPrimaryButtonDoubleClick(PointerUpEvent event) async {
+    /// Quick clicks that go through an area and its border lines aren't a
+    /// double-click.
+    if (selectionController.isAreaBorderCycleClick) {
+      return;
+    }
+
     final Map<int, THElement> clickedLineSegments = selectionController
         .getSelectableElementsClickedWithoutDialog(
           screenCoordinates: event.localPosition,
@@ -309,10 +320,10 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   /// 1. Mark the start point of the pan.
   /// 2. Did the pan start click on an object?
-  /// 2.1. Yes. Is Shift pressed?
+  /// 2.1. Yes. Is the main modifier pressed?
   /// 2.1.1. Yes. Was the object already selected?
   /// 2.1.1.1. Yes. Change to [MPTH2FileEditStateType.movingElements], which
-  /// moves without snap while Shift is pressed;
+  /// moves only horizontally or vertically while it is pressed;
   /// 2.1.1.2. No. Do nothing.
   /// 2.1.2. No. Was the object already selected?
   /// 2.1.2.1. Yes. Change to [MPTH2FileEditStateType.movingElements];
@@ -321,13 +332,6 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
   /// 2.2. No. Do nothing.
   @override
   void onPrimaryButtonPointerDown(PointerDownEvent event) {
-    final bool altPressed = MPInteractionAux.isAltPressed();
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
-    final bool onlyMainModifierPressed =
-        MPInteractionAux.isMainModifierPressed() &&
-        !shiftPressed &&
-        !altPressed;
-
     elementEditController.resetOriginalFileForLineSimplification();
     selectionController.setDragStartCoordinatesFromScreenCoordinates(
       event.localPosition,
@@ -351,9 +355,10 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
-    // When cycling area-border lines, skip drag-start detection to avoid
-    // advancing the cycle index twice (pointer-down + pointer-up).
-    if (onlyMainModifierPressed || altPressed) {
+    /// The main modifier adds to the selection, with a click or a selection
+    /// window, so an element that isn't selected doesn't start to move.
+    if (MPInteractionAux.isMainModifierPressed() ||
+        MPInteractionAux.isAltPressed()) {
       return;
     }
 
@@ -361,23 +366,22 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         .getSelectableElementsClickedWithoutDialog(
           screenCoordinates: event.localPosition,
           selectionType: THSelectionType.pla,
+          isAreaBorderCycleAllowed: false,
         );
 
     if (clickedElements.isNotEmpty) {
-      if (!shiftPressed) {
-        bool alreadySelected = false;
+      bool alreadySelected = false;
 
-        for (final THElement element in clickedElements.values) {
-          if (selectionController.isElementSelected(element)) {
-            alreadySelected = true;
-            break;
-          }
+      for (final THElement element in clickedElements.values) {
+        if (selectionController.isElementSelected(element)) {
+          alreadySelected = true;
+          break;
         }
-
-        selectionController.setClickedElementsAtPointerDown(
-          alreadySelected ? {} : clickedElements.values,
-        );
       }
+
+      selectionController.setClickedElementsAtPointerDown(
+        alreadySelected ? {} : clickedElements.values,
+      );
     }
   }
 
@@ -411,9 +415,8 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         MPTH2FileEditStateType.movingElements,
       );
     } else {
-      final bool shiftPressed = MPInteractionAux.isShiftPressed();
-
-      if (shiftPressed) {
+      if (MPInteractionAux.isMainModifierPressed() ||
+          MPInteractionAux.isShiftPressed()) {
         /// Only where the drag started counts: a selection window that adds to
         /// the selection may cross selected elements.
         if (_pointerDownOverSelectedElement) {
@@ -427,6 +430,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
             (selectionController.getSelectableElementsClickedWithoutDialog(
               screenCoordinates: event.localPosition,
               selectionType: THSelectionType.pla,
+              isAreaBorderCycleAllowed: false,
             )).values.toList();
 
         bool clickedOnSelectedElement = false;
@@ -449,7 +453,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   /// 1. Create a list of objects inside the selection window.
   /// 2. Clear the selection window.
-  /// 3. Is Shift pressed?
+  /// 3. Is the main modifier pressed?
   /// 3.1. Yes. Include objects not yet selected in the selection;
   /// 3.2. No. Clear current selection. Is the list of objects inside the
   /// selection window empty?
@@ -469,11 +473,11 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         getSelectedElementsWithLineSegmentsConvertedToLines(
           getObjectsInsideSelectionWindow(event.localPosition),
         );
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
+    final bool isAdding = MPInteractionAux.isSelectionToggleModifierPressed();
 
     selectionController.clearSelectionWindow();
 
-    if (shiftPressed) {
+    if (isAdding) {
       final bool stateChanged = selectionController.addSelectedElements(
         elementsInsideSelectionWindow,
         setState: true,

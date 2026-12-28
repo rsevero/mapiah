@@ -16,14 +16,14 @@ _Ctrl_ here is the main modifier: Command on macOS (`MPInteractionAux.isMainModi
 
 | #  | Situation | Modifiers that change it | When the key is read | Code |
 | -- | --------- | ------------------------ | -------------------- | ---- |
-| 1  | Click with the Select tool | Ctrl, Shift, Alt, Ctrl+Alt | on release | `…select_empty_selection`, `…select_non_empty_selection`, `_getSelectableElementsClicked` |
-| 2  | Selection window, with a selection | Shift | on release | `…select_non_empty_selection` |
-| 3  | Start to move the selection | Alt, Shift | on press and at each mouse move | `…select_non_empty_selection` |
+| 1  | Click with the Select tool | Ctrl, Shift, Ctrl+Shift, Alt | on release | `…select_empty_selection`, `…select_non_empty_selection`, `_getSelectableElementsClicked` |
+| 2  | Selection window, with a selection | Ctrl | on release | `…select_non_empty_selection` |
+| 3  | Start to move the selection | Alt, Ctrl, Shift | on press and at each mouse move | `…select_non_empty_selection` |
 | 4  | Move elements, line points, a control point or a curve | Ctrl, Shift | at each mouse move | `MPTH2FileEditStateMoveModifiersMixin` |
 | 5  | Scale elements or an image | Ctrl, Shift, Alt | at each mouse move | `…select_non_empty_selection`, `…image_move_scale` |
 | 6  | Rotate elements or an image | Ctrl, Shift | at each mouse move | `…element_rotate`, `…image_rotate` |
 | 7  | Move an image | Alt; Ctrl, Shift | Alt on press; the others at each mouse move | `…image_move_scale` |
-| 8  | Click or drag in line edit | Shift, Alt | on press, and on release | `…edit_single_line` |
+| 8  | Click or drag in line edit | Ctrl, Shift, Alt | on press, and on release | `…edit_single_line` |
 | 9  | Drag the l-size and orientation compass of a line point | Ctrl, Alt | at each mouse move and when saving | `MPLSizeOrientationAux`, `…edit_single_line` |
 | 10 | Draw a line | Shift; Ctrl, Alt with _xTherion cubic smooth_ | on press, and at each mouse move | `TH2FileEditAreaLineCreationController` |
 | 11 | Click while adding a point or an area, or lines to an area | Alt | on release | `MPTH2FileEditPageAltClickMixin` |
@@ -77,8 +77,7 @@ Checked in the engine source of the installed Flutter:
 | ----- | ------- | ------- |
 | _add_ | plus sign | adds to the selection |
 | _remove_ | minus sign | takes out of the selection |
-| _border lines_ | open line | selects only border lines |
-| _area_ | filled area | selects only the area |
+| _area_ | filled area with an open line | selects the area, then its border lines |
 | _scrap_ | stacked sheets | changes the active scrap |
 | _axis_ | horizontal and vertical arrows, crossed | only horizontally or vertically |
 | _no snap_ | crossed-out magnet | without snap |
@@ -101,25 +100,25 @@ Checked in the engine source of the installed Flutter:
 | Where | Modifier | Click | Drag | Pointer today | New pointer |
 | ----- | -------- | ----- | ---- | ------------- | ----------- |
 | Empty place | — | deselects | selection window | arrow | arrow |
-| Empty place, with a selection | Shift | nothing | window that adds | arrow | arrow **+ _add_** |
+| Empty place, with a selection | Ctrl | nothing | window that adds | arrow | arrow **+ _add_** |
 | Any place, with a selection | Alt | see _Another scrap_ | moves the selection | arrow; hand over a selected element | **open hand** |
 | Another scrap | Alt | changes the active scrap | as above | arrow | **pointing hand, or open hand with a selection, + _scrap_** |
 | Element not selected | — | selects it | with a selection, selects and moves it; without one, selection window | arrow | arrow |
-| Element not selected, with a selection | Ctrl or Shift | adds it | selection window | arrow | arrow **+ _add_** |
+| Element not selected, with a selection | Ctrl | adds it | window that adds | arrow | arrow **+ _add_** |
 | Selected element | — | nothing, or rotate mode with transforms on | moves the selection | open hand | open hand |
 | Selected element | Ctrl | takes it out | moves on one axis | open hand | open hand **+ _remove_** |
-| Selected element | Shift | takes it out | moves without snap | open hand | open hand **+ _remove_** |
-| Border line of an area | Ctrl | selects only border lines | as for any element | arrow or open hand | the same **+ _border lines_** |
-| Border line of an area | Ctrl+Alt | selects only the area | with a selection, moves it | arrow or open hand | **open hand with a selection, otherwise arrow, + _area_** |
+| Selected element | Shift | as without it | moves without snap | open hand | open hand **+ _no snap_** |
+| Border line of an area | Shift | selects the area, then its border lines | as for any element | arrow or open hand | the same **+ _area_** |
+| Border line of an area | Ctrl+Shift | the same, keeping the rest of the selection | as for any element | arrow or open hand | the same **+ _add_ + _area_** |
 
-With nothing selected, Ctrl and Shift change a click only on the border line of an area (Ctrl).
+With nothing selected, Ctrl and Shift change a click only on the border line of an area (Shift).
 
 ### Dragging a selection window
 
 | Modifier | What happens | Pointer today | New pointer |
 | -------- | ------------ | ------------- | ----------- |
 | — | replaces the selection | arrow; cross in line edit | the same |
-| Shift, with a selection or in line edit | adds to it | the same | the same **+ _add_** |
+| Ctrl, with a selection or in line edit | adds to it | the same | the same **+ _add_** |
 
 ### Moving elements, line points, control points, curves and images
 
@@ -168,13 +167,15 @@ Inside the box, a click goes back to scaling (pointing hand). The pivot of an im
 | Where | Modifier | Click | Drag | Pointer today | New pointer |
 | ----- | -------- | ----- | ---- | ------------- | ----------- |
 | Line or control point | — | selects it | moves it | cross | cross |
-| Selected line or control point | Shift | takes it out | moves without snap | cross | cross **+ _remove_** |
-| Line or control point not selected | Shift | adds it | window that adds | cross | cross **+ _add_** |
+| Selected line or control point | Ctrl | takes it out | moves on one axis | cross | cross **+ _remove_** |
+| Selected line or control point | Shift | as without it | moves without snap | cross | cross **+ _no snap_** |
+| Line or control point not selected | Ctrl | adds it | window that adds | cross | cross **+ _add_** |
+| Line or control point not selected | Shift | as without it | selects it and moves it without snap | cross | cross **+ _no snap_** |
 | Line segment | — | selects its two points | bends a curve; window on a straight one | cross | cross |
-| Line segment | Shift | adds its points or takes them out | bends a curve without snap; window that adds on a straight one | cross | cross **+ _add_ or _remove_** |
+| Line segment | Ctrl | adds its points or takes them out | bends a curve on one axis; window that adds on a straight one | cross | cross **+ _add_ or _remove_** |
+| Line segment | Shift | as without it | bends a curve without snap; window on a straight one | cross | cross **+ _no snap_** on a curve |
 | Not over a point, with points selected | Alt | see _Another scrap_ | moves the selected points | cross | **open hand** |
 | Another scrap | Alt | changes the active scrap | as above | cross | cross or open hand **+ _scrap_** |
-| Point or curve | Ctrl | as without it | moves on one axis | cross | cross **+ _axis_** |
 
 ### L-size and orientation compass of a line point
 

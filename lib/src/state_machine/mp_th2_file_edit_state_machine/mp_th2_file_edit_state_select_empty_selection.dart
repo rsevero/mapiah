@@ -10,7 +10,7 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
         MPTH2FileEditStateMoveCanvasMixin,
         MPTH2FileEditStateKeyDownMixin,
         MPTH2FileEditStateOptionsEditMixin,
-        MPTH2FileEditStateResetAreaBorderCtrlMetaCycleMixin {
+        MPTH2FileEditStateResetAreaBorderCycleMixin {
   MPTH2FileEditStateSelectEmptySelection({
     required super.th2FileEditController,
   });
@@ -113,6 +113,12 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
 
   @override
   Future<void> onPrimaryButtonDoubleClick(PointerUpEvent event) async {
+    /// Quick clicks that go through an area and its border lines aren't a
+    /// double-click.
+    if (selectionController.isAreaBorderCycleClick) {
+      return;
+    }
+
     final Map<int, THElement> clickedLineSegments = selectionController
         .getSelectableElementsClickedWithoutDialog(
           screenCoordinates: event.localPosition,

@@ -88,11 +88,11 @@
 ## Mouse and trackpad
 
 ### On the canvas
-- **Click:** selects. **Shift+click:** adds to the selection, or takes out of it. **Double-click on a line:** edits it.
-- **Main key+click:** on an area's border line, selects only border lines, one after the other. With Alt too, it selects only the area. It never adds to the selection.
+- **Click:** selects. **Main key+click:** adds to the selection, or takes out of it. **Double-click on a line:** edits it.
+- **Shift+click:** on an area's border line, selects the area, then all its border lines, then each one. With the main key too, the rest of the selection stays.
 - **Alt+click:** changes the active scrap.
 - **Right click:** opens the options of the selection, or the default options with nothing selected. It isn't a menu.
-- **Dragging:** moves the element under the pointer, or draws a selection window from an empty place.
+- **Dragging:** moves the element under the pointer, or draws a selection window from an empty place. With the main key, the window adds to the selection.
   - Main key: moves only horizontally or vertically.
   - Shift: moves without snap.
   - Alt: moves the selection from anywhere.

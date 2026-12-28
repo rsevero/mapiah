@@ -61,7 +61,7 @@ part 'mixins/mp_th2_file_edit_state_line_segment_options_edit_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_move_canvas_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_move_modifiers_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_options_edit_mixin.dart';
-part 'mixins/mp_th2_file_edit_state_reset_area_border_ctrl_meta_cycle_mixin.dart';
+part 'mixins/mp_th2_file_edit_state_reset_area_border_cycle_mixin.dart';
 part 'mp_th2_file_edit_state_add_area.dart';
 part 'mp_th2_file_edit_state_add_freehand_line.dart';
 part 'mp_th2_file_edit_state_add_line_to_area.dart';

@@ -18,6 +18,7 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 const String _fixture =
@@ -44,6 +45,9 @@ const Offset _overNothing = Offset(-150, -80);
 const Offset _nearStation = Offset(2, 103);
 final Set<LogicalKeyboardKey> _shift = <LogicalKeyboardKey>{
   LogicalKeyboardKey.shiftLeft,
+};
+Set<LogicalKeyboardKey> get _mainModifier => <LogicalKeyboardKey>{
+  MPShortcutTestAux.mainModifier,
 };
 
 void main() {
@@ -212,10 +216,10 @@ void main() {
     expect(stateType(), MPTH2FileEditStateType.editSingleLine);
   });
 
-  test('Shift+drag on a straight line segment still draws a selection '
-      'window', () async {
+  test('the main modifier+drag on a straight line segment adds with a '
+      'selection window', () async {
     selectPoints(<int>[3]);
-    MPInteractionAux.debugPressedKeysOverride = _shift;
+    MPInteractionAux.debugPressedKeysOverride = _mainModifier;
 
     await pressButton(_onStraightSegment);
     dragTo(_point1 + const Offset(10, 10));
@@ -225,9 +229,9 @@ void main() {
     expect(isPointSelected(3), isTrue);
   });
 
-  test('Shift+click on a curve still adds its line points', () async {
+  test('the main modifier+click on a curve adds its line points', () async {
     selectPoints(<int>[3]);
-    MPInteractionAux.debugPressedKeysOverride = _shift;
+    MPInteractionAux.debugPressedKeysOverride = _mainModifier;
 
     await pressButton(_onCurve);
     await controller.stateController.onPrimaryButtonClick(
@@ -239,11 +243,11 @@ void main() {
     expect(isPointSelected(3), isTrue);
   });
 
-  test('Shift+drag from an empty place or from a line point that is not '
-      'selected still adds with a selection window', () async {
+  test('the main modifier+drag from an empty place or from a line point not '
+      'selected adds with a selection window', () async {
     for (final Offset start in <Offset>[_overNothing, _point0]) {
       selectPoints(<int>[3]);
-      MPInteractionAux.debugPressedKeysOverride = _shift;
+      MPInteractionAux.debugPressedKeysOverride = _mainModifier;
 
       await pressButton(start);
       dragTo(_point1 + const Offset(10, 10));
@@ -262,19 +266,41 @@ void main() {
     }
   });
 
-  test('Shift+click still adds a line point to the selection and takes it '
-      'out', () async {
-    selectPoints(<int>[0]);
+  test(
+    'the main modifier+click adds a line point to the selection and takes it '
+    'out',
+    () async {
+      selectPoints(<int>[0]);
+      MPInteractionAux.debugPressedKeysOverride = _mainModifier;
+
+      for (final bool isSelected in <bool>[true, false]) {
+        await pressButton(_point1);
+        await controller.stateController.onPrimaryButtonClick(
+          PointerUpEvent(position: controller.offsetCanvasToScreen(_point1)),
+        );
+
+        expect(isPointSelected(0), isTrue);
+        expect(isPointSelected(1), isSelected);
+      }
+    },
+  );
+
+  test('Shift+drag on a line point that is not selected selects and moves '
+      'it', () async {
+    selectPoints(<int>[3]);
     MPInteractionAux.debugPressedKeysOverride = _shift;
 
-    for (final bool isSelected in <bool>[true, false]) {
-      await pressButton(_point1);
-      await controller.stateController.onPrimaryButtonClick(
-        PointerUpEvent(position: controller.offsetCanvasToScreen(_point1)),
-      );
+    await pressButton(_point1);
+    dragTo(_point1 + const Offset(10, 10));
+    expect(stateType(), MPTH2FileEditStateType.movingEndControlPoints);
+    dragTo(_nearStation);
+    releaseButton(_nearStation);
 
-      expect(isPointSelected(0), isTrue);
-      expect(isPointSelected(1), isSelected);
-    }
+    expect(isPointSelected(1), isTrue);
+    expect(isPointSelected(3), isFalse);
+    expect(
+      pointPosition(1),
+      within<Offset>(distance: 0.01, from: _nearStation),
+    );
   });
 }

@@ -161,9 +161,9 @@ void main() {
     expectHandWhereClickable();
   });
 
-  test('it changes nothing of what Ctrl+click selects', () {
+  test('it changes nothing of what Shift+click selects', () {
     MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
-      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.shiftLeft,
     };
     controller.selectionController.clickedElements.clear();
 
@@ -172,6 +172,7 @@ void main() {
     }
 
     expect(controller.selectionController.clickedElements, isEmpty);
+    expect(controller.selectionController.isAreaBorderCycleClick, isFalse);
   });
 
   test('over a selected element, it is the four arrows on Windows', () {

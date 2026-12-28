@@ -28,7 +28,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - In the drawing area, a repetition waits until the last one is on the screen, so in a big drawing they don't go on after the key is released.
    - A held key that doesn't repeat still counts as used, so it isn't passed on to the system.
    - Tests: one press held undoes several changes; Backspace held while drawing a line stops at its first point and deletes nothing else; Ctrl+S, Ctrl+T, F2 and paste act once.
-7. **Mouse (done):** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press. While editing a line, only Shift+click adds line points to the selection, not Ctrl+click (decided by the user on 2026-12-26).
+7. **Mouse (done):** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press. While editing a line, only Shift+click adds line points to the selection, not Ctrl+click (decided by the user on 2026-12-26). **Replaced by the user on 2026-12-28:** only Ctrl adds to the selection, everywhere, and Shift chooses between an area and its border lines. See _Mouse with keys_ in `2026-12-26-platform-changes.md`.
 8. **Review (done):** missing texts, the _New features_ entry, and the Ctrl and Command item of `TODO.md`.
 9. **Your session on each system:** the short lists of [Linux](2026-12-26-platform-changes-manual-tests-linux.md), [Windows](2026-12-26-platform-changes-manual-tests-windows.md) and [macOS](2026-12-26-platform-changes-manual-tests-macos.md), in this order. Then the merge.
 
