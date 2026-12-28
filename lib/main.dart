@@ -323,8 +323,11 @@ Future<void> main(List<String> arguments) async {
       );
 
       /// Not in the Multiwindow build: under Linux, plugins can't reach the
-      /// window the pointer is in, so the cursor wouldn't change.
-      if (!runsMultiWindow) {
+      /// window the pointer is in, so the cursor wouldn't change. The constant
+      /// is in the condition, instead of using [runsMultiWindow], because that
+      /// made Dart's compiler crash in the release build for macOS:
+      /// https://github.com/flutter/flutter/issues/191575.
+      if (!(mpMultiWindowBuild && isMultiWindow)) {
         MPCustomMouseCursorAux.register(
           devicePixelRatio:
               ui.PlatformDispatcher.instance.views.first.devicePixelRatio,
