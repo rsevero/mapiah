@@ -2,9 +2,11 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
 
 /// Tells which elements a command, or a text edit, changes.
 class MPCommandChangedElementsAux {
@@ -276,6 +278,96 @@ class MPCommandChangedElementsAux {
     }
 
     return elements.values.toList();
+  }
+
+  /// The end and control points to select after a line changed from the line
+  /// segments [before] to the ones [after], by the MPID of their line segments:
+  /// the end points that were moved or brought back or, when there are none,
+  /// those of the line segments whose type or options changed. When only
+  /// control points were moved, one of them, as only one can be selected: the
+  /// one in [selected], if any. Empty when no point changed.
+  static Map<int, MPEndControlPointType> changedLinePoints({
+    required List<THLineSegment> before,
+    required List<THLineSegment> after,
+    required Map<int, MPEndControlPointType> selected,
+  }) {
+    final Map<int, THLineSegment> beforeByMPID = <int, THLineSegment>{
+      for (final THLineSegment lineSegment in before)
+        lineSegment.mpID: lineSegment,
+    };
+    final Map<int, MPEndControlPointType> moved =
+        <int, MPEndControlPointType>{};
+    final Map<int, MPEndControlPointType> edited =
+        <int, MPEndControlPointType>{};
+    final List<MapEntry<int, MPEndControlPointType>> controlPoints =
+        <MapEntry<int, MPEndControlPointType>>[];
+
+    for (final THLineSegment lineSegment in after) {
+      final int mpID = lineSegment.mpID;
+      final THLineSegment? old = beforeByMPID.remove(mpID);
+      final MPEndControlPointType endPointType =
+          (lineSegment is THBezierCurveLineSegment)
+          ? MPEndControlPointType.endPointBezierCurve
+          : MPEndControlPointType.endPointStraight;
+
+      if ((old == null) ||
+          (old.endPoint.coordinates != lineSegment.endPoint.coordinates)) {
+        moved[mpID] = endPointType;
+      } else if ((old.elementType != lineSegment.elementType) ||
+          !_haveSameOptions(old, lineSegment)) {
+        edited[mpID] = endPointType;
+      } else if ((old is THBezierCurveLineSegment) &&
+          (lineSegment is THBezierCurveLineSegment)) {
+        if (old.controlPoint1.coordinates !=
+            lineSegment.controlPoint1.coordinates) {
+          controlPoints.add(
+            MapEntry<int, MPEndControlPointType>(
+              mpID,
+              MPEndControlPointType.controlPoint1,
+            ),
+          );
+        }
+        if (old.controlPoint2.coordinates !=
+            lineSegment.controlPoint2.coordinates) {
+          controlPoints.add(
+            MapEntry<int, MPEndControlPointType>(
+              mpID,
+              MPEndControlPointType.controlPoint2,
+            ),
+          );
+        }
+      }
+    }
+
+    if (moved.isNotEmpty) {
+      return moved;
+    }
+
+    /// Taking a point out also changes the line segment after it, whose own
+    /// points weren't the ones changed.
+    if (beforeByMPID.isNotEmpty) {
+      return const <int, MPEndControlPointType>{};
+    }
+
+    if (edited.isNotEmpty || controlPoints.isEmpty) {
+      return edited;
+    }
+
+    final MapEntry<int, MPEndControlPointType> controlPoint = controlPoints
+        .firstWhere(
+          (MapEntry<int, MPEndControlPointType> point) =>
+              selected[point.key] == point.value,
+          orElse: () => controlPoints.first,
+        );
+
+    return <int, MPEndControlPointType>{controlPoint.key: controlPoint.value};
+  }
+
+  static bool _haveSameOptions(THLineSegment a, THLineSegment b) {
+    const DeepCollectionEquality equality = DeepCollectionEquality();
+
+    return equality.equals(a.optionsMap, b.optionsMap) &&
+        equality.equals(a.attrOptionsMap, b.attrOptionsMap);
   }
 
   static int _lineOrAreaOf(THElement element, {required TH2File th2File}) {

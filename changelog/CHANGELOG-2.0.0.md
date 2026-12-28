@@ -66,7 +66,7 @@
   * With the _Select_ tool, the mouse pointer changes to an open hand over a selected element, where dragging moves the selection. Added `t4225`.
   * After you choose in the _Multiple elements clicked_ dialog, the mouse pointer goes back to where you clicked, over the chosen element. On Linux with Wayland, it takes a desktop with the `pointer-warp-v1` protocol; it does not work yet in Mapiah Multiwindow. Added `t4226`.
   * Shift+S turns all snapping off and on, in all the files, and keeps the snap targets chosen. The new _Enable snap_ setting does the same, and is also at the top of the snap options. Added `t4241`.
-  * Undo and redo select what they changed or brought back, so you see it and can go on working on it. If it is in another scrap, that scrap becomes the active one. While editing a line, its editing goes on, with its selected points, when only that line changed. Until now, nothing was selected afterwards. Added `t4227`.
+  * Undo and redo select what they changed or brought back, so you see it and can go on working on it. If it is in another scrap, that scrap becomes the active one. While editing a line, its editing goes on when only that line changed, and the line points that changed are selected. Until now, nothing was selected afterwards. Added `t4227`.
   * The special borders have new colors, which stand out both from the black of Therion's symbols and from the colors of Mapiah's placeholders: pink for `visibility off`, blue for an ID and amber for a slope line without `l-size`.
   * The zoom tool of the key 5 is now called _Draw zoom rectangle_, instead of _Zoom selection window_, so it is no longer taken for _Zoom to selection_ (2). Its status bar message now says to drag. In English and Portuguese.
 * Fixes:

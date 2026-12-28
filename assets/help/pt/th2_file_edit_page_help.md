@@ -585,7 +585,7 @@ A segunda fileira tem a visualização e os auxílios de edição:
 
 **Desfazer e refazer selecionam o que alteraram**, inclusive os elementos que trazem de volta. Se estiver em outro croqui, ele passa a ser o ativo. Elementos ocultos não são selecionados.
 
-Durante a edição de uma linha, a edição continua se só essa linha foi alterada.
+Durante a edição de uma linha, a edição continua se só essa linha foi alterada. Os pontos de linha que mudaram ficam selecionados.
 
 **As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
 

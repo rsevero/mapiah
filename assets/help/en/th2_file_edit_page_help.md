@@ -585,7 +585,7 @@ The second row has the view and the editing aids:
 
 **Undo and redo select what they changed**, including elements they bring back. If it is in another scrap, that scrap becomes the active one. Hidden elements are not selected.
 
-While you edit a line, you go on editing it if only that line changed.
+While you edit a line, you go on editing it if only that line changed. The line points that changed are selected.
 
 **Edits to the text are undone here too**, one at a time (see [Undo and save](#undo-and-save)).
 

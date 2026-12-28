@@ -90,11 +90,12 @@ import 'package:path/path.dart' as p;
 part 'th2_file_edit_controller.g.dart';
 
 /// What an undo or a redo changes, and the line being edited before it, if
-/// any, with the types of its selected end and control points by the MPID of
-/// their line segments.
+/// any, with copies of its line segments and the types of its selected end and
+/// control points by the MPID of their line segments.
 typedef _TH2HistoryChange = ({
   Set<int> changedMPIDs,
   int? editedLineMPID,
+  List<THLineSegment> lineSegments,
   Map<int, MPEndControlPointType> endControlPointTypes,
 });
 
@@ -4752,6 +4753,13 @@ abstract class TH2FileEditControllerBase
       editedLineMPID: isEditingLine
           ? selectionController.mpSelectedElementsLogical.keys.first
           : null,
+      lineSegments: isEditingLine
+          ? selectionController
+                .getSelectedLine()
+                .getLineSegments(_th2File)
+                .map((THLineSegment lineSegment) => lineSegment.copyWith())
+                .toList()
+          : const <THLineSegment>[],
       endControlPointTypes: selectionController.selectedEndControlPoints.map(
         (int mpID, MPSelectedEndControlPoint point) =>
             MapEntry<int, MPEndControlPointType>(mpID, point.type),
@@ -4771,7 +4779,18 @@ abstract class TH2FileEditControllerBase
     if ((change.editedLineMPID != null) &&
         selectionController.isSingleLineSelected() &&
         selectionController.isElementSelectedByMPID(change.editedLineMPID!)) {
-      _editSelectedLineAgain(change.endControlPointTypes);
+      final Map<int, MPEndControlPointType> changedPoints =
+          MPCommandChangedElementsAux.changedLinePoints(
+            before: change.lineSegments,
+            after: selectionController.getSelectedLine().getLineSegments(
+              _th2File,
+            ),
+            selected: change.endControlPointTypes,
+          );
+
+      _editSelectedLineAgain(
+        changedPoints.isEmpty ? change.endControlPointTypes : changedPoints,
+      );
     }
   }
 
@@ -4820,26 +4839,38 @@ abstract class TH2FileEditControllerBase
     );
   }
 
-  /// Goes back to editing the selected line, with the end and control points
-  /// of [endControlPointTypes] that it still has selected.
+  /// Goes back to editing the selected line, and selects the end and control
+  /// points of [endControlPointTypes] that it still has.
   @action
   void _editSelectedLineAgain(
     Map<int, MPEndControlPointType> endControlPointTypes,
   ) {
     stateController.setState(MPTH2FileEditStateType.editSingleLine);
 
-    for (final MPSelectableEndControlPoint point
-        in selectionController.getMPSelectableEndControlPoints().toList()) {
-      final MPEndControlPointType? keptType =
-          endControlPointTypes[point.lineSegment.mpID];
+    for (final THLineSegment lineSegment
+        in selectionController.getSelectedLine().getLineSegments(_th2File)) {
+      final MPEndControlPointType? type =
+          endControlPointTypes[lineSegment.mpID];
+
+      if (type == null) {
+        continue;
+      }
 
       /// An end point stays selected when its line segment changes between
       /// straight and Bézier curve.
-      if ((keptType != null) &&
-          ((point.type == keptType) ||
-              (MPElementEditAux.isEndPoint(point.type) &&
-                  MPElementEditAux.isEndPoint(keptType)))) {
-        selectionController.addSelectedEndControlPoint(point);
+      if (MPElementEditAux.isEndPoint(type)) {
+        selectionController.addSelectedEndPoints(<THLineSegment>[lineSegment]);
+      } else if (lineSegment is THBezierCurveLineSegment) {
+        selectionController.addSelectedEndControlPoint(
+          MPSelectableEndControlPoint(
+            lineSegment: lineSegment,
+            position: (type == MPEndControlPointType.controlPoint1)
+                ? lineSegment.controlPoint1.coordinates
+                : lineSegment.controlPoint2.coordinates,
+            type: type,
+            th2fileEditController: this as TH2FileEditController,
+          ),
+        );
       }
     }
 

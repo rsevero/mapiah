@@ -12,8 +12,11 @@ import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +39,12 @@ const String _fixture =
     '    170 -80\n'
     '    170 80\n'
     '    50 -80\n'
+    '  endline\n'
+    '  line wall -id c1\n'
+    '    0 200\n'
+    '    10 210 20 210 30 200\n'
+    '    40 190 50 190 60 200\n'
+    '    70 210 80 210 90 200\n'
     '  endline\n'
     '  area water -id a1\n'
     '    b1\n'
@@ -271,5 +280,160 @@ void main() {
       controller.selectionController.selectedEndControlPoints.keys.toSet(),
       points,
     );
+  });
+
+  group('while editing a line, undo and redo select', () {
+    List<THLineSegment> segments() =>
+        (controller.th2File.elementByTHID('c1') as THLine).getLineSegments(
+          controller.th2File,
+        );
+
+    Map<int, MPEndControlPointType> points() =>
+        controller.selectionController.selectedEndControlPoints.map(
+          (int mpID, point) =>
+              MapEntry<int, MPEndControlPointType>(mpID, point.type),
+        );
+
+    Map<int, MPEndControlPointType> endPoints(List<int> indexes) =>
+        <int, MPEndControlPointType>{
+          for (final int index in indexes)
+            segments()[index].mpID: segments()[index] is THStraightLineSegment
+                ? MPEndControlPointType.endPointStraight
+                : MPEndControlPointType.endPointBezierCurve,
+        };
+
+    void selectEndPoint(int index) => controller.selectionController
+        .setSelectedEndPoints(<THLineSegment>[segments()[index]]);
+
+    THPositionPart moved(THPositionPart position) =>
+        position.copyWith(coordinates: position.coordinates + _delta);
+
+    /// Changes line segments, as the drag of a point does.
+    void change(Map<int, THLineSegment> newSegments) {
+      controller.execute(
+        MPCommandFactory.moveLineSegments(
+          fromLineSegmentsMap: <int, THLineSegment>{
+            for (final int index in newSegments.keys)
+              segments()[index].mpID: segments()[index].copyWith(),
+          },
+          toLineSegmentsMap: <int, THLineSegment>{
+            for (final THLineSegment lineSegment in newSegments.values)
+              lineSegment.mpID: lineSegment,
+          },
+        ),
+      );
+    }
+
+    /// The end point takes the control points at its sides with it.
+    void moveEndPoint(int index) {
+      final THBezierCurveLineSegment current =
+          segments()[index] as THBezierCurveLineSegment;
+      final THBezierCurveLineSegment next =
+          segments()[index + 1] as THBezierCurveLineSegment;
+
+      selectEndPoint(index);
+      change(<int, THLineSegment>{
+        index: current.copyWith(
+          controlPoint2: moved(current.controlPoint2),
+          endPoint: moved(current.endPoint),
+        ),
+        index + 1: next.copyWith(controlPoint1: moved(next.controlPoint1)),
+      });
+    }
+
+    setUp(() {
+      select(<String>['c1']);
+      controller.stateController.setState(
+        MPTH2FileEditStateType.editSingleLine,
+      );
+    });
+
+    test('each point they move, one after the other', () {
+      moveEndPoint(1);
+      moveEndPoint(2);
+
+      controller.undo();
+      expect(points(), endPoints(<int>[2]));
+      controller.undo();
+      expect(points(), endPoints(<int>[1]));
+      controller.redo();
+      expect(points(), endPoints(<int>[1]));
+      controller.redo();
+      expect(points(), endPoints(<int>[2]));
+      expect(stateType(), MPTH2FileEditStateType.editSingleLine);
+    });
+
+    test('the control point they move', () {
+      final THBezierCurveLineSegment current =
+          segments()[2] as THBezierCurveLineSegment;
+
+      change(<int, THLineSegment>{
+        2: current.copyWith(controlPoint2: moved(current.controlPoint2)),
+      });
+      selectEndPoint(0);
+      controller.undo();
+
+      expect(points(), <int, MPEndControlPointType>{
+        current.mpID: MPEndControlPointType.controlPoint2,
+      });
+      expect(
+        controller.selectionController.getMPSelectableEndControlPoints().any(
+          (point) =>
+              (point.lineSegment.mpID == current.mpID) &&
+              (point.type == MPEndControlPointType.controlPoint2),
+        ),
+        isTrue,
+      );
+    });
+
+    test('of two control points moved, the one that was selected', () {
+      final THBezierCurveLineSegment current =
+          segments()[1] as THBezierCurveLineSegment;
+      final THBezierCurveLineSegment next =
+          segments()[2] as THBezierCurveLineSegment;
+
+      change(<int, THLineSegment>{
+        1: current.copyWith(controlPoint2: moved(current.controlPoint2)),
+        2: next.copyWith(controlPoint1: moved(next.controlPoint1)),
+      });
+      controller.selectionController.setSelectedEndControlPoint(
+        MPSelectableEndControlPoint(
+          lineSegment: segments()[2],
+          position: Offset.zero,
+          type: MPEndControlPointType.controlPoint1,
+          th2fileEditController: controller,
+        ),
+      );
+      controller.undo();
+
+      expect(points(), <int, MPEndControlPointType>{
+        next.mpID: MPEndControlPointType.controlPoint1,
+      });
+    });
+
+    test('the point they bring back, and none for one they take out', () {
+      selectEndPoint(1);
+
+      final int removedMPID = segments()[1].mpID;
+
+      controller.elementEditController.applyRemoveSelectedLineSegments();
+      expect(controller.th2File.hasElementByMPID(removedMPID), isFalse);
+      controller.selectionController.clearSelectedEndControlPoints();
+
+      controller.undo();
+      expect(points().keys, <int>[removedMPID]);
+      controller.redo();
+      expect(points(), isEmpty);
+    });
+
+    test('the same points when only an option of the line changed', () {
+      selectEndPoint(1);
+      controller.elementEditController.toggleSelectedLinesReverseOption();
+
+      final Map<int, MPEndControlPointType> before = points();
+
+      controller.undo();
+      expect(points(), before);
+    });
   });
 }
