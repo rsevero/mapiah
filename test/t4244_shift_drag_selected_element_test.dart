@@ -239,6 +239,56 @@ void main() {
     }
   });
 
+  test('a quick drag, whose first mouse move is already off the selected '
+      'element, moves the selection', () {
+    for (final (String thID, Offset start) in <(String, Offset)>[
+      ('p1', _overPoint1),
+      ('l1', _overLine),
+      ('a1', _overAreaBorder),
+    ]) {
+      select(<String>[thID]);
+      MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{};
+
+      pressButton(start);
+      dragTo(start + _dragDelta);
+
+      expect(stateType(), MPTH2FileEditStateType.movingElements, reason: thID);
+      expect(
+        controller.selectionController.getSelectionWindowCanvasRect(),
+        Rect.zero,
+        reason: thID,
+      );
+      releaseButton(start + _dragDelta);
+      expect(isSelected(thID), isTrue, reason: thID);
+    }
+
+    expect(
+      pointPosition('p1'),
+      within<Offset>(distance: 0.01, from: _overPoint1 + _dragDelta),
+    );
+  });
+
+  test('a selection window from an empty place that crosses a selected '
+      'element does not move it', () {
+    select(<String>['p1']);
+    MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{};
+
+    pressButton(_overNothing);
+    dragTo(_overPoint1);
+    expect(stateType(), MPTH2FileEditStateType.selectNonEmptySelection);
+    expect(
+      controller.selectionController.getSelectionWindowCanvasRect(),
+      isNot(Rect.zero),
+    );
+
+    dragTo(_overPoint2 + const Offset(-20, 20));
+    releaseButton(_overPoint2 + const Offset(-20, 20));
+
+    expect(pointPosition('p1'), _overPoint1);
+    expect(isSelected('p1'), isTrue);
+    expect(isSelected('p2'), isTrue);
+  });
+
   test('the main modifier+click on a selected element takes it out', () async {
     select(<String>['p1', 'p2']);
     MPInteractionAux.debugPressedKeysOverride = _mainModifier;

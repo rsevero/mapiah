@@ -414,40 +414,14 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       th2FileEditController.stateController.setState(
         MPTH2FileEditStateType.movingElements,
       );
-    } else {
-      if (MPInteractionAux.isMainModifierPressed() ||
-          MPInteractionAux.isShiftPressed()) {
-        /// Only where the drag started counts: a selection window that adds to
-        /// the selection may cross selected elements.
-        if (_pointerDownOverSelectedElement) {
-          selectionController.clearSelectionWindow();
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.movingElements,
-          );
-        }
-      } else {
-        final List<THElement> clickedElements =
-            (selectionController.getSelectableElementsClickedWithoutDialog(
-              screenCoordinates: event.localPosition,
-              selectionType: THSelectionType.pla,
-              isAreaBorderCycleAllowed: false,
-            )).values.toList();
-
-        bool clickedOnSelectedElement = false;
-
-        for (final THElement clickedElement in clickedElements) {
-          if (selectionController.isElementSelected(clickedElement)) {
-            clickedOnSelectedElement = true;
-            break;
-          }
-        }
-
-        if (clickedOnSelectedElement) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.movingElements,
-          );
-        }
-      }
+    } else if (_pointerDownOverSelectedElement) {
+      /// Only where the drag started counts: in a quick drag, the mouse may
+      /// already have left the element, and a selection window may cross
+      /// selected elements.
+      selectionController.clearSelectionWindow();
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.movingElements,
+      );
     }
   }
 
