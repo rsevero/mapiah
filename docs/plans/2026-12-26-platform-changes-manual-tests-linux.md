@@ -25,16 +25,16 @@ Start it with `scripts/task_run.sh test_platform_changes release`.
 ## Mapiah Multiwindow
 Start it with `scripts/task_run.sh test_platform_changes release --flavor multiwindow`.
 
-- [ ] Move a tab to a new window and open the options of an element there. Ctrl+W closes only the options, and their buttons are shown whole.
-- [ ] Ctrl+Q quits all the windows.
+- [x] Move a tab to a new window and open the options of an element there. Ctrl+W closes only the options, and their buttons are shown whole.
+- [x] Ctrl+Q quits all the windows.
 
 ## Selection after undo and redo
 In Mapiah, with a version that has this change.
 
-- [ ] Drag two selected elements, click an empty place to deselect them and press Ctrl+Z: both go back and are selected. Drag them at once: they move from where they are now, without a jump.
-- [ ] Press Ctrl+Z and then Ctrl+Shift+Z with another element selected: only what changed is selected each time.
-- [ ] Remove an element and press Ctrl+Z: it comes back selected. Press Ctrl+Shift+Z: it goes away and nothing is selected.
-- [ ] Drag an area and press Ctrl+Z: the area is selected again.
+- [x] Drag two selected elements, click an empty place to deselect them and press Ctrl+Z: both go back and are selected. Drag them at once: they move from where they are now, without a jump.
+- [x] Press Ctrl+Z and then Ctrl+Shift+Z with another element selected: only what changed is selected each time.
+- [x] Remove an element and press Ctrl+Z: it comes back selected. Press Ctrl+Shift+Z: it goes away and nothing is selected.
+- [x] Drag an area and press Ctrl+Z: the area is selected again.
 - [ ] Edit a line, drag one of its points and press Ctrl+Z: you are still editing the line, and the point is still selected.
 - [ ] Change an element, make another scrap the active one and press Ctrl+Z: the scrap of the element becomes the active one, with the element selected.
 - [ ] Change the position of a point in text mode, go back to the canvas and press Ctrl+Z: the point goes back and is selected.
