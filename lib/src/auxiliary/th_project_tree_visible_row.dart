@@ -110,6 +110,33 @@ final class THProjectUnincludedTruncatedRow extends THProjectTreeVisibleRow {
   String get rowId => 'unincluded:truncated';
 }
 
+/// Consecutive rows of the same height: [count] rows of [extent] each, from
+/// the one at [firstIndex].
+typedef THProjectTreeRowRun = ({int firstIndex, int count, double extent});
+
+/// Splits [rows] into the longest runs of rows of the same height, in order.
+List<THProjectTreeRowRun> projectTreeRowRuns(
+  List<THProjectTreeVisibleRow> rows,
+) {
+  final List<THProjectTreeRowRun> runs = <THProjectTreeRowRun>[];
+  int firstIndex = 0;
+
+  for (int i = 1; i <= rows.length; i++) {
+    if ((i < rows.length) && (rows[i].extent == rows[firstIndex].extent)) {
+      continue;
+    }
+
+    runs.add((
+      firstIndex: firstIndex,
+      count: i - firstIndex,
+      extent: rows[firstIndex].extent,
+    ));
+    firstIndex = i;
+  }
+
+  return runs;
+}
+
 /// The top of the row at [index] of [rows], below [leadingExtent] of other
 /// content at the start of the list.
 double projectTreeRowTopOffset(

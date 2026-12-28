@@ -177,24 +177,36 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               Expanded(
                 child: SizedBox(
                   key: _scrollViewportKey,
-                  child: ListView.builder(
+
+                  /// Lists of rows of the same height, which Flutter
+                  /// scrolls to any row of without building the ones in
+                  /// between.
+                  child: CustomScrollView(
                     controller: _scrollController,
-                    itemCount: visibleRows.length + (root == null ? 1 : 0),
-                    itemBuilder: (BuildContext context, int index) {
-                      if (root == null && index == 0) {
-                        return KeyedSubtree(
-                          key: _emptyStateKey,
-                          child: _buildEmptyState(context, appLocalizations),
-                        );
-                      }
-                      return _buildRow(
-                        visibleRows[index - (root == null ? 1 : 0)],
-                        activeSelectedNodeId: activeSelectedNodeId,
-                        dirtyFilePaths: dirtyFilePaths,
-                        unincludedSelection: unincludedSelection,
-                        shownUnincludedPaths: shownUnincludedPaths,
-                      );
-                    },
+                    slivers: <Widget>[
+                      if (root == null)
+                        SliverToBoxAdapter(
+                          child: KeyedSubtree(
+                            key: _emptyStateKey,
+                            child: _buildEmptyState(context, appLocalizations),
+                          ),
+                        ),
+                      for (final THProjectTreeRowRun run in projectTreeRowRuns(
+                        visibleRows,
+                      ))
+                        SliverFixedExtentList.builder(
+                          itemExtent: run.extent,
+                          itemCount: run.count,
+                          itemBuilder: (BuildContext context, int index) =>
+                              _buildRow(
+                                visibleRows[run.firstIndex + index],
+                                activeSelectedNodeId: activeSelectedNodeId,
+                                dirtyFilePaths: dirtyFilePaths,
+                                unincludedSelection: unincludedSelection,
+                                shownUnincludedPaths: shownUnincludedPaths,
+                              ),
+                        ),
+                    ],
                   ),
                 ),
               ),

@@ -18,11 +18,11 @@ import 'th_test_aux.dart';
 
 /// Scrap s1 holds enough points to push scrap s2's `target` point below the
 /// tree's viewport.
-String _longContents() {
+String _longContents({int points = 80}) {
   final StringBuffer buffer = StringBuffer('encoding utf-8\n');
 
   buffer.write('scrap s1 -projection plan\n');
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < points; i++) {
     buffer.write('  point $i 0 station -id p$i -name $i\n');
   }
   buffer.write('endscrap\n');
@@ -56,7 +56,7 @@ void main() {
       .descendant(
         of: find.descendant(
           of: find.byType(THProjectTreeWidget),
-          matching: find.byType(ListView),
+          matching: find.byType(CustomScrollView),
         ),
         matching: find.byType(Scrollable),
       )
@@ -89,9 +89,9 @@ void main() {
 
   /// Opens a project whose `a.th2` has [_longContents], loads `a.th2` in its
   /// tab and expands scrap s1, so the tree is longer than its viewport.
-  Future<String> openLongProject(WidgetTester tester) async {
+  Future<String> openLongProject(WidgetTester tester, {int points = 80}) async {
     final TH2TreeTestProject project = TH2TreeTestProject.create(
-      aContents: _longContents(),
+      aContents: _longContents(points: points),
     );
 
     projects.add(project);
@@ -210,6 +210,48 @@ void main() {
     expect(
       tester.getRect(row).top,
       closeTo(tester.getRect(treeScrollable()).top, 1),
+    );
+  });
+
+  testWidgets('scrolling to a far row does not build the rows in between', (
+    WidgetTester tester,
+  ) async {
+    final String path = await openLongProject(tester, points: 1000);
+    int builtRows = 0;
+
+    debugOnRebuildDirtyWidget = (Element element, bool builtOnce) {
+      if (element.widget is TH2ElementTreeRowWidget) {
+        builtRows++;
+      }
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+    for (final String thID in <String>['target', 'p0']) {
+      builtRows = 0;
+      select(path, thID);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(isFullyVisible(tester, elementRow(path, thID)), isTrue);
+      expect(builtRows, inInclusiveRange(1, 300), reason: thID);
+    }
+    debugOnRebuildDirtyWidget = null;
+  });
+
+  test('rows are split into runs of the same height', () {
+    const TH2OutsideProjectHeaderRow header = TH2OutsideProjectHeaderRow();
+    const THProjectUnincludedTruncatedRow row =
+        THProjectUnincludedTruncatedRow();
+
+    expect(projectTreeRowRuns(<THProjectTreeVisibleRow>[]), isEmpty);
+    expect(
+      projectTreeRowRuns(<THProjectTreeVisibleRow>[row, row, header, row]),
+      <THProjectTreeRowRun>[
+        (firstIndex: 0, count: 2, extent: row.extent),
+        (firstIndex: 2, count: 1, extent: header.extent),
+        (firstIndex: 3, count: 1, extent: row.extent),
+      ],
     );
   });
 
