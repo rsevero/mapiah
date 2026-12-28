@@ -6,7 +6,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
-import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,23 +60,18 @@ class THElementsPainter extends CustomPainter {
   /// the drawing stays the same for a while: that paint draws the tiles.
   final VoidCallback? onTilesNeeded;
 
-  ui.Picture? _recording;
+  /// The recording of [painters], with [reuseRecording]: its own, or one
+  /// shared with other painters that draw the same.
+  final MPCanvasRecording recording;
 
-  /// The canvas area [_recording] holds.
-  Rect _recordedArea = Rect.zero;
+  /// The canvas scale [_tiles] are for, 0 before the first paint.
+  double _tilesScale = 0.0;
 
-  /// The canvas scale [_recording] was made at.
-  double _recordedScale = 0.0;
+  /// The device pixel ratio [_tiles] are for.
+  double _tilesPixelRatio = 0.0;
 
-  /// The device pixel ratio [_recording] was made at.
-  double _recordedPixelRatio = 0.0;
-
-  /// Whether [_recording] is heavy enough to be drawn into tiles: see
-  /// [rasterizeRecording].
-  bool _isHeavy = false;
-
-  /// The magnification [_tiles] and [_recordedArea] were made for.
-  double _recordedMagnification = 1.0;
+  /// The magnification [_tiles] are for.
+  double _tilesMagnification = 1.0;
 
   /// The tiles made, by their column and row: see [_tileRect].
   final Map<(int, int), ui.Image> _tiles = <(int, int), ui.Image>{};
@@ -89,8 +84,11 @@ class THElementsPainter extends CustomPainter {
     this.maxTiles = mpCanvasTilesMaxCount,
     this.onTilesNeeded,
     this.magnifiedArea,
+    MPCanvasRecording? recording,
     Listenable? repaintForTiles,
-  }) : super(
+  }) : assert((recording == null) || identical(recording.painters, painters)),
+       recording = recording ?? MPCanvasRecording(painters: painters),
+       super(
          repaint: reuseRecording
              ? Listenable.merge(<Listenable?>[
                  th2FileEditController.canvasTransformNotifier,
@@ -108,13 +106,13 @@ class THElementsPainter extends CustomPainter {
 
   /// The pixels of the tiles for each canvas unit.
   double get _tilePixelsPerCanvasUnit =>
-      _recordedScale * _recordedPixelRatio * _recordedMagnification;
+      _tilesScale * _tilesPixelRatio * _tilesMagnification;
 
   /// Releases the recording and its images, once this painter is no longer
   /// drawn.
   void releaseRecording() {
-    _recording?.dispose();
-    _recording = null;
+    recording.removeUser(this);
+    _tilesScale = 0.0;
     _disposeTiles();
   }
 
@@ -133,40 +131,33 @@ class THElementsPainter extends CustomPainter {
     final Rect visibleArea = th2FileEditController.visibleCanvasArea;
     final double canvasScale = th2FileEditController.canvasScale;
     final double pixelRatio = th2FileEditController.devicePixelRatio;
+    final bool isFirstPaint =
+        (_tilesScale != canvasScale) ||
+        (_tilesPixelRatio != pixelRatio) ||
+        (_tilesMagnification != _magnification);
 
-    if ((_recording == null) ||
-        (_recordedScale != canvasScale) ||
-        (_recordedPixelRatio != pixelRatio) ||
-        (_recordedMagnification != _magnification)) {
-      /// A zoom records on each step: tiles are only worth making once the
-      /// same recording is drawn again, by a pan or by [repaintForTiles].
+    recording.addUser(this);
+
+    if (isFirstPaint) {
       _disposeTiles();
-      _record(
-        visibleArea: visibleArea,
-        canvasScale: canvasScale,
-        pixelRatio: pixelRatio,
-        size: size,
-      );
-      canvas.drawPicture(_recording!);
-
-      if (rasterizeRecording && _isHeavy) {
-        onTilesNeeded?.call();
-      }
-
-      return;
+      _tilesScale = canvasScale;
+      _tilesPixelRatio = pixelRatio;
+      _tilesMagnification = _magnification;
     }
 
-    if (!rasterizeRecording || !_isHeavy) {
-      if (!_contains(_recordedArea, visibleArea)) {
-        _record(
-          visibleArea: visibleArea,
-          canvasScale: canvasScale,
-          pixelRatio: pixelRatio,
-          size: size,
-        );
-      }
+    if (isFirstPaint || !rasterizeRecording || !recording.isHeavy) {
+      /// A zoom records on each step: tiles are only worth making once the
+      /// same recording is drawn again, by a pan or by [repaintForTiles].
+      _ensureRecording(
+        neededArea: visibleArea,
+        visibleArea: visibleArea,
+        size: size,
+      );
+      canvas.drawPicture(recording.picture);
 
-      canvas.drawPicture(_recording!);
+      if (isFirstPaint && rasterizeRecording && recording.isHeavy) {
+        onTilesNeeded?.call();
+      }
 
       return;
     }
@@ -196,17 +187,16 @@ class THElementsPainter extends CustomPainter {
             ),
       pixelsPerCanvasUnit,
     );
-    final bool needsRecording = visibleTiles.tiles.any(
-      ((int, int) tile) =>
-          !_tiles.containsKey(tile) &&
-          !_contains(_recordedArea, _tileRect(tile, pixelsPerCanvasUnit)),
-    );
+    final List<(int, int)> missingTiles = visibleTiles.tiles
+        .where(((int, int) tile) => !_tiles.containsKey(tile))
+        .toList();
 
-    if (needsRecording) {
-      _record(
+    if (missingTiles.isNotEmpty) {
+      _ensureRecording(
+        neededArea: missingTiles
+            .map(((int, int) tile) => _tileRect(tile, pixelsPerCanvasUnit))
+            .reduce((Rect a, Rect b) => a.expandToInclude(b)),
         visibleArea: visibleArea,
-        canvasScale: _recordedScale,
-        pixelRatio: _recordedPixelRatio,
         size: size,
       );
     }
@@ -214,10 +204,7 @@ class THElementsPainter extends CustomPainter {
     final Paint tilePaint = _tilePaint();
     final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
 
-    _makeMissingTiles(
-      visibleTiles.tiles.where(((int, int) tile) => !_tiles.containsKey(tile)),
-      pixelsPerCanvasUnit,
-    );
+    _makeMissingTiles(missingTiles, pixelsPerCanvasUnit);
 
     for (final (int, int) tile in visibleTiles.tiles) {
       final ui.Image image = _tiles[tile]!;
@@ -239,7 +226,7 @@ class THElementsPainter extends CustomPainter {
 
   /// Makes the missing tiles of one side of the ring around [visibleTiles]
   /// (the row above, the row below, the column on the left or the one on
-  /// the right, in this order), in one block: going through [_recording]
+  /// the right, in this order), in one block: going through [recording]
   /// once for the whole side, rather than once for each tile.
   void _prefetchOneSide(_MPTileRange visibleTiles, double pixelsPerCanvasUnit) {
     final _MPTileRange ring = visibleTiles.inflate(1);
@@ -275,7 +262,7 @@ class THElementsPainter extends CustomPainter {
           .where(
             ((int, int) tile) =>
                 !_tiles.containsKey(tile) &&
-                _contains(_recordedArea, _tileRect(tile, pixelsPerCanvasUnit)),
+                _isRecorded(_tileRect(tile, pixelsPerCanvasUnit)),
           )
           .toList();
 
@@ -344,7 +331,7 @@ class THElementsPainter extends CustomPainter {
     ..filterQuality = FilterQuality.none;
 
   /// Makes [tiles]: the block of tiles around them is drawn into one image,
-  /// going through [_recording] once, and each tile is cut from it, which
+  /// going through [recording] once, and each tile is cut from it, which
   /// costs about nothing; drawing each tile from the recording goes through
   /// all of it each time.
   void _makeMissingTiles(
@@ -418,7 +405,7 @@ class THElementsPainter extends CustomPainter {
     block.dispose();
   }
 
-  /// Draws the part of [_recording] in [tile] into an image.
+  /// Draws the part of [recording] in [tile] into an image.
   ui.Image _makeTile((int, int) tile, double pixelsPerCanvasUnit) {
     return _drawTiles(
       firstColumn: tile.$1,
@@ -429,7 +416,7 @@ class THElementsPainter extends CustomPainter {
     );
   }
 
-  /// Draws the part of [_recording] in the [columns] by [rows] tiles from
+  /// Draws the part of [recording] in the [columns] by [rows] tiles from
   /// [firstColumn] and [firstRow] into one image.
   ui.Image _drawTiles({
     required int firstColumn,
@@ -458,7 +445,7 @@ class THElementsPainter extends CustomPainter {
         _tileRect((firstColumn + columns - 1, firstRow), pixelsPerCanvasUnit),
       ),
     );
-    tileCanvas.drawPicture(_recording!);
+    tileCanvas.drawPicture(recording.picture);
 
     final ui.Picture tilesPicture = recorder.endRecording();
     final ui.Image image = tilesPicture.toImageSync(
@@ -479,81 +466,65 @@ class THElementsPainter extends CustomPainter {
     _tiles.clear();
   }
 
-  void _record({
+  /// Whether [recording] has [area], at the scale of the tiles.
+  bool _isRecorded(Rect area) => recording.covers(
+    area: area,
+    canvasScale: _tilesScale,
+    pixelRatio: _tilesPixelRatio,
+  );
+
+  /// Records again unless [recording] has [neededArea]: the area around
+  /// [visibleArea], in whole tiles, so that each tile the screen touches can
+  /// be made.
+  void _ensureRecording({
+    required Rect neededArea,
     required Rect visibleArea,
-    required double canvasScale,
-    required double pixelRatio,
     required Size size,
   }) {
+    if (_isRecorded(neededArea)) {
+      return;
+    }
+
     final double horizontalMargin =
         visibleArea.width * mpCanvasRecordingMarginFactor;
     final double verticalMargin =
         visibleArea.height * mpCanvasRecordingMarginFactor;
-    Rect recordedArea = Rect.fromLTRB(
+    Rect area = Rect.fromLTRB(
       visibleArea.left - horizontalMargin,
       visibleArea.top - verticalMargin,
       visibleArea.right + horizontalMargin,
       visibleArea.bottom + verticalMargin,
-    );
+    ).expandToInclude(neededArea);
 
     if (rasterizeRecording) {
-      /// Whole tiles, so that each tile the screen touches can be made.
-      final double pixelsPerCanvasUnit =
-          canvasScale * pixelRatio * _magnification;
-      final _MPTileRange tiles = _tileRange(recordedArea, pixelsPerCanvasUnit);
+      /// The canvas' tiles, also in the loupe, so that a recording made by
+      /// either one is enough for both.
+      final double pixelsPerCanvasUnit = _tilesScale * _tilesPixelRatio;
+      final _MPTileRange tiles = _tileRange(area, pixelsPerCanvasUnit);
 
-      recordedArea =
-          _tileRect((
-            tiles.firstColumn,
-            tiles.lastRow,
-          ), pixelsPerCanvasUnit).expandToInclude(
+      area = _tileRect((tiles.firstColumn, tiles.lastRow), pixelsPerCanvasUnit)
+          .expandToInclude(
             _tileRect((tiles.lastColumn, tiles.firstRow), pixelsPerCanvasUnit),
           );
     }
 
-    final Rect cullArea = recordedArea.inflate(
-      mpCanvasCullingElementMarginOnScreen / canvasScale,
+    recording.record(
+      area: area,
+      canvasScale: _tilesScale,
+      pixelRatio: _tilesPixelRatio,
+      size: size,
     );
-    final ui.PictureRecorder recorder = ui.PictureRecorder();
-    final Canvas recordingCanvas = Canvas(recorder);
-
-    for (final CustomPainter painter in painters) {
-      if (painter is MPCullablePainter) {
-        (painter as MPCullablePainter).paintWithin(
-          recordingCanvas,
-          size,
-          cullArea,
-        );
-      } else {
-        painter.paint(recordingCanvas, size);
-      }
-    }
-
-    _recording?.dispose();
-    _recording = recorder.endRecording();
-    _recordedArea = recordedArea;
-    _recordedScale = canvasScale;
-    _recordedPixelRatio = pixelRatio;
-    _recordedMagnification = _magnification;
-
-    /// A light recording draws about as fast as tiles would, without the
-    /// cost of making them: only heavy ones get tiles.
-    _isHeavy =
-        _recording!.approximateBytesUsed >= mpCanvasRecordingRasterizeMinBytes;
-  }
-
-  static bool _contains(Rect outer, Rect inner) {
-    return (inner.left >= outer.left) &&
-        (inner.top >= outer.top) &&
-        (inner.right <= outer.right) &&
-        (inner.bottom <= outer.bottom);
   }
 
   @override
   bool shouldRepaint(covariant THElementsPainter oldDelegate) {
     if (identical(this, oldDelegate)) return false;
 
-    /// The old painter is being replaced: its recording is no longer drawn.
+    /// The old painter is being replaced: its recording is no longer drawn,
+    /// unless this one draws the same.
+    if (reuseRecording) {
+      recording.addUser(this);
+    }
     oldDelegate.releaseRecording();
 
     return painters.length != oldDelegate.painters.length ||

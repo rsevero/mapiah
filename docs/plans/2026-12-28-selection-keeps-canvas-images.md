@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Select and deselect without drawing the whole drawing again
 
-**Status:** proposed on 2026-12-28, not approved yet. Step 1, the first measurements, is done: see _Results_.
+**Status:** approved by the user on 2026-12-28. Steps 1 and 2 are done: see _Results_.
 
 **Goal:** selecting or deselecting an element only draws again what is around it, on the canvas and in the loupe, so Mapiah responds faster on slow computers and on those with no GPU.
 
@@ -86,4 +86,20 @@ Some frames took up to 0.3 s in the first drawing and 4.2 s in the second, with 
 * The `ListView.builder` of the tree doesn't know the height of its rows, so Flutter builds and lays out every row between the old place and the new one, and then removes them.
 * Removing them is the slowest part: each row stops listening to notifiers shared by all of them, which search their whole list of listeners each time. In a run of 20 changes, it took about 12 of the 23 s of CPU of the main thread.
 
-Fixed apart from this plan: the tree is now made of lists of rows of the same height (`projectTreeRowRuns`), so Flutter goes straight to the new place. `itemExtentBuilder` would also avoid building the rows, but it adds up the heights of all the rows before each visible one at each scroll. The tree also counts in the CPU per change of the tables above, which are from before this fix, so this benchmark must run again before step 2.
+Fixed apart from this plan: the tree is now made of lists of rows of the same height (`projectTreeRowRuns`), so Flutter goes straight to the new place. `itemExtentBuilder` would also avoid building the rows, but it adds up the heights of all the rows before each visible one at each scroll. The tree also counts in the CPU per change of the tables above, which are from before this fix.
+
+### After the fix of the project tree
+Measured on 2026-12-28 at `2ba5e927`, on the same computer, as above:
+
+| Drawing | Loupe | Shown after, GPU | Build, GPU | Raster, GPU | CPU per change, GPU | Shown after, no GPU |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11,981 lines | on | 115 ms | 32 ms | 72 ms | 590 ms | 471 ms |
+| 11,981 lines | off | 87 ms | 20 ms | 55 ms | 498 ms | 244 ms |
+| 75,793 lines | on | 957 ms | 312 ms | 361 ms | 1,474 ms | 2,940 ms |
+| 75,793 lines | off | 792 ms | 159 ms | 323 ms | 1,278 ms | 2,649 ms |
+
+* The frames of 4 s are gone: with the GPU, the slowest one of all the runs took 1.0 s.
+* In the second drawing, the changes are shown later than before the fix, although building and drawing their frames takes the same. The time before the frame starts is what grew. The likely reason, not verified, is that the freezes delayed the next change, and so gave the earlier drawing time to end.
+
+### Step 2
+The painters and the recording are shared: `MPBaseLayersRecordingAux` gives the canvas and the loupe the same `MPCanvasRecording`. Both were shared at once, as a profile showed that recording takes nearly as long as building the painters (570 and 735 ms of a run). Not measured yet.

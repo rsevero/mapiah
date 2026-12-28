@@ -2,8 +2,6 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
@@ -49,16 +47,11 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    /// Only with `--ide_bridge`: see `docs/plans/2026-12-10-ide-bridge.md`.
-    final MPIDEBridgeController? ideBridgeController =
-        MPLocator().mpIDEBridgeControllerIfCreated;
-
     return Stack(
       children: [
         MPBaseLayersWidget(
           key: ValueKey("${keyPrefix}MPBaseLayersWidget|$thFileMPID"),
           th2FileEditController: th2FileEditController,
-          ideBridgeController: ideBridgeController,
           magnifiedArea: magnifiedArea,
         ),
         Observer(

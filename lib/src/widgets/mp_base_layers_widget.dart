@@ -4,13 +4,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
-import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
+import 'package:mapiah/src/painters/helpers/mp_base_layers_recording_aux.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,10 +21,10 @@ import 'package:material_ui/material_ui.dart';
 /// drawing becomes images on the first pan, or once it stays the same for
 /// [mpCanvasTilesIdleDelay], which the following frames only draw or move.
 /// Any change to any of the layers records them again and throws the images
-/// away.
+/// away. The drawing area and the zoom loupe share the recording (see
+/// [MPBaseLayersRecordingAux]), and each one has its own images.
 class MPBaseLayersWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
-  final MPIDEBridgeController? ideBridgeController;
 
   /// See `THElementsPainter.magnifiedArea`: null except in the zoom loupe.
   final ValueListenable<MPMagnifiedArea>? magnifiedArea;
@@ -33,7 +32,6 @@ class MPBaseLayersWidget extends StatefulWidget {
   const MPBaseLayersWidget({
     super.key,
     required this.th2FileEditController,
-    required this.ideBridgeController,
     this.magnifiedArea,
   });
 
@@ -44,10 +42,6 @@ class MPBaseLayersWidget extends StatefulWidget {
 class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
   late final TH2FileEditController th2FileEditController =
       widget.th2FileEditController;
-
-  /// The images whose loading this widget waits for, or that failed to
-  /// load, by MPID: each one is waited for once.
-  final Set<int> _loadingImageMPIDs = <int>{};
 
   /// Repaints the layers to draw them into tiles: see [_scheduleTiles].
   final ValueNotifier<int> _tilesNotifier = ValueNotifier<int>(0);
@@ -90,26 +84,13 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
 
     return Observer(
       builder: (_) {
-        /// A pan only repaints the painter, through its `repaint`: the
-        /// drawing, in canvas coordinates, stays the same.
-        th2FileEditController.redrawTriggerAllElementsExceptPan;
-        th2FileEditController.redrawTriggerNonSelectedElements;
-        th2FileEditController.redrawTriggerSelectedElementsListChanged;
-        th2FileEditController.redrawTriggerImages;
-        th2FileEditController.activeScrapID;
-
-        final List<CustomPainter> painters =
-            MPBaseLayersPaintersAux(
-              th2FileEditController: th2FileEditController,
-            ).painters(
-              ideBridgeController: widget.ideBridgeController,
-              onImageLoading: _waitForImage,
-            );
-
+        final MPCanvasRecording recording =
+            th2FileEditController.baseLayersRecordingAux.recording;
         final ValueListenable<MPMagnifiedArea>? magnifiedArea =
             widget.magnifiedArea;
         final THElementsPainter painter = THElementsPainter(
-          painters: painters,
+          painters: recording.painters,
+          recording: recording,
           th2FileEditController: th2FileEditController,
           reuseRecording: true,
           rasterizeRecording: true,
@@ -130,37 +111,6 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
           ),
         );
       },
-    );
-  }
-
-  /// Draws the layers again when [image] has loaded. An image that fails
-  /// to load is logged once and left out.
-  void _waitForImage(
-    MPRuntimeImageInsertConfigMixin image,
-    Future<void> loading,
-  ) {
-    final int imageMPID = image.mpID;
-
-    if (!_loadingImageMPIDs.add(imageMPID)) {
-      return;
-    }
-
-    unawaited(
-      loading
-          .then((_) {
-            _loadingImageMPIDs.remove(imageMPID);
-
-            if (mounted) {
-              th2FileEditController.triggerImagesRedraw();
-            }
-          })
-          .catchError((Object error, StackTrace stackTrace) {
-            mpLocator.mpLog.e(
-              'Failed to load image',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }),
     );
   }
 }

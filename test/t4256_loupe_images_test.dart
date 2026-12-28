@@ -10,8 +10,10 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:mapiah/src/widgets/mp_base_layers_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -188,6 +190,83 @@ void main() {
     expect(squares.paintCount, 1);
   });
 
+  testWidgets('the canvas and the loupe build and record the drawing once '
+      'for both, at each change', (WidgetTester tester) async {
+    final TH2FileEditController controller = (await tester.runAsync(
+      openDrawing,
+    ))!;
+    final ValueNotifier<MPMagnifiedArea> area = ValueNotifier<MPMagnifiedArea>(
+      areaAt(const Offset(200, 150)),
+    );
+
+    addTearDown(area.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Stack(
+          children: <Widget>[
+            MPBaseLayersWidget(th2FileEditController: controller),
+            MPBaseLayersWidget(
+              th2FileEditController: controller,
+              magnifiedArea: area,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    List<THElementsPainter> painters() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((CustomPaint paint) => paint.painter)
+        .whereType<THElementsPainter>()
+        .toList();
+
+    MPCanvasRecording sharedRecording() {
+      final List<THElementsPainter> both = painters();
+
+      expect(both, hasLength(2));
+      expect(both.last.recording, same(both.first.recording));
+
+      return both.first.recording;
+    }
+
+    Future<void> makeTiles() async {
+      await tester.pump(mpCanvasTilesIdleDelay);
+      await tester.pump();
+      for (final THElementsPainter painter in painters()) {
+        expect(painter.debugTileCount, greaterThan(0));
+      }
+    }
+
+    MPCanvasRecording recording = sharedRecording();
+
+    await makeTiles();
+    expect(recording.debugRecordsCount, 1);
+
+    /// At the corner, the loupe needs tiles beyond the screen.
+    area.value = areaAt(const Offset(399, 299));
+    await tester.pump();
+    expect(recording.debugRecordsCount, 1);
+
+    controller.selectionController.setSelectedElements(<THElement>[
+      controller.th2File.getLines().first,
+    ], setState: true);
+    await tester.pump();
+    expect(recording.debugIsReleased, isTrue);
+    expect(sharedRecording(), isNot(same(recording)));
+    recording = sharedRecording();
+    await makeTiles();
+    expect(recording.debugRecordsCount, 1);
+
+    controller.setCanvasScale(3.0);
+    await tester.pump();
+    recording = sharedRecording();
+    await makeTiles();
+    expect(recording.debugRecordsCount, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(recording.debugIsReleased, isTrue);
+  });
+
   testWidgets('a file that is not shown releases its images, and draws again '
       'when shown', (WidgetTester tester) async {
     final TH2FileEditController controller = (await tester.runAsync(
@@ -198,10 +277,7 @@ void main() {
       home: IndexedStack(
         index: index,
         children: <Widget>[
-          MPBaseLayersWidget(
-            th2FileEditController: controller,
-            ideBridgeController: null,
-          ),
+          MPBaseLayersWidget(th2FileEditController: controller),
           const SizedBox.expand(),
         ],
       ),

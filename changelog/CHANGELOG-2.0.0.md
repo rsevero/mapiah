@@ -118,6 +118,7 @@
   * After a zoom, a click near a line selects it at the right distance from it. Mapiah kept using the distance of the zoom before. Added `t4251`.
   * With the dark theme, the background of the drawing area changes as soon as the visualization method does. It waited until the mouse pointer changed. Added a test to `t4251`.
   * Selecting an element whose row is far away in the project tree no longer freezes Mapiah, for up to 4 seconds in a drawing with 16,000 elements. Scrolling the tree to the row built all the rows in between. Added tests to `t4018`.
+  * With the loupe on, each change of the drawing, such as selecting an element, an edit or a zoom, prepares the drawing once for the drawing area and the loupe, and not once for each. Added a test to `t4256`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.
   * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
