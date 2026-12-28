@@ -294,6 +294,12 @@ class MPInteractionAux {
           anchor: position,
           symbolUnit: symbolUnit,
         );
+        _drawHighlightBorders(
+          canvas: canvas,
+          position: position,
+          pointPaint: pointPaint,
+          drawMethod: _drawCirclePoint,
+        );
         canvas.drawCircle(
           position,
           labelPaint.anchorRadius,

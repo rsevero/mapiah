@@ -134,4 +134,31 @@ void main() {
       ], firstWidths);
     });
   }
+
+  test('a label has its borders around its anchor, the widest first', () {
+    final THPointPainter painter = painterOf(
+      1,
+      MPTH2EditVisualizationMethod.therionDefault,
+    );
+
+    expect(painter.pointPaint.labelPaint, isNotNull);
+
+    final List<Paint> borders = bordersPaintedBy(painter);
+
+    expect(borders.map((Paint border) => border.color), <Color>[
+      THPaint.thPaint17.color,
+      THPaint.thPaint16.color,
+    ]);
+    expect(borders.first.strokeWidth, greaterThan(borders.last.strokeWidth));
+  });
+
+  test('a label with nothing to warn about has no border', () {
+    final THPointPainter painter = painterOf(
+      2,
+      MPTH2EditVisualizationMethod.therionDefault,
+    );
+
+    expect(painter.pointPaint.labelPaint, isNotNull);
+    expect(bordersPaintedBy(painter), isEmpty);
+  });
 }
