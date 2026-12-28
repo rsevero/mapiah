@@ -95,6 +95,20 @@ The loupe's tiles take about 110 MB of graphics memory while the mouse moves, no
 * 96 tiles instead of 24: 19% of a core and 585 MB, so it isn't worth it.
 * Making the loupe's tiles one at a time instead of in blocks: the same CPU, and 517 MB.
 
+#### On an integrated GPU, and with no GPU
+
+Measured on 2026-12-28 on another computer, a laptop with an AMD Ryzen 9 6900HS (16 logical processors) running on battery, with a real drawing of about 12,000 lines of text. Before is `d325fd5c`, and after is `b1af03eb`, with the tiles on the canvas and in the loupe. Each value is the median of 6 measures of the same benchmark, release build, with the lowest and highest CPU use in parentheses. 100% is one core.
+
+| | Loupe on | Loupe off |
+| --- | --- | --- |
+| Integrated AMD Radeon 680M, before | 160% (158 to 160), 29 frames/s | 157% (157 to 158), 31 frames/s |
+| Integrated AMD Radeon 680M, after | 46% (45 to 47), 51 frames/s | 15% (15 to 16), 7 frames/s |
+| No GPU, before | 652% (622 to 712), 3 frames/s | 754% (640 to 828), 3 frames/s |
+| No GPU, after | 1246% (1238 to 1253), 17 frames/s | 388% (379 to 406), 4 frames/s |
+
+* With the loupe off, few frames per second are expected after the change: a frame is only made when something shown changes.
+* With no GPU (`LIBGL_ALWAYS_SOFTWARE=1`), the CPU does all the drawing. With the loupe on it uses more CPU than before because it draws almost 6 times as many frames, each at about a third of the cost.
+
 ## When the mouse is still
 What is under the pointer can change without a mouse move. `setCursor()` is also called:
 - after zooming or panning, with the wheel or the keyboard;
