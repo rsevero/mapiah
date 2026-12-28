@@ -74,3 +74,4 @@ The translations start from the English texts, so each term here is one concept 
 | text mode | editing a `.th2` file as text | |
 | `.th2` file | a Therion drawing file; likewise `.th` file | TH2 file |
 | unsaved changes | changes not yet written to the file | dirty |
+| zoom rectangle | the rectangle drawn on the canvas to zoom to what is inside it; the _selection window_ is the one that selects | selection window, zoom area |

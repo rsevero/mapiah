@@ -1205,7 +1205,7 @@ Nos dois, _Ajustar a croquis inativos_ acrescenta os alvos dos croquis inativos 
 * ![Botão zoom na seleção](assets/help/images/buttonZoomSelection.png "Zoom na seleção") _Zoom seleção_ (2): mostra os elementos selecionados.
 * ![Botão zoom no croqui](assets/help/images/buttonZoomScrap.png "Zoom no croqui") _Zoom no croqui_ (3): mostra o croqui ativo.
 * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo") _Zoom arquivo_ (4): mostra o desenho inteiro.
-* ![Botão zoom na janela de seleção](assets/help/images/buttonZoomSelectionWindow.png "Zoom na janela de seleção") _Zoom na área de seleção_ (5): mostra a parte do desenho que você marca com um arrasto.
+* ![Botão desenhar retângulo de zoom](assets/help/images/buttonZoomSelectionWindow.png "Desenhar retângulo de zoom") _Desenhar retângulo de zoom_ (5): arraste na área de desenho para desenhar um retângulo, e a parte do desenho dentro dele é mostrada.
 * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar") _Afastar_ (-, _ ou Ctrl+-).
 
 **Para mover a vista (pan)**, arraste com o botão direito do mouse. Para usar o botão do meio (a roda), mude a configuração _Botão do mouse que move o desenho_. Ctrl+roda do mouse move na vertical, e Shift+roda do mouse move na horizontal.

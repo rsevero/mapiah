@@ -5798,9 +5798,9 @@
     "description": "The label for the select tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
   },
-  "th2FileEditPageSelectionWindowZoomStatusBarMessage": "Select a zoom area",
+  "th2FileEditPageSelectionWindowZoomStatusBarMessage": "Drag to draw the zoom rectangle",
   "@th2FileEditPageSelectionWindowZoomStatusBarMessage": {
-    "description": "The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
+    "description": "The status bar message for the draw zoom rectangle tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
     "type": "text"
   },
   "th2FileEditPageShowAllHiddenElements": "Show all hidden elements",
@@ -5951,9 +5951,9 @@
     "description": "The label for the zoom to selection button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomToSelectionWindow": "Zoom selection window",
+  "th2FileEditPageZoomToSelectionWindow": "Draw zoom rectangle",
   "@th2FileEditPageZoomToSelectionWindow": {
-    "description": "The label for the zoom selection window button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
+    "description": "The label for the draw zoom rectangle button, which starts a tool that zooms to the rectangle the user drags. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
   "th2FilePickSVGHeightLabel": "Height",

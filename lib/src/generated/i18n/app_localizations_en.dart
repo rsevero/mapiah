@@ -3877,7 +3877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage =>
-      'Select a zoom area';
+      'Drag to draw the zoom rectangle';
 
   @override
   String get th2FileEditPageShowAllHiddenElements => 'Show all hidden elements';
@@ -3985,7 +3985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageZoomToSelection => 'Zoom to selection';
 
   @override
-  String get th2FileEditPageZoomToSelectionWindow => 'Zoom selection window';
+  String get th2FileEditPageZoomToSelectionWindow => 'Draw zoom rectangle';
 
   @override
   String get th2FilePickSVGHeightLabel => 'Height';

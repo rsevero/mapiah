@@ -3933,7 +3933,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage =>
-      'Clique e arraste para definir a área para zoom';
+      'Arraste para desenhar o retângulo de zoom';
 
   @override
   String get th2FileEditPageShowAllHiddenElements =>
@@ -4042,7 +4042,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageZoomToSelection => 'Zoom seleção';
 
   @override
-  String get th2FileEditPageZoomToSelectionWindow => 'Zoom na área de seleção';
+  String get th2FileEditPageZoomToSelectionWindow =>
+      'Desenhar retângulo de zoom';
 
   @override
   String get th2FilePickSVGHeightLabel => 'Altura';

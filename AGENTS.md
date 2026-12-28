@@ -35,6 +35,15 @@ flutter gen-l10n                   # Generate localizations after .arb edits
 * The test files of a shard share one process, so before each file its shard resets the state a fresh process starts with: settings, the project and its operations, tabs (`MPGeneralController.reset()`), the unincluded files scan, the loaded assets, and the test surface and view (in a `(reset the test surface)` test of its own). `scripts/test_fast_shards.dart` writes this reset.
 * A test that passes on its own or with `flutter test` but fails with `scripts/test_fast.sh` depends on state an earlier file left behind: an earlier test changes shared state it doesn't reset, such as a controller, a static or the test binding. Reset that state in the reset of `scripts/test_fast_shards.dart` (or in the test that changes it), rather than run the suite with `flutter test` instead.
 
+### After a Failure in the Full Tests
+
+When some tests fail in a run of all the tests, what to run after the fix depends on what the fix can affect:
+* **Only the failed tests**, such as an updated golden image, an expected value or text, or other code inside those test files: run only the affected tests, with `flutter test <test files>`. Don't run all the tests again. The affected tests are the failed ones and any other that uses what was changed, such as the same golden image.
+* **Anything else**, such as code in `lib/`, assets, or helpers, fixtures or `scripts/test_fast_shards.dart` that other tests use: run all the tests again.
+* A test that failed only with `scripts/test_fast.sh` and passes on its own also needs all the tests again: running it alone doesn't show that it is fixed.
+* Change a golden image or an expected value only when the new result is the intended one, never just to make the test pass.
+* `scripts/task_finish.sh` doesn't know about this rule: when its own run of the tests fails, it runs all of them again the next time.
+
 ### Timing Tests
 
 A timing test is any run whose purpose is to measure how long something takes: benchmarks, before and after comparisons, profiling. Other processes change its results, so run it only on a computer that is free enough, and only after the user says it is:

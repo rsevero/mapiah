@@ -87,3 +87,4 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | toggle | alternar | |
 | undo | desfazer | |
 | zoom in, zoom out | aproximar, afastar | |
+| zoom rectangle | retângulo de zoom | not _janela de seleção_, the one that selects, nor _área_, the element |

@@ -68,6 +68,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 | Function                                                | Shortcut                  |
 | ------------------------------------------------------- | ------------------------- |
+| Draw a zoom rectangle                                   | 5                         |
 | Hide the selected elements, or show all the hidden ones | Ctrl+H<!-- macos: ⇧⌘H --> |
 | Pan horizontally                                        | Shift+mouse wheel         |
 | Pan to the other extremity of the selected line         | E                         |
@@ -79,7 +80,6 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Zoom in                                                 | =, + or Ctrl++            |
 | Zoom in or out                                          | Mouse wheel               |
 | Zoom out                                                | -, _ or Ctrl+-            |
-| Zoom to a selection window                              | 5                         |
 | Zoom to the file                                        | 4                         |
 | Zoom to the scrap                                       | 3                         |
 | Zoom to the selection                                   | 2                         |

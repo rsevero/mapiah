@@ -85,7 +85,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          await tester.tap(find.byTooltip('Zoom selection window (5)'));
+          await tester.tap(find.byTooltip('Draw zoom rectangle (5)'));
           await tester.pumpAndSettle();
 
           expect(
@@ -127,7 +127,7 @@ void main() {
         final double initialScale = controller.canvasScale;
         final Offset initialTranslation = controller.canvasTranslation;
 
-        await tester.tap(find.byTooltip('Zoom selection window (5)'));
+        await tester.tap(find.byTooltip('Draw zoom rectangle (5)'));
         await tester.pumpAndSettle();
 
         final Finder canvas = find.byKey(

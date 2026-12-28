@@ -74,12 +74,12 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 | Alternar marcas de direção em linhas não selecionadas          | D                         |
 | Aproximar                                                      | =, + ou Ctrl++            |
 | Aproximar ou afastar                                           | Roda do mouse             |
+| Desenhar um retângulo de zoom                                  | 5                         |
 | Mover a vista na horizontal                                    | Shift+roda do mouse       |
 | Mover a vista na vertical                                      | Ctrl+roda do mouse        |
 | Mover a vista para a outra extremidade da linha selecionada    | E                         |
 | Ocultar os elementos selecionados, ou mostrar todos os ocultos | Ctrl+H<!-- macos: ⇧⌘H --> |
 | Zoom 1:1                                                       | 1 ou Ctrl+0               |
-| Zoom em uma janela de seleção                                  | 5                         |
 | Zoom na seleção                                                | 2                         |
 | Zoom no arquivo                                                | 4                         |
 | Zoom no croqui                                                 | 3                         |

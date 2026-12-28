@@ -1205,7 +1205,7 @@ In both, _Snap to inactive scraps_ adds the targets of the inactive scraps that 
 * ![Zoom to selection button](assets/help/images/buttonZoomSelection.png "Zoom to selection") _Zoom to selection_ (2): shows the selected elements.
 * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap") _Show scrap_ (3): shows the active scrap.
 * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file") _Show file_ (4): shows the whole drawing.
-* ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window") _Zoom selection window_ (5): shows the part of the drawing you mark with a drag.
+* ![Draw zoom rectangle button](assets/help/images/buttonZoomSelectionWindow.png "Draw zoom rectangle") _Draw zoom rectangle_ (5): drag on the canvas to draw a rectangle, and the part of the drawing inside it is shown.
 * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out") _Zoom out_ (-, _ or Ctrl+-).
 
 **To pan**, drag with the right mouse button. To use the middle button (the wheel) instead, change the _Mouse button that pans the drawing_ setting. Ctrl+mouse wheel pans vertically, and Shift+mouse wheel pans horizontally.

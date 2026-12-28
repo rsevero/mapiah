@@ -6437,10 +6437,10 @@ abstract class AppLocalizations {
   /// **'Select'**
   String get th2FileEditPageSelectTool;
 
-  /// The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart
+  /// The status bar message for the draw zoom rectangle tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart
   ///
   /// In en, this message translates to:
-  /// **'Select a zoom area'**
+  /// **'Drag to draw the zoom rectangle'**
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage;
 
   /// Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart
@@ -6617,10 +6617,10 @@ abstract class AppLocalizations {
   /// **'Zoom to selection'**
   String get th2FileEditPageZoomToSelection;
 
-  /// The label for the zoom selection window button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
+  /// The label for the draw zoom rectangle button, which starts a tool that zooms to the rectangle the user drags. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom selection window'**
+  /// **'Draw zoom rectangle'**
   String get th2FileEditPageZoomToSelectionWindow;
 
   /// Label for the height field in the SVG import size dialog. Used on: MPDialogAux.promptSVGImportSize
