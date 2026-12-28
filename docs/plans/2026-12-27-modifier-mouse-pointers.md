@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show with the mouse pointer what a modifier key changes
 
-**Status:** approved on 2026-12-27: all the decisions, and the separate fix of Shift+drag on a selected element (see _Found while checking the code_). Not started. It builds on the trial of the `native_mouse_cursor` package in the branch `feat_native_mouse_cursor_trial`, and only its step 1 can start before that package is accepted.
+**Status:** approved on 2026-12-27: all the decisions, and the separate fix of Shift+drag on a selected element (see _Found while checking the code_). Not started.
+
+**When:** only after version 2.0.0 is released, including step 1. The user decided this on 2026-12-28. The fix of Shift+drag, which is apart from the plan, is already done and goes in 2.0.0.
+
+**Depends on:** it builds on the trial of the `native_mouse_cursor` package in the branch `feat_native_mouse_cursor_trial`, and only its step 1 can start before that package is accepted.
 
 **Goal:** when holding Ctrl, Shift or Alt changes what a click or drag does, the mouse pointer shows it, as soon as the key is pressed and until it is released, without moving the mouse.
 
@@ -229,8 +233,8 @@ Alt wins over Ctrl in _xTherion cubic smooth_: only its badge is shown.
 - **Same rules as the action.** Where a state decides by modifier, such as `isSelectionToggleClick`, the pointer uses the same function, so the two can't drift apart. `onAltClickSelectScrap` gets its search for the scrap split out for this.
 
 ## Steps (one commit each, tests first, each with its EN/PT texts, help and changelog entry)
-0. **Before starting:** the manual tests of the trial pass on the three systems and its branch is merged. If one system fails, it uses the fallback of decision 12, and the plan goes on for the others.
-1. **Fallbacks:** `MPMouseCursorAux` gets the hands and the diagonal arrows with the replacements of decision 12, and every use of them goes through it. Extends `t4173`. It doesn't need the package, so it can be done before step 0: it already fixes the arrow shown on Windows.
+0. **Before starting:** version 2.0.0 is released, the manual tests of the trial pass on the three systems and its branch is merged. If one system fails, it uses the fallback of decision 12, and the plan goes on for the others.
+1. **Fallbacks:** `MPMouseCursorAux` gets the hands and the diagonal arrows with the replacements of decision 12, and every use of them goes through it. Extends `t4173`. It doesn't need the package, so it can be done before the trial is accepted, once 2.0.0 is released: it already fixes the arrow shown on Windows.
 2. **Base:** `MPPointerModifiers`, `MPPointerShape`, `MPPointerLook`, `pointerLook()` in every state with today's pointers, `pointerPosition` and the keyboard handler. Nothing changes for the user yet.
 3. **Drawings:** the shapes and the badges, and `MPCustomMouseCursorAux` for any look. The shapes without badges are already shown. They must be readable on light and dark canvases and at 100% to 200% scale. The user checks a sheet with all of them before going on.
 4. **Scaling and rotating** elements and images, with decision 7. The first badges users see, and the example of the request.
