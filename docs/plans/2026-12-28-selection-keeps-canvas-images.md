@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Select and deselect without drawing the whole drawing again
 
-**Status:** approved by the user on 2026-12-28. Steps 1 to 3 are done: see _Results_.
+**Status:** approved by the user on 2026-12-28. Steps 1 to 4 are done: see _Results_.
 
 **Goal:** selecting or deselecting an element only draws again what is around it, on the canvas and in the loupe, so Mapiah responds faster on slow computers and on those with no GPU.
 
@@ -115,3 +115,12 @@ The `Observer` of each widget must also read the redraw triggers by itself. With
 The settings aren't observable: whatever changes one that the drawing uses must ask for a redraw, as it already does.
 
 The border lines of a selected area stay in the base layers but change with it, so they are never kept while it is selected. The IDE bridge halos are built apart from the kept painters, so they don't need all to be built again, unlike what _Risks_ says. Not measured yet.
+
+### Step 4
+A recording says what it draws differently from the one before it (`MPCanvasRecordingChange`), when only kept painters are in both. `THElementsPainter` then takes the tiles of the painter it replaces that are away from the changes. It makes the others from what reaches them, each group of tiles side by side on its own, without recording the whole drawing. That is recorded again only for a zoom or for a pan beyond the tiles kept.
+
+* **The margin of decision 4 wasn't enough.** Off the screen it hardly mattered, but here an element that reaches farther would be cut or leave traces. A label reaches as far as its text, and a handrail as far as a real distance. So each painter gives its own area (`MPElementPainter.cullBounds`), to which the margin is added: labels lay out their text, and the others use the size of the symbol unit. `t4261` draws every type of point, line and area in every symbol set, and labels of many lengths, sizes and alignments, to check that nothing is drawn outside it. A new symbol that reaches farther fails there.
+* **The images aren't identical to the pixel:** the edges are smoothed slightly differently in tiles made in blocks of another size, as already happened with pans. With the same block, recording a part gives exactly the same pixels. `t4262` allows only that difference.
+* With IDE bridge halos shown, all is drawn again, as their painter doesn't give its area.
+
+Not measured yet.

@@ -927,6 +927,19 @@ const Duration mpCanvasTilesIdleDelay = Duration(milliseconds: 250);
 /// are outside a reused recording's area.
 const double mpCanvasCullingElementMarginOnScreen = 256.0;
 
+/// How far a Therion symbol, a line's decoration or an area's pattern may
+/// reach from its element's points, in symbol units. `t4261` draws them all
+/// to check it.
+const double mpSymbolReachInSymbolUnits = 6.0;
+
+/// How far a placeholder shape, with its highlight borders, may reach from
+/// its point, in point radii.
+const double mpPointShapeReachInRadii = 6.0;
+
+/// How far the strokes, ticks and marks of a line may reach from it, in line
+/// thicknesses.
+const double mpLineStrokeReachInThicknesses = 12.0;
+
 /// How many XVI segments share a bounding box for culling.
 const int mpXVISegmentsPerCullingChunk = 256;
 const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 0.75;

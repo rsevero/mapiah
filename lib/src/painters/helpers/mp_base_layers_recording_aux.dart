@@ -3,13 +3,15 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
 import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
+import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 
 /// The recording of the base layers of a file (see [MPBaseLayersPaintersAux])
@@ -44,6 +46,11 @@ class MPBaseLayersRecordingAux {
 
   /// The revision of the model that the painters in [_kept] are of.
   int _keptModelRevision = 0;
+
+  /// The last recording, and the [_kept] painters it used: only while these
+  /// are the same the next one is known to differ in just some elements.
+  MPCanvasRecording? _lastRecording;
+  MPKeptBaseLayersPainters? _lastKept;
 
   int _recordingsCount = 0;
 
@@ -115,15 +122,55 @@ class MPBaseLayersRecordingAux {
       _kept = _newKept();
     }
 
-    return MPCanvasRecording(
-      painters: _paintersAux.painters(
-        /// Only with `--ide_bridge`: see
-        /// `docs/plans/2026-12-10-ide-bridge.md`.
-        ideBridgeController: MPLocator().mpIDEBridgeControllerIfCreated,
-        onImageLoading: _waitForImage,
-        kept: _kept.value,
-      ),
+    final MPKeptBaseLayersPainters kept = _kept.value;
+    final List<CustomPainter> painters = _paintersAux.painters(
+      /// Only with `--ide_bridge`: see
+      /// `docs/plans/2026-12-10-ide-bridge.md`.
+      ideBridgeController: MPLocator().mpIDEBridgeControllerIfCreated,
+      onImageLoading: _waitForImage,
+      kept: kept,
     );
+    final MPCanvasRecording recording = MPCanvasRecording(
+      painters: painters,
+      change: identical(kept, _lastKept)
+          ? _changeFrom(_lastRecording!, painters)
+          : null,
+    );
+
+    _lastKept = kept;
+    _lastRecording = recording;
+
+    return recording;
+  }
+
+  /// What [painters] draw differently from [previous], or null when the area
+  /// of a painter that isn't in both is not known. Those in both are the
+  /// kept ones, which are in the same order.
+  MPCanvasRecordingChange? _changeFrom(
+    MPCanvasRecording previous,
+    List<CustomPainter> painters,
+  ) {
+    final double margin =
+        mpCanvasCullingElementMarginOnScreen /
+        untracked(() => th2FileEditController.canvasScale);
+    final Set<CustomPainter> before = Set<CustomPainter>.identity()
+      ..addAll(previous.painters);
+    final Set<CustomPainter> after = Set<CustomPainter>.identity()
+      ..addAll(painters);
+    final List<Rect> areas = <Rect>[];
+
+    for (final CustomPainter painter in <CustomPainter>[
+      ...previous.painters.where((CustomPainter p) => !after.contains(p)),
+      ...painters.where((CustomPainter p) => !before.contains(p)),
+    ]) {
+      if (painter is! MPElementPainter) {
+        return null;
+      }
+
+      areas.add((painter as MPElementPainter).cullBounds.inflate(margin));
+    }
+
+    return MPCanvasRecordingChange(previousKey: previous.key, areas: areas);
   }
 
   /// Draws the layers again when [image] has loaded. An image that fails

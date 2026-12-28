@@ -76,6 +76,14 @@ class THElementsPainter extends CustomPainter {
   /// The tiles made, by their column and row: see [_tileRect].
   final Map<(int, int), ui.Image> _tiles = <(int, int), ui.Image>{};
 
+  /// Whether this painter goes on from the tiles of the one it replaced: see
+  /// [_takeTilesOf].
+  bool _hasTakenTiles = false;
+
+  /// The tiles of the replaced painter that this one draws differently. They
+  /// are made from what reaches them, without recording the whole drawing.
+  final Set<(int, int)> _changedTiles = <(int, int)>{};
+
   THElementsPainter({
     required this.painters,
     required this.th2FileEditController,
@@ -101,6 +109,10 @@ class THElementsPainter extends CustomPainter {
   /// How many tiles this painter holds.
   @visibleForTesting
   int get debugTileCount => _tiles.length;
+
+  /// The tiles this painter holds.
+  @visibleForTesting
+  Map<(int, int), ui.Image> get debugTiles => Map.unmodifiable(_tiles);
 
   double get _magnification => magnifiedArea?.value.magnification ?? 1.0;
 
@@ -145,7 +157,9 @@ class THElementsPainter extends CustomPainter {
       _tilesMagnification = _magnification;
     }
 
-    if (isFirstPaint || !rasterizeRecording || !recording.isHeavy) {
+    final bool hasTiles = _hasTakenTiles || recording.isHeavy;
+
+    if (isFirstPaint || !rasterizeRecording || !hasTiles) {
       /// A zoom records on each step: tiles are only worth making once the
       /// same recording is drawn again, by a pan or by [repaintForTiles].
       _ensureRecording(
@@ -191,6 +205,11 @@ class THElementsPainter extends CustomPainter {
         .where(((int, int) tile) => !_tiles.containsKey(tile))
         .toList();
 
+    if (_changedTiles.containsAll(missingTiles)) {
+      _makeChangedTiles(missingTiles, pixelsPerCanvasUnit, size);
+      missingTiles.clear();
+    }
+
     if (missingTiles.isNotEmpty) {
       _ensureRecording(
         neededArea: missingTiles
@@ -199,12 +218,11 @@ class THElementsPainter extends CustomPainter {
         visibleArea: visibleArea,
         size: size,
       );
+      _makeMissingTiles(missingTiles, pixelsPerCanvasUnit, recording.picture);
     }
 
     final Paint tilePaint = _tilePaint();
     final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
-
-    _makeMissingTiles(missingTiles, pixelsPerCanvasUnit);
 
     for (final (int, int) tile in visibleTiles.tiles) {
       final ui.Image image = _tiles[tile]!;
@@ -222,6 +240,49 @@ class THElementsPainter extends CustomPainter {
     }
 
     _dropFarthestTiles(visibleTiles);
+  }
+
+  /// Makes [tiles], in [_changedTiles], from only the elements that reach
+  /// them: each group of tiles side by side on its own, as the elements that
+  /// change may be far from each other.
+  void _makeChangedTiles(
+    List<(int, int)> tiles,
+    double pixelsPerCanvasUnit,
+    Size size,
+  ) {
+    final Set<(int, int)> remaining = tiles.toSet();
+
+    while (remaining.isNotEmpty) {
+      final List<(int, int)> group = <(int, int)>[remaining.first];
+
+      remaining.remove(group.first);
+
+      for (int i = 0; i < group.length; i++) {
+        final (int column, int row) = group[i];
+
+        for (final (int, int) neighbor in <(int, int)>[
+          (column - 1, row),
+          (column + 1, row),
+          (column, row - 1),
+          (column, row + 1),
+        ]) {
+          if (remaining.remove(neighbor)) {
+            group.add(neighbor);
+          }
+        }
+      }
+
+      final ui.Picture picture = recording.pictureOf(
+        area: group
+            .map(((int, int) tile) => _tileRect(tile, pixelsPerCanvasUnit))
+            .reduce((Rect a, Rect b) => a.expandToInclude(b)),
+        canvasScale: _tilesScale,
+        size: size,
+      );
+
+      _makeMissingTiles(group, pixelsPerCanvasUnit, picture);
+      picture.dispose();
+    }
   }
 
   /// Makes the missing tiles of one side of the ring around [visibleTiles]
@@ -267,7 +328,7 @@ class THElementsPainter extends CustomPainter {
           .toList();
 
       if (missing.isNotEmpty) {
-        _makeMissingTiles(missing, pixelsPerCanvasUnit);
+        _makeMissingTiles(missing, pixelsPerCanvasUnit, recording.picture);
 
         return;
       }
@@ -330,13 +391,14 @@ class THElementsPainter extends CustomPainter {
     ..isAntiAlias = false
     ..filterQuality = FilterQuality.none;
 
-  /// Makes [tiles]: the block of tiles around them is drawn into one image,
-  /// going through [recording] once, and each tile is cut from it, which
+  /// Makes [tiles] from [source], all or part of [recording]: the block of tiles around them is drawn into one image,
+  /// going through [source] once, and each tile is cut from it, which
   /// costs about nothing; drawing each tile from the recording goes through
   /// all of it each time.
   void _makeMissingTiles(
     Iterable<(int, int)> tiles,
     double pixelsPerCanvasUnit,
+    ui.Picture source,
   ) {
     final List<(int, int)> missing = tiles.toList();
 
@@ -345,7 +407,11 @@ class THElementsPainter extends CustomPainter {
     }
 
     if (missing.length == 1) {
-      _tiles[missing.single] = _makeTile(missing.single, pixelsPerCanvasUnit);
+      _tiles[missing.single] = _makeTile(
+        missing.single,
+        pixelsPerCanvasUnit,
+        source,
+      );
 
       return;
     }
@@ -368,6 +434,7 @@ class THElementsPainter extends CustomPainter {
       columns: lastColumn - firstColumn + 1,
       rows: lastRow - firstRow + 1,
       pixelsPerCanvasUnit: pixelsPerCanvasUnit,
+      source: source,
     );
     final Paint tilePaint = _tilePaint();
     const Rect tileBounds = Rect.fromLTWH(
@@ -405,18 +472,23 @@ class THElementsPainter extends CustomPainter {
     block.dispose();
   }
 
-  /// Draws the part of [recording] in [tile] into an image.
-  ui.Image _makeTile((int, int) tile, double pixelsPerCanvasUnit) {
+  /// Draws the part of [source] in [tile] into an image.
+  ui.Image _makeTile(
+    (int, int) tile,
+    double pixelsPerCanvasUnit,
+    ui.Picture source,
+  ) {
     return _drawTiles(
       firstColumn: tile.$1,
       firstRow: tile.$2,
       columns: 1,
       rows: 1,
       pixelsPerCanvasUnit: pixelsPerCanvasUnit,
+      source: source,
     );
   }
 
-  /// Draws the part of [recording] in the [columns] by [rows] tiles from
+  /// Draws the part of [source] in the [columns] by [rows] tiles from
   /// [firstColumn] and [firstRow] into one image.
   ui.Image _drawTiles({
     required int firstColumn,
@@ -424,6 +496,7 @@ class THElementsPainter extends CustomPainter {
     required int columns,
     required int rows,
     required double pixelsPerCanvasUnit,
+    required ui.Picture source,
   }) {
     final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -445,7 +518,7 @@ class THElementsPainter extends CustomPainter {
         _tileRect((firstColumn + columns - 1, firstRow), pixelsPerCanvasUnit),
       ),
     );
-    tileCanvas.drawPicture(recording.picture);
+    tileCanvas.drawPicture(source);
 
     final ui.Picture tilesPicture = recorder.endRecording();
     final ui.Image image = tilesPicture.toImageSync(
@@ -464,6 +537,45 @@ class THElementsPainter extends CustomPainter {
     }
 
     _tiles.clear();
+    _changedTiles.clear();
+    _hasTakenTiles = false;
+  }
+
+  /// Takes the tiles of [old], the painter this one replaces, that draw the
+  /// same, when it is known what changed. Even when all of them change, as
+  /// under the loupe, making them needs only what reaches them.
+  void _takeTilesOf(THElementsPainter old) {
+    final MPCanvasRecordingChange? change = recording.change;
+
+    if (!rasterizeRecording ||
+        _hasTakenTiles ||
+        (old._tiles.isEmpty && !old._hasTakenTiles) ||
+        (change == null) ||
+        !identical(change.previousKey, old.recording.key) ||
+        (old._tilesMagnification != _magnification)) {
+      return;
+    }
+
+    _tilesScale = old._tilesScale;
+    _tilesPixelRatio = old._tilesPixelRatio;
+    _tilesMagnification = old._tilesMagnification;
+
+    final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
+    final List<_MPTileRange> changedRanges = change.areas
+        .map((Rect area) => _tileRange(area, pixelsPerCanvasUnit))
+        .toList();
+
+    _changedTiles.addAll(old._changedTiles.difference(old._tiles.keys.toSet()));
+
+    for (final (int, int) tile in old._tiles.keys.toList()) {
+      if (changedRanges.any((_MPTileRange range) => range.contains(tile))) {
+        _changedTiles.add(tile);
+      } else {
+        _tiles[tile] = old._tiles.remove(tile)!;
+      }
+    }
+
+    _hasTakenTiles = true;
   }
 
   /// Whether [recording] has [area], at the scale of the tiles.
@@ -524,6 +636,7 @@ class THElementsPainter extends CustomPainter {
     /// unless this one draws the same.
     if (reuseRecording) {
       recording.addUser(this);
+      _takeTilesOf(oldDelegate);
     }
     oldDelegate.releaseRecording();
 

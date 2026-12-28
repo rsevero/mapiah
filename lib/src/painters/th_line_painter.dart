@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -20,7 +21,7 @@ import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:mapiah/src/widgets/auxiliary/th_line_painter_line_info.dart';
 import 'package:material_ui/material_ui.dart';
 
-class THLinePainter extends CustomPainter implements MPCullablePainter {
+class THLinePainter extends CustomPainter implements MPElementPainter {
   final THLinePainterLineInfo lineInfo;
   final LinkedHashMap<int, THLinePainterLineSegment> lineSegmentsMap;
   final THLinePaint linePaint;
@@ -205,12 +206,7 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
       }
     }
 
-    final MPSymbolUnit symbolUnit = MPSymbolUnit(
-      canvasScale: th2FileEditController.canvasScale,
-      devicePixelRatio: th2FileEditController.devicePixelRatio,
-      scrapLengthUnitsPerPoint: th2FileEditController.scrapLengthUnitsPerPoint,
-      scrapLengthUnitType: th2FileEditController.scrapLengthUnitType,
-    );
+    final MPSymbolUnit symbolUnit = _symbolUnit;
     final MPLinePathPainter pathPainter = MPLinePathPainter(
       path: path,
       vertices: vertices,
@@ -272,6 +268,13 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
     }
   }
 
+  MPSymbolUnit get _symbolUnit => MPSymbolUnit(
+    canvasScale: th2FileEditController.canvasScale,
+    devicePixelRatio: th2FileEditController.devicePixelRatio,
+    scrapLengthUnitsPerPoint: th2FileEditController.scrapLengthUnitsPerPoint,
+    scrapLengthUnitType: th2FileEditController.scrapLengthUnitType,
+  );
+
   /// Black line points don't show on a dark line: they get a lighter color
   /// there.
   Color _linePointColor() {
@@ -287,7 +290,7 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
 
   @override
   void paintWithin(Canvas canvas, Size size, Rect cullArea) {
-    if (!_bounds.overlaps(cullArea)) {
+    if (!cullBounds.overlaps(cullArea)) {
       return;
     }
 
@@ -295,10 +298,12 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
   }
 
   /// The area of the line's points and control points, widened by the
-  /// largest `l-size` a slope may draw at.
-  late final Rect _bounds = _getBounds();
+  /// largest `l-size` a slope may draw at, and by what its strokes, its
+  /// decoration or its area's pattern reach beyond the usual margin.
+  @override
+  late final Rect cullBounds = _getCullBounds();
 
-  Rect _getBounds() {
+  Rect _getCullBounds() {
     double left = double.infinity;
     double top = double.infinity;
     double right = double.negativeInfinity;
@@ -330,7 +335,21 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
       return Rect.zero;
     }
 
-    return Rect.fromLTRB(left, top, right, bottom).inflate(largestLSize);
+    final MPSymbolUnit symbolUnit = _symbolUnit;
+    final double symbolReach =
+        math.max(symbolUnit.canvasValue, symbolUnit.areaCanvasValue) *
+        mpSymbolReachInSymbolUnits;
+    final double strokeReach =
+        th2FileEditController.lineThicknessOnCanvas *
+        mpLineStrokeReachInThicknesses;
+    final double markReach =
+        th2FileEditController.pointRadiusOnCanvas * mpPointShapeReachInRadii;
+
+    return mpInflateByReachBeyondMargin(
+      bounds: Rect.fromLTRB(left, top, right, bottom).inflate(largestLSize),
+      reach: math.max(symbolReach, math.max(strokeReach, markReach)),
+      canvasScale: th2FileEditController.canvasScale,
+    );
   }
 
   @override

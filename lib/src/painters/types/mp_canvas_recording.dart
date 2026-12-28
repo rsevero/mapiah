@@ -6,6 +6,20 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// What a [MPCanvasRecording] draws differently from the one before it.
+class MPCanvasRecordingChange {
+  /// The [MPCanvasRecording.key] of the one before it.
+  final Object previousKey;
+
+  /// The canvas areas that have all the differences.
+  final List<Rect> areas;
+
+  const MPCanvasRecordingChange({
+    required this.previousKey,
+    required this.areas,
+  });
+}
+
 /// The drawing commands of [painters], in canvas coordinates, recorded once
 /// for an area and drawn again by the `THElementsPainter`s that use it: the
 /// canvas and the zoom loupe share one, as both draw the same.
@@ -13,6 +27,14 @@ import 'package:material_ui/material_ui.dart';
 /// It is released when its last user is removed: see [addUser].
 class MPCanvasRecording {
   final List<CustomPainter> painters;
+
+  /// Identifies this recording in [MPCanvasRecordingChange], which would keep
+  /// all the recordings before it in memory with a reference to this one.
+  final Object key = Object();
+
+  /// The difference from the recording before it, or null when it isn't
+  /// known: then anything may be different.
+  final MPCanvasRecordingChange? change;
 
   ui.Picture? _picture;
   Rect _area = Rect.zero;
@@ -23,7 +45,7 @@ class MPCanvasRecording {
 
   final Set<Object> _users = Set<Object>.identity();
 
-  MPCanvasRecording({required this.painters});
+  MPCanvasRecording({required this.painters, this.change});
 
   /// The recorded commands: only after [record].
   ui.Picture get picture => _picture!;
@@ -73,6 +95,26 @@ class MPCanvasRecording {
     required double pixelRatio,
     required Size size,
   }) {
+    _picture?.dispose();
+    _picture = pictureOf(area: area, canvasScale: canvasScale, size: size);
+    _area = area;
+    _canvasScale = canvasScale;
+    _pixelRatio = pixelRatio;
+    _recordsCount++;
+
+    /// A light recording draws about as fast as tiles would, without the
+    /// cost of making them: only heavy ones get tiles.
+    _isHeavy =
+        _picture!.approximateBytesUsed >= mpCanvasRecordingRasterizeMinBytes;
+  }
+
+  /// The commands of [painters] that reach [area], recorded apart from what
+  /// [record] keeps. The caller disposes of it.
+  ui.Picture pictureOf({
+    required Rect area,
+    required double canvasScale,
+    required Size size,
+  }) {
     final Rect cullArea = area.inflate(
       mpCanvasCullingElementMarginOnScreen / canvasScale,
     );
@@ -91,16 +133,6 @@ class MPCanvasRecording {
       }
     }
 
-    _picture?.dispose();
-    _picture = recorder.endRecording();
-    _area = area;
-    _canvasScale = canvasScale;
-    _pixelRatio = pixelRatio;
-    _recordsCount++;
-
-    /// A light recording draws about as fast as tiles would, without the
-    /// cost of making them: only heavy ones get tiles.
-    _isHeavy =
-        _picture!.approximateBytesUsed >= mpCanvasRecordingRasterizeMinBytes;
+    return recorder.endRecording();
   }
 }

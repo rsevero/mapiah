@@ -255,7 +255,9 @@ void main() {
     expect(sharedRecording(), isNot(same(recording)));
     recording = sharedRecording();
     await makeTiles();
-    expect(recording.debugRecordsCount, 1);
+
+    /// Only what reaches the images that change is recorded, apart.
+    expect(recording.debugRecordsCount, 0);
 
     controller.setCanvasScale(3.0);
     await tester.pump();
