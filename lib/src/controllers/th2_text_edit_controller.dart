@@ -278,6 +278,7 @@ abstract class TH2TextEditControllerBase
     _undoHistory.clear();
     _loadedSteps = const <MPTextUndoStep>[];
     isShownByHistory = false;
+    isPendingEntryReveal = false;
     _cursorLine = baseline.cursorLine;
     _cursorColumn = baseline.cursorColumn;
     _pendingScrollToLine = null;
@@ -430,9 +431,13 @@ abstract class TH2TextEditControllerBase
   /// Typing makes it ordinary text mode.
   bool isShownByHistory = false;
 
+  /// Whether [pendingSelectionRange] is the one text mode was entered with, so
+  /// it is shown with the lines around it.
+  bool isPendingEntryReveal = false;
+
   @override
   int get contextLinesAroundChange =>
-      isShownByHistory ? mpTextEditorHistoryContextLines : 0;
+      (isShownByHistory || isPendingEntryReveal) ? mpTextEditorContextLines : 0;
 
   @override
   bool hasHistory({required bool redo}) => wantsCanvasHistory(redo: redo)
@@ -686,6 +691,7 @@ abstract class TH2TextEditControllerBase
 
   @action
   void revealRange(TextRange range, {bool requestFocus = true}) {
+    isPendingEntryReveal = false;
     _pendingSelectionRange = range;
     _pendingSelectionRequestsFocus = requestFocus;
   }
@@ -693,6 +699,7 @@ abstract class TH2TextEditControllerBase
   @override
   @action
   void clearPendingSelectionRange() {
+    isPendingEntryReveal = false;
     _pendingSelectionRange = null;
     _pendingSelectionRequestsFocus = true;
   }

@@ -486,7 +486,7 @@ Other markers appear while you edit. They don't stop the text from being applied
 
 ### Cursor and selection
 
-The cursor starts at the first selected element or, with nothing selected, at the active scrap.
+The cursor starts at the first selected element or, with nothing selected, at the active scrap. The text scrolls to show that line, with up to 5 lines before and after it.
 
 When you go back to the canvas, the line of the cursor says what is selected:
 

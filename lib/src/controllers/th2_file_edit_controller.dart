@@ -2764,6 +2764,7 @@ abstract class TH2FileEditControllerBase
     _textEditController = textEditController;
     _textApplyRejection = null;
     textEditController.installBaseline(baseline);
+    textEditController.isPendingEntryReveal = true;
     _editMode = TH2EditMode.text;
   }
 

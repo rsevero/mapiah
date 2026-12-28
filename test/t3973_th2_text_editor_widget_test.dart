@@ -1166,7 +1166,7 @@ void main() {
       await reveal(tester, controller, 40);
       expect(
         topLine(tester),
-        moreOrLessEquals(40.0 - mpTextEditorHistoryContextLines, epsilon: 0.5),
+        moreOrLessEquals(40.0 - mpTextEditorContextLines, epsilon: 0.5),
       );
 
       await reveal(tester, controller, 3);
@@ -1214,7 +1214,7 @@ void main() {
 
       expect(
         shownTop,
-        moreOrLessEquals(57.0 - mpTextEditorHistoryContextLines, epsilon: 1),
+        moreOrLessEquals(57.0 - mpTextEditorContextLines, epsilon: 1),
       );
 
       await undo();
@@ -1229,14 +1229,14 @@ void main() {
       expect(controller.content, contains('point 52 52'));
       expect(
         topLine(tester),
-        moreOrLessEquals(54.0 - mpTextEditorHistoryContextLines, epsilon: 1),
+        moreOrLessEquals(54.0 - mpTextEditorContextLines, epsilon: 1),
       );
 
       await undo();
       expect(controller.content, contains('point 9 9'));
       expect(
         topLine(tester),
-        moreOrLessEquals(11.0 - mpTextEditorHistoryContextLines, epsilon: 0.5),
+        moreOrLessEquals(11.0 - mpTextEditorContextLines, epsilon: 0.5),
       );
 
       /// At the end of the text, there are only three lines below it.

@@ -486,7 +486,7 @@ Outros marcadores aparecem enquanto você edita. Eles não impedem que o texto s
 
 ### Cursor e seleção
 
-O cursor começa no primeiro elemento selecionado ou, sem nada selecionado, no croqui ativo.
+O cursor começa no primeiro elemento selecionado ou, sem nada selecionado, no croqui ativo. O texto rola para mostrar essa linha, com até 5 linhas antes e depois dela.
 
 Quando você volta à área de desenho, a linha do cursor diz o que fica selecionado:
 

@@ -1042,7 +1042,39 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     _wasChangeShown = true;
-    _jumpToLine(firstShownLine);
+    _jumpToLine(
+      _firstLineShowing(
+        firstShownLine,
+        firstLine: firstLine,
+        lastLine: lastLine,
+      ),
+    );
+  }
+
+  /// [firstShownLine], or the first line after it that leaves room in view for
+  /// the lines from [firstLine] to [lastLine]: lines too long for the window
+  /// take several rows. At most [firstLine].
+  int _firstLineShowing(
+    int firstShownLine, {
+    required int firstLine,
+    required int lastLine,
+  }) {
+    if (_textScrollController.positions.length != 1) {
+      return firstShownLine;
+    }
+
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
+    final double minTop =
+        geometry.lineTop(lastLine + 1) -
+        _textScrollController.position.viewportDimension;
+    int line = firstShownLine;
+
+    while ((line < firstLine) &&
+        (geometry.lineTop(line) < minTop - mpDoubleComparisonEpsilon)) {
+      line++;
+    }
+
+    return line;
   }
 
   /// Whether the lines from [firstLine] to [lastLine] are wholly in view.

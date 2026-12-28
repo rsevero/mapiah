@@ -1701,9 +1701,10 @@ const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
 
-/// How many lines the text editor shows above and below the change when an
-/// undo or redo on the canvas shows the text, if it has as many.
-const int mpTextEditorHistoryContextLines = 5;
+/// How many lines the text editor shows above and below the cursor's line when
+/// a `.th2` file enters text mode, and the change when an undo or redo on the
+/// canvas shows the text, if it has as many.
+const int mpTextEditorContextLines = 5;
 
 /// The least number of lines the text editor's syntax overlay lays out
 /// above and below the visible ones.
