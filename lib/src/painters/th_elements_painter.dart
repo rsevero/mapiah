@@ -27,7 +27,8 @@ class THElementsPainter extends CustomPainter {
   /// When true, with [reuseRecording], a heavy recording (at least
   /// [mpCanvasRecordingRasterizeMinBytes]) is drawn into tiles, images of
   /// [mpCanvasTileSize] pixels at the screen's resolution, from the first
-  /// pan after it was recorded, and the following pans draw those tiles
+  /// pan after it was recorded, or from when the drawing has stayed the same
+  /// for a while (see [onTilesNeeded]), and the following pans draw those tiles
   /// instead of the recording's drawing commands: a pan frame then costs
   /// about the same however big the drawing is. Each pan frame makes the
   /// screen's missing tiles and the missing ones of one side of the ring
@@ -43,6 +44,13 @@ class THElementsPainter extends CustomPainter {
 
   /// The most tiles kept: see [rasterizeRecording].
   final int maxTiles;
+
+  /// Called when a heavy recording was drawn without tiles, with
+  /// [rasterizeRecording]. Flutter draws the recording's commands again on
+  /// every frame of the window, even one that only moves the loupe, so the
+  /// widget should repaint this painter, through [repaintForTiles], once
+  /// the drawing stays the same for a while: that paint draws the tiles.
+  final VoidCallback? onTilesNeeded;
 
   ui.Picture? _recording;
 
@@ -68,9 +76,14 @@ class THElementsPainter extends CustomPainter {
     this.reuseRecording = false,
     this.rasterizeRecording = false,
     this.maxTiles = mpCanvasTilesMaxCount,
+    this.onTilesNeeded,
+    Listenable? repaintForTiles,
   }) : super(
          repaint: reuseRecording
-             ? th2FileEditController.canvasTransformNotifier
+             ? Listenable.merge(<Listenable?>[
+                 th2FileEditController.canvasTransformNotifier,
+                 repaintForTiles,
+               ])
              : null,
        );
 
@@ -97,8 +110,8 @@ class THElementsPainter extends CustomPainter {
     if ((_recording == null) ||
         (_recordedScale != canvasScale) ||
         (_recordedPixelRatio != pixelRatio)) {
-      /// A zoom records on each step: only a pan, which draws the same
-      /// recording again, gains from tiles.
+      /// A zoom records on each step: tiles are only worth making once the
+      /// same recording is drawn again, by a pan or by [repaintForTiles].
       _disposeTiles();
       _record(
         visibleArea: visibleArea,
@@ -107,6 +120,10 @@ class THElementsPainter extends CustomPainter {
         size: size,
       );
       canvas.drawPicture(_recording!);
+
+      if (rasterizeRecording && _isHeavy) {
+        onTilesNeeded?.call();
+      }
 
       return;
     }

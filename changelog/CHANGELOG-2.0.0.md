@@ -72,6 +72,8 @@
   * The special borders have new colors, which stand out both from the black of Therion's symbols and from the colors of Mapiah's placeholders: pink for `visibility off`, blue for an ID and amber for a slope line without `l-size`.
   * The zoom tool of the key 5 is now called _Draw zoom rectangle_, instead of _Zoom selection window_, so it is no longer taken for _Zoom to selection_ (2). Its status bar message now says to drag. In English and Portuguese.
 * Fixes:
+  * Moving the mouse over a drawing no longer keeps a processor core at 100%. In a drawing of about 2,000 lines of text, it takes about 40% of a core with the loupe, and 4% without it, and the loupe follows the mouse three times as smoothly. Mapiah now keeps the drawing as images once it stays the same for a moment, in files of any size, and moves of the mouse that change nothing visible draw nothing. Added `t4255` and a benchmark.
+  * The handles that scale and rotate the selected elements follow the drawing in a pan or a zoom made with the mouse still. Added a test to `t4255`.
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.
   * With a drawing open, Ctrl+K opened _Keyboard Shortcuts_ twice, one over the other. On macOS, Command+K now opens it everywhere, not only from the drawing area. Added `t4176`.

@@ -36,9 +36,8 @@ class _CallLogCanvas implements Canvas {
   }
 }
 
-/// Draws a red square around the canvas origin, small squares of many
-/// colors around it and, when [isHeavy], enough
-/// rectangles far away from it to make its recording heavier than
+/// Draws a red square around the canvas origin and, when [isHeavy], small
+/// squares of many colors around it and enough rectangles far away from it to make its recording heavier than
 /// [mpCanvasRecordingRasterizeMinBytes] (fully transparent ones would be
 /// dropped from the recording).
 class _SquarePainter extends CustomPainter {
@@ -66,6 +65,10 @@ class _SquarePainter extends CustomPainter {
       const Rect.fromLTRB(-20, -10, 30, 40),
       Paint()..color = const Color(0xFFFF0000),
     );
+
+    if (!isHeavy) {
+      return;
+    }
 
     /// Small squares all around, so tiles' edges cross drawings.
     for (int x = -1000; x <= 1000; x += 37) {

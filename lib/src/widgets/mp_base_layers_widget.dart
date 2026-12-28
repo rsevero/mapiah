@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -15,10 +16,11 @@ import 'package:material_ui/material_ui.dart';
 /// (XVI sketches, raster and SVG images), the inactive scraps, the IDE
 /// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
 /// elements, in this order (see [MPBaseLayersPaintersAux]). Their drawing
-/// is recorded once and reused on pans; with [rasterizeRecording], a heavy
-/// drawing becomes a single image on the first pan, which the following
-/// pans only move. Any change to any of the layers records them again and
-/// throws the image away; the next pan makes it again.
+/// is recorded once and reused on pans; with [rasterizeRecording], the
+/// drawing becomes images on the first pan, or once it stays the same for
+/// [mpCanvasTilesIdleDelay], which the following frames only draw or move.
+/// Any change to any of the layers records them again and throws the images
+/// away.
 class MPBaseLayersWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
   final MPIDEBridgeController? ideBridgeController;
@@ -45,6 +47,25 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
   /// The images whose loading this widget waits for, or that failed to
   /// load, by MPID: each one is waited for once.
   final Set<int> _loadingImageMPIDs = <int>{};
+
+  /// Repaints the layers to draw them into tiles: see [_scheduleTiles].
+  final ValueNotifier<int> _tilesNotifier = ValueNotifier<int>(0);
+  Timer? _tilesTimer;
+
+  @override
+  void dispose() {
+    _tilesTimer?.cancel();
+    _tilesNotifier.dispose();
+    super.dispose();
+  }
+
+  /// Draws the layers into tiles once they have not been recorded again for
+  /// [mpCanvasTilesIdleDelay], so the next frames of the window, such as
+  /// those of the mouse pointer's moves, don't draw the whole drawing again.
+  void _scheduleTiles() {
+    _tilesTimer?.cancel();
+    _tilesTimer = Timer(mpCanvasTilesIdleDelay, () => _tilesNotifier.value++);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +94,8 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
               th2FileEditController: th2FileEditController,
               reuseRecording: true,
               rasterizeRecording: widget.rasterizeRecording,
+              onTilesNeeded: _scheduleTiles,
+              repaintForTiles: _tilesNotifier,
             ),
             size: th2FileEditController.screenSize,
           ),

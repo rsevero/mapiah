@@ -905,13 +905,17 @@ const int mpCanvasTileSize = 512;
 const int mpCanvasTilesMaxCount = 512;
 
 /// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
-/// recording of the canvas is drawn into tiles for pans (see
-/// `THElementsPainter`'s `rasterizeRecording`). Lighter recordings draw
-/// about as fast as tiles, without the cost of making them (about 0.1 s for
-/// an image of the screen and half a screen around it):
-/// the layers of small and medium files stay under about 250 KB, those of a
-/// file with about 74,000 elements and its XVI sketch reach 1 to 1.7 MB.
-const int mpCanvasRecordingRasterizeMinBytes = 512 * 1024;
+/// recording of the canvas is drawn into tiles (see `THElementsPainter`'s
+/// `rasterizeRecording`). Lighter recordings, of nearly empty drawings, draw
+/// about as fast as tiles. It is low because the tiles serve every frame of
+/// the window, also those that only move the loupe: drawing the recording
+/// of a drawing of some 2,000 lines of text takes about 50 ms each time.
+const int mpCanvasRecordingRasterizeMinBytes = 16 * 1024;
+
+/// How long the canvas must stay without being recorded again, as zooms and
+/// edits do, before its recording is drawn into tiles (see
+/// `THElementsPainter`'s `onTilesNeeded`).
+const Duration mpCanvasTilesIdleDelay = Duration(milliseconds: 250);
 
 /// How far, in logical pixels, an element's drawing may reach beyond its
 /// points (symbols, decorations, labels) and still be drawn when its points

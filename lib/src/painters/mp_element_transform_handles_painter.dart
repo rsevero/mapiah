@@ -17,15 +17,20 @@ import 'package:material_ui/material_ui.dart';
 class MPElementTransformHandlesPainter extends CustomPainter {
   final TH2FileEditController th2FileEditController;
   final Rect canvasBoundingBox;
-  final Offset hoverScreenPosition;
+
+  /// The handle under the mouse pointer: an [MPImageTransformHandleType], or
+  /// an [MPImageRotationHandleType] with [isRotateMode]. Null over none.
+  final Enum? hoveredHandle;
   final bool isRotateMode;
 
-  const MPElementTransformHandlesPainter({
+  /// Repaints on every zoom and pan: the handles are drawn in screen
+  /// coordinates, but [canvasBoundingBox], in canvas ones, stays the same.
+  MPElementTransformHandlesPainter({
     required this.th2FileEditController,
     required this.canvasBoundingBox,
-    required this.hoverScreenPosition,
+    required this.hoveredHandle,
     required this.isRotateMode,
-  });
+  }) : super(repaint: th2FileEditController.canvasTransformNotifier);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -71,10 +76,6 @@ class MPElementTransformHandlesPainter extends CustomPainter {
           canvasBoundingBox: canvasBoundingBox,
         );
 
-    final MPImageTransformHandleType? hoveredHandle = geometry.hitTestHandle(
-      hoverScreenPosition,
-    );
-
     for (final MapEntry<MPImageTransformHandleType, Path> entry
         in geometry.screenHandlePaths.entries) {
       if (entry.key == hoveredHandle) {
@@ -98,10 +99,6 @@ class MPElementTransformHandlesPainter extends CustomPainter {
           canvasBoundingBox: canvasBoundingBox,
         );
 
-    final MPImageRotationHandleType? hoveredHandle = geometry.hitTestHandle(
-      hoverScreenPosition,
-    );
-
     for (final MapEntry<MPImageRotationHandleType, Path> entry
         in geometry.screenHandlePaths.entries) {
       if (entry.key == hoveredHandle) {
@@ -116,7 +113,7 @@ class MPElementTransformHandlesPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant MPElementTransformHandlesPainter oldDelegate) {
     return oldDelegate.canvasBoundingBox != canvasBoundingBox ||
-        oldDelegate.hoverScreenPosition != hoverScreenPosition ||
+        oldDelegate.hoveredHandle != hoveredHandle ||
         oldDelegate.isRotateMode != isRotateMode;
   }
 }

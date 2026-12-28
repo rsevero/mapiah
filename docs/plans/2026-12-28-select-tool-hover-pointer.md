@@ -73,6 +73,22 @@ Measured on 2026-12-28 on Linux, in a release build, on a computer 99% idle befo
 - **The points and lines are in a map of their own,** `_mpSelectablePointsAndLines`. Before, the search also went through all the line segments to skip them, and took about 0.62 ms in the real drawing and 0.55 ms in the generated one.
 - **The grid and the limit of one search per frame aren't needed.**
 
+### The CPU use of moving the mouse
+
+In the try by hand, moving the mouse without stopping kept a core at 100%, also in a drawing of about 2,000 lines of text. The search wasn't the cause: each move made a frame, and on each frame Flutter draws every layer of the window again, about 52 ms for the main canvas. A `RepaintBoundary` only saves painting in Dart: Impeller doesn't keep its result as an image.
+
+* The base layers are drawn from tiles, in drawings of nearly any size, once they stay the same for `mpCanvasTilesIdleDelay`, and not only after a pan of a very big drawing.
+* The station tooltip and the transform handles only ask for a frame when what they show changes.
+
+Median of 6 measures of `benchmark/pointer_move_benchmark.dart`, release build:
+
+| | Loupe on | Loupe off |
+| --- | --- | --- |
+| Before | 105% of a core, 17 frames/s | 104%, 18 frames/s |
+| After | 41%, 51 frames/s | 4%, 7 frames/s |
+
+What is left with the loupe on is the loupe itself: it draws the whole drawing, magnified, on each move. Drawing it from tiles made at its magnification would lower it further.
+
 ## When the mouse is still
 What is under the pointer can change without a mouse move. `setCursor()` is also called:
 - after zooming or panning, with the wheel or the keyboard;
