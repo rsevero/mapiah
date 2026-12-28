@@ -24,9 +24,10 @@ class MPProjectUndoDialog extends StatelessWidget {
   /// renamed a file: it can't be undone in only one file.
   final ({String from, String to})? fileRename;
 
-  /// Whether the question is asked in the renamed file itself, and it has
-  /// another change to undo, or to redo, instead of the rename.
-  final bool canPassOverRename;
+  /// Whether it can be done only in the file where it was asked for. For a
+  /// rename asked for in the renamed file, that undoes, or redoes, the file's
+  /// next change instead.
+  final bool canChooseOnlyHere;
 
   final bool redo;
 
@@ -35,7 +36,7 @@ class MPProjectUndoDialog extends StatelessWidget {
     required this.commandName,
     required this.fileNames,
     this.fileRename,
-    this.canPassOverRename = false,
+    required this.canChooseOnlyHere,
     required this.redo,
   });
 
@@ -44,7 +45,7 @@ class MPProjectUndoDialog extends StatelessWidget {
     required String commandName,
     required List<String> fileNames,
     ({String from, String to})? fileRename,
-    bool canPassOverRename = false,
+    required bool canChooseOnlyHere,
     required bool redo,
   }) async {
     final MPProjectUndoDecision? decision =
@@ -54,7 +55,7 @@ class MPProjectUndoDialog extends StatelessWidget {
             commandName: commandName,
             fileNames: fileNames,
             fileRename: fileRename,
-            canPassOverRename: canPassOverRename,
+            canChooseOnlyHere: canChooseOnlyHere,
             redo: redo,
           ),
         );
@@ -134,7 +135,7 @@ class MPProjectUndoDialog extends StatelessWidget {
                       onPressed: () => answer(MPProjectUndoDecision.cancel),
                       role: MPDialogButtonRole.cancel,
                     ),
-                    if ((fileRename == null) || canPassOverRename)
+                    if (canChooseOnlyHere)
                       MPDialogButton(
                         key: const ValueKey<String>(
                           'MPProjectUndoDialogOnlyHere',

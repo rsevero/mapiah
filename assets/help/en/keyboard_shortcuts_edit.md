@@ -24,6 +24,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 - [Images](#images)
 - [Project tree](#project-tree)
 - [Project commands](#project-commands)
+- [Undo project commands](#undo-project-commands)
 - [Text mode](#text-mode)
 - [Searching in text files](#searching-in-text-files)
 
@@ -266,6 +267,15 @@ In the dialog, you can always choose something else.
 | Rename scrap       | Ctrl+Shift+P                    |
 | Rename station     | Ctrl+Shift+R                    |
 | Rename survey      | Ctrl+Shift+Y                    |
+
+## Undo project commands
+
+These shortcuts work with the focus in the project tree, or with no file open.
+
+| Function                      | Shortcut     |
+| ----------------------------- | ------------ |
+| Redo the last project command | Ctrl+Shift+Z |
+| Undo the last project command | Ctrl+Z       |
 
 ## Text mode
 

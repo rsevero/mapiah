@@ -81,3 +81,9 @@
 
 - Review of the texts: each step had already corrected the help that said otherwise and written its part of the _New features_ entry, so only `TODO.md` was left.
 - For the French translator: the new messages are shown in English, `projectSearchReplaceConfirmBody` still says that _Replace all_ can't be undone in one action, and `mapiah_home_help.md`, `th2_file_edit_page_help.md` and `keyboard_shortcuts_edit.md` are outdated.
+
+**Undo with the focus in the project tree** (2026-12-28, asked by the user):
+- Ctrl+Z and Ctrl+Shift+Z undo and redo the last project command, as the menu of the root file, also with no file open in a tab. The filter of the tree keeps its own undo, and _Search in files_ too.
+- They ask first, as a key doesn't name the command. When it can't be done, a message says why.
+- _Undo_ and _Redo_ of the _Edit_ menu of macOS follow the same focus.
+- Tests: `t4259`.

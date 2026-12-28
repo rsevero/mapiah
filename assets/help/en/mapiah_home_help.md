@@ -644,6 +644,8 @@ Redo (Ctrl+Shift+Z) asks the same question.
 
 You can also undo the last of these commands without opening a file: right-click the root file and choose, for example, _Undo 'Rename station'_. It undoes it in all the files, without a question. After that, the menu also has _Redo 'Rename station'_.
 
+With the focus in the project tree, or with no file open, Ctrl+Z and Ctrl+Shift+Z do the same, but ask first. Press F6 to move the focus to the tree: clicking a file there opens it and moves the focus to its tab.
+
 The entry is gray when one of the files changed since the command, or when a renamed file can't be renamed back.
 
 **Undo the rename of a file**

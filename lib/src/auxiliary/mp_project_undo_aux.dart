@@ -213,8 +213,9 @@ class MPProjectUndoAux {
         commandName: commandNameOf(group.type),
         fileNames: _namesOf(group.filePaths),
         fileRename: _namesOfRename(group, redo: redo),
-        canPassOverRename:
-            isOwnRename && project.hasOwnStepOf(filePath, redo: redo),
+        canChooseOnlyHere: isOwnRename
+            ? project.hasOwnStepOf(filePath, redo: redo)
+            : (group.fileRename == null),
         redo: redo,
       );
 
@@ -269,6 +270,82 @@ class MPProjectUndoAux {
         onTextChanged: onTextChanged,
       );
     }
+  }
+
+  /// Asks whether to undo, or with [redo] redo, the last project command in
+  /// all its files, as [lastCommandItem] does without asking: for the keys,
+  /// which don't name the command. When it can't be done, says why.
+  static Future<void> askLastCommand(
+    BuildContext context, {
+    required bool redo,
+  }) async {
+    final THProjectController project = MPLocator().thProjectController;
+    final MPProjectUndoGroup? group = project.nextUndoGroup(redo: redo);
+
+    if (_isAsking || (group == null)) {
+      return;
+    }
+
+    /// Nothing is asked about what can't be done.
+    if (project.isParsing || !project.canUndoGroup(group, redo: redo)) {
+      _showLastCommandRefusal(group, redo: redo);
+
+      return;
+    }
+
+    _isAsking = true;
+
+    try {
+      final MPProjectUndoDecision decision = await MPProjectUndoDialog.show(
+        context,
+        commandName: commandNameOf(group.type),
+        fileNames: _namesOf(group.filePaths),
+        fileRename: _namesOfRename(group, redo: redo),
+        canChooseOnlyHere: false,
+        redo: redo,
+      );
+
+      if (decision == MPProjectUndoDecision.allFiles) {
+        await undoInAllFiles(
+          group,
+          redo: redo,
+          messageFilePath: project.rootConfigPath,
+        );
+      }
+    } catch (error, stackTrace) {
+      MPLocator().mpLog.e(
+        'Undoing or redoing the last project command failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  static void _showLastCommandRefusal(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final THProjectController project = MPLocator().thProjectController;
+    final List<String> blockingPaths = project.filesBlockingUndoGroup(
+      group,
+      redo: redo,
+    );
+
+    _showMessage(
+      project.rootConfigPath,
+      project.isParsing
+          ? appLocalizations.projectUndoNotNowMessage
+          : blockingPaths.isNotEmpty
+          ? appLocalizations.projectUndoBlockedMessage(
+              _namesOf(blockingPaths).join(', '),
+            )
+          : appLocalizations.projectUndoFileNotRenamedMessage(
+              _namesOfRename(group, redo: redo)!.from,
+            ),
+    );
   }
 
   /// Undoes, or redoes, [group] in all its files. When it can't, changes

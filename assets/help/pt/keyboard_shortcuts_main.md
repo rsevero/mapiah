@@ -13,6 +13,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 ## Índice
 - [Projetos e arquivos](#projetos-e-arquivos)
 - [Comandos do projeto](#comandos-do-projeto)
+- [Desfazer comandos do projeto](#desfazer-comandos-do-projeto)
 - [Editor de texto](#editor-de-texto)
 - [Diálogos](#diálogos)
 - [Diálogos dos comandos do projeto](#diálogos-dos-comandos-do-projeto)
@@ -81,6 +82,15 @@ No diálogo, você sempre pode escolher outra coisa.
 | Renomear croqui         | Ctrl+Shift+P                    |
 | Renomear topografia     | Ctrl+Shift+Y                    |
 | Sistemas de coordenadas | Ctrl+Shift+C                    |
+
+## Desfazer comandos do projeto
+
+Estes atalhos funcionam com o foco na árvore do projeto, ou sem nenhum arquivo aberto.
+
+| Ação                                 | Atalho       |
+| ------------------------------------ | ------------ |
+| Desfazer o último comando do projeto | Ctrl+Z       |
+| Refazer o último comando do projeto  | Ctrl+Shift+Z |
 
 ## Editor de texto
 

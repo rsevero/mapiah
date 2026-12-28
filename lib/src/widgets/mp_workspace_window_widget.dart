@@ -15,6 +15,7 @@ import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
@@ -518,6 +519,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                       width: sidebarWidth,
                       child: Focus(
                         focusNode: _sidebarFocusNode,
+                        onKeyEvent: _onProjectUndoKey,
                         child:
                             widget.window.sidebarMode ==
                                 THProjectSidebarMode.projectSearch
@@ -1396,6 +1398,15 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       return _isCommandUseful(command) ? windowAction : null;
     }
 
+    if (((command == MPShortcut.undo) || (command == MPShortcut.redo)) &&
+        _isProjectUndoFocused) {
+      final bool redo = command == MPShortcut.redo;
+
+      return (mpLocator.thProjectController.nextUndoGroup(redo: redo) == null)
+          ? null
+          : () => unawaited(_askProjectUndo(redo: redo));
+    }
+
     final TH2FileEditController? controller = _getActiveController();
     final TH2FileEditController? drawing =
         ((controller != null) &&
@@ -1564,6 +1575,55 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     }
   }
 
+  /// Whether undo and redo act on the project commands: with the focus in the
+  /// project tree but not in its filter, or with no file open in a tab.
+  bool get _isProjectUndoFocused =>
+      !_isTextInputFocused() &&
+      ((_sidebarFocusNode.hasFocus &&
+              (widget.window.sidebarMode !=
+                  THProjectSidebarMode.projectSearch)) ||
+          (_windowFocusNode.hasPrimaryFocus &&
+              (widget.window.activeFilename == null)));
+
+  /// The keys of undo and redo, for the last project command.
+  KeyEventResult _onProjectUndoKey(FocusNode node, KeyEvent event) {
+    if ((event is KeyUpEvent) || !_isProjectUndoFocused) {
+      return KeyEventResult.ignored;
+    }
+
+    for (final MPShortcut command in <MPShortcut>[
+      MPShortcut.redo,
+      MPShortcut.undo,
+    ]) {
+      if (command.matches(event)) {
+        /// Held, it asks only once.
+        if (event is KeyDownEvent) {
+          unawaited(_askProjectUndo(redo: command == MPShortcut.redo));
+        }
+
+        return KeyEventResult.handled;
+      }
+    }
+
+    return KeyEventResult.ignored;
+  }
+
+  Future<void> _askProjectUndo({required bool redo}) async {
+    final bool isInSidebar = _sidebarFocusNode.hasFocus;
+
+    await MPProjectUndoAux.askLastCommand(context, redo: redo);
+    await WidgetsBinding.instance.endOfFrame;
+
+    /// The row that had the focus is gone when its file was renamed.
+    if (mounted &&
+        isInSidebar &&
+        !_sidebarFocusNode.hasFocus &&
+        (_sidebarFocusNode.parent != null) &&
+        (FocusManager.instance.primaryFocus is FocusScopeNode)) {
+      _focusPane(_sidebarFocusNode);
+    }
+  }
+
   Widget _withShortcuts(Widget child) {
     final Map<MPShortcut, VoidCallback> commands = _commands();
 
@@ -1593,6 +1653,10 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             MPShortcut.openContextMenu.matches(event)) {
           unawaited(MPTextContextMenuAux.open(field));
 
+          return KeyEventResult.handled;
+        }
+
+        if (_onProjectUndoKey(node, event) == KeyEventResult.handled) {
           return KeyEventResult.handled;
         }
 

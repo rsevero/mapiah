@@ -644,6 +644,8 @@ Refazer (Ctrl+Shift+Z) faz a mesma pergunta.
 
 Você também pode desfazer o último desses comandos sem abrir um arquivo: clique com o botão direito no arquivo raiz e escolha, por exemplo, _Desfazer 'Renomear base'_. Ele é desfeito em todos os arquivos, sem pergunta. Depois disso, o menu também tem _Refazer 'Renomear base'_.
 
+Com o foco na árvore do projeto, ou sem nenhum arquivo aberto, Ctrl+Z e Ctrl+Shift+Z fazem o mesmo, mas perguntam antes. Pressione F6 para levar o foco à árvore: clicar em um arquivo nela o abre e leva o foco para a aba dele.
+
 A opção fica cinza quando um dos arquivos mudou depois do comando, ou quando um arquivo renomeado não pode receber o nome antigo de volta.
 
 **Desfazer a renomeação de um arquivo**
