@@ -35,17 +35,17 @@ In Mapiah, with a version that has this change.
 - [x] Press Ctrl+Z and then Ctrl+Shift+Z with another element selected: only what changed is selected each time.
 - [x] Remove an element and press Ctrl+Z: it comes back selected. Press Ctrl+Shift+Z: it goes away and nothing is selected.
 - [x] Drag an area and press Ctrl+Z: the area is selected again.
-- [ ] Edit a line, drag one of its points, drag another one and press Ctrl+Z twice: you are still editing the line, and each time the point that goes back is selected.
-- [ ] Change an element, make another scrap the active one and press Ctrl+Z: the scrap of the element becomes the active one, with the element selected.
-- [ ] Change the position of a point in text mode, go back to the canvas and press Ctrl+Z: the point goes back and is selected.
-- [ ] In the big drawing, hold Ctrl+Z and then Ctrl+Shift+Z: they repeat about as fast as before.
+- [x] Edit a line, drag one of its points, drag another one and press Ctrl+Z twice: you are still editing the line, and each time the point that goes back is selected.
+- [x] Change an element, make another scrap the active one and press Ctrl+Z: the scrap of the element becomes the active one, with the element selected.
+- [x] Change the position of a point in text mode, go back to the canvas and press Ctrl+Z: the point goes back and is selected.
+- [x] In the big drawing, hold Ctrl+Z and then Ctrl+Shift+Z: they repeat about as fast as before.
 
 ## Rename a file
 With a version that has this change, and a copy of a project whose configuration file reads `.th` files that read `.th2` files.
 
-- [ ] Right-click a `.th` file in the project tree, choose _Rename file…_ and type another name: the dialog lists the lines that change, and is easy to read.
-- [ ] Rename it: its row and its tab have the new name, and the files that read it are marked as unsaved. Save them and run Therion: it finds every file.
-- [ ] Do the same with a `.th2` file that is open with unsaved changes: they are still there, and still unsaved.
-- [ ] Press Ctrl+Shift+N in a drawing and in a text of the project: the dialog opens for the file of that tab.
-- [ ] Rename the project's root file: the project stays open, and _Open recent_ has the new name.
-- [ ] Undo it in the right-click menu of the root file: the file has its old name again, also on disk.
+- [x] Right-click a `.th` file in the project tree, choose _Rename file…_ and type another name: the dialog lists the lines that change, and is easy to read.
+- [x] Rename it: its row and its tab have the new name, and the files that read it are marked as unsaved. Save them and run Therion: it finds every file.
+- [x] Do the same with a `.th2` file that is open with unsaved changes: they are still there, and still unsaved.
+- [x] Press Ctrl+Shift+N in a drawing and in a text of the project: the dialog opens for the file of that tab.
+- [x] Rename the project's root file: the project stays open, and _Open recent_ has the new name.
+- [x] Undo it in the right-click menu of the root file: the file has its old name again, also on disk.
