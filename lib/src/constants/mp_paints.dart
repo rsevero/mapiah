@@ -214,6 +214,30 @@ class THPaint {
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
 
+  /// The special borders drawn around elements to call attention to them.
+  /// They have colors of their own, out of the numbered palette, that stand
+  /// out from the black of Therion's symbols, the white background and the
+  /// placeholders' colors. Those of `visibility off` and of an ID go around
+  /// any element; that of a missing `l-size`, only around slope lines.
+  static const Color thColorSpecialBorderVisibilityOff = Color(0xFFFF73AB);
+  static const Color thColorSpecialBorderIDSet = Color(0xFF409FFF);
+  static const Color thColorSpecialBorderSlopeWithoutLSize = Color(0xFFFFB300);
+  static final thPaintSpecialBorderVisibilityOff = Paint()
+    ..color = thColorSpecialBorderVisibilityOff
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+  static final thPaintSpecialBorderIDSet = Paint()
+    ..color = thColorSpecialBorderIDSet
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+  static final thPaintSpecialBorderSlopeWithoutLSize = Paint()
+    ..color = thColorSpecialBorderSlopeWithoutLSize
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+
   /// Therion's own default color for every symbol: its macros `thdraw` and
   /// `thfill` in black unless they name another color (only a user's
   /// layout `symbol-color` commands change it). The Therion visualization

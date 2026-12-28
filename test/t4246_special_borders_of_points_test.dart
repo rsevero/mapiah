@@ -35,8 +35,9 @@ class _BorderPaintsCanvas implements Canvas {
   dynamic noSuchMethod(Invocation invocation) {
     for (final Object? argument in invocation.positionalArguments) {
       if ((argument is Paint) &&
-          ((argument.color == THPaint.thPaint16.color) ||
-              (argument.color == THPaint.thPaint17.color))) {
+          ((argument.color ==
+                  THPaint.thPaintSpecialBorderVisibilityOff.color) ||
+              (argument.color == THPaint.thPaintSpecialBorderIDSet.color))) {
         borders.add(Paint.from(argument));
       }
     }
@@ -146,8 +147,8 @@ void main() {
     final List<Paint> borders = bordersPaintedBy(painter);
 
     expect(borders.map((Paint border) => border.color), <Color>[
-      THPaint.thPaint17.color,
-      THPaint.thPaint16.color,
+      THPaint.thPaintSpecialBorderIDSet.color,
+      THPaint.thPaintSpecialBorderVisibilityOff.color,
     ]);
     expect(borders.first.strokeWidth, greaterThan(borders.last.strokeWidth));
   });

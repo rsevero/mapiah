@@ -125,7 +125,10 @@ void main() {
     final List<Paint> paints = paintedBy(painterOf(0));
 
     expect(paints.length, greaterThan(1));
-    expect(paints.first.color, THPaint.thPaint18.color);
+    expect(
+      paints.first.color,
+      THPaint.thPaintSpecialBorderSlopeWithoutLSize.color,
+    );
     expect(
       paints.skip(1).map((Paint paint) => paint.color),
       everyElement(THPaint.thPaintTherionBorder.color),
@@ -135,16 +138,16 @@ void main() {
   test('ID and visibility off borders are drawn, the widest first', () {
     final List<Paint> paints = paintedBy(painterOf(1));
 
-    expect(paints[0].color, THPaint.thPaint17.color);
-    expect(paints[1].color, THPaint.thPaint16.color);
+    expect(paints[0].color, THPaint.thPaintSpecialBorderIDSet.color);
+    expect(paints[1].color, THPaint.thPaintSpecialBorderVisibilityOff.color);
     expect(paints[0].strokeWidth, greaterThan(paints[1].strokeWidth));
   });
 
   test('lines with nothing to warn about, or selected, have no border', () {
     final Set<Color> borderColors = <Color>{
-      THPaint.thPaint16.color,
-      THPaint.thPaint17.color,
-      THPaint.thPaint18.color,
+      THPaint.thPaintSpecialBorderVisibilityOff.color,
+      THPaint.thPaintSpecialBorderIDSet.color,
+      THPaint.thPaintSpecialBorderSlopeWithoutLSize.color,
     };
 
     for (final THLinePainter painter in <THLinePainter>[
