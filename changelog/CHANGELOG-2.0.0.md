@@ -152,6 +152,7 @@
   * The deb, the rpm and the AUR package of Mapiah Multiwindow are made by the same scripts and recipes as Mapiah's, with `--multiwindow`, and have jobs of their own in the _Mapiah Linux_ workflow, which also checks that each app still starts once the other is uninstalled. Installed this way, its windows have a name of their own, so desktops show its icon and menu entry instead of Mapiah's. Added `t4180`.
   * The code repeated among the project commands, such as the rename commands and _Equate stations…_, is now shared: see `docs/plans/2026-12-25-share-project-commands-code.md`.
   * The tests of `t4181` pass on Windows too: they expected new drawings to have the line ending of Linux and macOS.
+  * The tests of `t3933` pass on Windows too: they used paths without a drive, which projects never have there.
   * `scripts/task_run.sh` has a new action, `release`, which builds a task's release version, starts it and returns when Mapiah closes: `flutter run --release` keeps waiting for a key. Its `run` action now also works on Windows, where it asked for the Linux device.
   * Work plan of the platform changes (`docs/plans/2026-12-26-platform-changes-work-plan.md`): the order of the changes, with the keys and the mouse first and together, and the tests of each step.
   * The document of the platform changes now lists the keys that repeat while held, such as undo, redo and zoom, and those that act only once.

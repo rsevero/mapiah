@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/elements/th_config/th_config_comment.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
@@ -21,8 +22,10 @@ import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
 /// [path] as the project controller would canonicalize it: unchanged on
-/// Linux and macOS, with '\' separators on Windows.
-String _canonical(String path) => THProjectPathResolver.canonicalize(path);
+/// Linux and macOS, with the current drive and '\' separators on Windows,
+/// where a path without a drive isn't a whole one.
+String _canonical(String path) =>
+    THProjectPathResolver.canonicalize(p.absolute(path));
 
 /// A move in a project whose files all exist. The file rewritten is taken
 /// for the root one, so its `source` lines start from its own folder.
@@ -53,12 +56,12 @@ int _rewriteOwnOutgoingConfigDirectives({
   required String newAbsolutePath,
 }) => THDirectiveRewriteAux.rewriteConfigDirectives(
   configFile: configFile,
-  canonicalPath: oldAbsolutePath,
+  canonicalPath: _canonical(oldAbsolutePath),
   move: _move(
-    oldPath: oldAbsolutePath,
-    newPath: newAbsolutePath,
-    oldRootPath: oldAbsolutePath,
-    newRootPath: newAbsolutePath,
+    oldPath: _canonical(oldAbsolutePath),
+    newPath: _canonical(newAbsolutePath),
+    oldRootPath: _canonical(oldAbsolutePath),
+    newRootPath: _canonical(newAbsolutePath),
   ),
 );
 
@@ -68,12 +71,12 @@ int _rewriteOwnOutgoingDataDirectives({
   required String newAbsolutePath,
 }) => THDirectiveRewriteAux.rewriteDataDirectives(
   dataFile: dataFile,
-  canonicalPath: oldAbsolutePath,
+  canonicalPath: _canonical(oldAbsolutePath),
   move: _move(
-    oldPath: oldAbsolutePath,
-    newPath: newAbsolutePath,
-    oldRootPath: oldAbsolutePath,
-    newRootPath: newAbsolutePath,
+    oldPath: _canonical(oldAbsolutePath),
+    newPath: _canonical(newAbsolutePath),
+    oldRootPath: _canonical(oldAbsolutePath),
+    newRootPath: _canonical(newAbsolutePath),
   ),
 );
 
@@ -85,12 +88,12 @@ int _rewriteIncomingConfigDirectives({
   required String newTargetCanonicalPath,
 }) => THDirectiveRewriteAux.rewriteConfigDirectives(
   configFile: dependentConfigFile,
-  canonicalPath: dependentAbsolutePath,
+  canonicalPath: _canonical(dependentAbsolutePath),
   move: _move(
     oldPath: oldTargetCanonicalPath,
     newPath: newTargetCanonicalPath,
-    oldRootPath: dependentAbsolutePath,
-    newRootPath: dependentAbsolutePath,
+    oldRootPath: _canonical(dependentAbsolutePath),
+    newRootPath: _canonical(dependentAbsolutePath),
   ),
 );
 
@@ -101,12 +104,12 @@ int _rewriteIncomingDataDirectives({
   required String newTargetCanonicalPath,
 }) => THDirectiveRewriteAux.rewriteDataDirectives(
   dataFile: dependentDataFile,
-  canonicalPath: dependentAbsolutePath,
+  canonicalPath: _canonical(dependentAbsolutePath),
   move: _move(
     oldPath: oldTargetCanonicalPath,
     newPath: newTargetCanonicalPath,
-    oldRootPath: dependentAbsolutePath,
-    newRootPath: dependentAbsolutePath,
+    oldRootPath: _canonical(dependentAbsolutePath),
+    newRootPath: _canonical(dependentAbsolutePath),
   ),
 );
 
@@ -427,13 +430,18 @@ void main() {
       // Written with '/' on every platform: Therion finds the directory of
       // an included file, against which its own relative paths resolve,
       // only up to the last '/'.
+      final String newPath = MPDirectoryAux.forwardSlashPath(
+        _canonical('/project/moved/cave.thconfig'),
+      );
+
+      expect(newPath, endsWith('/project/moved/cave.thconfig'));
       expect(
         (dependentConfigFile.elements[0] as THConfigInput).filePath,
-        '/project/moved/cave.thconfig',
+        newPath,
       );
       expect(
         THConfigFileWriter().serialize(dependentConfigFile),
-        'input /project/moved/cave.thconfig',
+        'input $newPath',
       );
     });
   });
