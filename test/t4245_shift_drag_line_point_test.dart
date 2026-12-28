@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_snap_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -35,6 +36,10 @@ const Offset _point0 = Offset(-150, 0);
 const Offset _point1 = Offset(-50, 0);
 const Offset _point3 = Offset(180, 0);
 const Offset _controlPoint1 = Offset(-20, 60);
+
+/// The middle of the curve, between the line points 1 and 2.
+const Offset _onCurve = Offset(15, 45);
+const Offset _onStraightSegment = Offset(-100, 0);
 const Offset _overNothing = Offset(-150, -80);
 const Offset _nearStation = Offset(2, 103);
 final Set<LogicalKeyboardKey> _shift = <LogicalKeyboardKey>{
@@ -173,6 +178,66 @@ void main() {
       );
     },
   );
+
+  test('Shift+drag on a curve bends it without snap', () async {
+    selectPoints(<int>[0]);
+    MPInteractionAux.debugPressedKeysOverride = _shift;
+
+    await pressButton(_onCurve);
+    dragTo(_onCurve + const Offset(5, 5));
+    expect(stateType(), MPTH2FileEditStateType.movingBezierCurve);
+
+    dragTo(_nearStation);
+    releaseButton(_nearStation);
+
+    final THBezierCurveLineSegment curve =
+        segments()[2] as THBezierCurveLineSegment;
+    final List<Offset> controlPoints = <Offset>[
+      pointPosition(1),
+      curve.controlPoint1.coordinates,
+      curve.controlPoint2.coordinates,
+      curve.endPoint.coordinates,
+    ];
+    final double t = MPNumericAux.closestBezierT(
+      controlPoints: controlPoints,
+      point: _nearStation,
+    );
+
+    expect(
+      MPNumericAux.deCasteljau(controlPoints, t),
+      within<Offset>(distance: 0.1, from: _nearStation),
+    );
+    expect(pointPosition(1), _point1);
+    expect(pointPosition(2), const Offset(80, 0));
+    expect(stateType(), MPTH2FileEditStateType.editSingleLine);
+  });
+
+  test('Shift+drag on a straight line segment still draws a selection '
+      'window', () async {
+    selectPoints(<int>[3]);
+    MPInteractionAux.debugPressedKeysOverride = _shift;
+
+    await pressButton(_onStraightSegment);
+    dragTo(_point1 + const Offset(10, 10));
+    expect(stateType(), MPTH2FileEditStateType.editSingleLine);
+    releaseButton(_point1 + const Offset(10, -10));
+
+    expect(isPointSelected(3), isTrue);
+  });
+
+  test('Shift+click on a curve still adds its line points', () async {
+    selectPoints(<int>[3]);
+    MPInteractionAux.debugPressedKeysOverride = _shift;
+
+    await pressButton(_onCurve);
+    await controller.stateController.onPrimaryButtonClick(
+      PointerUpEvent(position: controller.offsetCanvasToScreen(_onCurve)),
+    );
+
+    expect(isPointSelected(1), isTrue);
+    expect(isPointSelected(2), isTrue);
+    expect(isPointSelected(3), isTrue);
+  });
 
   test('Shift+drag from an empty place or from a line point that is not '
       'selected still adds with a selection window', () async {

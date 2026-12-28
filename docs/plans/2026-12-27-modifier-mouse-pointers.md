@@ -171,7 +171,7 @@ Inside the box, a click goes back to scaling (pointing hand). The pivot of an im
 | Selected line or control point | Shift | takes it out | moves without snap | cross | cross **+ _remove_** |
 | Line or control point not selected | Shift | adds it | window that adds | cross | cross **+ _add_** |
 | Line segment | — | selects its two points | bends a curve; window on a straight one | cross | cross |
-| Line segment | Shift | adds its points or takes them out | window that adds | cross | cross **+ _add_ or _remove_** |
+| Line segment | Shift | adds its points or takes them out | bends a curve without snap; window that adds on a straight one | cross | cross **+ _add_ or _remove_** |
 | Not over a point, with points selected | Alt | see _Another scrap_ | moves the selected points | cross | **open hand** |
 | Another scrap | Alt | changes the active scrap | as above | cross | cross or open hand **+ _scrap_** |
 | Point or curve | Ctrl | as without it | moves on one axis | cross | cross **+ _axis_** |
@@ -264,5 +264,5 @@ Alt wins over Ctrl in _xTherion cubic smooth_: only its badge is shown.
 
 ## Found while checking the code
 Read in the code, not tried in the app. Both are apart from this plan.
-- **Shift+drag on a selected element or line point didn't move it:** it drew a selection window. The help says _Shift+drag_ moves without snap, but this only worked if Shift was pressed after the drag started. It is fixed for a selected element, with `t4244`, and for a selected line point or control point in line edit, with `t4245`.
+- **Shift+drag on a selected element or line point didn't move it:** it drew a selection window. The help says _Shift+drag_ moves without snap, but this only worked if Shift was pressed after the drag started. It is fixed for a selected element, with `t4244`, and for a selected line point or control point and for a Bézier curve in line edit, with `t4245`.
 - **A selection window that crosses a selected element** seems to turn into a move: `onPrimaryButtonDragUpdate` checks what is under the pointer at each mouse move, not where the drag started.

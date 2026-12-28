@@ -518,7 +518,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       setClickedElementAtSingleLineEditPointerDown(
         selectedEndControlPoint.originalLineSegmentClone,
       );
-    } else if (!altPressed && !shiftPressed) {
+    } else if (!altPressed) {
+      /// Also with Shift, which bends the curve without snap.
       _dragShouldMoveBezierCurve = await _prepareBezierCurveDrag(
         event.localPosition,
       );
