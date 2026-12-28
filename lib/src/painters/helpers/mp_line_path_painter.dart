@@ -97,13 +97,13 @@ class MPLinePathPainter {
 
   /// Draws the fill (cleaning first when [THLinePaint.cleanBeforeFill]), or
   /// lets [THLinePaint.areaPainter] paint the area, as one layer at
-  /// [THLinePaint.fillOpacity], and the continuous or dashed stroke. Draws nothing when a decorator is set:
-  /// the decorator then draws the whole line.
-  ///
-  /// Widens each of [THLinePaint.highlightBorders] in place while drawing,
-  /// as the canvas always did.
+  /// [THLinePaint.fillOpacity], and the continuous or dashed stroke. When a
+  /// decorator is set, it draws the whole line: only the
+  /// [THLinePaint.highlightBorders] are drawn here, under its symbols.
   void paintBase(Canvas canvas, Path basePath) {
     if (lineDecorator != null) {
+      _drawHighlightBorders(canvas, basePath);
+
       return;
     }
 
@@ -198,6 +198,9 @@ class MPLinePathPainter {
     }
   }
 
+  /// Draws each highlight border wider than the ones inside it. The widened
+  /// paints are copies: a painter paints again on each new recording of the
+  /// canvas, and widening its own paints would make the borders grow.
   void _drawHighlightBorders(Canvas canvas, Path path) {
     if (linePaint.highlightBorders.isEmpty) {
       return;
@@ -211,7 +214,7 @@ class MPLinePathPainter {
 
       canvas.drawPath(
         path,
-        highlightBorder
+        Paint.from(highlightBorder)
           ..strokeWidth =
               highlightBorder.strokeWidth * highlightBorderStrokeFactor,
       );
