@@ -99,7 +99,7 @@
   * _Remove from project_, and adding a file before or after another, now find the line that reads a file when Therion finds that file through its search path, as with a `source` line in a configuration file of another folder. The menu of such a file didn't have _Remove from project_. Added a test to `t4143`.
   * After an edit, a file with an absolute path in an `input` line is looked for in the same place as when the project is opened. Added `t4221`.
   * After _Save as_ of a `.th` or configuration file, its tab stays as it was, with the keyboard focus, instead of being built again. Added `t4231`.
-  * Shift+drag on a selected element moves the selection without snap, as the help says. It drew a selection window, unless Shift was pressed after starting to drag. Added `t4244`.
+  * Shift+drag on a selected element, or on a selected line point or control point in line edit, moves the selection without snap, as the help says. It drew a selection window, unless Shift was pressed after starting to drag. Added `t4244` and `t4245`.
   * A short, quick drag of the selected elements, with a single mouse move before the button was released, gave an error and moved nothing. Added a test to `t4244`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

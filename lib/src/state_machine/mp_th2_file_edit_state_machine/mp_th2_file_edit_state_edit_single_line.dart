@@ -491,28 +491,20 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         dragStartCanvasCoordinates: clickedEndControlPoint.position,
       );
 
-      if (!shiftPressed) {
+      /// With Shift, dragging a selected point moves it without snap, and
+      /// dragging any other one draws a selection window that adds.
+      if (selectionController.isEndControlPointSelected(
+        clickedEndControlPoint,
+      )) {
         _dragShouldMovePoints = true;
-        if (!selectionController.isEndControlPointSelected(
-          clickedEndControlPoint,
-        )) {
-          selectionController.setSelectedEndControlPoint(
-            clickedEndControlPoint,
-          );
-        }
+      } else if (!shiftPressed) {
+        _dragShouldMovePoints = true;
+        selectionController.setSelectedEndControlPoint(clickedEndControlPoint);
       }
     } else if (clickedEndControlPoints.length > 1) {
-      if (!shiftPressed) {
-        for (final MPSelectableEndControlPoint clickedEndControlPoint
-            in clickedEndControlPoints) {
-          if (selectionController.isEndControlPointSelected(
-            clickedEndControlPoint,
-          )) {
-            _dragShouldMovePoints = true;
-            break;
-          }
-        }
-      }
+      _dragShouldMovePoints = clickedEndControlPoints.any(
+        selectionController.isEndControlPointSelected,
+      );
       _setSingleLineDragContext(
         clickedElement: clickedEndControlPoints.first.element,
         dragStartCanvasCoordinates: clickedEndControlPoints.first.position,

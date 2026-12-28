@@ -168,7 +168,8 @@ Inside the box, a click goes back to scaling (pointing hand). The pivot of an im
 | Where | Modifier | Click | Drag | Pointer today | New pointer |
 | ----- | -------- | ----- | ---- | ------------- | ----------- |
 | Line or control point | — | selects it | moves it | cross | cross |
-| Line or control point | Shift | adds it or takes it out | window that adds | cross | cross **+ _add_ or _remove_** |
+| Selected line or control point | Shift | takes it out | moves without snap | cross | cross **+ _remove_** |
+| Line or control point not selected | Shift | adds it | window that adds | cross | cross **+ _add_** |
 | Line segment | — | selects its two points | bends a curve; window on a straight one | cross | cross |
 | Line segment | Shift | adds its points or takes them out | window that adds | cross | cross **+ _add_ or _remove_** |
 | Not over a point, with points selected | Alt | see _Another scrap_ | moves the selected points | cross | **open hand** |
@@ -263,5 +264,5 @@ Alt wins over Ctrl in _xTherion cubic smooth_: only its badge is shown.
 
 ## Found while checking the code
 Read in the code, not tried in the app. Both are apart from this plan.
-- **Shift+drag on a selected element or line point didn't move it:** it drew a selection window. The help says _Shift+drag_ moves without snap, but this only worked if Shift was pressed after the drag started. For a selected element it is fixed, with `t4244`. For line points in line edit it is still to be decided, before step 7; their table shows what the code does.
+- **Shift+drag on a selected element or line point didn't move it:** it drew a selection window. The help says _Shift+drag_ moves without snap, but this only worked if Shift was pressed after the drag started. It is fixed for a selected element, with `t4244`, and for a selected line point or control point in line edit, with `t4245`.
 - **A selection window that crosses a selected element** seems to turn into a move: `onPrimaryButtonDragUpdate` checks what is under the pointer at each mouse move, not where the drag started.
