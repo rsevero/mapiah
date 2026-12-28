@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:mapiah/src/widgets/mp_add_freehand_line_widget.dart';
 import 'package:mapiah/src/widgets/mp_add_line_widget.dart';
 import 'package:mapiah/src/widgets/mp_base_layers_widget.dart';
@@ -32,10 +34,9 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
   /// doesn't share keys with the drawing area's.
   final String keyPrefix;
 
-  /// Whether `MPBaseLayersWidget` draws its recording into an image for
-  /// pans (see `THElementsPainter.rasterizeRecording`). Off in the zoom
-  /// loupe, which shows the layers magnified.
-  final bool rasterizeRecordings;
+  /// What the zoom loupe shows of the layers, or null on the drawing area
+  /// (see `THElementsPainter.magnifiedArea`).
+  final ValueListenable<MPMagnifiedArea>? magnifiedArea;
 
   late final int thFileMPID = th2FileEditController.th2FileMPID;
 
@@ -43,7 +44,7 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
     super.key,
     required this.th2FileEditController,
     this.keyPrefix = '',
-    this.rasterizeRecordings = true,
+    this.magnifiedArea,
   });
 
   @override
@@ -58,7 +59,7 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
           key: ValueKey("${keyPrefix}MPBaseLayersWidget|$thFileMPID"),
           th2FileEditController: th2FileEditController,
           ideBridgeController: ideBridgeController,
-          rasterizeRecording: rasterizeRecordings,
+          magnifiedArea: magnifiedArea,
         ),
         Observer(
           builder: (_) {

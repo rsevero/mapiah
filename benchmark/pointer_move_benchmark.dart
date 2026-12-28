@@ -127,7 +127,32 @@ Future<String> _measure() async {
     (double sum, (String, double) use) => sum + use.$2,
   );
 
-  return '${(frames / seconds).toStringAsFixed(0)} frames/s, total '
+  /// The graphics memory, where `nvidia-smi` can tell it.
+  String gpuMemory = '';
+
+  try {
+    final ProcessResult smi = await Process.run('nvidia-smi', <String>[
+      'pmon',
+      '-c',
+      '1',
+      '-s',
+      'm',
+    ]);
+
+    for (final String line in (smi.stdout as String).split('\n')) {
+      final List<String> columns = line.trim().split(RegExp(r'\s+'));
+
+      if ((columns.length > 3) && (columns[1] == '$pid')) {
+        gpuMemory = ', graphics memory ${columns[3]} MB';
+      }
+    }
+  } on ProcessException {
+    // Without nvidia-smi, only the main memory is reported.
+  }
+
+  final int residentMB = ProcessInfo.currentRss ~/ (1024 * 1024);
+
+  return 'memory $residentMB MB$gpuMemory, ${(frames / seconds).toStringAsFixed(0)} frames/s, total '
       '${total.toStringAsFixed(0)}% of a core: ${uses.take(5).map(((String, double) use) => '${use.$1} ${use.$2.toStringAsFixed(0)}%').join(', ')}';
 }
 

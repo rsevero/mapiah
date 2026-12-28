@@ -901,8 +901,13 @@ const int mpCanvasTileSize = 512;
 /// How many tiles a reused recording keeps at most, each of
 /// [mpCanvasTileSize] squared pixels (1 MB at 512): beyond it, those
 /// farthest from the screen are dropped. A pan back over the kept ones
-/// costs nothing.
+/// costs nothing. A drawing area of 3840 by 2160 pixels shows about 40, or
+/// 70 with the ring around it that pans make beforehand.
 const int mpCanvasTilesMaxCount = 512;
+
+/// As [mpCanvasTilesMaxCount], for the zoom loupe's magnified tiles, of
+/// which it shows from 1 to 4 at a device pixel ratio up to 2.5.
+const int mpLoupeTilesMaxCount = 24;
 
 /// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
 /// recording of the canvas is drawn into tiles (see `THElementsPainter`'s

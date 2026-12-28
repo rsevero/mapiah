@@ -78,16 +78,22 @@ Measured on 2026-12-28 on Linux, in a release build, on a computer 99% idle befo
 In the try by hand, moving the mouse without stopping kept a core at 100%, also in a drawing of about 2,000 lines of text. The search wasn't the cause: each move made a frame, and on each frame Flutter draws every layer of the window again, about 52 ms for the main canvas. A `RepaintBoundary` only saves painting in Dart: Impeller doesn't keep its result as an image.
 
 * The base layers are drawn from tiles, in drawings of nearly any size, once they stay the same for `mpCanvasTilesIdleDelay`, and not only after a pan of a very big drawing.
+* The loupe draws the base layers from tiles of its own, made at its magnification and only around the pointer, up to `mpLoupeTilesMaxCount` (24 MB).
+* The files in tabs that aren't active release their recordings and tiles.
 * The station tooltip and the transform handles only ask for a frame when what they show changes.
 
 Median of 6 measures of `benchmark/pointer_move_benchmark.dart`, release build:
 
-| | Loupe on | Loupe off |
-| --- | --- | --- |
-| Before | 105% of a core, 17 frames/s | 104%, 18 frames/s |
-| After | 41%, 51 frames/s | 4%, 7 frames/s |
+| | Loupe on | Graphics memory, loupe on | Loupe off |
+| --- | --- | --- | --- |
+| Before | 105% of a core, 17 frames/s | not measured | 104%, 18 frames/s |
+| Tiles on the canvas | 41%, 51 frames/s | 393 MB | 4%, 7 frames/s |
+| Tiles also in the loupe | 20%, 51 frames/s | 505 MB | 4%, 7 frames/s |
 
-What is left with the loupe on is the loupe itself: it draws the whole drawing, magnified, on each move. Drawing it from tiles made at its magnification would lower it further.
+The loupe's tiles take about 110 MB of graphics memory while the mouse moves, not only their 24 MB, and it is released when the loupe is hidden. Why isn't known. What was tried:
+
+* 96 tiles instead of 24: 19% of a core and 585 MB, so it isn't worth it.
+* Making the loupe's tiles one at a time instead of in blocks: the same CPU, and 517 MB.
 
 ## When the mouse is still
 What is under the pointer can change without a mouse move. `setCursor()` is also called:

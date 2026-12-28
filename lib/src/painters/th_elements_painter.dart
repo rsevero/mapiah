@@ -3,9 +3,11 @@
 import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:material_ui/material_ui.dart';
 
 class THElementsPainter extends CustomPainter {
@@ -37,10 +39,16 @@ class THElementsPainter extends CustomPainter {
   /// zoom or a change of the drawing (a new painter), so a pan back over
   /// them costs nothing, unless there are more than [maxTiles]: then those
   /// farthest from the screen are dropped. The drawing is only recorded
-  /// again when a tile to make lies outside the recorded area. Not for
-  /// content shown
-  /// magnified, as in the zoom loupe, where the tiles would be blurry.
+  /// again when a tile to make lies outside the recorded area. Content shown
+  /// magnified, as in the zoom loupe, needs [magnifiedArea], or the tiles
+  /// would be blurry.
   final bool rasterizeRecording;
+
+  /// The area shown magnified, in the zoom loupe, or null on the canvas.
+  /// The tiles are then made at the magnified resolution and only where
+  /// this area is, with none beforehand around it, as they cover little of
+  /// the drawing. The painter repaints when it changes.
+  final ValueListenable<MPMagnifiedArea>? magnifiedArea;
 
   /// The most tiles kept: see [rasterizeRecording].
   final int maxTiles;
@@ -67,6 +75,9 @@ class THElementsPainter extends CustomPainter {
   /// [rasterizeRecording].
   bool _isHeavy = false;
 
+  /// The magnification [_tiles] and [_recordedArea] were made for.
+  double _recordedMagnification = 1.0;
+
   /// The tiles made, by their column and row: see [_tileRect].
   final Map<(int, int), ui.Image> _tiles = <(int, int), ui.Image>{};
 
@@ -77,12 +88,14 @@ class THElementsPainter extends CustomPainter {
     this.rasterizeRecording = false,
     this.maxTiles = mpCanvasTilesMaxCount,
     this.onTilesNeeded,
+    this.magnifiedArea,
     Listenable? repaintForTiles,
   }) : super(
          repaint: reuseRecording
              ? Listenable.merge(<Listenable?>[
                  th2FileEditController.canvasTransformNotifier,
                  repaintForTiles,
+                 magnifiedArea,
                ])
              : null,
        );
@@ -90,6 +103,20 @@ class THElementsPainter extends CustomPainter {
   /// How many tiles this painter holds.
   @visibleForTesting
   int get debugTileCount => _tiles.length;
+
+  double get _magnification => magnifiedArea?.value.magnification ?? 1.0;
+
+  /// The pixels of the tiles for each canvas unit.
+  double get _tilePixelsPerCanvasUnit =>
+      _recordedScale * _recordedPixelRatio * _recordedMagnification;
+
+  /// Releases the recording and its images, once this painter is no longer
+  /// drawn.
+  void releaseRecording() {
+    _recording?.dispose();
+    _recording = null;
+    _disposeTiles();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +136,8 @@ class THElementsPainter extends CustomPainter {
 
     if ((_recording == null) ||
         (_recordedScale != canvasScale) ||
-        (_recordedPixelRatio != pixelRatio)) {
+        (_recordedPixelRatio != pixelRatio) ||
+        (_recordedMagnification != _magnification)) {
       /// A zoom records on each step: tiles are only worth making once the
       /// same recording is drawn again, by a pan or by [repaintForTiles].
       _disposeTiles();
@@ -153,9 +181,19 @@ class THElementsPainter extends CustomPainter {
     required Rect visibleArea,
     required Size size,
   }) {
-    final double pixelsPerCanvasUnit = _recordedScale * _recordedPixelRatio;
+    final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
+    final Rect? magnifiedScreenRect = magnifiedArea?.value.screenRect;
     final _MPTileRange visibleTiles = _tileRange(
-      visibleArea,
+      (magnifiedScreenRect == null)
+          ? visibleArea
+          : Rect.fromPoints(
+              th2FileEditController.offsetScreenToCanvas(
+                magnifiedScreenRect.topLeft,
+              ),
+              th2FileEditController.offsetScreenToCanvas(
+                magnifiedScreenRect.bottomRight,
+              ),
+            ),
       pixelsPerCanvasUnit,
     );
     final bool needsRecording = visibleTiles.tiles.any(
@@ -192,7 +230,9 @@ class THElementsPainter extends CustomPainter {
       canvas.restore();
     }
 
-    _prefetchOneSide(visibleTiles, pixelsPerCanvasUnit);
+    if (magnifiedArea == null) {
+      _prefetchOneSide(visibleTiles, pixelsPerCanvasUnit);
+    }
 
     _dropFarthestTiles(visibleTiles);
   }
@@ -458,7 +498,8 @@ class THElementsPainter extends CustomPainter {
 
     if (rasterizeRecording) {
       /// Whole tiles, so that each tile the screen touches can be made.
-      final double pixelsPerCanvasUnit = canvasScale * pixelRatio;
+      final double pixelsPerCanvasUnit =
+          canvasScale * pixelRatio * _magnification;
       final _MPTileRange tiles = _tileRange(recordedArea, pixelsPerCanvasUnit);
 
       recordedArea =
@@ -493,6 +534,7 @@ class THElementsPainter extends CustomPainter {
     _recordedArea = recordedArea;
     _recordedScale = canvasScale;
     _recordedPixelRatio = pixelRatio;
+    _recordedMagnification = _magnification;
 
     /// A light recording draws about as fast as tiles would, without the
     /// cost of making them: only heavy ones get tiles.
@@ -512,9 +554,7 @@ class THElementsPainter extends CustomPainter {
     if (identical(this, oldDelegate)) return false;
 
     /// The old painter is being replaced: its recording is no longer drawn.
-    oldDelegate._recording?.dispose();
-    oldDelegate._recording = null;
-    oldDelegate._disposeTiles();
+    oldDelegate.releaseRecording();
 
     return painters.length != oldDelegate.painters.length ||
         !const ListEquality<CustomPainter>().equals(

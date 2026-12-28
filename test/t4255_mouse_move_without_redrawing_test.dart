@@ -193,7 +193,10 @@ void main() {
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((CustomPaint paint) => paint.painter)
         .whereType<THElementsPainter>()
-        .singleWhere((THElementsPainter painter) => painter.rasterizeRecording);
+        .singleWhere(
+          (THElementsPainter painter) =>
+              painter.rasterizeRecording && (painter.magnifiedArea == null),
+        );
 
     await tester.pump(mpCanvasTilesIdleDelay);
     await tester.pump();
