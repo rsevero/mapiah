@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show with the mouse pointer what can be selected
 
-**Status:** approved by the user on 2026-12-28, who added the points in line edit as a later step (decision 5). Steps 1 to 5 are written, with their tests. The measurements are in _Results_. Still to do: the try by hand of step 6.
+**Status:** implemented on 2026-12-28 and tried by hand by the user on Linux. The user approved the plan and added the points in line edit as a later step (decision 5). The try by hand led to the work in _The CPU use of moving the mouse_. The measurements are in _Results_ and in that section.
 
 **Goal:** with the _Select_ tool, the mouse pointer has one look over something a click selects and another over nothing. Users then see where to click, for example, to select a point.
 
