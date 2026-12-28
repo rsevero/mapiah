@@ -871,10 +871,6 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
     );
 
     _th2FileEditController.execute(lineEditCommand);
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditPartial();
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditFinal();
   }
 
   void moveSelectedControlPointToScreenCoordinates(
@@ -1056,10 +1052,6 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
     );
 
     _th2FileEditController.execute(lineEditCommand);
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditPartial();
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditFinal();
   }
 
   /// Prepares dragging the Bézier curve line segment [lineSegmentMPID] of the
@@ -1262,10 +1254,6 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
     );
 
     _th2FileEditController.execute(lineEditCommand);
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditPartial();
-    _th2FileEditController.elementEditController
-        .updateControllersAfterElementEditFinal();
   }
 
   void nudgeSelectedLinePointByDeltaOnCanvas(Offset deltaOnCanvas) {

@@ -141,6 +141,45 @@ class MPCommandChangedElementsAux {
     return mpIDs;
   }
 
+  /// The MPIDs of the points and lines that [command] moves, scales or
+  /// rotates, also of the border lines of its areas, or null when it does
+  /// anything else: then it may change how other elements are drawn too.
+  static Set<int>? movedPointAndLineMPIDs(
+    MPCommand command, {
+    required TH2File th2File,
+  }) {
+    switch (command) {
+      case MPMultipleElementsCommand():
+        final Set<int> mpIDs = <int>{};
+
+        for (final MPCommand subCommand in command.commandsList) {
+          final Set<int>? moved = movedPointAndLineMPIDs(
+            subCommand,
+            th2File: th2File,
+          );
+
+          if (moved == null) {
+            return null;
+          }
+
+          mpIDs.addAll(moved);
+        }
+
+        return mpIDs;
+      case MPMoveAreaCommand():
+        return th2File
+            .areaByMPID(command.areaMPID)
+            .getLineMPIDs(th2File)
+            .toSet();
+      case MPMoveLineCommand():
+        return <int>{command.lineMPID};
+      case MPMovePointCommand():
+        return <int>{command.pointMPID};
+      default:
+        return null;
+    }
+  }
+
   /// The MPIDs of the points, lines and areas of [after] that a text edit
   /// changed or added. [before] and [after] are `TH2File.toMap()` maps that
   /// share the maps of their equal elements, or the ends of a

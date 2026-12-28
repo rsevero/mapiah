@@ -39,6 +39,9 @@ class _MPStationHoverTooltipWidgetState
       th2FileEditController.redrawTriggerImages;
       th2FileEditController.redrawTriggerNonSelectedElements;
 
+      /// A move of the selected elements only asks to draw those again.
+      th2FileEditController.modelRevision;
+
       return th2FileEditController.screenBoundingBox.contains(screenPosition)
           ? _getStationsUnderCursor(screenPosition)
           : const <MPStationPointNameCoordinateRecord>[];

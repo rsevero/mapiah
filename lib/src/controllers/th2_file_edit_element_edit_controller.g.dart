@@ -505,13 +505,17 @@ mixin _$TH2FileEditElementEditController
   }
 
   @override
-  void updateControllersAfterElementEditFinal() {
+  void updateControllersAfterElementEditFinal({
+    bool redrawsNonSelectedElements = true,
+  }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
           name: 'TH2FileEditElementEditControllerBase.updateControllersAfterElementEditFinal',
         );
     try {
-      return super.updateControllersAfterElementEditFinal();
+      return super.updateControllersAfterElementEditFinal(
+        redrawsNonSelectedElements: redrawsNonSelectedElements,
+      );
     } finally {
       _$TH2FileEditElementEditControllerBaseActionController.endAction(
         _$actionInfo,

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
@@ -47,6 +48,40 @@ bool sameDrawing(Uint8List a, Uint8List b) {
   }
 
   return (a.length == b.length) && (smoothed <= a.length * _maxSmoothedPart);
+}
+
+/// Drags the selection by [delta] from [start], in canvas coordinates, as the
+/// mouse does.
+void dragSelection(
+  TH2FileEditController controller, {
+  required Offset start,
+  required Offset delta,
+}) {
+  controller.stateController.onPrimaryButtonPointerDown(
+    PointerDownEvent(
+      position: controller.offsetCanvasToScreen(start),
+      buttons: kPrimaryButton,
+    ),
+  );
+  for (final double part in const <double>[0.05, 0.5, 1.0]) {
+    controller.stateController.onPrimaryButtonDragUpdate(
+      PointerMoveEvent(
+        position: controller.offsetCanvasToScreen(start + (delta * part)),
+        buttons: kPrimaryButton,
+      ),
+    );
+  }
+  controller.stateController.onPrimaryButtonDragEnd(
+    PointerUpEvent(position: controller.offsetCanvasToScreen(start + delta)),
+  );
+}
+
+extension on THElement {
+  Offset startOf(TH2FileEditController controller) => (this as THLine)
+      .getLineSegments(controller.th2File)
+      .first
+      .endPoint
+      .coordinates;
 }
 
 /// A selection change only makes again the tiles around the elements that
@@ -284,6 +319,41 @@ void main() {
     controller.selectionController.deselectAllElements();
     painter = replace(painter);
     expect(sameDrawing(await pixels(painter), await freshPixels()), isTrue);
+  });
+
+  test('dragging the selected elements draws the same as from nothing, without '
+      'recording the whole drawing', () async {
+    THElementsPainter painter = await withTiles();
+    final List<THElement> lines = controller.th2File.getLines().toList();
+
+    for (final (THElement element, Offset start) in <(THElement, Offset)>[
+      (lines.first, lines.first.startOf(controller)),
+      (controller.th2File.getAreas().single, const Offset(-200, -200)),
+    ]) {
+      controller.selectionController.setSelectedElements(<THElement>[
+        element,
+      ], setState: true);
+      painter = replace(painter);
+      await pixels(painter);
+
+      final MPCanvasRecording before = recording;
+
+      dragSelection(controller, start: start, delta: const Offset(60, 45));
+
+      /// The border lines of a selected area are drawn under it.
+      if (element is THArea) {
+        expect(recording, isNot(same(before)));
+        painter = replace(painter);
+      } else {
+        expect(recording, same(before));
+      }
+      expect(sameDrawing(await pixels(painter), await freshPixels()), isTrue);
+
+      controller.selectionController.deselectAllElements();
+      painter = replace(painter);
+      expect(sameDrawing(await pixels(painter), await freshPixels()), isTrue);
+      expect(recording.debugRecordsCount, 0);
+    }
   });
 
   test('the loupe also keeps its images', () async {

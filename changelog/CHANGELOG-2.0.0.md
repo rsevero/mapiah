@@ -121,6 +121,7 @@
   * Selecting an element whose row is far away in the project tree no longer freezes Mapiah, for up to 4 seconds in a drawing with 16,000 elements. Scrolling the tree to the row built all the rows in between. Added tests to `t4018`.
   * With the loupe on, each change of the drawing, such as selecting an element, an edit or a zoom, prepares the drawing once for the drawing area and the loupe, and not once for each. Added a test to `t4256`.
   * Selecting or deselecting elements only prepares and draws again what is around the elements that change, and not the whole drawing, on the canvas and in the loupe. Added `t4260`, `t4261` and `t4262`.
+  * Releasing the mouse after moving, scaling or rotating the selected elements, moving them with the arrow keys, or moving line points in line edit, no longer draws the whole drawing again. Added `t4263` and a test to `t4262`.
   * A long label whose point is far off the screen no longer disappears while part of its text should still be visible. Added a test to `t4261`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

@@ -124,3 +124,13 @@ A recording says what it draws differently from the one before it (`MPCanvasReco
 * With IDE bridge halos shown, all is drawn again, as their painter doesn't give its area.
 
 Not measured yet.
+
+### After a move
+Decision 7 left all the edits out, but every command asked to draw all again, also the ones that only moved what is selected: `updateControllersAfterElementEditFinal` bumped `redrawTriggerNonSelectedElements`. So releasing the mouse after a drag cost as much as a selection change did before this plan, and what _Step 3_ says of a move wasn't true.
+
+`TH2FileEditController.execute` now recognizes the commands that only move points, lines and areas (`MPCommandChangedElementsAux.movedPointAndLineMPIDs`), also when they scale or rotate them, and calls `MPBaseLayersRecordingAux.updateAfterMove` instead:
+* When what moved is selected, the base layers stay the same, and the next change of the selection still keeps the painters of the others.
+* The border lines of a selected area are in the base layers: only what is around them is drawn again.
+* All is drawn again when an element of an inactive scrap moves, or when the move changes the margin of the backgrounds of the inactive scraps, which depends on the size of the whole drawing.
+
+Undo, redo and the other edits still draw all again. Not measured yet.

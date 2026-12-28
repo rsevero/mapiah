@@ -4786,9 +4786,28 @@ abstract class TH2FileEditControllerBase
   /// [undoGroupID] is the run of the project command [command] is part of.
   @action
   void execute(MPCommand command, {int? undoGroupID}) {
+    final int revisionBefore = _modelRevision;
+
     undoRedoController.execute(command, groupID: undoGroupID);
     elementEditController.updateControllersAfterElementEditPartial();
-    elementEditController.updateControllersAfterElementEditFinal();
+
+    /// What a move changes is known, and is usually only what is selected:
+    /// the rest of the drawing isn't drawn again.
+    final Set<int>? movedMPIDs =
+        MPCommandChangedElementsAux.movedPointAndLineMPIDs(
+          command,
+          th2File: _th2File,
+        );
+    final bool isMoveHandled =
+        (movedMPIDs != null) &&
+        baseLayersRecordingAux.updateAfterMove(
+          movedMPIDs,
+          revisionBefore: revisionBefore,
+        );
+
+    elementEditController.updateControllersAfterElementEditFinal(
+      redrawsNonSelectedElements: !isMoveHandled,
+    );
     updateUndoRedoStatus();
   }
 

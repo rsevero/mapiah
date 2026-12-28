@@ -1201,7 +1201,12 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   /// edited. This method should be called only once at the end of the action
   /// that modified the elements (e.g., at the end of a drag) as it affects
   /// objects related to all elements (e.g., snap targets).
-  void updateControllersAfterElementEditFinal() {
+  ///
+  /// With [redrawsNonSelectedElements] false, the caller takes care of the
+  /// elements drawn under the selected ones.
+  void updateControllersAfterElementEditFinal({
+    bool redrawsNonSelectedElements = true,
+  }) {
     _th2FileEditController.selectionController
         .updateSelectableEndAndControlPoints();
 
@@ -1210,7 +1215,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     _th2FileEditController.updateEnableSelectButton();
     _th2FileEditController.triggerEditLineRedraw();
     _th2FileEditController.triggerSelectedElementsRedraw();
-    _th2FileEditController.triggerNonSelectedElementsRedraw();
+
+    if (redrawsNonSelectedElements) {
+      _th2FileEditController.triggerNonSelectedElementsRedraw();
+    }
   }
 
   void clearAddedLineSegmentsToIncludeInSelectedEndPoints() {

@@ -52,6 +52,10 @@ class MPBaseLayersRecordingAux {
   MPCanvasRecording? _lastRecording;
   MPKeptBaseLayersPainters? _lastKept;
 
+  /// Changes when a move changes elements of the base layers: see
+  /// [updateAfterMove].
+  final Observable<int> _movesRevision = Observable<int>(0);
+
   int _recordingsCount = 0;
 
   MPBaseLayersRecordingAux({required this.th2FileEditController});
@@ -71,8 +75,48 @@ class MPBaseLayersRecordingAux {
     /// if it changed, and again in the next frame if there are more.
     _readTriggers();
     th2FileEditController.redrawTriggerSelectedElementsListChanged;
+    _movesRevision.value;
 
     return _recording.value;
+  }
+
+  /// Updates the base layers after a command that only moved the points and
+  /// lines [movedMPIDs], made when the model was at [revisionBefore]. The
+  /// selected ones aren't in the base layers, which then stay the same. Of
+  /// the others, such as the border lines of a selected area, only what is
+  /// around them is drawn again. False when all must be drawn again.
+  bool updateAfterMove(Set<int> movedMPIDs, {required int revisionBefore}) {
+    final int activeScrapID = th2FileEditController.activeScrapID;
+
+    final MPKeptBaseLayersPainters? kept = _lastKept;
+
+    /// The painters of the inactive scraps are kept all together.
+    if (movedMPIDs.any(
+          (int mpID) =>
+              th2FileEditController.th2File.elementByMPID(mpID).parentMPID !=
+              activeScrapID,
+        ) ||
+        ((kept != null) &&
+            (kept.scrapBackgroundPadding !=
+                _paintersAux.scrapBackgroundPadding()))) {
+      return false;
+    }
+
+    /// The other painters are still of the model as it is now, unless a
+    /// command before this one wasn't seen yet.
+    if (_keptModelRevision == revisionBefore) {
+      _keptModelRevision = _modelRevision;
+    }
+
+    for (final int mpID in movedMPIDs) {
+      kept?.activeScrapElements.remove(mpID);
+    }
+
+    if (movedMPIDs.difference(_paintersAux.notDrawnMPIDs()).isNotEmpty) {
+      _movesRevision.value++;
+    }
+
+    return true;
   }
 
   /// The triggers of the changes that build all the painters again. A pan
@@ -96,6 +140,7 @@ class MPBaseLayersRecordingAux {
             operationImages: _operationImages.value,
             onImageLoading: _waitForImage,
           ),
+          scrapBackgroundPadding: paintersAux.scrapBackgroundPadding(),
         );
 
         /// Without depending on the selection.
@@ -115,6 +160,7 @@ class MPBaseLayersRecordingAux {
   MPCanvasRecording _newRecording() {
     _readTriggers();
     th2FileEditController.redrawTriggerSelectedElementsListChanged;
+    _movesRevision.value;
     _recordingsCount++;
 
     /// A command may have changed any element since they were built.

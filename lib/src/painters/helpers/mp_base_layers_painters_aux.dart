@@ -42,7 +42,15 @@ class MPKeptBaseLayersPainters {
   final Map<int, List<CustomPainter>> activeScrapElements =
       <int, List<CustomPainter>>{};
 
-  MPKeptBaseLayersPainters({required this.imagesAndInactiveScraps});
+  /// The margin of the inactive scraps' backgrounds, or null when there are no
+  /// other scraps. It depends on the size of the whole drawing, so moving an
+  /// element of the active scrap may change it.
+  final double? scrapBackgroundPadding;
+
+  MPKeptBaseLayersPainters({
+    required this.imagesAndInactiveScraps,
+    required this.scrapBackgroundPadding,
+  });
 }
 
 /// Builds the painters of the layers under the selected elements, in canvas
@@ -111,6 +119,11 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
 
     return painters;
   }
+
+  /// See [MPKeptBaseLayersPainters.scrapBackgroundPadding].
+  double? scrapBackgroundPadding() => (th2File.getScraps().length > 1)
+      ? th2FileEditController.getScrapBackgroundPaddingOnCanvas()
+      : null;
 
   /// The images as a running image operation shows them, by MPID.
   Map<int, MPRuntimeImageInsertConfigMixin> operationImages() {
