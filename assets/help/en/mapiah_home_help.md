@@ -650,11 +650,11 @@ The entry is gray when one of the files changed since the command, or when a ren
 
 The file gets its old name back on disk at once. The lines that read it are restored, and stay unsaved.
 
-Mapiah asks only whether to undo it or not, as it can't be undone in only one file. Undo in the renamed file itself takes back only the changes to its contents.
+You can undo it in a file that reads the renamed one, or in the renamed file itself. Mapiah asks first. The rename can't be undone in only one file.
 
-If no line changed, as when you rename the root file, undo it from the project tree.
+In the renamed file, Ctrl+Z reaches the rename in the order you did things: first it undoes what you changed after it. If you had changed the file before renaming it, the question also has _Undo the previous change_. It keeps the new name and undoes that change. After that, only the project tree can undo the rename.
 
-If the file can't be renamed back, for example because another file has the old name, only the line of the current file is undone. A message then says that the file keeps its name.
+If the file can't be renamed back, for example because another file has the old name, only the change to the current file is undone. A message then says that the file keeps its name.
 
 **When only one file is undone**
 

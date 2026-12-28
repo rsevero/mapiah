@@ -3440,6 +3440,10 @@
       }
     }
   },
+  "projectRedoDialogNextChange": "Redo the next change",
+  "@projectRedoDialogNextChange": {
+    "description": "Button that leaves the rename of the file undone and redoes the next change to its contents. Used on: MPProjectUndoDialog"
+  },
   "projectRedoDialogTitle": "Redo \"{command}\" in all its files?",
   "@projectRedoDialogTitle": {
     "description": "Question asked when redo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
@@ -4394,6 +4398,10 @@
   "@projectUndoDialogOnlyHere": {
     "description": "Button that undoes, or redoes, a project command only in the file where undo was asked for. Used on: MPProjectUndoDialog"
   },
+  "projectUndoDialogPreviousChange": "Undo the previous change",
+  "@projectUndoDialogPreviousChange": {
+    "description": "Button that keeps the rename of the file and undoes the change made to its contents before it. Used on: MPProjectUndoDialog"
+  },
   "projectUndoDialogTitle": "Undo \"{command}\" in all its files?",
   "@projectUndoDialogTitle": {
     "description": "Question asked when undo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
@@ -4407,6 +4415,15 @@
   "projectUndoDialogUnsavedFiles": "These files also change, without being saved:",
   "@projectUndoDialogUnsavedFiles": {
     "description": "Above the names of the files that read the renamed one"
+  },
+  "projectUndoFileKeepsNameMessage": "{fileName} keeps its name: a file that reads it changed since, or its other name is taken.",
+  "@projectUndoFileKeepsNameMessage": {
+    "description": "Shown when undo or redo, asked for in a renamed file, can't rename it. Used on: MPProjectUndoAux",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
   },
   "projectUndoFileNotRenamedMessage": "Nothing was changed, because {fileName} couldn't be renamed on disk.",
   "@projectUndoFileNotRenamedMessage": {

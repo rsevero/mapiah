@@ -734,43 +734,43 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     );
   }
 
-  late final _$_hasUndoAtom = Atom(
-    name: 'TH2FileEditControllerBase._hasUndo',
+  late final _$_hasUndoStepAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasUndoStep',
     context: context,
   );
 
-  bool get hasUndo {
-    _$_hasUndoAtom.reportRead();
-    return super._hasUndo;
+  bool get hasUndoStep {
+    _$_hasUndoStepAtom.reportRead();
+    return super._hasUndoStep;
   }
 
   @override
-  bool get _hasUndo => hasUndo;
+  bool get _hasUndoStep => hasUndoStep;
 
   @override
-  set _hasUndo(bool value) {
-    _$_hasUndoAtom.reportWrite(value, super._hasUndo, () {
-      super._hasUndo = value;
+  set _hasUndoStep(bool value) {
+    _$_hasUndoStepAtom.reportWrite(value, super._hasUndoStep, () {
+      super._hasUndoStep = value;
     });
   }
 
-  late final _$_hasRedoAtom = Atom(
-    name: 'TH2FileEditControllerBase._hasRedo',
+  late final _$_hasRedoStepAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasRedoStep',
     context: context,
   );
 
-  bool get hasRedo {
-    _$_hasRedoAtom.reportRead();
-    return super._hasRedo;
+  bool get hasRedoStep {
+    _$_hasRedoStepAtom.reportRead();
+    return super._hasRedoStep;
   }
 
   @override
-  bool get _hasRedo => hasRedo;
+  bool get _hasRedoStep => hasRedoStep;
 
   @override
-  set _hasRedo(bool value) {
-    _$_hasRedoAtom.reportWrite(value, super._hasRedo, () {
-      super._hasRedo = value;
+  set _hasRedoStep(bool value) {
+    _$_hasRedoStepAtom.reportWrite(value, super._hasRedoStep, () {
+      super._hasRedoStep = value;
     });
   }
 
@@ -794,44 +794,52 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
-  late final _$_undoDescriptionAtom = Atom(
-    name: 'TH2FileEditControllerBase._undoDescription',
+  late final _$_undoStepDescriptionAtom = Atom(
+    name: 'TH2FileEditControllerBase._undoStepDescription',
     context: context,
   );
 
-  String get undoDescription {
-    _$_undoDescriptionAtom.reportRead();
-    return super._undoDescription;
+  String get undoStepDescription {
+    _$_undoStepDescriptionAtom.reportRead();
+    return super._undoStepDescription;
   }
 
   @override
-  String get _undoDescription => undoDescription;
+  String get _undoStepDescription => undoStepDescription;
 
   @override
-  set _undoDescription(String value) {
-    _$_undoDescriptionAtom.reportWrite(value, super._undoDescription, () {
-      super._undoDescription = value;
-    });
+  set _undoStepDescription(String value) {
+    _$_undoStepDescriptionAtom.reportWrite(
+      value,
+      super._undoStepDescription,
+      () {
+        super._undoStepDescription = value;
+      },
+    );
   }
 
-  late final _$_redoDescriptionAtom = Atom(
-    name: 'TH2FileEditControllerBase._redoDescription',
+  late final _$_redoStepDescriptionAtom = Atom(
+    name: 'TH2FileEditControllerBase._redoStepDescription',
     context: context,
   );
 
-  String get redoDescription {
-    _$_redoDescriptionAtom.reportRead();
-    return super._redoDescription;
+  String get redoStepDescription {
+    _$_redoStepDescriptionAtom.reportRead();
+    return super._redoStepDescription;
   }
 
   @override
-  String get _redoDescription => redoDescription;
+  String get _redoStepDescription => redoStepDescription;
 
   @override
-  set _redoDescription(String value) {
-    _$_redoDescriptionAtom.reportWrite(value, super._redoDescription, () {
-      super._redoDescription = value;
-    });
+  set _redoStepDescription(String value) {
+    _$_redoStepDescriptionAtom.reportWrite(
+      value,
+      super._redoStepDescription,
+      () {
+        super._redoStepDescription = value;
+      },
+    );
   }
 
   late final _$_currentScrapNameAtom = Atom(

@@ -30,6 +30,9 @@ class MPProjectUndoAux {
   ///
   /// When another of those files changed since, does it only in this one, and
   /// tells the user why.
+  ///
+  /// When the last thing done to the file was to rename it, asks whether to
+  /// undo the rename, or the change before it.
   static void undoOrRedo({
     required String filePath,
     required bool redo,
@@ -41,6 +44,23 @@ class MPProjectUndoAux {
     }
 
     final THProjectController project = MPLocator().thProjectController;
+    final MPProjectUndoGroup? ownRename = project.nextFileRenameOf(
+      filePath,
+      redo: redo,
+    );
+
+    if (ownRename != null) {
+      _undoOrRedoOwnRename(
+        ownRename,
+        filePath: filePath,
+        redo: redo,
+        onlyHere: onlyHere,
+        onTextChanged: onTextChanged,
+      );
+
+      return;
+    }
+
     final MPProjectUndoGroup? group = project.nextUndoGroupOf(
       filePath,
       redo: redo,
@@ -103,6 +123,75 @@ class MPProjectUndoAux {
     );
   }
 
+  /// Undoes, or redoes, [group], the rename of the file [filePath] itself.
+  static void _undoOrRedoOwnRename(
+    MPProjectUndoGroup group, {
+    required String filePath,
+    required bool redo,
+    required void Function() onlyHere,
+    required void Function(MPTextUndoResult result)? onTextChanged,
+  }) {
+    final THProjectController project = MPLocator().thProjectController;
+    final bool canUndo = project.canUndoGroup(group, redo: redo);
+    final BuildContext? context = _contextFor(filePath);
+
+    if (canUndo && (context != null)) {
+      unawaited(
+        _ask(
+          context,
+          group: group,
+          filePath: filePath,
+          redo: redo,
+          onlyHere: onlyHere,
+          onTextChanged: onTextChanged,
+          isOwnRename: true,
+        ),
+      );
+
+      return;
+    }
+
+    _passOverRename(
+      filePath,
+      redo: redo,
+      onlyHere: onlyHere,
+      onTextChanged: onTextChanged,
+    );
+
+    if (!canUndo) {
+      _showMessage(
+        filePath,
+        MPLocator().appLocalizations.projectUndoFileKeepsNameMessage(
+          _namesOfRename(group, redo: redo)!.from,
+        ),
+      );
+    }
+  }
+
+  /// Undoes, or redoes, the change of the file [filePath] next to its rename,
+  /// which stays.
+  static void _passOverRename(
+    String filePath, {
+    required bool redo,
+    required void Function() onlyHere,
+    required void Function(MPTextUndoResult result)? onTextChanged,
+  }) {
+    final THProjectController project = MPLocator().thProjectController;
+    final bool hasOwnStep = project.hasOwnStepOf(filePath, redo: redo);
+
+    project.passOverFileRenames(filePath);
+
+    /// The change before the rename may be of another project command.
+    if (hasOwnStep) {
+      undoOrRedo(
+        filePath: filePath,
+        redo: redo,
+        onlyHere: onlyHere,
+        onTextChanged: onTextChanged,
+      );
+    }
+  }
+
   static Future<void> _ask(
     BuildContext context, {
     required MPProjectUndoGroup group,
@@ -110,8 +199,11 @@ class MPProjectUndoAux {
     required bool redo,
     required void Function() onlyHere,
     required void Function(MPTextUndoResult result)? onTextChanged,
+    bool isOwnRename = false,
   }) async {
     final THProjectController project = MPLocator().thProjectController;
+
+    bool passesOver = false;
 
     _isAsking = true;
 
@@ -121,12 +213,21 @@ class MPProjectUndoAux {
         commandName: commandNameOf(group.type),
         fileNames: _namesOf(group.filePaths),
         fileRename: _namesOfRename(group, redo: redo),
+        canPassOverRename:
+            isOwnRename && project.hasOwnStepOf(filePath, redo: redo),
         redo: redo,
       );
 
       switch (decision) {
         case MPProjectUndoDecision.cancel:
           break;
+        case MPProjectUndoDecision.onlyThisFile when isOwnRename:
+
+          /// The file may have changed while the question was open.
+          passesOver = identical(
+            project.nextFileRenameOf(filePath, redo: redo),
+            group,
+          );
         case MPProjectUndoDecision.onlyThisFile:
 
           /// The file may have changed while the question was open.
@@ -157,6 +258,16 @@ class MPProjectUndoAux {
       );
     } finally {
       _isAsking = false;
+    }
+
+    /// Only now, as it may ask again.
+    if (passesOver) {
+      _passOverRename(
+        filePath,
+        redo: redo,
+        onlyHere: onlyHere,
+        onTextChanged: onTextChanged,
+      );
     }
   }
 

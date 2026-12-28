@@ -4017,6 +4017,12 @@ abstract class AppLocalizations {
   /// **'Redo in all {count} files'**
   String projectRedoDialogAll(int count);
 
+  /// Button that leaves the rename of the file undone and redoes the next change to its contents. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Redo the next change'**
+  String get projectRedoDialogNextChange;
+
   /// Question asked when redo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog
   ///
   /// In en, this message translates to:
@@ -4907,6 +4913,12 @@ abstract class AppLocalizations {
   /// **'Only in this file'**
   String get projectUndoDialogOnlyHere;
 
+  /// Button that keeps the rename of the file and undoes the change made to its contents before it. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the previous change'**
+  String get projectUndoDialogPreviousChange;
+
   /// Question asked when undo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog
   ///
   /// In en, this message translates to:
@@ -4918,6 +4930,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These files also change, without being saved:'**
   String get projectUndoDialogUnsavedFiles;
+
+  /// Shown when undo or redo, asked for in a renamed file, can't rename it. Used on: MPProjectUndoAux
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} keeps its name: a file that reads it changed since, or its other name is taken.'**
+  String projectUndoFileKeepsNameMessage(String fileName);
 
   /// Shown when undoing or redoing the rename of a file fails
   ///

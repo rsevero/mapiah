@@ -63,6 +63,10 @@ const ValueKey<String> _textFieldKey = ValueKey<String>(
 
 const ValueKey<String> _all = ValueKey<String>('MPProjectUndoDialogAll');
 
+const ValueKey<String> _onlyHere = ValueKey<String>(
+  'MPProjectUndoDialogOnlyHere',
+);
+
 const ValueKey<String> _cancel = ValueKey<String>('MPProjectUndoDialogCancel');
 
 final TargetPlatformVariant _linux = TargetPlatformVariant.only(
@@ -436,5 +440,222 @@ void main() {
       expect(project.nextUndoGroup(redo: false), isNull);
       await close(tester);
     }, variant: _linux);
+  });
+
+  group('Ctrl+Z in the renamed file itself', () {
+    late THTextEditorController tab;
+
+    Future<void> settle(WidgetTester tester) async {
+      for (int i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pump(
+        const Duration(milliseconds: mpTextUndoGroupMilliseconds + 100),
+      );
+    }
+
+    /// The tab of [name], changed to [content] and renamed to [newName].
+    Future<void> open(
+      WidgetTester tester, {
+      required String name,
+      required String newName,
+      String? content,
+    }) async {
+      await tester.runAsync(() async {
+        await openProject();
+        tab = await openText(name);
+        if (content != null) {
+          tab.setContent(content);
+          await tab.flushPendingReparse();
+        }
+        await rename(name, newName);
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: general.navigatorKeyForFile(tab.canonicalPath),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(body: THTextEditorWidget(controller: tab)),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(_textFieldKey));
+      await tester.pump();
+    }
+
+    Future<void> pressZ(WidgetTester tester, {bool redo = false}) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      if (redo) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      if (redo) {
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> close(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester);
+    }
+
+    testWidgets('the root file: undoes and redoes the rename', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, name: 'thconfig', newName: 'one');
+      expect(tab.hasHistory(redo: false), isTrue);
+      expect(tab.hasHistory(redo: true), isFalse);
+
+      await pressZ(tester);
+      expect(
+        find.text('one is renamed to thconfig on disk at once.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('These files also change'), findsNothing);
+      expect(find.byKey(_onlyHere), findsNothing);
+      await tester.tap(find.byKey(_all));
+      await settle(tester);
+      expect(project.rootConfigPath, inTemp('thconfig'));
+      expect(exists('one'), isFalse);
+      expect(tab.hasHistory(redo: false), isFalse);
+      expect(tab.hasHistory(redo: true), isTrue);
+
+      await pressZ(tester, redo: true);
+      expect(find.text('Redo "Rename file"?'), findsOneWidget);
+      await tester.tap(find.byKey(_all));
+      await settle(tester);
+      expect(project.rootConfigPath, inTemp('one'));
+      await close(tester);
+    }, variant: _linux);
+
+    testWidgets('comes in the order things were done, and can keep the name', (
+      WidgetTester tester,
+    ) async {
+      const String before = '$_cave# before\n';
+      const String after = '$before# after\n';
+
+      await open(tester, name: 'cave.th', newName: 'new', content: before);
+      tab.setContent(after);
+      await settle(tester);
+
+      await pressZ(tester);
+      expect(find.byType(MPProjectUndoDialog), findsNothing);
+      expect(tab.content, before);
+
+      await pressZ(tester);
+      expect(find.text('Undo the previous change'), findsOneWidget);
+      await tester.tap(find.byKey(_onlyHere));
+      await settle(tester);
+      expect(find.byType(MPProjectUndoDialog), findsNothing);
+      expect(tab.content, _cave);
+      expect(exists('new.th'), isTrue);
+
+      /// The menus still undo it.
+      expect(
+        MPProjectUndoAux.lastCommandItem(redo: false)!.onSelected,
+        isNotNull,
+      );
+      await close(tester);
+    }, variant: _linux);
+
+    testWidgets('asks about the command before the rename when it is passed '
+        'over', (WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await openProject();
+        await rename('a.th2', 'b');
+      });
+      await tester.runAsync(() async {
+        tab = await openText('cave.th');
+        await rename('cave.th', 'new');
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: general.navigatorKeyForFile(tab.canonicalPath),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(body: THTextEditorWidget(controller: tab)),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(_textFieldKey));
+      await tester.pump();
+      await pressZ(tester);
+      await tester.tap(find.byKey(_onlyHere));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.text('b.th2 is renamed to a.th2 on disk at once.'),
+        findsOneWidget,
+      );
+      expect(tab.content, contains('b.th2'));
+      await tester.tap(find.byKey(_cancel));
+      await settle(tester);
+      await close(tester);
+    }, variant: _linux);
+
+    testWidgets('the old name is taken: undoes the change before it, and says '
+        'it', (WidgetTester tester) async {
+      await open(
+        tester,
+        name: 'cave.th',
+        newName: 'new',
+        content: '$_cave# before\n',
+      );
+      File(inTemp('cave.th')).writeAsStringSync('# another\n');
+      await pressZ(tester);
+      await tester.pump();
+      expect(find.byType(MPProjectUndoDialog), findsNothing);
+      expect(find.textContaining('new.th keeps its name'), findsOneWidget);
+      expect(tab.content, _cave);
+      expect(exists('new.th'), isTrue);
+      await close(tester);
+    }, variant: _linux);
+
+    testWidgets('a rename undone is not redone after another change', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, name: 'thconfig', newName: 'one');
+      await tester.runAsync(undo);
+      expect(tab.hasHistory(redo: true), isTrue);
+      tab.setContent('$_config# x\n');
+      expect(tab.hasHistory(redo: true), isFalse);
+      tab.undo();
+      expect(project.nextFileRenameOf(tab.canonicalPath, redo: true), isNull);
+      await close(tester);
+    }, variant: _linux);
+  });
+
+  test('a drawing: the rename is next until the drawing changes', () async {
+    await openProject();
+
+    final TH2FileEditController drawing = general.getTH2FileEditController(
+      filename: inTemp('a.th2'),
+    );
+
+    await drawing.load();
+    general.addFileTab(inTemp('a.th2'));
+    expect(drawing.hasUndo, isFalse);
+
+    await rename('a.th2', 'b');
+    expect(drawing.hasUndo, isTrue);
+    expect(drawing.undoDescription, contains('Rename file'));
+
+    await TH2TextModeTestAux.enter(drawing);
+    expect(drawing.textEditController!.hasHistory(redo: false), isTrue);
+    TH2TextModeTestAux.edit(drawing, '$_th2# x\n');
+    expect(project.nextFileRenameOf(drawing.filename, redo: false), isNull);
+    drawing.textEditController!.undo();
+    expect(project.nextFileRenameOf(drawing.filename, redo: false), isNotNull);
+
+    expect(await undo(), THProjectUndoStatus.done);
+    expect(drawing.hasUndo, isFalse);
+    expect(drawing.hasRedo, isTrue);
   });
 }

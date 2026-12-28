@@ -355,6 +355,12 @@ abstract class TH2TextEditControllerBase
   @override
   bool get canRedo => _undoHistory.canRedo;
 
+  /// The step [undo] would undo; null when there is none.
+  MPTextUndoStep? get lastUndoStep => _undoHistory.undoSteps.lastOrNull;
+
+  /// The step [redo] would redo; null when there is none.
+  MPTextUndoStep? get nextRedoStep => _undoHistory.redoSteps.firstOrNull;
+
   @override
   List<MPTextUndoStep> get undoneTextSteps => _isLoadedHistoryIntact
       ? const <MPTextUndoStep>[]

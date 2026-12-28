@@ -2320,6 +2320,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectRedoDialogNextChange => 'Redo the next change';
+
+  @override
   String projectRedoDialogTitle(String command) {
     return 'Redo \"$command\" in all its files?';
   }
@@ -2995,6 +2998,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectUndoDialogOnlyHere => 'Only in this file';
 
   @override
+  String get projectUndoDialogPreviousChange => 'Undo the previous change';
+
+  @override
   String projectUndoDialogTitle(String command) {
     return 'Undo \"$command\" in all its files?';
   }
@@ -3002,6 +3008,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get projectUndoDialogUnsavedFiles =>
       'These files also change, without being saved:';
+
+  @override
+  String projectUndoFileKeepsNameMessage(String fileName) {
+    return '$fileName keeps its name: a file that reads it changed since, or its other name is taken.';
+  }
 
   @override
   String projectUndoFileNotRenamedMessage(String fileName) {

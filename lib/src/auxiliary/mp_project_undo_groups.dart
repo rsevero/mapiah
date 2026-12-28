@@ -5,6 +5,39 @@
 /// it on disk.
 typedef MPFileRename = ({String oldPath, String newPath});
 
+/// A point of a file's own undo history: what its next undo and its next redo
+/// would do there. Two equal ones are the same point.
+class MPFileUndoPosition {
+  /// For a drawing, the number of its state; null for a text file.
+  final int? drawingState;
+
+  /// The next step of the text to undo; null when there is none.
+  final Object? undoStep;
+
+  /// The next step to redo; null when there is none.
+  final Object? redoStep;
+
+  const MPFileUndoPosition({this.drawingState, this.undoStep, this.redoStep});
+
+  /// Whether what was done at [other] is the next thing to undo, or with
+  /// [redo] to redo, here.
+  bool isAt(MPFileUndoPosition other, {required bool redo}) {
+    if (drawingState != other.drawingState) {
+      return false;
+    }
+
+    /// The text typed in a drawing is gone from here once it is undone, or
+    /// once text mode is left.
+    if (!redo && (drawingState != null) && (undoStep == null)) {
+      return true;
+    }
+
+    /// Another change made since then has another step to redo.
+    return (undoStep == other.undoStep) &&
+        (!redo || (redoStep == other.redoStep));
+  }
+}
+
 /// The project commands that can change several files.
 enum MPProjectUndoGroupType {
   coordinateSystems,
@@ -35,12 +68,18 @@ class MPProjectUndoGroup {
   /// Whether it was undone in all its files, and not redone since.
   bool isUndone;
 
+  /// Where the renamed file's own undo history was when the rename was last
+  /// done, undone or redone: Ctrl+Z in that file reaches the rename there.
+  /// Null when it reaches it no longer, or no file was renamed.
+  MPFileUndoPosition? renamePosition;
+
   MPProjectUndoGroup({
     required this.id,
     required this.type,
     required Set<String> filePaths,
     this.fileRename,
     this.isUndone = false,
+    this.renamePosition,
   }) : filePaths = Set<String>.unmodifiable(filePaths);
 }
 
@@ -64,6 +103,38 @@ class MPProjectUndoGroups {
     );
 
     return redo ? groups.firstOrNull : groups.lastOrNull;
+  }
+
+  /// The rename of the file [path] that is the next thing to undo, or to
+  /// [redo], in that file, whose undo history is at [position]; null when
+  /// there is none.
+  MPProjectUndoGroup? nextRenameOf(
+    String path, {
+    required MPFileUndoPosition position,
+    required bool redo,
+  }) {
+    final Iterable<MPProjectUndoGroup> renames = _groups.values.where((
+      MPProjectUndoGroup group,
+    ) {
+      final MPFileUndoPosition? renamePosition = group.renamePosition;
+
+      return (renamePosition != null) &&
+          (group.isUndone == redo) &&
+          (_currentPathOf(group) == path) &&
+          position.isAt(renamePosition, redo: redo);
+    });
+
+    return redo ? renames.firstOrNull : renames.lastOrNull;
+  }
+
+  /// From now on, undo and redo in the file [path] itself pass over its
+  /// renames.
+  void forgetRenamePositionsOf(String path) {
+    for (final MPProjectUndoGroup group in _groups.values) {
+      if (_currentPathOf(group) == path) {
+        group.renamePosition = null;
+      }
+    }
   }
 
   /// Adds the command just done. As a new change does in any undo history, it
@@ -114,6 +185,7 @@ class MPProjectUndoGroups {
             ? (oldPath: moved(rename.oldPath), newPath: rename.newPath)
             : (oldPath: rename.oldPath, newPath: moved(rename.newPath)),
         isUndone: group.isUndone,
+        renamePosition: group.renamePosition,
       );
     }
   }

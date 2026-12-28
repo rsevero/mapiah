@@ -261,7 +261,11 @@ abstract class THTextEditorControllerBase
   set lastScrollOffset(double offset) {}
 
   @override
-  bool hasHistory({required bool redo}) => redo ? canRedo : canUndo;
+  bool hasHistory({required bool redo}) =>
+      (redo ? canRedo : canUndo) ||
+      (isProjectBound &&
+          (_projectController.nextFileRenameOf(canonicalPath, redo: redo) !=
+              null));
 
   @override
   bool wantsCanvasHistory({required bool redo}) => false;

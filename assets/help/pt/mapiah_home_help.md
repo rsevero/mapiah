@@ -650,11 +650,11 @@ A opção fica cinza quando um dos arquivos mudou depois do comando, ou quando u
 
 O arquivo recebe o nome antigo de volta no disco na hora. As linhas que o leem são restauradas, e ficam sem salvar.
 
-O Mapiah pergunta só se deve desfazê-la ou não, pois ela não pode ser desfeita em um arquivo só. Desfazer no próprio arquivo renomeado só desfaz as alterações do conteúdo dele.
+Você pode desfazê-la em um arquivo que lê o renomeado, ou no próprio arquivo renomeado. O Mapiah pergunta antes. A renomeação não pode ser desfeita em um arquivo só.
 
-Se nenhuma linha mudou, como quando você renomeia o arquivo raiz, desfaça pela árvore do projeto.
+No arquivo renomeado, Ctrl+Z chega à renomeação na ordem em que você fez as coisas: primeiro ele desfaz o que você alterou depois dela. Se você tinha alterado o arquivo antes de renomeá-lo, a pergunta também tem _Desfazer a alteração anterior_. Essa opção mantém o novo nome e desfaz essa alteração. Depois disso, só a árvore do projeto pode desfazer a renomeação.
 
-Se o arquivo não pode receber o nome antigo de volta, por exemplo porque outro arquivo tem esse nome, só a linha do arquivo atual é desfeita. Uma mensagem então diz que o arquivo mantém o nome.
+Se o arquivo não pode receber o nome antigo de volta, por exemplo porque outro arquivo tem esse nome, só a alteração do arquivo atual é desfeita. Uma mensagem então diz que o arquivo mantém o nome.
 
 **Quando só um arquivo é desfeito**
 

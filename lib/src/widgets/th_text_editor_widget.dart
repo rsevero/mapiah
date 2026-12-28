@@ -618,7 +618,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     final bool wantsCanvasHistory = _buffer.wantsCanvasHistory(redo: redo);
 
-    if (_isTH2 && !wantsCanvasHistory) {
+    if (_isTH2 &&
+        !wantsCanvasHistory &&
+        (mpLocator.thProjectController.nextFileRenameOf(
+              _buffer.completionFilePath,
+              redo: redo,
+            ) ==
+            null)) {
       _handleBufferHistory(redo: redo);
 
       return;
@@ -2177,8 +2183,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final bool isRevertEnabled = _buffer.isDirty && !_buffer.isReadOnly;
 
     /// The history changes only with the text, which the build's [Observer]
-    /// reads, or with the drawing's history, which is observable, so these
-    /// stay current.
+    /// reads, or with the drawing's history or a rename of the file, which are
+    /// observable, so these stay current.
     final bool isUndoEnabled =
         !_buffer.isReadOnly && _buffer.hasHistory(redo: false);
     final bool isRedoEnabled =

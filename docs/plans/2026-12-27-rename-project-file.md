@@ -37,7 +37,7 @@ Today the closest command is _Save as_. For `.th` and configuration files it lea
    - a name that the encoding of a file that reads it can't write;
    - while the project is parsing or Therion is running.
 8. **Lines keep their form:** relative or absolute, quotes, comments and indentation. A line without the extension stays without it, unless the new name has a dot.
-9. **Undo renames the file back** and undoes the edits of the lines, which are then unsaved. Ctrl+Z in a file that reads it asks _Undo_ or _Cancel_, without _Only in this file_. The root file's menu and the _Project_ menu of macOS have it too, and are the only way when no line changed, as for the root file.
+9. **Undo renames the file back** and undoes the edits of the lines, which are then unsaved. Ctrl+Z in a file that reads it asks _Undo_ or _Cancel_, without _Only in this file_. The root file's menu and the _Project_ menu of macOS have it too. Since 2026-12-28 (asked by the user), Ctrl+Z in the renamed file itself asks too, when the rename was the last thing done to it: see _Undo in the renamed file_.
 10. **If undo can't rename it back** (another file changed since, or the old name is taken), the entry of both menus is disabled. Ctrl+Z then undoes only that file's line, and a message says that the file keeps its new name.
 
 ### The search path check
@@ -144,3 +144,11 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 Reproduced and fixed on 2026-12-28, with `t4250`:
 - _Save as_ of a file read by a `source` line in a configuration file of another folder didn't update that line. `THDirectiveRewriteAux` now finds the files with `THIncludePathResolver` (`THDirectiveMove`), as the project tree and _Rename file…_ do.
 - After _Save as_ of the root file, the other open text tabs kept the old root path and refused edits and saves.
+
+**Undo in the renamed file** (2026-12-28, asked by the user in the tests by hand):
+- The rename is no step of the file's own history. `MPProjectUndoGroup.renamePosition` keeps where that history was when the rename was done, undone or redone, and `THProjectController.nextFileRenameOf` gives the rename when the history is there again. A new change after undoing the rename makes it no longer redoable from the file.
+- The question has a third button, _Undo the previous change_, when the file has one: without it, the changes made before the rename could no longer be undone with Ctrl+Z. Afterwards undo passes over the rename, and only the menus undo it.
+- When the rename can't be undone, Ctrl+Z undoes the change before it, and a message says that the file keeps its name.
+- When text typed in text mode is applied to the drawing after the rename, Ctrl+Z reaches the rename only after undoing that text, even what was typed before the rename.
+- Tests: `t4229`.
+- For the French translator: three new messages are shown in English, and `mapiah_home_help.md` is outdated.

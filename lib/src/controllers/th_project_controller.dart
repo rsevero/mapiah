@@ -281,6 +281,10 @@ abstract class THProjectControllerBase with Store {
 
   final MPProjectUndoGroups _undoGroups = MPProjectUndoGroups();
 
+  /// Changes with what [nextFileRenameOf] gives, which isn't observable.
+  @observable
+  int _renamePositionsRevision = 0;
+
   bool _isUndoingProjectCommand = false;
 
   /// The last search for what names a station, a survey or a scrap.
@@ -606,6 +610,90 @@ abstract class THProjectControllerBase with Store {
         ),
       );
     }
+
+    if (fileRename != null) {
+      _keepRenamePosition(_undoGroups.byID(id)!, fileRename.newPath);
+    }
+  }
+
+  /// The file [group] renamed, now [path], has just got its name: undo and
+  /// redo in the file itself reach the rename at this point of its history.
+  /// When the rename also changed lines of the file, their step does it.
+  @action
+  void _keepRenamePosition(MPProjectUndoGroup group, String path) {
+    if (!isTH2Tab(path)) {
+      textUndoHistoryOf(path).seal();
+    }
+
+    group.renamePosition = group.filePaths.contains(path)
+        ? null
+        : _undoPositionOf(path);
+    _renamePositionsRevision++;
+  }
+
+  /// Where the own undo history of the file [canonicalPath] is.
+  MPFileUndoPosition _undoPositionOf(String canonicalPath) {
+    if (isTH2Tab(canonicalPath)) {
+      return mpLocator.mpGeneralController
+              .getTH2FileEditControllerIfExists(canonicalPath)
+              ?.undoPosition ??
+          const MPFileUndoPosition(drawingState: 0);
+    }
+
+    final MPTextUndoHistory? history = _textUndoHistories[canonicalPath];
+
+    return MPFileUndoPosition(
+      undoStep: history?.undoSteps.lastOrNull,
+      redoStep: history?.redoSteps.firstOrNull,
+    );
+  }
+
+  /// The rename of the file [filePath] itself, when it is the next thing to
+  /// undo, or to [redo], in that file; null when it isn't.
+  MPProjectUndoGroup? nextFileRenameOf(String filePath, {required bool redo}) {
+    /// Read first, so that what observes this is always told.
+    if ((_renamePositionsRevision == 0) || filePath.isEmpty) {
+      return null;
+    }
+
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    return _undoGroups.nextRenameOf(
+      path,
+      position: _undoPositionOf(path),
+      redo: redo,
+    );
+  }
+
+  /// Whether the file [filePath] has a change of its own to undo, or to
+  /// [redo], besides its rename.
+  bool hasOwnStepOf(String filePath, {required bool redo}) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    if (isTH2Tab(path)) {
+      return mpLocator.mpGeneralController
+              .getTH2FileEditControllerIfExists(path)
+              ?.hasOwnStep(redo: redo) ??
+          false;
+    }
+
+    final MPTextUndoHistory? history = _textUndoHistories[path];
+
+    return (history != null) && (redo ? history.canRedo : history.canUndo);
+  }
+
+  /// From now on, undo and redo in the file [filePath] itself pass over its
+  /// renames, which the menus of the project still undo.
+  @action
+  void passOverFileRenames(String filePath) {
+    _undoGroups.forgetRenamePositionsOf(
+      THProjectPathResolver.canonicalize(p.absolute(filePath)),
+    );
+    _renamePositionsRevision++;
   }
 
   /// The project command run the next step to undo, or to [redo], of the file
@@ -935,6 +1023,8 @@ abstract class THProjectControllerBase with Store {
       }
     }
 
+    _keepRenamePosition(_undoGroups.byID(group.id)!, rename.newPath);
+
     return textResults;
   }
 
@@ -996,8 +1086,10 @@ abstract class THProjectControllerBase with Store {
   }
 
   /// From now on, the steps of [group] are ordinary ones of their files.
+  @action
   void splitUndoGroup(MPProjectUndoGroup group) {
     _undoGroups.split(group.id);
+    _renamePositionsRevision++;
   }
 
   /// The undo history of a file went with it from [oldPath] to [newPath], in

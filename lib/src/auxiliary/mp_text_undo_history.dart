@@ -120,6 +120,11 @@ class MPTextUndoHistory {
     _isSealed = true;
   }
 
+  /// The next change starts a step of its own.
+  void seal() {
+    _isSealed = true;
+  }
+
   void clear() {
     _undoSteps.clear();
     _redoSteps.clear();

@@ -12,6 +12,7 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_mouse_cursor.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -325,21 +326,70 @@ abstract class TH2FileEditControllerBase
   @override
   int get th2FileMPID => _th2FileMPID;
 
+  /// Whether the drawing's own history has a step to undo.
   @readonly
-  bool _hasUndo = false;
+  bool _hasUndoStep = false;
 
   @readonly
-  bool _hasRedo = false;
+  bool _hasRedoStep = false;
+
+  /// Whether there is something to undo: a step of the drawing, or the rename
+  /// of its file.
+  bool get hasUndo => _hasUndoStep || _isFileRenameNext(redo: false);
+
+  bool get hasRedo => _hasRedoStep || _isFileRenameNext(redo: true);
+
+  bool _isFileRenameNext({required bool redo}) =>
+      mpLocator.thProjectController.nextFileRenameOf(filename, redo: redo) !=
+      null;
+
+  /// Where the undo history is: the drawing's, and the one of the text in
+  /// text mode.
+  MPFileUndoPosition get undoPosition {
+    final TH2TextEditController? session = _openTextSession;
+
+    return MPFileUndoPosition(
+      drawingState: undoRedoController.currentState,
+      undoStep: session?.lastUndoStep,
+      redoStep: session?.nextRedoStep ?? undoRedoController.nextRedo?.toState,
+    );
+  }
+
+  /// Whether the drawing, or its text in text mode, has a step of its own to
+  /// undo, or to [redo], besides the rename of the file.
+  bool hasOwnStep({required bool redo}) {
+    final TH2TextEditController? session = _openTextSession;
+
+    return (redo ? _hasRedoStep : _hasUndoStep) ||
+        ((session != null) && (redo ? session.canRedo : session.canUndo));
+  }
 
   /// Whether the drawing isn't at the saved point of its undo history.
   @readonly
   bool _hasUnsavedSteps = false;
 
   @readonly
-  String _undoDescription = '';
+  String _undoStepDescription = '';
 
   @readonly
-  String _redoDescription = '';
+  String _redoStepDescription = '';
+
+  /// What undo does now, for its button.
+  String get undoDescription => _isFileRenameNext(redo: false)
+      ? MPShortcut.undo.tooltip(
+          mpLocator.appLocalizations.th2FileEditPageUndo(
+            mpLocator.appLocalizations.mpCommandDescriptionRenameFile,
+          ),
+        )
+      : _undoStepDescription;
+
+  String get redoDescription => _isFileRenameNext(redo: true)
+      ? MPShortcut.redo.tooltip(
+          mpLocator.appLocalizations.th2FileEditPageRedo(
+            mpLocator.appLocalizations.mpCommandDescriptionRenameFile,
+          ),
+        )
+      : _redoStepDescription;
 
   @readonly
   String _currentScrapName = '';
@@ -3498,7 +3548,7 @@ abstract class TH2FileEditControllerBase
 
   @override
   bool hasCanvasHistory({required bool redo}) =>
-      !_isBroken && (redo ? _hasRedo : _hasUndo);
+      !_isBroken && (redo ? hasRedo : hasUndo);
 
   /// The canvas' undo, for its key and button: a text edit by its small
   /// steps, any other change whole.
@@ -3513,7 +3563,9 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
-    if ((_editMode == TH2EditMode.canvas) && _isNextStepInText(redo: redo)) {
+    if ((_editMode == TH2EditMode.canvas) &&
+        !_isFileRenameNext(redo: redo) &&
+        _isNextStepInText(redo: redo)) {
       _runLoggedUIOperation(
         () => stepTextHistoryOnCanvas(redo: redo),
         'undo or redo a text edit',
@@ -3522,7 +3574,9 @@ abstract class TH2FileEditControllerBase
       MPProjectUndoAux.undoOrRedo(
         filePath: filename,
         redo: redo,
-        onlyHere: () => _undoOrRedoWhole(redo: redo),
+        onlyHere: () => _isNextStepInText(redo: redo)
+            ? _requestCanvasStep(redo: redo)
+            : _undoOrRedoWhole(redo: redo),
       );
     }
   }
@@ -4742,14 +4796,14 @@ abstract class TH2FileEditControllerBase
 
     _autosaveModelRevision++;
 
-    _hasUndo = undoRedoController.hasUndo;
-    _hasRedo =
+    _hasUndoStep = undoRedoController.hasUndo;
+    _hasRedoStep =
         undoRedoController.hasRedo || undoRedoController.undoneText.isNotEmpty;
     _hasUnsavedSteps = undoRedoController.hasUnsavedSteps;
-    _undoDescription = MPShortcut.undo.tooltip(
+    _undoStepDescription = MPShortcut.undo.tooltip(
       appLocalizations.th2FileEditPageUndo(undoRedoController.undoDescription),
     );
-    _redoDescription = MPShortcut.redo.tooltip(
+    _redoStepDescription = MPShortcut.redo.tooltip(
       appLocalizations.th2FileEditPageRedo(undoRedoController.redoDescription),
     );
   }

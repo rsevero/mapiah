@@ -193,6 +193,28 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     });
   }
 
+  late final _$_renamePositionsRevisionAtom = Atom(
+    name: 'THProjectControllerBase._renamePositionsRevision',
+    context: context,
+  );
+
+  @override
+  int get _renamePositionsRevision {
+    _$_renamePositionsRevisionAtom.reportRead();
+    return super._renamePositionsRevision;
+  }
+
+  @override
+  set _renamePositionsRevision(int value) {
+    _$_renamePositionsRevisionAtom.reportWrite(
+      value,
+      super._renamePositionsRevision,
+      () {
+        super._renamePositionsRevision = value;
+      },
+    );
+  }
+
   late final _$_fileMoveCountAtom = Atom(
     name: 'THProjectControllerBase._fileMoveCount',
     context: context,
@@ -433,6 +455,30 @@ mixin _$THProjectController on THProjectControllerBase, Store {
   }
 
   @override
+  void _keepRenamePosition(MPProjectUndoGroup group, String path) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._keepRenamePosition',
+    );
+    try {
+      return super._keepRenamePosition(group, path);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void passOverFileRenames(String filePath) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.passOverFileRenames',
+    );
+    try {
+      return super.passOverFileRenames(filePath);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   Map<String, MPTextUndoResult> _applyFileRenameUndo(
     MPProjectUndoGroup group, {
     required ({String newPath, String oldPath}) rename,
@@ -449,6 +495,18 @@ mixin _$THProjectController on THProjectControllerBase, Store {
         outcome: outcome,
         redo: redo,
       );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void splitUndoGroup(MPProjectUndoGroup group) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.splitUndoGroup',
+    );
+    try {
+      return super.splitUndoGroup(group);
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);
     }

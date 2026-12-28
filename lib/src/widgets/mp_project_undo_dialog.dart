@@ -24,6 +24,10 @@ class MPProjectUndoDialog extends StatelessWidget {
   /// renamed a file: it can't be undone in only one file.
   final ({String from, String to})? fileRename;
 
+  /// Whether the question is asked in the renamed file itself, and it has
+  /// another change to undo, or to redo, instead of the rename.
+  final bool canPassOverRename;
+
   final bool redo;
 
   const MPProjectUndoDialog({
@@ -31,6 +35,7 @@ class MPProjectUndoDialog extends StatelessWidget {
     required this.commandName,
     required this.fileNames,
     this.fileRename,
+    this.canPassOverRename = false,
     required this.redo,
   });
 
@@ -39,6 +44,7 @@ class MPProjectUndoDialog extends StatelessWidget {
     required String commandName,
     required List<String> fileNames,
     ({String from, String to})? fileRename,
+    bool canPassOverRename = false,
     required bool redo,
   }) async {
     final MPProjectUndoDecision? decision =
@@ -48,6 +54,7 @@ class MPProjectUndoDialog extends StatelessWidget {
             commandName: commandName,
             fileNames: fileNames,
             fileRename: fileRename,
+            canPassOverRename: canPassOverRename,
             redo: redo,
           ),
         );
@@ -105,13 +112,14 @@ class MPProjectUndoDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: mpButtonSpace),
                       ],
-                      Text(
-                        (fileRename != null)
-                            ? appLocalizations.projectUndoDialogUnsavedFiles
-                            : appLocalizations.projectUndoDialogFiles(
-                                fileNames.length,
-                              ),
-                      ),
+                      if (fileNames.isNotEmpty)
+                        Text(
+                          (fileRename != null)
+                              ? appLocalizations.projectUndoDialogUnsavedFiles
+                              : appLocalizations.projectUndoDialogFiles(
+                                  fileNames.length,
+                                ),
+                        ),
                       for (final String fileName in fileNames) Text(fileName),
                     ],
                   ),
@@ -126,12 +134,16 @@ class MPProjectUndoDialog extends StatelessWidget {
                       onPressed: () => answer(MPProjectUndoDecision.cancel),
                       role: MPDialogButtonRole.cancel,
                     ),
-                    if (fileRename == null)
+                    if ((fileRename == null) || canPassOverRename)
                       MPDialogButton(
                         key: const ValueKey<String>(
                           'MPProjectUndoDialogOnlyHere',
                         ),
-                        label: appLocalizations.projectUndoDialogOnlyHere,
+                        label: (fileRename == null)
+                            ? appLocalizations.projectUndoDialogOnlyHere
+                            : redo
+                            ? appLocalizations.projectRedoDialogNextChange
+                            : appLocalizations.projectUndoDialogPreviousChange,
                         onPressed: () =>
                             answer(MPProjectUndoDecision.onlyThisFile),
                         role: MPDialogButtonRole.other,
