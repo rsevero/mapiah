@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -173,6 +174,74 @@ void main() {
       tester.getRect(row).bottom,
       closeTo(tester.getRect(treeScrollable()).bottom, 1),
     );
+  });
+
+  testWidgets('a selection window with many elements scrolls the tree once', (
+    WidgetTester tester,
+  ) async {
+    final String path = await openLongProject(tester);
+    final TH2FileEditController controller = controllerOf(path);
+
+    controller.setActiveScrap(
+      controller.th2File.elementByTHID('p0').parentMPID,
+    );
+    await tester.pump();
+
+    /// Down in the tree, so that showing the first selected row scrolls it.
+    final ScrollPosition position = tester
+        .state<ScrollableState>(treeScrollable())
+        .position;
+
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+
+    final int generation = ui().treeRevealRequest?.generation ?? 0;
+    int scrolls = 0;
+
+    void countScroll() => scrolls++;
+
+    position.addListener(countScroll);
+    addTearDown(() => position.removeListener(countScroll));
+
+    final Rect canvas = tester.getRect(
+      find.byKey(ValueKey('TH2FileWidgetStack|${controller.th2FileMPID}')),
+    );
+    final Offset firstPoint =
+        canvas.topLeft + controller.offsetCanvasToScreen(Offset.zero);
+    final Offset lastPoint =
+        canvas.topLeft + controller.offsetCanvasToScreen(const Offset(79, 0));
+    final TestGesture mouse = await tester.startGesture(
+      firstPoint + const Offset(-20, -20),
+      kind: PointerDeviceKind.mouse,
+      buttons: kPrimaryMouseButton,
+    );
+
+    for (int i = 1; i <= 4; i++) {
+      await mouse.moveTo(
+        Offset.lerp(
+          firstPoint + const Offset(-20, -20),
+          lastPoint + const Offset(20, 20),
+          i / 4,
+        )!,
+      );
+      await tester.pump();
+    }
+
+    expect(ui().treeRevealRequest?.generation ?? 0, generation);
+    expect(scrolls, 0);
+
+    await mouse.up();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      controller.selectionController.mpSelectedElementsLogical,
+      hasLength(80),
+    );
+    expect(ui().treeRevealRequest!.generation, generation + 1);
+    expect(scrolls, 1);
+    expect(isFullyVisible(tester, elementRow(path, 'p0')), isTrue);
   });
 
   testWidgets('a selection whose row is visible does not scroll', (
