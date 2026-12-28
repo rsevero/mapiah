@@ -15,6 +15,10 @@
 # branch's current commit, as recorded by an earlier run of this script or
 # by `task_finish.sh <branch> check`, which runs them without merging.
 #
+# When the tests failed in the previous run and the fix can affect only the
+# failed tests, runs only the affected ones instead of all of them (see
+# AGENTS.md, "After a Failure in the Full Tests").
+#
 # Usage:
 #   task_finish.sh <branch>          Rebases, checks if needed, merges.
 #   task_finish.sh <branch> check    Only runs flutter analyze and flutter
@@ -55,6 +59,15 @@ NEEDS_CHECKS="${GIT_DIR}/task_finish_needs_checks"
 # Holds the commit on which flutter analyze and flutter test last passed.
 CHECKS_PASSED="${GIT_DIR}/task_finish_checks_passed"
 
+# Holds the commit on which the full tests last failed, in its first line, and
+# the test files that failed, one in each of the others. Exists only when a fix
+# to those files may need only them to run again.
+TESTS_FAILED="${GIT_DIR}/task_finish_tests_failed"
+
+# With more failed test files than this, the cause is hardly in the tests, and
+# running each one on its own takes too long.
+MAX_FAILED_TEST_FILES=10
+
 # Whether flutter analyze and flutter test already passed on HEAD. The
 # worktree is clean here, so HEAD is exactly the code they checked.
 checks_passed_on_head() {
@@ -62,13 +75,116 @@ checks_passed_on_head() {
     [[ "$(cat "${CHECKS_PASSED}")" == "$(git -C "${WORKTREE}" rev-parse HEAD)" ]]
 }
 
+# Whether the file is a Markdown file outside assets/ (see AGENTS.md,
+# "Doc-only changes").
+is_doc_file() {
+  [[ "$1" == *.md ]] && [[ "$1" != assets/* ]]
+}
+
+# Prints the test files, not the generated shards, that contain the text.
+test_files_with() {
+  git -C "${WORKTREE}" grep -lF -e "$1" -- 'test/*.dart' || true
+}
+
+# Prints the test files to run instead of all of them. Fails when all are
+# needed: no recorded failure, or a change since it that can affect other
+# tests, such as the ones a rebase brings in.
+affected_tests() {
+  local failed_commit failed_files changed_files file users affected
+
+  [[ -s "${TESTS_FAILED}" ]] || return 1
+  failed_commit="$(head -n 1 "${TESTS_FAILED}")"
+  failed_files="$(tail -n +2 "${TESTS_FAILED}")"
+  [[ -n "${failed_files}" ]] || return 1
+  changed_files="$(git -C "${WORKTREE}" -c core.quotePath=false diff \
+    --no-renames --name-only "${failed_commit}" HEAD 2>/dev/null)" || return 1
+  affected="${failed_files}"
+
+  while IFS= read -r file; do
+    if [[ -z "${file}" ]] || is_doc_file "${file}"; then
+      continue
+    elif [[ "${file}" == test/goldens/*.png ]]; then
+      # A golden image whose name no test has in full, such as one built from
+      # parts, may be used by any test.
+      users="$(test_files_with "${file##*/}")"
+      [[ -n "${users}" ]] || return 1
+      affected="${affected}"$'\n'"${users}"
+    elif grep -qxF -e "${file}" <<<"${failed_files}"; then
+      # Another test file may import it.
+      users="$(test_files_with "${file##*/}" | grep -vxF -e "${file}" || true)"
+      [[ -z "${users}" ]] || return 1
+    else
+      return 1
+    fi
+  done <<<"${changed_files}"
+
+  while IFS= read -r file; do
+    [[ "${file}" == test/*_test.dart ]] && [[ -f "${WORKTREE}/${file}" ]] || return 1
+  done <<<"${affected}"
+
+  sort -u <<<"${affected}"
+}
+
+# Records the test files that failed in the full tests, unless the report
+# doesn't tell them, they are too many, or one passes on its own: that one
+# depends on what other tests left behind, so only the full tests show that it
+# is fixed.
+record_failed_tests() {
+  local failed_files file
+
+  if ! failed_files="$(cd "${WORKTREE}" &&
+    dart scripts/test_fast_shards.dart failed .dart_tool/test_fast/last_run.json)" ||
+    [[ -z "${failed_files}" ]] ||
+    (( $(wc -l <<<"${failed_files}") > MAX_FAILED_TEST_FILES )); then
+    echo "== After the fix, all the tests will run again ==" >&2
+    return 0
+  fi
+
+  echo "== Run each failed test file on its own ==" >&2
+  while IFS= read -r file; do
+    if (cd "${WORKTREE}" && flutter test "${file}" </dev/null); then
+      echo "== ${file} passes on its own: after the fix, all the tests will run again ==" >&2
+      return 0
+    fi
+  done <<<"${failed_files}"
+
+  {
+    git -C "${WORKTREE}" rev-parse HEAD
+    echo "${failed_files}"
+  } >"${TESTS_FAILED}"
+  echo "== Failed test files ==" >&2
+  echo "${failed_files}" >&2
+  echo "If the fix can affect only them, only the affected tests will run again." >&2
+}
+
 run_checks() {
+  local affected file
+  local affected_files=()
+
   echo "== flutter analyze =="
   (cd "${WORKTREE}" && flutter analyze)
 
+  if affected="$(affected_tests)"; then
+    while IFS= read -r file; do
+      affected_files+=("${file}")
+    done <<<"${affected}"
+    echo "== flutter test, only the tests affected by the fix =="
+    printf '%s\n' "${affected_files[@]}"
+    (cd "${WORKTREE}" && flutter test "${affected_files[@]}")
+    git -C "${WORKTREE}" rev-parse HEAD >"${CHECKS_PASSED}"
+    rm -f "${TESTS_FAILED}"
+    return 0
+  fi
+
+  rm -f "${TESTS_FAILED}"
+
   if [[ -x "${WORKTREE}/scripts/test_fast.sh" ]]; then
     echo "== flutter test (scripts/test_fast.sh) =="
-    (cd "${WORKTREE}" && scripts/test_fast.sh)
+    # Without TEST_FAST_REPORT, the report is where record_failed_tests reads it.
+    if ! (cd "${WORKTREE}" && env -u TEST_FAST_REPORT scripts/test_fast.sh); then
+      record_failed_tests
+      exit 1
+    fi
   else
     echo "== flutter test =="
     (cd "${WORKTREE}" && flutter test)
@@ -95,7 +211,7 @@ is_doc_only_range() {
   local file
 
   while IFS= read -r file; do
-    if [[ "${file}" != *.md ]] || [[ "${file}" == assets/* ]]; then
+    if ! is_doc_file "${file}"; then
       return 1
     fi
   done < <(git -C "${WORKTREE}" diff --name-only "$1...$2")

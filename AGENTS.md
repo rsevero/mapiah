@@ -42,7 +42,7 @@ When some tests fail in a run of all the tests, what to run after the fix depend
 * **Anything else**, such as code in `lib/`, assets, or helpers, fixtures or `scripts/test_fast_shards.dart` that other tests use: run all the tests again.
 * A test that failed only with `scripts/test_fast.sh` and passes on its own also needs all the tests again: running it alone doesn't show that it is fixed.
 * Change a golden image or an expected value only when the new result is the intended one, never just to make the test pass.
-* `scripts/task_finish.sh` doesn't know about this rule: when its own run of the tests fails, it runs all of them again the next time.
+* `scripts/task_finish.sh` follows this rule by itself, also with `check`: commit the fix and run it again. It runs all the tests whenever it can't tell that only the failed ones are affected.
 
 ### Timing Tests
 
