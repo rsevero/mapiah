@@ -111,6 +111,17 @@ Measured on 2026-12-28 on another computer, a laptop with an AMD Ryzen 9 6900HS 
 * With the loupe off, few frames per second are expected after the change: a frame is only made when something shown changes.
 * With no GPU (`LIBGL_ALWAYS_SOFTWARE=1`), the CPU does all the drawing. With the loupe on it uses more CPU than before because it draws almost 6 times as many frames, each at about a third of the cost.
 
+#### With bigger drawings
+
+Measured on 2026-12-28 at `edd994ea`, which changes the pointer without a frame, on a computer with an NVIDIA GeForce RTX 3060, 98% to 100% idle before and after. Two real drawings, of 11,981 and 75,793 lines of text. Each value is the median of 3 measures of the same benchmark, release build. There is no measure of before on this computer.
+
+| | Loupe on | Loupe off |
+| --- | --- | --- |
+| 11,981 lines, GPU | 19%, 51 frames/s | 4%, 4 frames/s |
+| 75,793 lines, GPU | 39%, 50 frames/s | 12%, 15 frames/s |
+| 11,981 lines, no GPU | 1301%, 20 frames/s | 203%, 4 frames/s |
+| 75,793 lines, no GPU | 1159%, 17 frames/s | 516%, 9 frames/s |
+
 ## When the mouse is still
 What is under the pointer can change without a mouse move. `setCursor()` is also called:
 - after zooming or panning, with the wheel or the keyboard;

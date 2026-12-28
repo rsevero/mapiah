@@ -1,0 +1,89 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Select and deselect without drawing the whole drawing again
+
+**Status:** proposed on 2026-12-28, not approved yet. Step 1, the first measurements, is done: see _Results_.
+
+**Goal:** selecting or deselecting an element only draws again what is around it, on the canvas and in the loupe, so Mapiah responds faster on slow computers and on those with no GPU.
+
+**Builds on:** the tiles of _The CPU use of moving the mouse_, in `2026-12-28-select-tool-hover-pointer.md`.
+
+## Today
+`MPBaseLayersWidget` draws the _base layers_: the images, the inactive scraps and the elements of the active scrap that aren't selected. The selected ones are in a layer of their own above them, `MPSelectedElementsWidget`. So a selection change always changes the base layers: an element leaves them, or comes back.
+
+On each change of the selection:
+1. `redrawTriggerSelectedElementsListChanged` makes the widget build again the painters of all the elements.
+2. The new `THElementsPainter` starts with nothing: `shouldRepaint` releases the recording and the tiles of the old one.
+3. It records all the painters again, around the whole visible area.
+4. Until the drawing stays the same for `mpCanvasTilesIdleDelay` (250 ms), each frame draws the recording directly. In a drawing of 2,000 lines of text, that took about 52 ms for each frame.
+5. Then the tiles of the whole screen are made again, and later those around it.
+
+**The loupe does it all a second time.** It has its own `MPBaseLayersWidget`, so it builds the same painters and records the whole visible area, although it only shows a small part of it. Only its tiles need to be different, because of the magnification.
+
+## Decisions to approve
+1. **Selection changes are handled apart from any other change.** When only the selection changed, the painters of every element that stays in the base layers are kept. Only those of the elements that came back are built. What changed is known from the elements in the base layers before and after, not from comparing painters.
+2. **Painters aren't compared by value.** They have no `==`, so today's comparison in `shouldRepaint` never finds two built lists equal, unless both are empty. Their `shouldRepaint` doesn't help either: it compares paints that may be new objects with the same look, and leaves out some fields, such as the direction ticks of a line.
+3. **Only the tiles around the elements that left or came back are made again.** The others are kept.
+4. **The area of an element is its points plus `mpCanvasCullingElementMarginOnScreen`** (256 logical pixels). The recordings already rely on this margin to leave out what is off the screen, so this adds no new assumption about how far a symbol, a label or a decoration reaches. At a device pixel ratio of 1, a small element then touches from 4 to 9 tiles of the canvas. A smaller margin, by type of element, is only worth it if the measurements ask for it.
+5. **The tiles to make come from a small recording,** of only what reaches them: `paintWithin` already leaves out the rest. The whole recording is made again only when something needs it, such as a zoom or a pan beyond the tiles kept.
+6. **The canvas and the loupe share the painters,** which are built once for each change. They also share the recording, when it covers what the loupe needs. Each one keeps its own tiles.
+7. **Everything else stays as today.** An edit, an undo, a zoom, a setting or an image draws all again. Edits could use the same tiles later, but it is harder to know what they change: not in this plan.
+8. **No setting,** and nothing changes in what users see.
+
+## Steps (one commit each, tests first)
+1. **Measure** with `benchmark/selection_change_benchmark.dart`, run as _Timing Tests_ in `AGENTS.md` says: in a drawing of about 12,000 lines of text and in one of about 76,000, with a GPU and with no GPU, as the benchmark says. The results go in _Results_, and decide if the following steps are worth it and in which order.
+2. **Share the painters** between the canvas and the loupe, and the recording if its cost shows in the measurements. It helps every change, not only those of the selection.
+3. **Keep the painters** of the elements that stay, in changes of the selection only.
+4. **Keep the tiles** that the change doesn't touch, and make the others from a small recording.
+5. **Measure again,** and write the changelog entry with the results. Check this plan against the code.
+
+## Tests
+New files take the number after the highest one in `test/` when they are committed.
+- **The same pixels:** after selecting and deselecting, the image of the canvas is identical to one drawn from nothing. With points, lines, areas, labels, thick lines and lines with decorations, on the edge between tiles, at several zooms and device pixel ratios, and in the loupe.
+- **Only what is needed:** a selection change keeps the tiles far from the element, and builds no painters of the elements that stay.
+- **Areas:** selecting an area, or one of its border lines, also takes out and brings back what depends on it.
+- **After a change of the element:** select, move, and deselect; the same with an undo while selected, and with a change of its options.
+- **Two changes at once:** a selection change in the same frame as an edit, a zoom, a pan or a change of the active scrap draws all again.
+- **Memory:** the tiles and recordings replaced are released, and those of the tabs that aren't active too.
+- `t4075`, `t4106`, `t4149`, `t4150`, `t4255` and `t4256` also check these painters.
+
+## Risks
+- **Traces of an element** stay on the screen if it reaches beyond the margin of decision 4. The same element would today be cut when its points are off the screen, so the fix would be the same.
+- **Something that is updated today only because all is drawn again** when the selection changes. The tests of the same pixels look for it, and the triggers must be reviewed in step 3.
+- **The IDE bridge halos** (`--ide_bridge`) follow the selected elements: with halos shown, all is drawn again, as today.
+- **Small drawings** (recordings under 16 KB) have no tiles. They only gain from sharing the painters.
+
+## Results
+Measured on 2026-12-28 on Linux, release build, NVIDIA GeForce RTX 3060, with the computer 98% to 100% idle before and after each run. Two real drawings of the user: one of 11,981 lines of text, with 1,099 elements in the scrap, and one of 75,793, with 16,628. Each value is the median of 3 runs, each one the median of 20 changes.
+
+| Drawing | Loupe | Change shown after | Build of that frame | Raster of that frame | CPU per change |
+| --- | --- | --- | --- | --- | --- |
+| 11,981 lines | on | 116 ms | 34 ms | 71 ms | 599 ms |
+| 11,981 lines | off | 84 ms | 20 ms | 54 ms | 515 ms |
+| 75,793 lines | on | 687 ms | 292 ms | 373 ms | 3,158 ms |
+| 75,793 lines | off | 556 ms | 147 ms | 332 ms | 2,967 ms |
+
+These are the changes one second apart. With changes 150 ms apart, they are shown after 156 and 117 ms in the first drawing, and after 962 and 629 ms in the second, as they wait for the frames before.
+
+* **Drawing the recording takes the most:** 64% of the time with the loupe off in the first drawing, and 60% in the second. Step 4 is the one that avoids it.
+* **The loupe adds** 32 ms in the first drawing and 131 ms in the second. In the second, the build takes twice as long with it, as it does the same work again: step 2.
+
+### With no GPU
+The same drawings and computer, with Mesa's software drawing instead of the GPU:
+
+| Drawing | Loupe | Change shown after | Build of that frame | Raster of that frame | CPU per change |
+| --- | --- | --- | --- | --- | --- |
+| 11,981 lines | on | 386 ms | 46 ms | 242 ms | 7,184 ms |
+| 11,981 lines | off | 241 ms | 23 ms | 196 ms | 6,638 ms |
+| 75,793 lines | on | 2,329 ms | 363 ms | 1,137 ms | 6,283 ms |
+| 75,793 lines | off | 2,210 ms | 195 ms | 1,063 ms | 5,603 ms |
+
+In the second drawing, one second isn't enough to show a change, so each one also waits for the one before. Some changes had no frame of their own.
+
+### The slowest frames: the project tree
+Some frames took up to 0.3 s in the first drawing and 4.2 s in the second, with the GPU. A profile of the second drawing shows that they are not of the canvas:
+* Selecting an element scrolls the project tree to its row, with `jumpTo` (`_revealRequestedRows`, in `th_project_tree_widget.dart`).
+* The `ListView.builder` of the tree doesn't know the height of its rows, so Flutter builds and lays out every row between the old place and the new one, and then removes them.
+* Removing them is the slowest part: each row stops listening to notifiers shared by all of them, which search their whole list of listeners each time. In a run of 20 changes, it took about 12 of the 23 s of CPU of the main thread.
+
+Mapiah already knows the height of each row (`THProjectTreeVisibleRow.extent`), so giving it to the list, with `itemExtentBuilder`, should let Flutter go straight to the new place. It is a fix of its own, to be made before step 2. It also counts in the CPU per change of the tables above, so this benchmark must run again after it.
