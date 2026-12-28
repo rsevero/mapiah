@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Select and deselect without drawing the whole drawing again
 
-**Status:** approved by the user on 2026-12-28. Steps 1 and 2 are done: see _Results_.
+**Status:** approved by the user on 2026-12-28. Steps 1 to 3 are done: see _Results_.
 
 **Goal:** selecting or deselecting an element only draws again what is around it, on the canvas and in the loupe, so Mapiah responds faster on slow computers and on those with no GPU.
 
@@ -103,3 +103,15 @@ Measured on 2026-12-28 at `2ba5e927`, on the same computer, as above:
 
 ### Step 2
 The painters and the recording are shared: `MPBaseLayersRecordingAux` gives the canvas and the loupe the same `MPCanvasRecording`. Both were shared at once, as a profile showed that recording takes nearly as long as building the painters (570 and 735 ms of a run). Not measured yet.
+
+The `Observer` of each widget must also read the redraw triggers by itself. With only the shared `Computed` to watch, MobX computed it at the first change, to know if it was different, and again in the frame if there were more changes. Fixed in step 3.
+
+### Step 3
+`MPBaseLayersRecordingAux` keeps the painters (`MPKeptBaseLayersPainters`) of the images, the inactive scraps and each element of the active scrap in the base layers. All are built again when:
+* any redraw trigger other than the one of the selection changes, or the active scrap does;
+* anything else observable that they read changes;
+* a command was executed since they were built, seen at the next change of the selection. A command alone doesn't build them: moving a selected element changes nothing in the base layers, so it must not cost anything. So the first change of the selection after each edit costs the same as before.
+
+The settings aren't observable: whatever changes one that the drawing uses must ask for a redraw, as it already does.
+
+The border lines of a selected area stay in the base layers but change with it, so they are never kept while it is selected. The IDE bridge halos are built apart from the kept painters, so they don't need all to be built again, unlike what _Risks_ says. Not measured yet.
