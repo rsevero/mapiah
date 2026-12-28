@@ -23,6 +23,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
   Offset? _scaleStartScreenHandleCenter;
   MPSelectionHandleType? _scaleHandleType;
   bool _ignoreNextClick = false;
+  bool _pointerDownOverSelectedElement = false;
 
   MPTH2FileEditStateSelectNonEmptySelection({
     required super.th2FileEditController,
@@ -297,7 +298,10 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
   /// 1. Mark the start point of the pan.
   /// 2. Did the pan start click on an object?
   /// 2.1. Yes. Is Shift pressed?
-  /// 2.1.1. Yes. Do nothing.
+  /// 2.1.1. Yes. Was the object already selected?
+  /// 2.1.1.1. Yes. Change to [MPTH2FileEditStateType.movingElements], which
+  /// moves without snap while Shift is pressed;
+  /// 2.1.1.2. No. Do nothing.
   /// 2.1.2. No. Was the object already selected?
   /// 2.1.2.1. Yes. Change to [MPTH2FileEditStateType.movingElements];
   /// 2.1.2.2. No. Clear current selection; include clicked object in the
@@ -317,6 +321,9 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       event.localPosition,
     );
     selectionController.clearClickedElementsAtPointerDown();
+    _pointerDownOverSelectedElement = selectionController.isOverSelectedElement(
+      event.localPosition,
+    );
 
     final MPSelectionHandleType? handleType =
         th2FileEditController
@@ -362,7 +369,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     }
   }
 
-  /// Draw the selection window.
+  /// Draw the selection window, or start to move the selected elements.
   @override
   void onPrimaryButtonDragUpdate(PointerMoveEvent event) {
     if (_dragMode == _MPSelectedElementsTransformDragMode.scale) {
@@ -392,7 +399,16 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     } else {
       final bool shiftPressed = MPInteractionAux.isShiftPressed();
 
-      if (!shiftPressed) {
+      if (shiftPressed) {
+        /// Only where the drag started counts: a selection window that adds to
+        /// the selection may cross selected elements.
+        if (_pointerDownOverSelectedElement) {
+          selectionController.clearSelectionWindow();
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.movingElements,
+          );
+        }
+      } else {
         final List<THElement> clickedElements =
             (selectionController.getSelectableElementsClickedWithoutDialog(
               screenCoordinates: event.localPosition,

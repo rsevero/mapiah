@@ -134,27 +134,7 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
       th2FileEditController.offsetScreenToCanvas(event.localPosition),
     );
 
-    if (!_searchedForClickedElementAtPointerDown) {
-      _searchedForClickedElementAtPointerDown = true;
-      _clickedElementAtPointerDown = snapController.getNearerSelectedElement(
-        selectionController.dragStartCanvasCoordinates,
-      );
-      if ((_clickedElementAtPointerDown != null) &&
-          !MPInteractionAux.isAltPressed()) {
-        switch (_clickedElementAtPointerDown) {
-          case THPoint _:
-            selectionController.setDragStartCoordinatesFromCanvasCoordinates(
-              (_clickedElementAtPointerDown as THPoint).position.coordinates,
-            );
-          case THLineSegment _:
-            selectionController.setDragStartCoordinatesFromCanvasCoordinates(
-              (_clickedElementAtPointerDown as THLineSegment)
-                  .endPoint
-                  .coordinates,
-            );
-        }
-      }
-    }
+    _searchForClickedElementAtPointerDown();
 
     th2FileEditController.moveScaleRotateElementController
         .moveSelectedElementsToCanvasCoordinates(canvasOffset);
@@ -168,6 +148,8 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
   /// 4. Changes to [MPTH2FileEditStateType.selectNonEmptySelection].
   @override
   void onPrimaryButtonDragEnd(PointerUpEvent event) {
+    _searchForClickedElementAtPointerDown();
+
     final int selectedCount =
         selectionController.mpSelectedElementsLogical.length;
     final Offset canvasOffset = _resolvedMoveCanvasPosition(
@@ -209,6 +191,35 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
 
   @override
   MPTH2FileEditStateType get type => MPTH2FileEditStateType.movingElements;
+
+  /// Finds the element the drag started on, once in each drag. A short drag may
+  /// end without any [onPrimaryButtonDragUpdate], as the first one is used up by
+  /// the state that started the move.
+  void _searchForClickedElementAtPointerDown() {
+    if (_searchedForClickedElementAtPointerDown) {
+      return;
+    }
+
+    _searchedForClickedElementAtPointerDown = true;
+    _clickedElementAtPointerDown = snapController.getNearerSelectedElement(
+      selectionController.dragStartCanvasCoordinates,
+    );
+    if ((_clickedElementAtPointerDown != null) &&
+        !MPInteractionAux.isAltPressed()) {
+      switch (_clickedElementAtPointerDown) {
+        case THPoint _:
+          selectionController.setDragStartCoordinatesFromCanvasCoordinates(
+            (_clickedElementAtPointerDown as THPoint).position.coordinates,
+          );
+        case THLineSegment _:
+          selectionController.setDragStartCoordinatesFromCanvasCoordinates(
+            (_clickedElementAtPointerDown as THLineSegment)
+                .endPoint
+                .coordinates,
+          );
+      }
+    }
+  }
 
   Offset _resolvedMoveCanvasPosition(Offset canvasOffset) {
     return resolveMoveCanvasOffset(

@@ -104,7 +104,7 @@ Checked in the engine source of the installed Flutter:
 | Element not selected, with a selection | Ctrl or Shift | adds it | selection window | arrow | arrow **+ _add_** |
 | Selected element | — | nothing, or rotate mode with transforms on | moves the selection | open hand | open hand |
 | Selected element | Ctrl | takes it out | moves on one axis | open hand | open hand **+ _remove_** |
-| Selected element | Shift | takes it out | moves without snap, once Shift+drag is fixed; today, window that adds | open hand | open hand **+ _remove_** |
+| Selected element | Shift | takes it out | moves without snap | open hand | open hand **+ _remove_** |
 | Border line of an area | Ctrl | selects only border lines | as for any element | arrow or open hand | the same **+ _border lines_** |
 | Border line of an area | Ctrl+Alt | selects only the area | with a selection, moves it | arrow or open hand | **open hand with a selection, otherwise arrow, + _area_** |
 
@@ -234,7 +234,7 @@ Alt wins over Ctrl in _xTherion cubic smooth_: only its badge is shown.
 2. **Base:** `MPPointerModifiers`, `MPPointerShape`, `MPPointerLook`, `pointerLook()` in every state with today's pointers, `pointerPosition` and the keyboard handler. Nothing changes for the user yet.
 3. **Drawings:** the shapes and the badges, and `MPCustomMouseCursorAux` for any look. The shapes without badges are already shown. They must be readable on light and dark canvases and at 100% to 200% scale. The user checks a sheet with all of them before going on.
 4. **Scaling and rotating** elements and images, with decision 7. The first badges users see, and the example of the request.
-5. **Moving** elements, points, control points, curves and images, with Alt from anywhere. The separate fix of Shift+drag on a selected element comes before it.
+5. **Moving** elements, points, control points, curves and images, with Alt from anywhere. The separate fix of Shift+drag on a selected element, which had to come before it, is done.
 6. **Clicks and selection windows** of the Select tool: the function without side effects, areas and scraps.
 7. **Line edit,** with the l-size and orientation compass.
 8. **Drawing** lines, and Alt+click while adding elements.
@@ -259,5 +259,5 @@ Alt wins over Ctrl in _xTherion cubic smooth_: only its badge is shown.
 
 ## Found while checking the code
 Read in the code, not tried in the app. Both are apart from this plan.
-- **Shift+drag on a selected element or line point doesn't move it:** it draws a selection window. The help says _Shift+drag_ moves without snap, but this only works if Shift is pressed after the drag starts. Decided: on a selected element it will move without snap, as the help says. It is a fix of its own, made before step 5, and the table of the Select tool already counts on it. For line points in line edit it is still to be decided, before step 7; their table shows what the code does.
+- **Shift+drag on a selected element or line point didn't move it:** it drew a selection window. The help says _Shift+drag_ moves without snap, but this only worked if Shift was pressed after the drag started. For a selected element it is fixed, with `t4244`. For line points in line edit it is still to be decided, before step 7; their table shows what the code does.
 - **A selection window that crosses a selected element** seems to turn into a move: `onPrimaryButtonDragUpdate` checks what is under the pointer at each mouse move, not where the drag started.
