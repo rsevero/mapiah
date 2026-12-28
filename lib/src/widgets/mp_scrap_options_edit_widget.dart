@@ -6,6 +6,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
@@ -80,16 +81,21 @@ class _MPScrapOptionsEditWidgetState extends State<MPScrapOptionsEditWidget> {
             widgets,
             Align(
               alignment: Alignment.centerRight,
-              child: OutlinedButton(
-                key: const ValueKey<String>('MPScrapOptionsRenameScrap'),
-                onPressed: () => unawaited(
-                  MPDialogAux.renameScrap(
-                    context,
-                    th2FilePath: th2FileEditController.th2File.filename,
-                    scrapMPID: scrapMPID,
-                  ),
+              child: Tooltip(
+                message: MPShortcut.renameScrap.tooltip(
+                  appLocalizations.projectTreeRenameScrap,
                 ),
-                child: Text(appLocalizations.projectTreeRenameScrap),
+                child: OutlinedButton(
+                  key: const ValueKey<String>('MPScrapOptionsRenameScrap'),
+                  onPressed: () => unawaited(
+                    MPDialogAux.renameScrap(
+                      context,
+                      th2FilePath: th2FileEditController.th2File.filename,
+                      scrapMPID: scrapMPID,
+                    ),
+                  ),
+                  child: Text(appLocalizations.projectTreeRenameScrap),
+                ),
               ),
             ),
           );

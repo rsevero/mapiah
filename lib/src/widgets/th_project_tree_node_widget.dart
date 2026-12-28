@@ -38,7 +38,6 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
-import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_icon_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_row_context_menu_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
@@ -250,13 +249,6 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     return children;
   }
 
-  /// The keys of [command], on the project's root row only: they run it for
-  /// the whole project, while the other rows start it from themselves.
-  Widget? _projectCommandKeys(MPShortcut command) =>
-      identical(node, mpLocator.thProjectController.projectRootNode)
-      ? Text(command.label)
-      : null;
-
   /// _Equate stations…_, on survey, centreline and `.th` file rows and on
   /// the project's root row (`.th` file rows asked by the user on
   /// 2026-12-16); null on other rows. See
@@ -285,7 +277,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(
               MPDialogAux.equateStations(context, node: currentNode),
             ),
-      trailingIcon: _projectCommandKeys(MPShortcut.equateStations),
+      trailingIcon: Text(MPShortcut.equateStations.label),
       child: Text(l10n.projectTreeEquateStations),
     );
   }
@@ -316,13 +308,14 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.join(context, node: currentNode)),
-      trailingIcon: _projectCommandKeys(MPShortcut.join),
+      trailingIcon: Text(MPShortcut.join.label),
       child: Text(l10n.projectTreeJoin),
     );
   }
 
   /// _Joins…_, on the project's root row, for all its `join` lines, and on
-  /// survey rows, for those written in the survey; null on other rows. See
+  /// survey rows, for those written in the survey; null on other rows. Its
+  /// keys, which are for the whole project, show only on the root row. See
   /// `docs/plans/2026-12-22-join-command.md`, phase 5.
   Widget? _joinsMenuItem(BuildContext context, AppLocalizations l10n) {
     final THProjectNode currentNode = node;
@@ -354,7 +347,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 ),
               );
             },
-      trailingIcon: _projectCommandKeys(MPShortcut.joins),
+      trailingIcon: isRoot ? Text(MPShortcut.joins.label) : null,
       child: Text(l10n.projectTreeJoins),
     );
   }
@@ -385,7 +378,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
-      trailingIcon: _projectCommandKeys(MPShortcut.fixStation),
+      trailingIcon: Text(MPShortcut.fixStation.label),
       child: Text(l10n.projectTreeFixStation),
     );
   }
@@ -412,21 +405,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 filePath: currentNode.absolutePath,
               ),
             ),
-      trailingIcon: _isActiveTab(context, currentNode)
-          ? Text(MPShortcut.renameFile.label)
-          : null,
+      trailingIcon: Text(MPShortcut.renameFile.label),
       child: Text(l10n.projectTreeRenameFile),
     );
-  }
-
-  /// Whether [fileNode] is the file of the active tab, the one the keys of
-  /// _Rename file…_ rename.
-  static bool _isActiveTab(BuildContext context, THProjectFileNode fileNode) {
-    final String? filename = MPWorkspaceWindowScope.of(context).activeFilename;
-
-    return (filename != null) &&
-        (THProjectPathResolver.canonicalize(filename) ==
-            THProjectPathResolver.canonicalize(fileNode.absolutePath));
   }
 
   /// _Rename scrap…_, on the rows of scraps written in `.th` files, on `.th`
@@ -456,7 +437,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           ? null
           : () =>
                 unawaited(MPDialogAux.renameScrap(context, node: currentNode)),
-      trailingIcon: _projectCommandKeys(MPShortcut.renameScrap),
+      trailingIcon: Text(MPShortcut.renameScrap.label),
       child: Text(l10n.projectTreeRenameScrap),
     );
   }
@@ -489,7 +470,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(
               MPDialogAux.renameStation(context, node: currentNode),
             ),
-      trailingIcon: _projectCommandKeys(MPShortcut.renameStation),
+      trailingIcon: Text(MPShortcut.renameStation.label),
       child: Text(l10n.projectTreeRenameStation),
     );
   }
@@ -523,7 +504,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 survey: (currentNode is THSurveyNode) ? currentNode : null,
               ),
             ),
-      trailingIcon: _projectCommandKeys(MPShortcut.renameSurvey),
+      trailingIcon: Text(MPShortcut.renameSurvey.label),
       child: Text(l10n.projectTreeRenameSurvey),
     );
   }
@@ -550,7 +531,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.coordinateSystems(context)),
-      trailingIcon: _projectCommandKeys(MPShortcut.coordinateSystems),
+      trailingIcon: Text(MPShortcut.coordinateSystems.label),
       child: Text(l10n.projectTreeCoordinateSystems),
     );
   }

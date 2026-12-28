@@ -837,6 +837,7 @@ class _TH2ElementRow extends StatelessWidget {
       onPressed: canJoin
           ? () => unawaited(MPDialogAux.join(context, node: node, mpIDs: ids))
           : null,
+      trailingIcon: Text(MPShortcut.join.label),
       child: Text(AppLocalizations.of(context).projectTreeJoin),
     );
   }
@@ -942,6 +943,7 @@ class _TH2ElementRow extends StatelessWidget {
             ),
             onPressed: () =>
                 unawaited(MPDialogAux.renameStation(context, station: station)),
+            trailingIcon: Text(MPShortcut.renameStation.label),
             child: Text(l10n.th2ElementTreeRenameStation),
           ),
         );
@@ -1112,6 +1114,7 @@ class _TH2ElementRow extends StatelessWidget {
                       scrapMPID: ids.single,
                     ),
                   ),
+            trailingIcon: Text(MPShortcut.renameScrap.label),
             child: Text(l10n.projectTreeRenameScrap),
           ),
         );

@@ -357,20 +357,22 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the project tree shows its keys for the file of the active '
-      'tab only', (WidgetTester tester) async {
+  testWidgets('the project tree shows its keys on every file', (
+    WidgetTester tester,
+  ) async {
     await open(tester);
     locator.mpGeneralController.addFileTab(pathOf('b.th2'));
     await settleTH2Loads(tester);
     await tester.pumpAndSettle();
 
-    for (final (String name, Matcher matcher) in <(String, Matcher)>[
-      ('b.th2', findsOneWidget),
-      ('a.th2', findsNothing),
-    ]) {
+    for (final String name in <String>['a.th2', 'b.th2']) {
       await openMenu(tester, nodeOf(name));
       expect(entry(nodeOf(name)), findsOneWidget);
-      expect(find.text(MPShortcut.renameFile.label), matcher, reason: name);
+      expect(
+        find.text(MPShortcut.renameFile.label),
+        findsOneWidget,
+        reason: name,
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
     }

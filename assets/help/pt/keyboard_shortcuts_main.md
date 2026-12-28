@@ -56,7 +56,19 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 
 Estes atalhos funcionam em qualquer parte da janela, também enquanto você edita um texto ou um desenho. Eles precisam de um projeto aberto.
 
-Cada um abre o diálogo do comando para o projeto inteiro, como faz o menu do botão direito do arquivo raiz. _Renomear arquivo_ é a exceção: renomeia o arquivo da aba ativa, que deve fazer parte do projeto.
+Cada um abre o diálogo do comando. O que já vem preenchido, ou é sugerido primeiro, depende de onde você está:
+
+* **Na árvore do projeto**, com o foco nela: a linha com o foco.
+* **Num desenho:** os elementos ou croquis selecionados.
+* **No texto de um arquivo `.th`:** a topografia, a poligonal ou o croqui em volta do cursor.
+
+No diálogo, você sempre pode escolher outra coisa.
+
+* _Juntar_ começa com os pontos e linhas selecionados, ou com os croquis selecionados.
+* _Renomear base_ começa com a base do ponto selecionado.
+* _Renomear croqui_ num desenho começa com o croqui selecionado ou, sem nenhum, com o croqui ativo.
+* _Renomear arquivo_ renomeia o arquivo da linha com o foco ou, sem nenhuma, o arquivo da aba ativa. O arquivo deve fazer parte do projeto.
+* _Joins_ e _Sistemas de coordenadas_ são sempre do projeto inteiro.
 
 | Ação                    | Atalho                          |
 | ----------------------- | ------------------------------- |

@@ -244,7 +244,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                         ),
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.link,
-                  tooltip: appLocalizations.projectTreeJoin,
+                  tooltip: MPShortcut.join.tooltip(
+                    appLocalizations.projectTreeJoin,
+                  ),
                 ),
               ],
             ),

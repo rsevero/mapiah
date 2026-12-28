@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -92,7 +93,7 @@ void main() {
   String caveContent() =>
       projectController.textContentSnapshot(project.pathOf('cave.th')).content;
 
-  Finder joinButton() => find.byTooltip('Join…');
+  Finder joinButton() => find.byTooltip(MPShortcut.join.tooltip('Join…'));
 
   bool isJoinButtonEnabled(WidgetTester tester) =>
       tester

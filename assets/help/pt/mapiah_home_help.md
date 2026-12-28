@@ -590,7 +590,7 @@ Renomeia um arquivo de configuração, `.th` ou `.th2` no disco e altera todas a
 4. Clique em _Renomear_, ou pressione Enter.
 5. Salve os arquivos alterados.
 
-Para renomear o arquivo da aba ativa, pressione Ctrl+Shift+N. No macOS, _Renomear arquivo…_ também está no menu _Projeto_ da barra de menus, para esse mesmo arquivo.
+Para renomear o arquivo da aba ativa, pressione Ctrl+Shift+N. Com o foco na linha de um arquivo na árvore do projeto, ele renomeia esse arquivo. No macOS, _Renomear arquivo…_ também está no menu _Projeto_ da barra de menus, para esse mesmo arquivo.
 
 **Salve os arquivos alterados**
 

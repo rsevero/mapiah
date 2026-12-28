@@ -56,7 +56,19 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 These shortcuts work anywhere in the window, also while you edit a text or a drawing. They need an open project.
 
-Each one opens the dialog of the command for the whole project, as the right-click menu of the root file does. _Rename file_ is the exception: it renames the file of the active tab, which must be part of the project.
+Each one opens the dialog of the command. What is filled in, or suggested first, depends on where you are:
+
+* **In the project tree**, with the focus in it: the row with the focus.
+* **In a drawing:** the selected elements or scraps.
+* **In the text of a `.th` file:** the survey, centreline or scrap around the cursor.
+
+In the dialog, you can always choose something else.
+
+* _Join_ starts with the selected points and lines, or with the selected scraps.
+* _Rename station_ starts with the station of the selected point.
+* _Rename scrap_ in a drawing starts with the selected scrap or, without one, with the active scrap.
+* _Rename file_ renames the file of the row with the focus or, without one, the file of the active tab. The file must be part of the project.
+* _Joins_ and _Coordinate systems_ are always for the whole project.
 
 | Function           | Shortcut                        |
 | ------------------ | ------------------------------- |

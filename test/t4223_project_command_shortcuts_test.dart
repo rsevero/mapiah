@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/mp_coordinate_systems_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_equate_stations_dialog_widget.dart';
@@ -223,40 +224,64 @@ void main() {
     expect(find.byType(MPEquateStationsDialogWidget), findsNothing);
   });
 
-  testWidgets('are shown in the menu of the root row only', (
-    WidgetTester tester,
-  ) async {
-    final TH2TreeTestProject project = await openProject(tester);
-    final THProjectNode root = locator.thProjectController.projectRootNode!;
+  testWidgets(
+    'are shown in the menus of every row, but Joins only for the project',
+    (WidgetTester tester) async {
+      final TH2TreeTestProject project = await openProject(tester);
+      final THProjectNode root = locator.thProjectController.projectRootNode!;
 
-    Future<void> openMenu(THProjectNode node) async {
-      await tester.tap(
-        find.byKey(ValueKey('THProjectTreeNodeWidget|${node.id}')).first,
-        buttons: kSecondaryButton,
+      Future<void> openMenu(THProjectNode node) async {
+        await tester.tap(
+          find.byKey(ValueKey('THProjectTreeNodeWidget|${node.id}')).first,
+          buttons: kSecondaryButton,
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await openMenu(root);
+      for (final MPShortcut command in _dialogs.keys) {
+        expect(find.text(command.label), findsOneWidget, reason: command.name);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+
+      locator.thProjectTreeUIController.expand(root.id);
+      await tester.pump();
+      await openMenu(
+        locator.thProjectController.nodeByCanonicalPath(
+          project.pathOf('cave.th'),
+        )!,
       );
-      await tester.pump();
-      await tester.pump();
-    }
+      for (final MPShortcut command in _dialogs.keys) {
+        expect(
+          find.text(command.label),
 
-    await openMenu(root);
-    for (final MPShortcut command in _dialogs.keys) {
-      expect(find.text(command.label), findsOneWidget, reason: command.name);
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pump();
+          /// A `.th` file row doesn't have the last two.
+          ((command == MPShortcut.joins) ||
+                  (command == MPShortcut.coordinateSystems))
+              ? findsNothing
+              : findsOneWidget,
+          reason: command.name,
+        );
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
 
-    locator.thProjectTreeUIController.expand(root.id);
-    await tester.pump();
-    await openMenu(
-      locator.thProjectController.nodeByCanonicalPath(
-        project.pathOf('cave.th'),
-      )!,
-    );
-    expect(find.text('Rename station…'), findsOneWidget);
-    for (final MPShortcut command in _dialogs.keys) {
-      expect(find.text(command.label), findsNothing, reason: command.name);
-    }
-  });
+      final THProjectNode survey = locator.thProjectController
+          .nodeByCanonicalPath(project.pathOf('cave.th'))!
+          .children
+          .whereType<THSurveyNode>()
+          .single;
+
+      locator.thProjectTreeUIController.expand(survey.parent!.id);
+      await tester.pump();
+      await openMenu(survey);
+      expect(find.text('Joins…'), findsOneWidget);
+      expect(find.text(MPShortcut.joins.label), findsNothing);
+      expect(find.text(MPShortcut.renameSurvey.label), findsOneWidget);
+    },
+  );
 
   test('no other command has their keys, on any system', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
