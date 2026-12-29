@@ -70,11 +70,7 @@ class THPointPainter extends CustomPainter implements MPElementPainter {
       }
     }
 
-    final Rect symbolBounds = mpInflateByReachBeyondMargin(
-      bounds: position & Size.zero,
-      reach: reach,
-      canvasScale: th2FileEditController.canvasScale,
-    );
+    final Rect symbolBounds = Rect.fromCircle(center: position, radius: reach);
 
     return (labelPaint == null)
         ? symbolBounds

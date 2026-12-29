@@ -47,7 +47,9 @@ class THElementsPainter extends CustomPainter {
   /// The area shown magnified, in the zoom loupe, or null on the canvas.
   /// The tiles are then made at the magnified resolution and only where
   /// this area is, with none beforehand around it, as they cover little of
-  /// the drawing. The painter repaints when it changes.
+  /// the drawing. For the same reason they are made from the first paint, and
+  /// from only what reaches them, instead of going through the recording of
+  /// the whole screen. The painter repaints when it changes.
   final ValueListenable<MPMagnifiedArea>? magnifiedArea;
 
   /// The most tiles kept: see [rasterizeRecording].
@@ -116,6 +118,10 @@ class THElementsPainter extends CustomPainter {
 
   double get _magnification => magnifiedArea?.value.magnification ?? 1.0;
 
+  /// The width and height of the tiles, in pixels.
+  int get _tileSize =>
+      (magnifiedArea == null) ? mpCanvasTileSize : mpLoupeTileSize;
+
   /// The pixels of the tiles for each canvas unit.
   double get _tilePixelsPerCanvasUnit =>
       _tilesScale * _tilesPixelRatio * _tilesMagnification;
@@ -157,9 +163,11 @@ class THElementsPainter extends CustomPainter {
       _tilesMagnification = _magnification;
     }
 
-    final bool hasTiles = _hasTakenTiles || recording.isHeavy;
+    final bool hasTiles =
+        (magnifiedArea != null) ||
+        (!isFirstPaint && (_hasTakenTiles || recording.isHeavy));
 
-    if (isFirstPaint || !rasterizeRecording || !hasTiles) {
+    if (!rasterizeRecording || !hasTiles) {
       /// A zoom records on each step: tiles are only worth making once the
       /// same recording is drawn again, by a pan or by [repaintForTiles].
       _ensureRecording(
@@ -205,7 +213,7 @@ class THElementsPainter extends CustomPainter {
         .where(((int, int) tile) => !_tiles.containsKey(tile))
         .toList();
 
-    if (_changedTiles.containsAll(missingTiles)) {
+    if ((magnifiedArea != null) || _changedTiles.containsAll(missingTiles)) {
       _makeChangedTiles(missingTiles, pixelsPerCanvasUnit, size);
       missingTiles.clear();
     }
@@ -222,7 +230,7 @@ class THElementsPainter extends CustomPainter {
     }
 
     final Paint tilePaint = _tilePaint();
-    final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
+    final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
 
     for (final (int, int) tile in visibleTiles.tiles) {
       final ui.Image image = _tiles[tile]!;
@@ -242,8 +250,8 @@ class THElementsPainter extends CustomPainter {
     _dropFarthestTiles(visibleTiles);
   }
 
-  /// Makes [tiles], in [_changedTiles], from only the elements that reach
-  /// them: each group of tiles side by side on its own, as the elements that
+  /// Makes [tiles], in [_changedTiles] or in the loupe, from only the elements
+  /// that reach them: each group of tiles side by side on its own, as the elements that
   /// change may be far from each other.
   void _makeChangedTiles(
     List<(int, int)> tiles,
@@ -360,11 +368,11 @@ class THElementsPainter extends CustomPainter {
 
   /// The canvas area of [tile]. Tiles split the canvas, at
   /// [pixelsPerCanvasUnit] pixels per canvas unit, into squares of
-  /// [mpCanvasTileSize] pixels: column `i` and row `j` hold the pixels from
-  /// `i * mpCanvasTileSize` (to the right) and from `j * mpCanvasTileSize`
+  /// [_tileSize] pixels: column `i` and row `j` hold the pixels from
+  /// `i * _tileSize` (to the right) and from `j * _tileSize`
   /// (downwards, as the canvas' Y axis points up) from the canvas origin.
-  static Rect _tileRect((int, int) tile, double pixelsPerCanvasUnit) {
-    final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
+  Rect _tileRect((int, int) tile, double pixelsPerCanvasUnit) {
+    final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
 
     return Rect.fromLTRB(
       tile.$1 * tileCanvasSize,
@@ -375,8 +383,8 @@ class THElementsPainter extends CustomPainter {
   }
 
   /// The tiles that [area] touches.
-  static _MPTileRange _tileRange(Rect area, double pixelsPerCanvasUnit) {
-    final double pixelsPerTile = mpCanvasTileSize.toDouble();
+  _MPTileRange _tileRange(Rect area, double pixelsPerCanvasUnit) {
+    final double pixelsPerTile = _tileSize.toDouble();
 
     return _MPTileRange(
       firstColumn: ((area.left * pixelsPerCanvasUnit) / pixelsPerTile).floor(),
@@ -437,12 +445,7 @@ class THElementsPainter extends CustomPainter {
       source: source,
     );
     final Paint tilePaint = _tilePaint();
-    const Rect tileBounds = Rect.fromLTWH(
-      0,
-      0,
-      mpCanvasTileSize * 1.0,
-      mpCanvasTileSize * 1.0,
-    );
+    final Rect tileBounds = Offset.zero & Size.square(_tileSize.toDouble());
 
     for (final (int, int) tile in missing) {
       final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -451,8 +454,8 @@ class THElementsPainter extends CustomPainter {
         block,
         tileBounds.shift(
           Offset(
-            ((tile.$1 - firstColumn) * mpCanvasTileSize).toDouble(),
-            ((tile.$2 - firstRow) * mpCanvasTileSize).toDouble(),
+            ((tile.$1 - firstColumn) * _tileSize).toDouble(),
+            ((tile.$2 - firstRow) * _tileSize).toDouble(),
           ),
         ),
         tileBounds,
@@ -461,10 +464,7 @@ class THElementsPainter extends CustomPainter {
 
       final ui.Picture tilePicture = recorder.endRecording();
 
-      _tiles[tile] = tilePicture.toImageSync(
-        mpCanvasTileSize,
-        mpCanvasTileSize,
-      );
+      _tiles[tile] = tilePicture.toImageSync(_tileSize, _tileSize);
       tilePicture.dispose();
     }
 
@@ -498,7 +498,7 @@ class THElementsPainter extends CustomPainter {
     required double pixelsPerCanvasUnit,
     required ui.Picture source,
   }) {
-    final double tileCanvasSize = mpCanvasTileSize / pixelsPerCanvasUnit;
+    final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas tileCanvas = Canvas(recorder);
 
@@ -522,8 +522,8 @@ class THElementsPainter extends CustomPainter {
 
     final ui.Picture tilesPicture = recorder.endRecording();
     final ui.Image image = tilesPicture.toImageSync(
-      columns * mpCanvasTileSize,
-      rows * mpCanvasTileSize,
+      columns * _tileSize,
+      rows * _tileSize,
     );
 
     tilesPicture.dispose();

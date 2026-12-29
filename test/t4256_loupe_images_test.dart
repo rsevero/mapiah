@@ -158,6 +158,7 @@ void main() {
   test('the loupe keeps few images, and moves of the mouse do not record the '
       'drawing again', () async {
     final TH2FileEditController controller = await openDrawing();
+    const int maxTiles = 40;
     final _SquaresPainter squares = _SquaresPainter();
     final ValueNotifier<MPMagnifiedArea> area = ValueNotifier<MPMagnifiedArea>(
       areaAt(Offset.zero),
@@ -167,7 +168,7 @@ void main() {
       th2FileEditController: controller,
       reuseRecording: true,
       rasterizeRecording: true,
-      maxTiles: mpLoupeTilesMaxCount,
+      maxTiles: maxTiles,
       magnifiedArea: area,
     );
 
@@ -185,9 +186,18 @@ void main() {
       }
     }
 
-    expect(mostTiles, greaterThan(4));
-    expect(mostTiles, lessThanOrEqualTo(mpLoupeTilesMaxCount));
-    expect(squares.paintCount, 1);
+    expect(mostTiles, greaterThan(9));
+    expect(mostTiles, lessThanOrEqualTo(maxTiles));
+
+    /// Only what reaches the images it doesn't have yet.
+    expect(painter.recording.debugRecordsCount, 0);
+
+    /// A small move needs no other image.
+    final int before = squares.paintCount;
+
+    area.value = areaAt(const Offset(361, 241));
+    await loupePixels(painter, const Offset(361, 241));
+    expect(squares.paintCount, before);
   });
 
   testWidgets('the canvas and the loupe build and record the drawing once '

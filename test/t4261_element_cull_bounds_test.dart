@@ -28,7 +28,11 @@ import 'th_test_aux.dart';
 const int _imageSize = 400;
 const double _logicalPixelsPerImagePixel = 20.0;
 
-/// Symbols so large that the margin of 256 pixels doesn't hide a wrong reach.
+/// With the default symbol units, whose reach is much smaller.
+const int _fineImageSize = 800;
+const double _fineLogicalPixelsPerImagePixel = 2.0;
+
+/// Symbols so large that their reach is most of what the area adds.
 const double _symbolUnit = 600.0;
 
 /// Nothing is drawn outside the area that each element says it covers, for
@@ -89,58 +93,72 @@ void main() {
     return controller;
   }
 
-  /// How many pixels each of the painters draws outside its area, for those
-  /// that do. Expects each to draw something in the image.
-  Future<List<String>> pixelsOutside(TH2FileEditController controller) async {
+  /// The painters that draw outside their area, by index. All are drawn into
+  /// one image, each with its own area erased: only when something is left are
+  /// they drawn one by one, to know which ones do.
+  Future<List<String>> pixelsOutside(
+    TH2FileEditController controller, {
+    int imageSize = _imageSize,
+    double logicalPixelsPerImagePixel = _logicalPixelsPerImagePixel,
+  }) async {
     final double canvasScale = controller.canvasScale;
-    final double canvasUnitsPerPixel =
-        _logicalPixelsPerImagePixel / canvasScale;
-    final double margin = mpCanvasCullingElementMarginOnScreen / canvasScale;
-    final List<String> failures = <String>[];
+    final double canvasUnitsPerPixel = logicalPixelsPerImagePixel / canvasScale;
     final List<CustomPainter> painters = MPBaseLayersPaintersAux(
       th2FileEditController: controller,
     ).painters(ideBridgeController: null, onImageLoading: (_, _) {});
 
-    for (int index = 0; index < painters.length; index++) {
-      final CustomPainter painter = painters[index];
+    /// How many pixels have something, with the area of each painter erased or
+    /// not.
+    Future<int> drawnPixels(
+      List<CustomPainter> drawn, {
+      bool isAreaErased = true,
+    }) async {
       final ui.PictureRecorder recorder = ui.PictureRecorder();
       final Canvas canvas = Canvas(recorder);
 
-      canvas.translate(_imageSize / 2, _imageSize / 2);
+      canvas.translate(imageSize / 2, imageSize / 2);
       canvas.scale(1 / canvasUnitsPerPixel, -1 / canvasUnitsPerPixel);
-      painter.paint(canvas, const Size(400, 300));
+
+      for (final CustomPainter painter in drawn) {
+        canvas.saveLayer(null, Paint());
+        painter.paint(canvas, const Size(400, 300));
+        if (isAreaErased) {
+          /// One pixel more, which the edge may only partly cover.
+          canvas.drawRect(
+            (painter as MPElementPainter).cullBounds.inflate(
+              (mpElementEdgeMarginOnScreen / canvasScale) + canvasUnitsPerPixel,
+            ),
+            Paint()
+              ..blendMode = BlendMode.clear
+              ..isAntiAlias = false,
+          );
+        }
+        canvas.restore();
+      }
 
       final ui.Picture picture = recorder.endRecording();
-      final ui.Image image = picture.toImageSync(_imageSize, _imageSize);
+      final ui.Image image = picture.toImageSync(imageSize, imageSize);
       final Uint32List pixels = (await image.toByteData())!.buffer
           .asUint32List();
 
       image.dispose();
       picture.dispose();
 
-      /// One pixel more, which the edge may only partly cover.
-      final Rect area = (painter as MPElementPainter).cullBounds.inflate(
-        margin + canvasUnitsPerPixel,
-      );
-      int outside = 0;
+      return pixels.where((int pixel) => pixel != 0).length;
+    }
 
-      for (int i = 0; i < pixels.length; i++) {
-        if (pixels[i] == 0) {
-          continue;
-        }
+    expect(await drawnPixels(painters, isAreaErased: false), greaterThan(0));
+    if (await drawnPixels(painters) == 0) {
+      return const <String>[];
+    }
 
-        final Offset position = Offset(
-          ((i % _imageSize) + 0.5 - (_imageSize / 2)) * canvasUnitsPerPixel,
-          ((_imageSize / 2) - (i ~/ _imageSize) - 0.5) * canvasUnitsPerPixel,
-        );
+    final List<String> failures = <String>[];
 
-        if (!area.contains(position)) {
-          outside++;
-        }
-      }
+    for (int index = 0; index < painters.length; index++) {
+      final int outside = await drawnPixels(<CustomPainter>[painters[index]]);
 
       if (outside > 0) {
-        failures.add('painter $index: $outside pixels outside $area');
+        failures.add('painter $index: $outside pixels outside');
       }
     }
 
@@ -175,20 +193,31 @@ void main() {
         'outside their area', () async {
       final MPSettingsController settings = mpLocator.mpSettingsController;
 
-      for (final MPSettingID id in unitSettings) {
-        settings.setDouble(id, _symbolUnit);
-      }
-      for (final MPTH2EditVisualizationMethod method
-          in MPTH2EditVisualizationMethod.values) {
-        settings.setEnum(MPSettingID.TH2Edit_VisualizationMethod, method);
+      for (final bool isFine in const <bool>[false, true]) {
+        for (final MPSettingID id in unitSettings) {
+          settings.setDouble(
+            id,
+            isFine ? settings.getDefaultDouble(id) : _symbolUnit,
+          );
+        }
+        for (final MPTH2EditVisualizationMethod method
+            in MPTH2EditVisualizationMethod.values) {
+          settings.setEnum(MPSettingID.TH2Edit_VisualizationMethod, method);
 
-        final TH2FileEditController controller = await open(drawing.value);
+          final TH2FileEditController controller = await open(drawing.value);
 
-        expect(
-          await pixelsOutside(controller),
-          isEmpty,
-          reason: '${drawing.key}, ${method.name}',
-        );
+          expect(
+            isFine
+                ? await pixelsOutside(
+                    controller,
+                    imageSize: _fineImageSize,
+                    logicalPixelsPerImagePixel: _fineLogicalPixelsPerImagePixel,
+                  )
+                : await pixelsOutside(controller),
+            isEmpty,
+            reason: '${drawing.key}, ${method.name}, fine: $isFine',
+          );
+        }
       }
     });
   }

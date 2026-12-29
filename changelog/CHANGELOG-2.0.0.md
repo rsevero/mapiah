@@ -125,6 +125,8 @@
   * Releasing the mouse after moving, scaling or rotating the selected elements, moving them with the arrow keys, or moving line points in line edit, no longer draws the whole drawing again. Added `t4263` and a test to `t4262`.
   * Replacing many selected elements with others, as with a new selection window, or selecting all with some already selected, no longer takes longer and longer as the selection grows: the status bar message was counted again for each element. Added `t4264`.
   * Selecting, deselecting and moving elements no longer draws the images again, nor the scraps that aren't active: a big XVI sketch took most of the time of each change of the selection, on the canvas and in the loupe. Added `t4265`, and `benchmark/selection_window_benchmark.dart`, which measures selections made with a selection window.
+  * The loupe slows Mapiah down much less in big drawings on computers with no 3D acceleration: turning it on, zooming, and selecting or deselecting elements with it on. It only draws the small area it shows, in smaller images.
+  * Selecting or deselecting elements draws less around them again: each element says how far its symbols really reach. `t4261` checks it more strictly.
   * A long label whose point is far off the screen no longer disappears while part of its text should still be visible. Added a test to `t4261`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

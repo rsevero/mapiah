@@ -7,11 +7,15 @@
 /// of the selection, the build and raster of the frame that shows it, and the
 /// wait between them, when the raster thread makes the images of the drawing.
 /// Then, the frames of short pans and of moves of the loupe, once the drawing
-/// is in images. It changes nothing in the drawing. Read _Timing Tests_ in `AGENTS.md` before
-/// running it, and don't touch its window meanwhile:
+/// is in images, and how long the canvas and the loupe take to be drawn after
+/// the loupe is turned on, the images are shown again, or a zoom. It changes
+/// nothing in the drawing. Read _Timing Tests_ in `AGENTS.md` before running
+/// it, and don't touch its window meanwhile:
 ///
 /// `flutter build windows --release -t benchmark/selection_window_benchmark.dart`
-/// `build/windows/x64/runner/Release/mapiah.exe <drawing.th2> <results.txt>`
+/// `build/windows/x64/runner/Release/mapiah.exe <drawing.th2> <results.txt> [loupe]`
+///
+/// With `loupe`, it leaves out the big windows and those without images.
 ///
 /// It also runs on Linux and macOS. The results go to a file, as a Windows
 /// program with a window has no output in the terminal.
@@ -46,6 +50,8 @@ const Duration _quietTime = Duration(milliseconds: 1500);
 const Duration _pollTime = Duration(milliseconds: 50);
 const Duration _maxChangeTime = Duration(seconds: 20);
 const int _repetitions = 3;
+const int _redrawRepetitions = 3;
+const double _zoomFactor = 1.25;
 
 /// The frames timed of the pans, and of the moves of the loupe.
 const int _movesCount = 80;
@@ -56,23 +62,58 @@ const double _moveStep = 3.0;
 const double _bigWindow = 1.0;
 const double _smallWindow = 0.35;
 
-const List<({bool loupe, bool images, double size, String title})> _cases =
-    <({bool loupe, bool images, double size, String title})>[
-      (loupe: false, images: true, size: _bigWindow, title: 'big windows'),
-      (loupe: false, images: true, size: _smallWindow, title: 'small windows'),
-      (
-        loupe: false,
-        images: false,
-        size: _smallWindow,
-        title: 'small windows, no images',
-      ),
-      (
-        loupe: true,
-        images: true,
-        size: _smallWindow,
-        title: 'small windows, loupe on',
-      ),
-    ];
+typedef _Case = ({
+  bool loupe,
+  bool images,
+  bool isOne,
+  double size,
+  String title,
+});
+
+const List<_Case> _cases = <_Case>[
+  (
+    loupe: false,
+    images: true,
+    isOne: false,
+    size: _bigWindow,
+    title: 'big windows',
+  ),
+  (
+    loupe: false,
+    images: true,
+    isOne: false,
+    size: _smallWindow,
+    title: 'small windows',
+  ),
+  (
+    loupe: false,
+    images: true,
+    isOne: true,
+    size: _smallWindow,
+    title: 'one element',
+  ),
+  (
+    loupe: false,
+    images: false,
+    isOne: false,
+    size: _smallWindow,
+    title: 'small windows, no images',
+  ),
+  (
+    loupe: true,
+    images: true,
+    isOne: true,
+    size: _smallWindow,
+    title: 'one element, loupe on',
+  ),
+  (
+    loupe: true,
+    images: true,
+    isOne: false,
+    size: _smallWindow,
+    title: 'small windows, loupe on',
+  ),
+];
 
 /// What was timed of the changes of one kind, in milliseconds.
 class _Times {
@@ -140,8 +181,18 @@ Future<void> main(List<String> arguments) async {
 
   final Rect drawing = _boundingBox(controller, scrap);
 
-  for (final ({bool loupe, bool images, double size, String title}) test
-      in _cases) {
+  final bool isLoupeOnly = arguments.length > 2;
+
+  await _measureRedraws(
+    controller: controller,
+    isLoupeOnly: isLoupeOnly,
+    results: results,
+  );
+
+  for (final _Case test in _cases.where(
+    (_Case test) =>
+        !isLoupeOnly || (test.images && (test.size == _smallWindow)),
+  )) {
     locator.mpSettingsController.setBool(
       MPSettingID.TH2Edit_ShowLoupe,
       test.loupe,
@@ -153,10 +204,11 @@ Future<void> main(List<String> arguments) async {
     await _measure(
       controller: controller,
       windows: _windows(drawing, test.size),
+      isOne: test.isOne,
       title: test.title,
       results: results,
     );
-    if (test.size == _smallWindow) {
+    if ((test.size == _smallWindow) && !test.isOne) {
       await _measureMoves(
         controller: controller,
         title: 'pans, ${test.title}',
@@ -165,7 +217,7 @@ Future<void> main(List<String> arguments) async {
         results: results,
       );
     }
-    if (test.loupe) {
+    if (test.loupe && !test.isOne) {
       final Offset center = controller.screenSize.center(Offset.zero);
       double position = 0;
 
@@ -209,6 +261,7 @@ List<Rect> _windows(Rect drawing, double size) => <Rect>[
 Future<void> _measure({
   required TH2FileEditController controller,
   required List<Rect> windows,
+  required bool isOne,
   required String title,
   required IOSink results,
 }) async {
@@ -248,9 +301,12 @@ Future<void> _measure({
 
   Future<void> select(Rect window, _Times times) async {
     final int start = Timeline.now;
-    final List<THElement> elements = selection.selectableElementsInsideWindow(
+    final List<THElement> enclosed = selection.selectableElementsInsideWindow(
       window,
     );
+    final List<THElement> elements = isOne
+        ? <THElement>[enclosed.first]
+        : enclosed;
     final int found = Timeline.now;
 
     selection.setSelectedElements(elements, setState: true);
@@ -370,6 +426,119 @@ Future<void> _measure({
     );
   }
   await results.flush();
+}
+
+/// Times each change that draws all again, apart from the others: until its
+/// first frame is shown, and until the last one, which draws from the images
+/// made meanwhile.
+Future<void> _measureRedraws({
+  required TH2FileEditController controller,
+  required bool isLoupeOnly,
+  required IOSink results,
+}) async {
+  final double scale = controller.canvasScale;
+
+  void setLoupe(bool isShown) => MPLocator().mpSettingsController.setBool(
+    MPSettingID.TH2Edit_ShowLoupe,
+    isShown,
+  );
+
+  final List<
+    ({String title, bool loupe, void Function() before, void Function() change})
+  >
+  redraws =
+      <
+        ({
+          String title,
+          bool loupe,
+          void Function() before,
+          void Function() change,
+        })
+      >[
+        (
+          title: 'loupe turned on',
+          loupe: false,
+          before: () {},
+          change: () => setLoupe(true),
+        ),
+        for (final bool loupe in const <bool>[false, true]) ...[
+          if (!isLoupeOnly)
+            (
+              title: 'images shown again, loupe ${loupe ? 'on' : 'off'}',
+              loupe: loupe,
+              before: () => controller.setShowImages(false),
+              change: () => controller.setShowImages(true),
+            ),
+          (
+            title: 'zoom, loupe ${loupe ? 'on' : 'off'}',
+            loupe: loupe,
+            before: () => controller.setCanvasScale(scale),
+            change: () => controller.setCanvasScale(scale * _zoomFactor),
+          ),
+        ],
+      ];
+  final List<FrameTiming> frames = <FrameTiming>[];
+  int lastReport = Timeline.now;
+
+  void addFrames(List<FrameTiming> timings) {
+    frames.addAll(timings);
+    lastReport = Timeline.now;
+  }
+
+  Iterable<FrameTiming> framesFrom(int start) => frames.where(
+    (FrameTiming frame) =>
+        frame.timestampInMicroseconds(FramePhase.buildStart) >= start,
+  );
+
+  /// The images are made up to [mpCanvasTilesIdleDelay] after a frame, and
+  /// one side of the ring around the screen in each frame.
+  Future<void> waitForFrames(int start) async {
+    while ((Timeline.now - start < _maxChangeTime.inMicroseconds) &&
+        (framesFrom(start).isEmpty ||
+            (Timeline.now - lastReport < _quietTime.inMicroseconds))) {
+      await Future<void>.delayed(_pollTime);
+    }
+  }
+
+  SchedulerBinding.instance.addTimingsCallback(addFrames);
+  results.writeln();
+
+  for (final redraw in redraws) {
+    final List<double> shown = <double>[];
+    final List<double> ended = <double>[];
+
+    for (int i = 0; i < _redrawRepetitions; i++) {
+      int start = Timeline.now;
+
+      setLoupe(redraw.loupe);
+      redraw.before();
+      SchedulerBinding.instance.scheduleFrame();
+      await waitForFrames(start);
+      start = Timeline.now;
+      redraw.change();
+      SchedulerBinding.instance.scheduleFrame();
+      await waitForFrames(start);
+
+      final List<FrameTiming> timed = framesFrom(start).toList();
+
+      if (timed.isNotEmpty) {
+        double msToEndOf(FrameTiming frame) =>
+            (frame.timestampInMicroseconds(FramePhase.rasterFinish) - start) /
+            1000;
+
+        shown.add(msToEndOf(timed.first));
+        ended.add(msToEndOf(timed.last));
+      }
+    }
+    results.writeln(
+      '${redraw.title}: shown after ${_summary(shown)}, '
+      'last frame after ${_summary(ended)}',
+    );
+    await results.flush();
+  }
+  SchedulerBinding.instance.removeTimingsCallback(addFrames);
+  controller.setCanvasScale(scale);
+  setLoupe(false);
 }
 
 /// Times the frames of [move], one step each frame, to one side and back.

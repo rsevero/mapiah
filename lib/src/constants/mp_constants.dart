@@ -905,9 +905,14 @@ const int mpCanvasTileSize = 512;
 /// 70 with the ring around it that pans make beforehand.
 const int mpCanvasTilesMaxCount = 512;
 
-/// As [mpCanvasTilesMaxCount], for the zoom loupe's magnified tiles, of
-/// which it shows from 1 to 4 at a device pixel ratio up to 2.5.
-const int mpLoupeTilesMaxCount = 24;
+/// As [mpCanvasTileSize], for the zoom loupe. Making an image takes longer the
+/// larger it is, however little it draws, and the loupe is small.
+const int mpLoupeTileSize = 128;
+
+/// As [mpCanvasTilesMaxCount], for the zoom loupe's magnified tiles, each of
+/// [mpLoupeTileSize] squared pixels (64 KB at 128). It shows from 4 to 9 at a
+/// device pixel ratio of 1, and up to 25 at 2.5.
+const int mpLoupeTilesMaxCount = 384;
 
 /// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
 /// recording of the canvas is drawn into tiles (see `THElementsPainter`'s
@@ -922,10 +927,15 @@ const int mpCanvasRecordingRasterizeMinBytes = 16 * 1024;
 /// `THElementsPainter`'s `onTilesNeeded`).
 const Duration mpCanvasTilesIdleDelay = Duration(milliseconds: 250);
 
-/// How far, in logical pixels, an element's drawing may reach beyond its
-/// points (symbols, decorations, labels) and still be drawn when its points
-/// are outside a reused recording's area.
-const double mpCanvasCullingElementMarginOnScreen = 256.0;
+/// How far, in logical pixels, the drawing of an image's painter may reach
+/// beyond its points and still be drawn when they are outside a reused
+/// recording's area. The painters of elements give their own area instead (see
+/// `MPElementPainter.cullBounds`).
+const double mpCanvasCullingMarginOnScreen = 256.0;
+
+/// How far, in logical pixels, the smoothed edges of an element may reach
+/// beyond its `MPElementPainter.cullBounds`.
+const double mpElementEdgeMarginOnScreen = 2.0;
 
 /// How far a Therion symbol, a line's decoration or an area's pattern may
 /// reach from its element's points, in symbol units. `t4261` draws them all

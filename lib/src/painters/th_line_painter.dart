@@ -297,9 +297,9 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
     paint(canvas, size);
   }
 
-  /// The area of the line's points and control points, widened by the
-  /// largest `l-size` a slope may draw at, and by what its strokes, its
-  /// decoration or its area's pattern reach beyond the usual margin.
+  /// The area of the line's points and control points, widened by what its
+  /// strokes and marks reach and, only when it has symbols, by the largest
+  /// `l-size` a slope may draw at and by what the symbols reach.
   @override
   late final Rect cullBounds = _getCullBounds();
 
@@ -335,22 +335,33 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
       return Rect.zero;
     }
 
-    final MPSymbolUnit symbolUnit = _symbolUnit;
-    final double symbolReach =
-        math.max(symbolUnit.canvasValue, symbolUnit.areaCanvasValue) *
-        mpSymbolReachInSymbolUnits;
+    final Rect pointsBounds = Rect.fromLTRB(left, top, right, bottom);
     final double strokeReach =
         th2FileEditController.lineThicknessOnCanvas *
         mpLineStrokeReachInThicknesses;
     final double markReach =
         th2FileEditController.pointRadiusOnCanvas * mpPointShapeReachInRadii;
 
-    return mpInflateByReachBeyondMargin(
-      bounds: Rect.fromLTRB(left, top, right, bottom).inflate(largestLSize),
-      reach: math.max(symbolReach, math.max(strokeReach, markReach)),
-      canvasScale: th2FileEditController.canvasScale,
+    final double plainReach = math.max(strokeReach, markReach);
+
+    if (!_hasSymbols) {
+      return pointsBounds.inflate(plainReach);
+    }
+
+    final MPSymbolUnit symbolUnit = _symbolUnit;
+    final double symbolReach =
+        math.max(symbolUnit.canvasValue, symbolUnit.areaCanvasValue) *
+        mpSymbolReachInSymbolUnits;
+
+    return pointsBounds.inflate(
+      largestLSize + math.max(symbolReach, plainReach),
     );
   }
+
+  /// Whether it draws a decoration or an area's symbols, which reach as far as
+  /// the symbol unit or the `l-size` say. Fills stay inside the line.
+  bool get _hasSymbols =>
+      (lineDecorator != null) || (linePaint.areaPainter != null);
 
   @override
   bool shouldRepaint(covariant THLinePainter oldDelegate) {

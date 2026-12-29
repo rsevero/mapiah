@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A painter that can skip what it would draw outside an area of the canvas.
@@ -10,28 +9,15 @@ import 'package:material_ui/material_ui.dart';
 abstract interface class MPCullablePainter {
   /// Paints as `paint` does, but may leave out what lies entirely outside
   /// [cullArea], in canvas coordinates. [cullArea] already includes the
-  /// margin for symbols and decorations that reach beyond an element's
-  /// points.
+  /// margin for what reaches beyond the points of the painter.
   void paintWithin(Canvas canvas, Size size, Rect cullArea);
 }
 
 /// A painter of an element that knows where it draws, so that a change of the
 /// element only draws again what is there.
 abstract interface class MPElementPainter implements MPCullablePainter {
-  /// The canvas area that has all it draws, once widened by the margin of
-  /// `mpCanvasCullingElementMarginOnScreen` on each side.
+  /// The canvas area that has all it draws, except for the smoothing of its
+  /// edges (`mpElementEdgeMarginOnScreen`). The closer it is, the less a change
+  /// of the selection draws again.
   Rect get cullBounds;
-}
-
-/// [bounds] widened by the part of [reach], in canvas units, that the margin
-/// of `mpCanvasCullingElementMarginOnScreen` doesn't cover at [canvasScale].
-Rect mpInflateByReachBeyondMargin({
-  required Rect bounds,
-  required double reach,
-  required double canvasScale,
-}) {
-  final double beyondMargin =
-      reach - (mpCanvasCullingElementMarginOnScreen / canvasScale);
-
-  return (beyondMargin > 0) ? bounds.inflate(beyondMargin) : bounds;
 }

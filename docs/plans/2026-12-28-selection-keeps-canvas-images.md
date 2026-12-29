@@ -163,4 +163,25 @@ Measured again on the same day and computer, two runs of each version, alternate
 * With the loupe off, it now takes the same as with the images hidden.
 * The frames after the first one take longer when selecting from nothing with the loupe off: 1.1 s together instead of 0.6 s, as with the images hidden. The change is already shown by then, and all of it still ends about 1 s earlier.
 * The second image costs little: the raster of a frame of a pan takes 11 ms with the loupe off, as before, and 14 to 15 ms instead of 12 with it on. That of a move of the loupe takes 12 to 13 ms instead of 11.
-* The first change with the loupe just turned on still takes much longer than the others: 5.7 s, and 8.2 s before.
+* The first change with the loupe on takes much longer than the others: 5.7 s, and 8.2 s before. The benchmark also showed the images again just before it, so it was still waiting for all of the drawing, and not only for the loupe.
+
+### The loupe
+Measured on 2026-12-28 and 2026-12-29, on the same computer and drawing, with `benchmark/selection_window_benchmark.dart` and its `loupe` argument. Two runs of each version, alternated, each with 3 repetitions. The two medians of each:
+
+| Change | Loupe | Before | After |
+| --- | --- | --- | --- |
+| Loupe turned on, first shown | on | 330 and 307 ms | 463 and 461 ms |
+| Loupe turned on, last frame | on | 2,040 and 2,017 ms | 479 and 485 ms |
+| Zoom, first shown | on | 2,323 and 2,366 ms | 2,270 and 2,309 ms |
+| Zoom, last frame | on | 7,334 and 7,268 ms | 4,123 and 4,173 ms |
+| 1 element selected | on | 1,035 and 1,032 ms | 655 and 676 ms |
+| 1 element, selection cleared | on | 1,022 and 1,013 ms | 497 and 489 ms |
+| 1 element, selection cleared | off | 619 and 597 ms | 425 and 433 ms |
+| 1,124 elements selected | on | 1,032 and 1,017 ms | 750 and 750 ms |
+| 1,124 elements, 1,295 others in their place | on | 1,073 and 1,065 ms | 776 and 790 ms |
+| 1,295 elements, selection cleared | on | 1,041 and 1,013 ms | 651 and 673 ms |
+
+* **The size of the images is what costs here**, not what they draw. Making the loupe's tiles from only the elements that reach them, instead of the recording of the whole screen, took as long as before: up to 1024 by 1024 pixels, twice (see _The sketch apart_), to show 200 by 200. So the loupe's tiles now have 128 pixels (`mpLoupeTileSize`). With 256 they took from 40 to 110 ms longer in most cases.
+* **The loupe makes its tiles from the first paint**, and from only what reaches them. Before, it first drew the recording of the whole screen, and went through it again for its tiles. This is why turning it on is first shown a little later, but then it is already finished.
+* **`MPElementPainter.cullBounds` is now all that an element draws**, with no margin added other than for the smoothing of its edges, and lines with no symbols no longer count the reach of symbols. This only helped when clearing the selection of one element. `t4261` now checks the area without the margin of 256 pixels that hid its errors, also with the default symbol units.
+* With the loupe off, selecting still takes about 0.6 s, even for one element. The canvas' tiles, of 512 pixels, may cost as the loupe's did: not tried yet.

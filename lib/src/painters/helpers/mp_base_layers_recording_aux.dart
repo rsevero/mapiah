@@ -211,7 +211,7 @@ class MPBaseLayersRecordingAux {
     List<CustomPainter> painters,
   ) {
     final double margin =
-        mpCanvasCullingElementMarginOnScreen /
+        mpElementEdgeMarginOnScreen /
         untracked(() => th2FileEditController.canvasScale);
     final Set<CustomPainter> before = Set<CustomPainter>.identity()
       ..addAll(previous.painters);

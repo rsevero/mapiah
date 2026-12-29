@@ -116,7 +116,10 @@ class MPCanvasRecording {
     required Size size,
   }) {
     final Rect cullArea = area.inflate(
-      mpCanvasCullingElementMarginOnScreen / canvasScale,
+      mpCanvasCullingMarginOnScreen / canvasScale,
+    );
+    final Rect elementsCullArea = area.inflate(
+      mpElementEdgeMarginOnScreen / canvasScale,
     );
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas recordingCanvas = Canvas(recorder);
@@ -126,7 +129,7 @@ class MPCanvasRecording {
         (painter as MPCullablePainter).paintWithin(
           recordingCanvas,
           size,
-          cullArea,
+          (painter is MPElementPainter) ? elementsCullArea : cullArea,
         );
       } else {
         painter.paint(recordingCanvas, size);

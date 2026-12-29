@@ -27,6 +27,11 @@ const Size _screenSize = Size(800, 600);
 /// rounded once more than a single one.
 const int _maxRoundingDifference = 1;
 
+/// The edges in the images made again are smoothed slightly differently, as in
+/// `t4262`: up to this difference, in this part of the channels.
+const int _maxSmoothingDifference = 48;
+const double _maxSmoothedPart = 0.002;
+
 /// The images and the inactive scraps are in images of their own, which a
 /// change of only the selection keeps.
 void main() {
@@ -216,6 +221,7 @@ void main() {
         single.single.releaseRecording();
 
         int mostDifferent = 0;
+        int smoothed = 0;
 
         for (int i = 0; i < drawn.length; i++) {
           final int difference = (drawn[i] - fresh[i]).abs();
@@ -223,9 +229,13 @@ void main() {
           mostDifferent = (difference > mostDifferent)
               ? difference
               : mostDifferent;
+          if (difference > _maxRoundingDifference) {
+            smoothed++;
+          }
         }
         expect(drawn.any((int value) => value != 0), isTrue);
-        expect(mostDifferent, lessThanOrEqualTo(_maxRoundingDifference));
+        expect(mostDifferent, lessThanOrEqualTo(_maxSmoothingDifference));
+        expect(smoothed, lessThanOrEqualTo(drawn.length * _maxSmoothedPart));
       });
     }
 
