@@ -134,3 +134,33 @@ Decision 7 left all the edits out, but every command asked to draw all again, al
 * All is drawn again when an element of an inactive scrap moves, or when the move changes the margin of the backgrounds of the inactive scraps, which depends on the size of the whole drawing.
 
 Undo, redo and the other edits still draw all again. Not measured yet.
+
+### The sketch apart
+Measured on 2026-12-28 at `58ddb1ac`, on a Windows virtual machine with no 3D acceleration, with `benchmark/selection_window_benchmark.dart` and a drawing of 9,362 lines, 1,080 points and an XVI sketch, on a canvas of 1018 by 491 pixels. Medians of 3, until the change is shown:
+
+| Change | Loupe off | Loupe off, images hidden | Loupe on |
+| --- | --- | --- | --- |
+| 1,124 elements selected | 2,184 ms | 691 ms | 3,568 ms |
+| 1,295 others in their place | 2,176 ms | 689 ms | 3,455 ms |
+| Selection cleared | 2,099 ms | 614 ms | 3,425 ms |
+
+* Finding, copying and selecting the elements takes less than 25 ms of it. Most of the time, 1.9 s with the loupe off, passes between the build of the frame and its raster: probably the raster thread making the tiles, which isn't counted in the raster time of the frame.
+* About 1.5 s are of the sketch, which a selection never changes, but was in the same tiles as the elements.
+
+So the images and the inactive scraps now have a recording and tiles of their own (`MPBaseLayersRecordingAux.imagesAndInactiveScrapsRecording`), under those of the active scrap. `MPBaseLayersWidget` keeps their painter while their recording is the same. The cost is a second image to draw in each frame, only in drawings with images or inactive scraps.
+
+Measured again on the same day and computer, two runs of each version, alternated, each with 3 repetitions. The two medians of each version, until the change is shown:
+
+| Change | Loupe | Before | After |
+| --- | --- | --- | --- |
+| 1,124 elements selected | off | 2,200 and 2,317 ms | 697 and 700 ms |
+| 1,295 others in their place | off | 2,216 and 2,344 ms | 693 and 706 ms |
+| Selection cleared | off | 2,123 and 2,252 ms | 600 and 619 ms |
+| 1,124 elements selected | on | 3,529 and 3,490 ms | 1,035 and 1,029 ms |
+| 1,295 others in their place | on | 3,491 and 3,519 ms | 1,051 and 1,046 ms |
+| Selection cleared | on | 3,470 and 3,476 ms | 1,013 and 1,024 ms |
+
+* With the loupe off, it now takes the same as with the images hidden.
+* The frames after the first one take longer when selecting from nothing with the loupe off: 1.1 s together instead of 0.6 s, as with the images hidden. The change is already shown by then, and all of it still ends about 1 s earlier.
+* The second image costs little: the raster of a frame of a pan takes 11 ms with the loupe off, as before, and 14 to 15 ms instead of 12 with it on. That of a move of the loupe takes 12 to 13 ms instead of 11.
+* The first change with the loupe just turned on still takes much longer than the others: 5.7 s, and 8.2 s before.

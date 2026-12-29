@@ -285,23 +285,22 @@ void main() {
           );
           await tester.pump();
 
-          final THElementsPainter baseLayersPainter =
-              tester
-                      .widget<CustomPaint>(
-                        find.descendant(
-                          of: find.byKey(
-                            ValueKey(
-                              'MPBaseLayersWidget|${controller.th2FileMPID}',
-                            ),
-                          ),
-                          matching: find.byType(CustomPaint),
-                        ),
-                      )
-                      .painter!
-                  as THElementsPainter;
+          final Iterable<CustomPainter> baseLayersPainters = tester
+              .widgetList<CustomPaint>(
+                find.descendant(
+                  of: find.byKey(
+                    ValueKey('MPBaseLayersWidget|${controller.th2FileMPID}'),
+                  ),
+                  matching: find.byType(CustomPaint),
+                ),
+              )
+              .expand(
+                (CustomPaint paint) =>
+                    (paint.painter! as THElementsPainter).painters,
+              );
 
           expect(
-            baseLayersPainter.painters.whereType<MPRasterImagePainter>(),
+            baseLayersPainters.whereType<MPRasterImagePainter>(),
             hasLength(1),
           );
         },

@@ -14,11 +14,11 @@ import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 
-/// The recording of the base layers of a file (see [MPBaseLayersPaintersAux])
+/// The recordings of the base layers of a file (see [MPBaseLayersPaintersAux])
 /// that the canvas and the zoom loupe share: a change of the drawing builds
 /// their painters, and records them, only once for both. A change of only the
 /// selection builds only the painters of the elements that are back in the
-/// base layers.
+/// base layers, and keeps [imagesAndInactiveScrapsRecording].
 class MPBaseLayersRecordingAux {
   final TH2FileEditController th2FileEditController;
 
@@ -67,8 +67,20 @@ class MPBaseLayersRecordingAux {
   MPBaseLayersPaintersAux get _paintersAux =>
       MPBaseLayersPaintersAux(th2FileEditController: th2FileEditController);
 
-  /// The recording for the drawing as it is now. Read inside an `Observer`,
-  /// it is the same one until the drawing changes.
+  /// The recording of the images and the inactive scraps, under [recording].
+  /// Read inside an `Observer`, it is the same one until something other than
+  /// the selection changes.
+  MPCanvasRecording get imagesAndInactiveScrapsRecording {
+    /// It also updates [_lastKept], and makes the `Observer` depend on what
+    /// changes it.
+    recording;
+
+    return _lastKept!.imagesAndInactiveScraps;
+  }
+
+  /// The recording of the layers over the images and the inactive scraps, for
+  /// the drawing as it is now. Read inside an `Observer`, it is the same one
+  /// until the drawing changes.
   MPCanvasRecording get recording {
     /// The `Observer` must depend on the triggers by itself too: with only
     /// [_recording] to watch, MobX computes it at the first change, to know
@@ -136,9 +148,11 @@ class MPBaseLayersRecordingAux {
 
         final MPBaseLayersPaintersAux paintersAux = _paintersAux;
         final MPKeptBaseLayersPainters kept = MPKeptBaseLayersPainters(
-          imagesAndInactiveScraps: paintersAux.imagesAndInactiveScrapsPainters(
-            operationImages: _operationImages.value,
-            onImageLoading: _waitForImage,
+          imagesAndInactiveScraps: MPCanvasRecording(
+            painters: paintersAux.imagesAndInactiveScrapsPainters(
+              operationImages: _operationImages.value,
+              onImageLoading: _waitForImage,
+            ),
           ),
           scrapBackgroundPadding: paintersAux.scrapBackgroundPadding(),
         );
@@ -169,13 +183,13 @@ class MPBaseLayersRecordingAux {
     }
 
     final MPKeptBaseLayersPainters kept = _kept.value;
-    final List<CustomPainter> painters = _paintersAux.painters(
-      /// Only with `--ide_bridge`: see
-      /// `docs/plans/2026-12-10-ide-bridge.md`.
-      ideBridgeController: MPLocator().mpIDEBridgeControllerIfCreated,
-      onImageLoading: _waitForImage,
-      kept: kept,
-    );
+    final List<CustomPainter> painters = _paintersAux
+        .halosAndActiveScrapPainters(
+          /// Only with `--ide_bridge`: see
+          /// `docs/plans/2026-12-10-ide-bridge.md`.
+          ideBridgeController: MPLocator().mpIDEBridgeControllerIfCreated,
+          kept: kept,
+        );
     final MPCanvasRecording recording = MPCanvasRecording(
       painters: painters,
       change: identical(kept, _lastKept)

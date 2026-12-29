@@ -13,15 +13,17 @@ import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The layers under the selected elements, drawn by one painter: the images
-/// (XVI sketches, raster and SVG images), the inactive scraps, the IDE
-/// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
-/// elements, in this order (see [MPBaseLayersPaintersAux]). Their drawing
-/// is recorded once and reused on pans; the
-/// drawing becomes images on the first pan, or once it stays the same for
-/// [mpCanvasTilesIdleDelay], which the following frames only draw or move.
-/// Any change to any of the layers records them again and throws the images
-/// away. The drawing area and the zoom loupe share the recording (see
+/// The layers under the selected elements, drawn by two painters: one for the
+/// images (XVI sketches, raster and SVG images) and the inactive scraps, when
+/// there are any, and one over it for the IDE bridge halos (with
+/// `--ide_bridge`) and the active scrap's non-selected elements, in this
+/// order (see [MPBaseLayersPaintersAux]). Their drawing is recorded once and
+/// reused on pans; the drawing becomes images on the first pan, or once it
+/// stays the same for [mpCanvasTilesIdleDelay], which the following frames
+/// only draw or move. A change of the selection keeps the images of the first
+/// painter, and those of the second one away from the elements that change.
+/// Any other change records the layers again and throws the images away. The
+/// drawing area and the zoom loupe share the recordings (see
 /// [MPBaseLayersRecordingAux]), and each one has its own images.
 class MPBaseLayersWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
@@ -50,11 +52,15 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
   /// The painter in use, which holds the recording and its images.
   THElementsPainter? _painter;
 
+  /// As [_painter], for the images and the inactive scraps, under it. Null when
+  /// there are none.
+  THElementsPainter? _imagesAndInactiveScrapsPainter;
+
   @override
   void dispose() {
     _tilesTimer?.cancel();
     _tilesNotifier.dispose();
-    _releasePainter();
+    _releasePainters();
     super.dispose();
   }
 
@@ -66,10 +72,52 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
     _tilesTimer = Timer(mpCanvasTilesIdleDelay, () => _tilesNotifier.value++);
   }
 
-  void _releasePainter() {
+  void _releasePainters() {
     _painter?.releaseRecording();
     _painter = null;
+    _imagesAndInactiveScrapsPainter?.releaseRecording();
+    _imagesAndInactiveScrapsPainter = null;
   }
+
+  THElementsPainter _newPainter(MPCanvasRecording recording) {
+    final ValueListenable<MPMagnifiedArea>? magnifiedArea =
+        widget.magnifiedArea;
+
+    return THElementsPainter(
+      painters: recording.painters,
+      recording: recording,
+      th2FileEditController: th2FileEditController,
+      reuseRecording: true,
+      rasterizeRecording: true,
+      maxTiles: (magnifiedArea == null)
+          ? mpCanvasTilesMaxCount
+          : mpLoupeTilesMaxCount,
+      magnifiedArea: magnifiedArea,
+      onTilesNeeded: _scheduleTiles,
+      repaintForTiles: _tilesNotifier,
+    );
+  }
+
+  /// Keeps the painter, with its images, while [recording] is the same.
+  void _updateImagesAndInactiveScrapsPainter(MPCanvasRecording recording) {
+    final THElementsPainter? old = _imagesAndInactiveScrapsPainter;
+
+    if (recording.painters.isEmpty) {
+      old?.releaseRecording();
+      _imagesAndInactiveScrapsPainter = null;
+    } else if (!identical(old?.recording, recording) ||
+        !identical(old?.magnifiedArea, widget.magnifiedArea)) {
+      _imagesAndInactiveScrapsPainter = _newPainter(recording);
+    }
+  }
+
+  Widget _layer(String name, THElementsPainter painter) => RepaintBoundary(
+    key: ValueKey<String>(name),
+    child: CustomPaint(
+      painter: painter,
+      size: th2FileEditController.screenSize,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -77,38 +125,31 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
     /// images, tens of MB for each file, are released.
     if (!Visibility.of(context)) {
       _tilesTimer?.cancel();
-      _releasePainter();
+      _releasePainters();
 
       return const SizedBox.shrink();
     }
 
     return Observer(
       builder: (_) {
-        final MPCanvasRecording recording =
-            th2FileEditController.baseLayersRecordingAux.recording;
-        final ValueListenable<MPMagnifiedArea>? magnifiedArea =
-            widget.magnifiedArea;
-        final THElementsPainter painter = THElementsPainter(
-          painters: recording.painters,
-          recording: recording,
-          th2FileEditController: th2FileEditController,
-          reuseRecording: true,
-          rasterizeRecording: true,
-          maxTiles: (magnifiedArea == null)
-              ? mpCanvasTilesMaxCount
-              : mpLoupeTilesMaxCount,
-          magnifiedArea: magnifiedArea,
-          onTilesNeeded: _scheduleTiles,
-          repaintForTiles: _tilesNotifier,
-        );
+        final MPBaseLayersRecordingAux recordingAux =
+            th2FileEditController.baseLayersRecordingAux;
+        final THElementsPainter painter = _newPainter(recordingAux.recording);
 
         _painter = painter;
+        _updateImagesAndInactiveScrapsPainter(
+          recordingAux.imagesAndInactiveScrapsRecording,
+        );
 
-        return RepaintBoundary(
-          child: CustomPaint(
-            painter: painter,
-            size: th2FileEditController.screenSize,
-          ),
+        final THElementsPainter? imagesAndInactiveScrapsPainter =
+            _imagesAndInactiveScrapsPainter;
+
+        return Stack(
+          children: <Widget>[
+            if (imagesAndInactiveScrapsPainter != null)
+              _layer('imagesAndInactiveScraps', imagesAndInactiveScrapsPainter),
+            _layer('activeScrap', painter),
+          ],
         );
       },
     );

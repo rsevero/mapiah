@@ -23,6 +23,7 @@ import 'package:mapiah/src/painters/mp_raster_image_painter.dart';
 import 'package:mapiah/src/painters/mp_svg_image_painter.dart';
 import 'package:mapiah/src/painters/th_point_painter.dart';
 import 'package:mapiah/src/painters/th_scrap_background_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/xvi_outlines_fill_painter.dart';
 import 'package:mapiah/src/painters/xvi_segments_painter.dart';
 import 'package:mapiah/src/painters/xvi_sketch_lines_painter.dart';
@@ -33,8 +34,11 @@ import 'package:material_ui/material_ui.dart';
 /// The painters of the base layers that a change of only the selection
 /// keeps.
 class MPKeptBaseLayersPainters {
-  /// Those of the images and the inactive scraps, bottom first.
-  final List<CustomPainter> imagesAndInactiveScraps;
+  /// The recording of those of the images and the inactive scraps, bottom
+  /// first. It is apart from the one of the layers over them, so a change of
+  /// the selection doesn't draw them again: a sketch may take longer to draw
+  /// than all the elements.
+  final MPCanvasRecording imagesAndInactiveScraps;
 
   /// Those of the active scrap's elements in the base layers, by MPID. An
   /// element that leaves them is removed, so it is built again when it is
@@ -56,8 +60,9 @@ class MPKeptBaseLayersPainters {
 /// Builds the painters of the layers under the selected elements, in canvas
 /// coordinates, bottom first: the images, the inactive scraps, the IDE
 /// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
-/// elements. `MPBaseLayersWidget` draws them all with one
-/// `THElementsPainter`, so a pan draws a single image of all of them.
+/// elements. `MPBaseLayersWidget` draws them with two `THElementsPainter`s,
+/// one for the images and the inactive scraps and one for the others, so a
+/// pan draws at most two images over each other.
 class MPBaseLayersPaintersAux with MPLinePaintingMixin {
   final TH2FileEditController th2FileEditController;
   final TH2FileEditSelectionController selectionController;
@@ -69,24 +74,34 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
       visualController = th2FileEditController.visualController,
       th2File = th2FileEditController.th2File;
 
-  /// Every layer's painters, bottom first. [onImageLoading] is called with
-  /// each raster or SVG image that isn't loaded yet, which this starts
-  /// loading, and the future of its loading: the caller draws again when
-  /// it ends. The painters in [kept] are used instead of building them, and
-  /// the ones built are added to it.
+  /// Every layer's painters, bottom first, all built anew. [onImageLoading] is
+  /// called with each raster or SVG image that isn't loaded yet, which this
+  /// starts loading, and the future of its loading: the caller draws again when
+  /// it ends.
+  @visibleForTesting
   List<CustomPainter> painters({
     required MPIDEBridgeController? ideBridgeController,
     required void Function(MPRuntimeImageInsertConfigMixin image, Future<void>)
     onImageLoading,
-    MPKeptBaseLayersPainters? kept,
+  }) => <CustomPainter>[
+    ...imagesAndInactiveScrapsPainters(
+      operationImages: operationImages(),
+      onImageLoading: onImageLoading,
+    ),
+    ...halosAndActiveScrapPainters(
+      ideBridgeController: ideBridgeController,
+      kept: null,
+    ),
+  ];
+
+  /// The painters of the layers over the images and the inactive scraps, bottom
+  /// first. The painters in [kept] are used instead of building them, and the
+  /// ones built are added to it.
+  List<CustomPainter> halosAndActiveScrapPainters({
+    required MPIDEBridgeController? ideBridgeController,
+    required MPKeptBaseLayersPainters? kept,
   }) {
-    final List<CustomPainter> painters = <CustomPainter>[
-      ...kept?.imagesAndInactiveScraps ??
-          imagesAndInactiveScrapsPainters(
-            operationImages: operationImages(),
-            onImageLoading: onImageLoading,
-          ),
-    ];
+    final List<CustomPainter> painters = <CustomPainter>[];
 
     if (ideBridgeController != null) {
       addIDEBridgeHalosPainter(

@@ -136,9 +136,17 @@ void main() {
       th2FileEditController: controller,
     ).painters(ideBridgeController: null, onImageLoading: (_, _) {});
 
-    expect(recording.painters, hasLength(fresh.length));
+    final List<CustomPainter> all = <CustomPainter>[
+      ...controller
+          .baseLayersRecordingAux
+          .imagesAndInactiveScrapsRecording
+          .painters,
+      ...recording.painters,
+    ];
 
-    final Uint8List drawn = await pixels(controller, recording.painters);
+    expect(all, hasLength(fresh.length));
+
+    final Uint8List drawn = await pixels(controller, all);
 
     expect(drawn.any((int value) => value != 0), isTrue);
     expect(drawn, await pixels(controller, fresh));
