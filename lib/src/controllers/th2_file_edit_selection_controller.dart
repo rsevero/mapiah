@@ -525,7 +525,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
       final THElement element = _th2File.elementByMPID(elementMPID);
 
       if ((element is THPoint) || (element is THLine)) {
-        addSelectedElement(element);
+        addSelectedElement(element, updateStatusBarMessage: false);
       }
     }
 
@@ -562,7 +562,9 @@ abstract class TH2FileEditSelectionControllerBase with Store {
         case THPoint _:
         case THLine _:
         case THArea _:
-          addSelectedElement(element);
+
+          /// The message counts all that is selected: once, at the end.
+          addSelectedElement(element, updateStatusBarMessage: false);
         case THScrap scrap:
           _mpSelectedElementsLogical[scrap.mpID] = MPSelectedScrap(
             originalScrap: scrap,
