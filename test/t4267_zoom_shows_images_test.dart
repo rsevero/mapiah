@@ -271,6 +271,37 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('the pieces of the sharp drawing are shown while the others are '
+      'made', (WidgetTester tester) async {
+    await pumpLayers(tester, count: _severalPiecesCount);
+
+    final THElementsPainter painter = painterOf(tester, layersKey);
+
+    controller.setCanvasScale(_zoomFactor);
+    await tester.pump();
+    startPieces(tester);
+
+    final THElementsPainter making = painterOf(tester, layersKey);
+
+    /// `expect` can't be called while a pump goes on: checked after it.
+    final List<(bool, int, bool)> shown = <(bool, int, bool)>[];
+
+    expect(making.debugIsShowingPieces, isFalse);
+    making.piecesNotifier!.addListener(() {
+      shown.add((
+        making.debugIsShowingPieces,
+        making.debugTileCount,
+        painter.debugTileCount > 0,
+      ));
+    });
+    await pumpSharp(tester, <Key>[layersKey]);
+    expect(shown, isNotEmpty);
+    expect(shown, everyElement((true, 0, true)));
+    expect(making.debugIsShowingPieces, isFalse);
+    expect(making.debugTileCount, greaterThan(0));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a change of the drawing, or closing it, while the sharp images '
       'are made cancels them', (WidgetTester tester) async {
     await pumpLayers(tester, count: _severalPiecesCount);

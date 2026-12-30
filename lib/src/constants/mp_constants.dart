@@ -938,6 +938,10 @@ const Duration mpCanvasZoomEndDelay = Duration(milliseconds: 100);
 /// acceleration, one takes about 25 ms.
 const int mpCanvasPieceMaxWeight = 1500;
 
+/// How often the sharp drawing being made after a zoom is shown: each time
+/// also delays its end.
+const Duration mpCanvasPiecesShowInterval = Duration(milliseconds: 200);
+
 /// How long an element takes to be drawn, about, in [mpCanvasPieceMaxWeight]'s
 /// line segments.
 const int mpElementDrawingWeight = 3;

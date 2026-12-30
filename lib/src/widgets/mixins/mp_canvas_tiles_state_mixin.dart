@@ -146,6 +146,7 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
     makesTilesAtOnce: _isAfterZoom,
     replacedAfterZoom: _isAfterZoom ? replaced : null,
     onTilesMade: () => _tilesNotifier.value++,
+    piecesNotifier: _isAfterZoom ? ValueNotifier<int>(0) : null,
     repaintForTiles: _tilesNotifier,
   );
 }

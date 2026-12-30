@@ -71,9 +71,18 @@ class THElementsPainter extends CustomPainter {
   /// widget repaints this painter. See [_standIn].
   final VoidCallback? onTilesMade;
 
-  /// The painter of before the zoom, whose tiles are drawn, scaled, while this
-  /// one makes its own: a big drawing takes seconds. This one releases it.
+  /// The painter of before the zoom, whose tiles are drawn, scaled, until this
+  /// one has the first piece of its own, or again if another zoom cancels them:
+  /// a big drawing takes seconds. This one releases it.
   THElementsPainter? _standIn;
+
+  /// Repaints only this painter, to show the pieces made so far.
+  final ValueNotifier<int>? piecesNotifier;
+
+  /// The pieces of the sharp drawing made so far, and their tiles: see
+  /// [_makeTilesInPieces].
+  ui.Image? _shownPieces;
+  _MPTileRange? _shownPiecesRange;
 
   /// Changes when the tiles being made aren't needed anymore.
   int _makingID = 0;
@@ -117,6 +126,7 @@ class THElementsPainter extends CustomPainter {
     this.onTilesNeeded,
     this.makesTilesAtOnce = false,
     this.onTilesMade,
+    this.piecesNotifier,
     THElementsPainter? replacedAfterZoom,
     this.magnifiedArea,
     MPCanvasRecording? recording,
@@ -129,6 +139,7 @@ class THElementsPainter extends CustomPainter {
              ? Listenable.merge(<Listenable?>[
                  th2FileEditController.canvasTransformNotifier,
                  repaintForTiles,
+                 piecesNotifier,
                  magnifiedArea,
                ])
              : null,
@@ -138,9 +149,13 @@ class THElementsPainter extends CustomPainter {
   THElementsPainter? get _ownStandIn =>
       _standIn ?? (hasHeavyTiles ? this : null);
 
-  /// Whether it still draws the images of before the zoom.
+  /// Whether its tiles after a zoom are still being made.
   @visibleForTesting
   bool get debugIsMakingTiles => _standIn != null;
+
+  /// Whether the pieces of the sharp drawing made so far are shown.
+  @visibleForTesting
+  bool get debugIsShowingPieces => _shownPieces != null;
 
   /// Whether it has images to draw scaled while a zoom lasts, of a drawing that
   /// takes long to draw. The loupe has images of any drawing.
@@ -209,7 +224,22 @@ class THElementsPainter extends CustomPainter {
       if (!_isMakingTiles) {
         unawaited(_makeTilesInPieces(size));
       }
-      standIn._paintZoom(canvas: canvas, visibleArea: visibleArea);
+
+      final ui.Image? pieces = _shownPieces;
+
+      if (pieces == null) {
+        standIn._paintZoom(canvas: canvas, visibleArea: visibleArea);
+      } else {
+        final _MPTileRange range = _shownPiecesRange!;
+
+        _paintTile(
+          canvas,
+          (range.firstColumn, range.firstRow),
+          pieces,
+          _tilePixelsPerCanvasUnit,
+          _tilePaint(),
+        );
+      }
 
       return;
     }
@@ -279,7 +309,7 @@ class THElementsPainter extends CustomPainter {
 
     for (final (int, int) tile in _tiles.keys) {
       if (_tileRect(tile, pixelsPerCanvasUnit).overlaps(visibleArea)) {
-        _paintTile(canvas, tile, pixelsPerCanvasUnit, tilePaint);
+        _paintTile(canvas, tile, _tiles[tile]!, pixelsPerCanvasUnit, tilePaint);
       }
     }
   }
@@ -287,6 +317,20 @@ class THElementsPainter extends CustomPainter {
   void _cancelMakingTiles() {
     _makingID++;
     _isMakingTiles = false;
+    _hidePieces();
+  }
+
+  void _hidePieces() {
+    _shownPieces?.dispose();
+    _shownPieces = null;
+    _shownPiecesRange = null;
+  }
+
+  void _showPieces(ui.Image block, _MPTileRange range) {
+    _hidePieces();
+    _shownPieces = block.clone();
+    _shownPiecesRange = range;
+    piecesNotifier!.value++;
   }
 
   void _releaseStandIn() {
@@ -309,6 +353,7 @@ class THElementsPainter extends CustomPainter {
 
     final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
     final _MPTileRange range = _tileRange(_shownArea, pixelsPerCanvasUnit);
+    final Stopwatch sinceShown = Stopwatch()..start();
     ui.Image? block;
 
     for (final ui.Picture piece in recording.piecesOf(
@@ -342,6 +387,12 @@ class THElementsPainter extends CustomPainter {
 
         return;
       }
+      if ((piecesNotifier != null) &&
+          ((_shownPieces == null) ||
+              (sinceShown.elapsed >= mpCanvasPiecesShowInterval))) {
+        _showPieces(block, range);
+        sinceShown.reset();
+      }
     }
 
     _cutTiles(
@@ -353,6 +404,7 @@ class THElementsPainter extends CustomPainter {
     block.dispose();
     recording.markHeavy();
     _isMakingTiles = false;
+    _hidePieces();
     _releaseStandIn();
     onTilesMade?.call();
   }
@@ -360,6 +412,7 @@ class THElementsPainter extends CustomPainter {
   void _paintTile(
     Canvas canvas,
     (int, int) tile,
+    ui.Image image,
     double pixelsPerCanvasUnit,
     Paint tilePaint,
   ) {
@@ -369,7 +422,7 @@ class THElementsPainter extends CustomPainter {
     canvas.save();
     canvas.translate(tile.$1 * tileCanvasSize, -tile.$2 * tileCanvasSize);
     canvas.scale(1 / pixelsPerCanvasUnit, -1 / pixelsPerCanvasUnit);
-    canvas.drawImage(_tiles[tile]!, Offset.zero, tilePaint);
+    canvas.drawImage(image, Offset.zero, tilePaint);
     canvas.restore();
   }
 
@@ -425,7 +478,7 @@ class THElementsPainter extends CustomPainter {
     final Paint tilePaint = _tilePaint();
 
     for (final (int, int) tile in visibleTiles.tiles) {
-      _paintTile(canvas, tile, pixelsPerCanvasUnit, tilePaint);
+      _paintTile(canvas, tile, _tiles[tile]!, pixelsPerCanvasUnit, tilePaint);
     }
 
     if (magnifiedArea == null) {
