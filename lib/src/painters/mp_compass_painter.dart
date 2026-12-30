@@ -5,24 +5,13 @@ import 'dart:math' as math;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_painter_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/th2_file_edit_user_interaction_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPCompassPainter extends CustomPainter {
   final double azimuth;
-  final double arrowLength;
-  final TH2FileEditUserInteractionController? userInteractionController;
-  final Offset canvasOffset;
-  final bool isAzimuthPickerMode;
 
-  MPCompassPainter({
-    required this.azimuth,
-    required this.arrowLength,
-    required this.isAzimuthPickerMode,
-    this.userInteractionController,
-    this.canvasOffset = Offset.zero,
-  });
+  MPCompassPainter({required this.azimuth});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -30,102 +19,84 @@ class MPCompassPainter extends CustomPainter {
     final Offset center = Offset(size.width, size.height) / 2;
     final double radius = size.width / 2;
 
-    if (isAzimuthPickerMode) {
-      // Draw compass circle
-      final Paint circlePaint = Paint()
-        ..color = Colors.grey[200]!
-        ..style = PaintingStyle.fill;
+    // Draw compass circle
+    final Paint circlePaint = Paint()
+      ..color = Colors.grey[200]!
+      ..style = PaintingStyle.fill;
 
-      canvas.drawCircle(center, radius, circlePaint);
+    canvas.drawCircle(center, radius, circlePaint);
 
-      // Draw border
-      final Paint borderPaint = Paint()
-        ..color = Colors.grey
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
+    // Draw border
+    final Paint borderPaint = Paint()
+      ..color = Colors.grey
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
 
-      canvas.drawCircle(center, radius, borderPaint);
+    canvas.drawCircle(center, radius, borderPaint);
 
-      // Draw background lines
-      _drawBackgroundLines(canvas, center, radius);
+    // Draw background lines
+    _drawBackgroundLines(canvas, center, radius);
 
-      // Draw cardinal directions
-      final TextPainter textPainter = TextPainter(
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
+    // Draw cardinal directions
+    final TextPainter textPainter = TextPainter(
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    );
+
+    final List<String> directions = [
+      appLocalizations.mpAzimuthNorthAbbreviation,
+      appLocalizations.mpAzimuthEastAbbreviation,
+      appLocalizations.mpAzimuthSouthAbbreviation,
+      appLocalizations.mpAzimuthWestAbbreviation,
+    ];
+
+    const List<double> rightAngles = [0.0, 90.0, 180.0, 270.0];
+
+    for (int i = 0; i < directions.length; i++) {
+      final double angleRad = rightAngles[i] * mp1DegreeInRads;
+      final Offset textOffset = Offset(
+        center.dx +
+            math.sin(angleRad) *
+                radius *
+                mpCompassCardinalDirectionsTextOffsetFactor,
+        center.dy -
+            math.cos(angleRad) *
+                radius *
+                mpCompassCardinalDirectionsTextOffsetFactor,
       );
 
-      final List<String> directions = [
-        appLocalizations.mpAzimuthNorthAbbreviation,
-        appLocalizations.mpAzimuthEastAbbreviation,
-        appLocalizations.mpAzimuthSouthAbbreviation,
-        appLocalizations.mpAzimuthWestAbbreviation,
-      ];
-
-      const List<double> rightAngles = [0.0, 90.0, 180.0, 270.0];
-
-      for (int i = 0; i < directions.length; i++) {
-        final double angleRad = rightAngles[i] * mp1DegreeInRads;
-        final Offset textOffset = Offset(
-          center.dx +
-              math.sin(angleRad) *
-                  radius *
-                  mpCompassCardinalDirectionsTextOffsetFactor,
-          center.dy -
-              math.cos(angleRad) *
-                  radius *
-                  mpCompassCardinalDirectionsTextOffsetFactor,
-        );
-
-        textPainter.text = TextSpan(
-          text: directions[i],
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: size.width * mpCompassCardinalDirectionsFontSizeFactor,
-            fontWeight: FontWeight.bold,
-          ),
-        );
-        textPainter.layout();
-        textPainter.paint(
-          canvas,
-          textOffset - Offset(textPainter.width / 2, textPainter.height / 2),
-        );
-      }
+      textPainter.text = TextSpan(
+        text: directions[i],
+        style: TextStyle(
+          color: Colors.black,
+          fontSize: size.width * mpCompassCardinalDirectionsFontSizeFactor,
+          fontWeight: FontWeight.bold,
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        textOffset - Offset(textPainter.width / 2, textPainter.height / 2),
+      );
     }
 
-    final double arrowLengthOnScreen = isAzimuthPickerMode
-        ? radius * mpCompass90DegreeLineFactor
-        : arrowLength;
     final Paint arrowPaint = Paint()
       ..color = Colors.red
       ..style = PaintingStyle.fill;
     final Path compassPath = MPPainterAux.buildCompassPath(
       center: center,
       azimuth: azimuth,
-      arrowLength: arrowLengthOnScreen,
+      arrowLength: radius * mpCompass90DegreeLineFactor,
     );
 
-    /// If drawing the compass arrow in a azimuth picker, we need to apply a
-    /// vertical flip to the arrow path to match the expected direction of
-    /// as the path is created considering the positive y axis as pointing
-    /// downwards (as in Flutter's coordinate system). Besides that, as we want
-    /// to use the created path to click on arrow checking in
-    /// MPTH2FileEditStateEditSingleLine we need to store the path in the user
-    /// interaction controller in canvas coordinates but the azimuth picker
-    /// has its own center. This is why we use the complicate translation below.
-    if (isAzimuthPickerMode) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.scale(1, -1);
-      canvas.translate(-center.dx, -center.dy);
-      canvas.drawPath(compassPath, arrowPaint);
-      canvas.restore();
-    } else {
-      canvas.drawPath(compassPath, arrowPaint);
-      userInteractionController?.setCompassPath(
-        compassPath.shift(canvasOffset),
-      );
-    }
+    /// The arrow path is created with the positive Y axis pointing upwards, so
+    /// it has to be flipped here.
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(1, -1);
+    canvas.translate(-center.dx, -center.dy);
+    canvas.drawPath(compassPath, arrowPaint);
+    canvas.restore();
   }
 
   void _drawBackgroundLines(Canvas canvas, Offset center, double radius) {

@@ -103,7 +103,13 @@ class _MPDoubleValueOptionWidgetState extends State<MPDoubleValueOptionWidget>
         _doubleController = TextEditingController(text: '0');
         _selectedChoice = '';
       case MPOptionStateType.unset:
-        _doubleController = TextEditingController(text: '0');
+        _doubleController = TextEditingController(
+          text: (widget.optionInfo.type == THCommandOptionType.lSize)
+              ? mpSlopeLinePointDefaultLSize.toStringAsFixed(
+                  mpLSizeOptionDecimalPlaces,
+                )
+              : '0',
+        );
         _selectedChoice = mpUnsetOptionID;
     }
 

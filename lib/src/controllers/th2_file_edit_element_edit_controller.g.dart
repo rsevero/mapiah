@@ -167,6 +167,30 @@ mixin _$TH2FileEditElementEditController
     });
   }
 
+  late final _$_isLinePointArrowHighlightedAtom = Atom(
+    name: 'TH2FileEditElementEditControllerBase._isLinePointArrowHighlighted',
+    context: context,
+  );
+
+  bool get isLinePointArrowHighlighted {
+    _$_isLinePointArrowHighlightedAtom.reportRead();
+    return super._isLinePointArrowHighlighted;
+  }
+
+  @override
+  bool get _isLinePointArrowHighlighted => isLinePointArrowHighlighted;
+
+  @override
+  set _isLinePointArrowHighlighted(bool value) {
+    _$_isLinePointArrowHighlightedAtom.reportWrite(
+      value,
+      super._isLinePointArrowHighlighted,
+      () {
+        super._isLinePointArrowHighlighted = value;
+      },
+    );
+  }
+
   late final _$_lastUsedStationNameAtom = Atom(
     name: 'TH2FileEditElementEditControllerBase._lastUsedStationName',
     context: context,
@@ -846,6 +870,21 @@ mixin _$TH2FileEditElementEditController
         orientation: orientation,
         lSize: lSize,
       );
+    } finally {
+      _$TH2FileEditElementEditControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
+  void setLinePointArrowHighlighted(bool isHighlighted) {
+    final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditElementEditControllerBase.setLinePointArrowHighlighted',
+        );
+    try {
+      return super.setLinePointArrowHighlighted(isHighlighted);
     } finally {
       _$TH2FileEditElementEditControllerBaseActionController.endAction(
         _$actionInfo,

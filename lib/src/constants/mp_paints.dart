@@ -222,6 +222,15 @@ class THPaint {
   static const Color thColorSpecialBorderVisibilityOff = Color(0xFFFF73AB);
   static const Color thColorSpecialBorderIDSet = Color(0xFF409FFF);
   static const Color thColorSpecialBorderSlopeWithoutLSize = Color(0xFFFFB300);
+
+  /// The arrow with the `l-size` and `orientation` of a slope line point, and
+  /// the one under the pointer or being dragged, with xTherion's colors.
+  static final Paint thPaintLSizeOrientationArrow = Paint()
+    ..color = const Color(0xFFFF0000)
+    ..style = PaintingStyle.fill;
+  static final Paint thPaintLSizeOrientationArrowHighlighted = Paint()
+    ..color = const Color(0xFFFFDA00)
+    ..style = PaintingStyle.fill;
   static final thPaintSpecialBorderVisibilityOff = Paint()
     ..color = thColorSpecialBorderVisibilityOff
     ..strokeWidth = 4

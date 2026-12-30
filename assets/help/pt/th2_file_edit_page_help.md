@@ -633,6 +633,15 @@ Na edição de linha, você altera os pontos e a forma de uma linha.
 
 Arrastar um segmento de linha reto não o curva: desenha uma janela de seleção.
 
+**Para alterar o `l-size` ou a `orientation` de um ponto de linha slope**, selecione só esse ponto e arraste a seta vermelha dele. A seta aparece quando o ponto tem pelo menos uma das duas opções, e fica amarela sob o ponteiro.
+
+* O comprimento da seta é o `l-size`, na escala do desenho: a ponta dela é onde terminam os traços do declive. Sem `l-size`, a seta tem sempre o mesmo comprimento na tela.
+* A direção da seta é a `orientation`. Sem ela, a seta é perpendicular à linha.
+* Arrastar altera só as opções que o ponto já tem. Segure Alt para definir também o `l-size`, ou Ctrl para definir também a `orientation`.
+* Os pontos da linha que têm uma dessas opções também mostram suas setas, mas só a do ponto selecionado pode ser arrastada.
+
+Para dar a um ponto sua primeira seta, defina `l-size` ou `orientation` nas opções dele (O).
+
 ### Lupa
 
 A lupa mostra o desenho ampliado em volta do ponteiro, enquanto ele está sobre a área de desenho. No início ela fica no canto inferior esquerdo, acima da barra de escala.

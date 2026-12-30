@@ -27,6 +27,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     MPTH2FileEditStateType.movingSingleControlPoint,
   };
 
+  bool get _isDraggingArrow => _lSizeOrientationDragStartState != null;
+
   MPTH2FileEditStateEditSingleLine({required super.th2FileEditController});
 
   @override
@@ -50,7 +52,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   @override
   void updateStatusBarMessage() {
     th2FileEditController.setStatusBarMessage(
-      _isLSizeOrientationEdit
+      (_isLSizeOrientationEdit || _isDraggingArrow)
           ? _getLSizeOrientationStatusBarMessage()
           : _getSingleLineEditStatusBarMessage(),
     );
@@ -126,9 +128,13 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   void onStateExit(MPTH2FileEditState nextState) {
     final MPTH2FileEditStateType nextStateType = nextState.type;
 
-    _saveLSizeOrientation(
-      th2FileEditController.elementEditController.currentOptionTypeBeingEdited,
+    _saveLSizeOrientation();
+    _clearLSizeOrientationDrag();
+    elementEditController.setLinePointLSizeAndOrientation(
+      orientation: null,
+      lSize: null,
     );
+    elementEditController.setLinePointArrowHighlighted(false);
 
     elementEditController.resetOriginalFileForLineSimplification();
     th2FileEditController.setStatusBarMessage('');
@@ -156,7 +162,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       return true;
     }
 
-    if (_isLSizeOrientationEdit) {
+    if (_isLSizeOrientationEdit || _isDraggingArrow) {
       updateStatusBarMessage();
     }
 
@@ -270,7 +276,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   @override
   void onKeyUpEvent(KeyUpEvent event) {
-    if (_isLSizeOrientationEdit) {
+    if (_isLSizeOrientationEdit || _isDraggingArrow) {
       updateStatusBarMessage();
     }
 
@@ -279,7 +285,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   bool _handleArrowMoveKey(LogicalKeyboardKey logicalKey) {
     if (selectionController.selectedEndControlPoints.isEmpty ||
-        _isLSizeOrientationEdit) {
+        _isLSizeOrientationEdit ||
+        _isDraggingArrow) {
       return false;
     }
 
@@ -296,18 +303,19 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   @override
   Future<void> onPrimaryButtonClick(PointerUpEvent event) async {
+    /// A click on the arrow without dragging it changes nothing.
+    if (_isDraggingArrow && !_isLSizeOrientationEdit) {
+      _finishLSizeOrientationDrag();
+
+      return;
+    }
+
     if (onAltPrimaryButtonClick(event)) {
       return;
     } else if (_isLSizeOrientationEdit) {
       _lSizeOrientationDragUpdate(event.localPosition);
-      _saveLSizeOrientation(
-        th2FileEditController
-            .elementEditController
-            .currentOptionTypeBeingEdited,
-      );
-
-      _lSizeOrientationDragStartState = null;
-      _lastLSizeOrientationDragUpdateResult = null;
+      _saveLSizeOrientation();
+      _finishLSizeOrientationDrag();
 
       return;
     }
@@ -461,9 +469,26 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           th2FileEditController.mousePosition,
         );
 
-    th2FileEditController.setCanvasCursor(
-      isOverPoint ? SystemMouseCursors.click : SystemMouseCursors.precise,
+    final bool isOverArrow =
+        !isOverPoint &&
+        isPointerShowingWhatIsUnder &&
+        _isOverArrow(th2FileEditController.mousePosition);
+    final MouseCursor cursor;
+
+    if (_isDraggingArrow) {
+      cursor = SystemMouseCursors.grabbing;
+    } else if (isOverArrow) {
+      cursor = MPMouseCursorAux.overSelected;
+    } else if (isOverPoint) {
+      cursor = SystemMouseCursors.click;
+    } else {
+      cursor = SystemMouseCursors.precise;
+    }
+
+    elementEditController.setLinePointArrowHighlighted(
+      isOverArrow || _isDraggingArrow,
     );
+    th2FileEditController.setCanvasCursor(cursor);
   }
 
   @override
@@ -472,8 +497,17 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       event.localPosition,
     );
 
-    if (_isLSizeOrientationEdit) {
+    /// The points over the arrow come first, as in xTherion.
+    if (_isLSizeOrientationEdit ||
+        !selectionController.isOverSelectableEndControlPoint(
+          event.localPosition,
+        )) {
       _lSizeOrientationDragStart(event.localPosition);
+    }
+
+    if (_isLSizeOrientationEdit || _isDraggingArrow) {
+      _dragShouldMovePoints = false;
+      _dragShouldMoveBezierCurve = false;
 
       return;
     }
@@ -611,7 +645,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   @override
   void onPrimaryButtonDragUpdate(PointerMoveEvent event) {
-    if (_isLSizeOrientationEdit) {
+    if (_isLSizeOrientationEdit || _isDraggingArrow) {
       _lSizeOrientationDragUpdate(event.localPosition);
 
       return;
@@ -649,14 +683,18 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   }
 
   @override
+  void onPrimaryButtonPointerCancel(PointerCancelEvent event) {
+    if (_isDraggingArrow) {
+      _finishLSizeOrientationDrag();
+    }
+  }
+
+  @override
   void onPrimaryButtonDragEnd(PointerUpEvent event) {
-    if (_isLSizeOrientationEdit) {
+    if (_isLSizeOrientationEdit || _isDraggingArrow) {
       _lSizeOrientationDragUpdate(event.localPosition);
-      _saveLSizeOrientation(
-        th2FileEditController
-            .elementEditController
-            .currentOptionTypeBeingEdited,
-      );
+      _saveLSizeOrientation();
+      _finishLSizeOrientationDrag();
 
       return;
     }
@@ -712,10 +750,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     required THCommandOptionType? previousOptionType,
     required THCommandOptionType? newOptionType,
   }) {
-    _saveLSizeOrientation(previousOptionType);
-
-    _lSizeOrientationDragStartState = null;
-    _lastLSizeOrientationDragUpdateResult = null;
+    _saveLSizeOrientation();
+    _clearLSizeOrientationDrag();
 
     _isLSizeOrientationEdit = _isLSizeOrientation(newOptionType);
 
@@ -725,6 +761,12 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   }
 
   void _lSizeOrientationInitialization() {
+    /// So that values of another line point are never shown.
+    elementEditController.setLinePointLSizeAndOrientation(
+      orientation: null,
+      lSize: null,
+    );
+
     if (!_isLSizeOrientationEdit) {
       return;
     }
@@ -739,9 +781,12 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
     final THLineSegment lineSegment =
         selectedEndPoints.first.originalLineSegmentClone;
-    final double pointLSize =
+    final double? pointLSize =
         MPCommandOptionAux.getLSize(lineSegment) ??
-        mpSlopeLinePointDefaultLSize;
+        ((elementEditController.currentOptionTypeBeingEdited ==
+                THCommandOptionType.lSize)
+            ? mpSlopeLinePointDefaultLSize
+            : null);
     final double pointOrientation =
         MPCommandOptionAux.getOrientation(lineSegment) ??
         MPNumericAux.segmentNormalFromTH2File(lineSegment.mpID, th2File);
@@ -757,11 +802,21 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         (optionType == THCommandOptionType.lSize);
   }
 
-  void _saveLSizeOrientation(
-    THCommandOptionType? previousOptionTypeBeingEdited,
-  ) {
-    if (!_isLSizeOrientation(previousOptionTypeBeingEdited) ||
-        (_lSizeOrientationDragStartState == null) ||
+  void _clearLSizeOrientationDrag() {
+    _lSizeOrientationDragStartState = null;
+    _lastLSizeOrientationDragUpdateResult = null;
+  }
+
+  /// Ends a drag of the arrow, which then shows the values of the line point.
+  void _finishLSizeOrientationDrag() {
+    _clearLSizeOrientationDrag();
+    _lSizeOrientationInitialization();
+    setCursor();
+    updateStatusBarMessage();
+  }
+
+  void _saveLSizeOrientation() {
+    if ((_lSizeOrientationDragStartState == null) ||
         (_lastLSizeOrientationDragUpdateResult == null)) {
       return;
     }
@@ -787,29 +842,19 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       );
     }
 
-    elementEditController.applySetLinePointOrientationLSize(
-      lSize:
-          (_lSizeOrientationDragStartState!.lSizeEnabled ||
-              MPInteractionAux.isAltPressed())
-          ? _lastLSizeOrientationDragUpdateResult!.lSize
-          : null,
-      orientation:
-          (_lSizeOrientationDragStartState!.orientationEnabled ||
-              MPInteractionAux.isMainModifierPressed())
-          ? _lastLSizeOrientationDragUpdateResult!.orientation
-          : null,
-    );
+    final MPLSizeOrientationDragUpdateResult result =
+        _lastLSizeOrientationDragUpdateResult!;
 
-    elementEditController.setLinePointLSizeAndOrientation(
-      orientation: null,
-      lSize: null,
+    /// Cleared first, as setting the options may change the state.
+    _clearLSizeOrientationDrag();
+    elementEditController.applySetLinePointOrientationLSize(
+      lSize: result.lSize,
+      orientation: result.orientation,
     );
-    _lSizeOrientationDragStartState = null;
-    _lastLSizeOrientationDragUpdateResult = null;
   }
 
   void _lSizeOrientationDragStart(Offset mouseScreen) {
-    if (!_isOverInteractiveLSizeOrientationCompass(mouseScreen)) {
+    if (!_isOverArrow(mouseScreen)) {
       _lSizeOrientationDragStartState = null;
 
       return;
@@ -838,6 +883,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           th2FileEditController: th2FileEditController,
           lineSegmentMPID: lineSegment.mpID,
         );
+    setCursor();
   }
 
   void _lSizeOrientationDragUpdate(Offset clickScreenCoordinates) {
@@ -877,57 +923,29 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           th2FileEditController: th2FileEditController,
         );
 
-    final double lSize =
-        _lastLSizeOrientationDragUpdateResult!.lSize ??
-        _lSizeOrientationDragStartState!.originalLSize;
     final double orientation =
         _lastLSizeOrientationDragUpdateResult!.orientation ??
         _lSizeOrientationDragStartState!.originalOrientation;
 
     elementEditController.setLinePointLSizeAndOrientation(
       orientation: orientation,
-      lSize: lSize,
+      lSize: _lastLSizeOrientationDragUpdateResult!.lSize,
     );
 
     updateStatusBarMessage();
   }
 
-  bool _isOverInteractiveLSizeOrientationCompass(Offset mouseScreen) {
-    if (!_isLSizeOrientationEdit) {
-      return false;
-    }
+  /// Whether [screenCoordinates] is over the arrow of the selected line point.
+  bool _isOverArrow(Offset screenCoordinates) {
+    final MPLSizeOrientationInfo? arrow =
+        MPLSizeOrientationAux.selectedLinePointArrow(th2FileEditController);
 
-    if ((elementEditController.linePointLSize == null) ||
-        (elementEditController.linePointOrientation == null)) {
-      return false;
-    }
-
-    final Map<int, MPSelectedEndControlPoint> selectedEndPoints =
-        selectionController.selectedEndControlPoints;
-
-    if (selectedEndPoints.length != 1) {
-      return false;
-    }
-
-    final MPSelectedEndControlPoint selectedEndPoint =
-        selectedEndPoints.values.first;
-
-    if ((selectedEndPoint.type != MPEndControlPointType.endPointBezierCurve) &&
-        (selectedEndPoint.type != MPEndControlPointType.endPointStraight)) {
-      return false;
-    }
-
-    final Path compassPath = userInteractionController.compassPath;
-
-    if (compassPath.getBounds().isEmpty) {
-      return false;
-    }
-
-    final Offset pointerCanvas = th2FileEditController.offsetScreenToCanvas(
-      mouseScreen,
-    );
-
-    return compassPath.contains(pointerCanvas);
+    return (arrow != null) &&
+        MPLSizeOrientationAux.isOverArrow(
+          arrow: arrow,
+          screenCoordinates: screenCoordinates,
+          th2FileEditController: th2FileEditController,
+        );
   }
 
   @override

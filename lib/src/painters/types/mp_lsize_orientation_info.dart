@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MPLSizeOrientationInfo {
   final Offset offset;
-  final double lSize;
+
+  /// Null when the line point has no `l-size`.
+  final double? lSize;
   final double orientation;
 
   const MPLSizeOrientationInfo({

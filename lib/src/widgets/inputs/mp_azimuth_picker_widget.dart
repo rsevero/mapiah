@@ -34,7 +34,6 @@ class MPAzimuthPickerWidget extends StatefulWidget {
 
 class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
   late double _azimuth;
-  final double _markerSize = 20;
 
   @override
   void initState() {
@@ -126,13 +125,7 @@ class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
           child: SizedBox(
             width: compassBoxSize,
             height: compassBoxSize,
-            child: CustomPaint(
-              painter: MPCompassPainter(
-                azimuth: _azimuth,
-                arrowLength: _markerSize,
-                isAzimuthPickerMode: true,
-              ),
-            ),
+            child: CustomPaint(painter: MPCompassPainter(azimuth: _azimuth)),
           ),
         ),
         const SizedBox(height: mpButtonSpace * 2),

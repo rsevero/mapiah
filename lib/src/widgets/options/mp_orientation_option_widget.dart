@@ -78,7 +78,14 @@ class _MPOrientationOptionWidgetState extends State<MPOrientationOptionWidget>
         _azimuthController = TextEditingController(text: '0');
         _selectedChoice = '';
       case MPOptionStateType.unset:
-        _azimuthController = TextEditingController(text: '0');
+
+        /// The perpendicular to the line, when only one line point is selected.
+        _azimuthController = TextEditingController(
+          text:
+              th2FileEditController.elementEditController.linePointOrientation
+                  ?.toStringAsFixed(mpOrientationOptionDecimalPlaces) ??
+              '0',
+        );
         _selectedChoice = mpUnsetOptionID;
     }
     _initialAzimuth = _azimuthController.text;

@@ -4,6 +4,7 @@ import 'dart:collection';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_lsize_orientation_aux.dart';
 import 'package:mapiah/src/controllers/auxiliary/th_line_paint.dart';
 import 'package:mapiah/src/controllers/auxiliary/th_point_paint.dart';
 import 'package:mapiah/src/controllers/mp_visual_controller.dart';
@@ -11,7 +12,6 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
 import 'package:mapiah/src/elements/auxiliary/mp_line_segment_size_orientation_info.dart';
-import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
@@ -49,6 +49,7 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
         th2FileEditController.redrawTriggerEditLine;
         elementEditController.linePointLSize;
         elementEditController.linePointOrientation;
+        elementEditController.isLinePointArrowHighlighted;
 
         final Iterable<MPSelectedElement> logicalSelectedElements =
             selectionController.mpSelectedElementsLogical.values;
@@ -109,13 +110,8 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
           showSizeOrientationOnLineSegments: true,
           th2FileEditController: th2FileEditController,
         );
-        final bool settingLSizeOrientation =
-            ((elementEditController.currentOptionTypeBeingEdited ==
-                    THCommandOptionType.orientation) ||
-                (elementEditController.currentOptionTypeBeingEdited ==
-                    THCommandOptionType.lSize)) &&
-            (elementEditController.linePointLSize != null) &&
-            (elementEditController.linePointOrientation != null);
+        final MPLSizeOrientationInfo? selectedPointArrow =
+            MPLSizeOrientationAux.selectedLinePointArrow(th2FileEditController);
         final Map<int, MPLineSegmentSizeOrientationInfo>
         lineSegmentsWithSizeOrientation =
             lineInfo.lineSegmentsWithLSizeOrientation;
@@ -155,17 +151,17 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
               if (noControlPointSelected && lineSegmentSelected) {
                 pointPaint = selectedEndPointPaint;
 
-                if (settingLSizeOrientation) {
+                if (selectedPointArrow != null) {
                   painters.add(
                     THLSizeOrientationPainter(
                       lSizeOrientationInfo: MPLSizeOrientationInfo(
                         offset: point.position,
-                        lSize: elementEditController.linePointLSize!,
-                        orientation:
-                            elementEditController.linePointOrientation!,
+                        lSize: selectedPointArrow.lSize,
+                        orientation: selectedPointArrow.orientation,
                       ),
                       th2FileEditController: th2FileEditController,
-                      storeCompassPath: true,
+                      isHighlighted:
+                          elementEditController.isLinePointArrowHighlighted,
                     ),
                   );
                 } else if (lSizeOrientationExists &&

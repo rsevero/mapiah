@@ -3,21 +3,18 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
+import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
-
-class MPSizeHandleGeometry {
-  final Offset centerScreen;
-  final Offset leftEndScreen;
-
-  const MPSizeHandleGeometry({
-    required this.centerScreen,
-    required this.leftEndScreen,
-  });
-}
+import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
+import 'package:mapiah/src/painters/types/mp_lsize_orientation_info.dart';
+import 'package:mapiah/src/selected/mp_selected_element.dart';
 
 class MPLSizeOrientationDragStartState {
   final bool lSizeEnabled;
@@ -48,15 +45,99 @@ class MPLSizeOrientationDragUpdateResult {
 }
 
 class MPLSizeOrientationAux {
-  static double canvasToScreenX(
-    double xCanvas,
-    TH2FileEditController th2fileEditController,
-  ) => th2fileEditController.scaleCanvasToScreen(xCanvas);
+  /// The arrow of the line point being edited, or null when there isn't one:
+  /// as in xTherion, only the arrow of the single selected line point can be
+  /// dragged, and it exists when the point has `l-size` or `orientation`. The
+  /// values being set, in an option window or by a drag, come first.
+  static MPLSizeOrientationInfo? selectedLinePointArrow(
+    TH2FileEditController th2FileEditController,
+  ) {
+    final Iterable<MPSelectedEndControlPoint> selectedPoints =
+        th2FileEditController
+            .selectionController
+            .selectedEndControlPoints
+            .values;
 
-  static double canvasToScreenY(
-    double yCanvas,
-    TH2FileEditController th2fileEditController,
-  ) => -th2fileEditController.scaleCanvasToScreen(yCanvas);
+    if (selectedPoints.length != 1) {
+      return null;
+    }
+
+    final MPSelectedEndControlPoint selectedPoint = selectedPoints.first;
+
+    if ((selectedPoint.type != MPEndControlPointType.endPointBezierCurve) &&
+        (selectedPoint.type != MPEndControlPointType.endPointStraight)) {
+      return null;
+    }
+
+    final TH2File th2File = th2FileEditController.th2File;
+    final int lineSegmentMPID = selectedPoint.originalLineSegmentClone.mpID;
+    final THElement? lineSegment = th2File.tryElementByMPID(lineSegmentMPID);
+
+    if (lineSegment is! THLineSegment) {
+      return null;
+    }
+
+    final TH2FileEditElementEditController elementEditController =
+        th2FileEditController.elementEditController;
+    final double? lSize =
+        elementEditController.linePointLSize ??
+        MPCommandOptionAux.getLSize(lineSegment);
+    final double? orientation =
+        elementEditController.linePointOrientation ??
+        MPCommandOptionAux.getOrientation(lineSegment);
+
+    if ((lSize == null) && (orientation == null)) {
+      return null;
+    }
+
+    return MPLSizeOrientationInfo(
+      offset: lineSegment.endPoint.coordinates,
+      lSize: lSize,
+      orientation:
+          orientation ??
+          MPNumericAux.segmentNormalFromTH2File(lineSegmentMPID, th2File),
+    );
+  }
+
+  /// The length of an arrow on the canvas: the `l-size`, as Therion draws it,
+  /// or a fixed length on the screen when the line point has none.
+  static double arrowLengthOnCanvas({
+    required double? lSize,
+    required TH2FileEditController th2FileEditController,
+  }) =>
+      lSize ??
+      th2FileEditController.scaleScreenToCanvas(
+        mpLSizeOrientationArrowDefaultLengthOnScreen,
+      );
+
+  static bool isOverArrow({
+    required MPLSizeOrientationInfo arrow,
+    required Offset screenCoordinates,
+    required TH2FileEditController th2FileEditController,
+  }) {
+    final Offset pointer =
+        th2FileEditController.offsetScreenToCanvas(screenCoordinates) -
+        arrow.offset;
+    final double azimuthInRad = arrow.orientation * mp1DegreeInRads;
+    final Offset direction = Offset(
+      math.sin(azimuthInRad),
+      math.cos(azimuthInRad),
+    );
+    final double length = arrowLengthOnCanvas(
+      lSize: arrow.lSize,
+      th2FileEditController: th2FileEditController,
+    );
+    final double alongArrow =
+        ((pointer.dx * direction.dx) + (pointer.dy * direction.dy)).clamp(
+          0.0,
+          length,
+        );
+
+    return (pointer - (direction * alongArrow)).distance <=
+        th2FileEditController.scaleScreenToCanvas(
+          mpLSizeOrientationArrowHeadHalfWidthOnScreen,
+        );
+  }
 
   static MPLSizeOrientationDragStartState startLinePointLSizeOrientationDrag({
     required Offset pointCanvas,
@@ -127,56 +208,21 @@ class MPLSizeOrientationAux {
     double? newOrientation;
 
     if (drag.orientationEnabled || MPInteractionAux.isMainModifierPressed()) {
-      newOrientation = MPNumericAux.azimuthFromXY(dx, dy);
+      /// The arrow turns as much as the pointer does around the line point, so
+      /// it doesn't jump to the pointer when the drag starts.
+      final double turnInRad = math.atan2(dy, dx) - drag.initialMouseAngleInRad;
+      final double azimuth =
+          drag.originalOrientation - (turnInRad * mp1RadInDegrees);
+
+      /// Rounded first, as 359.97 would be written as 360.0.
+      newOrientation = MPNumericAux.normalizeAngle(
+        double.parse(azimuth.toStringAsFixed(mpOrientationOptionDecimalPlaces)),
+      );
     }
 
     return MPLSizeOrientationDragUpdateResult(
       orientation: newOrientation,
       lSize: newLSize,
-    );
-  }
-
-  static MPSizeHandleGeometry computeSizeHandleGeometry({
-    required Offset pointCanvas,
-    required bool reverse,
-    required double? explicitRotationDeg,
-    required double defaultRotationDeg,
-    required double? leftSize,
-    required TH2FileEditController th2fileEditController,
-  }) {
-    bool rotFromDefault = false;
-    double rotDeg;
-
-    if (explicitRotationDeg != null) {
-      rotDeg = explicitRotationDeg;
-    } else {
-      rotDeg = defaultRotationDeg;
-      rotFromDefault = true;
-    }
-
-    final double rotRad = rotDeg * mp1DegreeInRads;
-
-    final double lsPixels = (leftSize != null)
-        ? th2fileEditController.scaleCanvasToScreen(leftSize)
-        : 30.0;
-
-    final double ca = math.cos(rotRad);
-    final double sa = math.sin(rotRad);
-
-    double yvx = sa * lsPixels;
-    double yvy = -ca * lsPixels;
-
-    if (reverse && rotFromDefault) {
-      yvx = -yvx;
-      yvy = -yvy;
-    }
-
-    final double x = canvasToScreenX(pointCanvas.dx, th2fileEditController);
-    final double y = canvasToScreenY(pointCanvas.dy, th2fileEditController);
-
-    return MPSizeHandleGeometry(
-      centerScreen: Offset(x, y),
-      leftEndScreen: Offset(x + yvx, y + yvy),
     );
   }
 }

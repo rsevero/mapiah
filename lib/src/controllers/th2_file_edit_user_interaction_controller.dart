@@ -68,7 +68,6 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
   TH2FileEditUserInteractionControllerBase(this._th2FileEditController)
     : _th2File = _th2FileEditController.th2File;
 
-  Path _compassPath = Path();
   bool _therionStationPointNameCoordinateCacheIsDirty = true;
 
   /// Whether the stations of the cache are right but not sorted, nor in
@@ -100,12 +99,6 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
         MPStationPointNameCoordinateSector,
         List<MPStationPointNameCoordinateRecord>
       >{};
-
-  void setCompassPath(Path path) {
-    _compassPath = path;
-  }
-
-  Path get compassPath => _compassPath;
 
   List<MPStationPointNameCoordinateRecord>
   getStationPointNameCoordinateCache() {

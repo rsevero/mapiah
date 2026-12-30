@@ -1087,12 +1087,19 @@ const double mpCompassArrowScreenBodyWidth = 3.0;
 const double mpCompassArrowHeadReferenceLengthOnScreen = 18.0;
 const double mpCompassArrowSideFactor = 0.5;
 const double mpCompassArrowTipBaseFactor = 0.5;
-const double mpCompassArrowVariableLengthScreenFactor = 5.0;
 const double mpCompassBoxSizeFactor = 0.8;
 const double mpCompassCardinalDirectionsFontSizeFactor = 0.1;
 const double mpCompassCardinalDirectionsTextOffsetFactor = 0.83;
 const double mpCompassCentralCircleFactor = 0.3;
 const double mpSlopeLinePointDefaultLSize = 40.0;
+
+/// The `l-size` and `orientation` arrow of the slope line points, with the
+/// measures of xTherion's: the width of its line and those of Tk's arrow heads.
+const double mpLSizeOrientationArrowDefaultLengthOnScreen = 30.0;
+const double mpLSizeOrientationArrowBodyHalfWidthOnScreen = 2.5;
+const double mpLSizeOrientationArrowHeadHalfWidthOnScreen = 5.5;
+const double mpLSizeOrientationArrowHeadNeckLengthOnScreen = 8.0;
+const double mpLSizeOrientationArrowHeadLengthOnScreen = 10.0;
 const int mpLSizeOptionDecimalPlaces = 1;
 const int mpOrientationOptionDecimalPlaces = 1;
 
