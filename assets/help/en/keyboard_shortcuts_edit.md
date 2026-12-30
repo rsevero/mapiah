@@ -207,8 +207,8 @@ To rotate, first click the image or the selected elements.
 | Leave line edit, with no line point selected   | Esc                       |
 | Simplify lines                                 | Ctrl+L                    |
 | Simplify lines interactively                   | Ctrl+Shift+I              |
-| Simplify lines, forcing Bézier curves          | Ctrl+Shift+B              |
-| Simplify lines, forcing straight line segments | Ctrl+Shift+L              |
+| Simplify lines, forcing Bézier curves          | Ctrl+B                    |
+| Simplify lines, forcing straight line segments | Ctrl+R                    |
 | Split lines at the selected line points        | Ctrl+P                    |
 | Split the selected lines at their crossings    | Ctrl+Shift+X              |
 | Toggle smooth                                  | S                         |

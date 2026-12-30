@@ -210,8 +210,8 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 | Sair da edição de linha, sem ponto de linha selecionado    | Esc                       |
 | Simplificar linhas                                         | Ctrl+L                    |
 | Simplificar linhas interativamente                         | Ctrl+Shift+I              |
-| Simplificar linhas, forçando curvas Bézier                 | Ctrl+Shift+B              |
-| Simplificar linhas, forçando segmentos retos               | Ctrl+Shift+L              |
+| Simplificar linhas, forçando curvas Bézier                 | Ctrl+B                    |
+| Simplificar linhas, forçando segmentos retos               | Ctrl+R                    |
 
 ## Croquis
 

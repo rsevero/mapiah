@@ -1031,8 +1031,8 @@ Simplificar remove os pontos de linha de que uma linha não precisa, mantendo qu
 ### Métodos de simplificação
 
 * **Simplificar linhas** (Ctrl+L): cada segmento de linha mantém o seu tipo, reto ou curva Bézier.
-* **Simplificar linhas forçando Bézier** (Ctrl+Shift+B): antes, tudo vira curva Bézier.
-* **Simplificar linhas forçando reto** (Ctrl+Shift+L): antes, tudo vira segmento de linha reto.
+* **Simplificar linhas forçando Bézier** (Ctrl+B): antes, tudo vira curva Bézier.
+* **Simplificar linhas forçando reto** (Ctrl+R): antes, tudo vira segmento de linha reto.
 
 ### Simplificar com uma prévia
 

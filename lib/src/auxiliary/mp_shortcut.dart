@@ -369,10 +369,10 @@ enum MPShortcut {
     MPShortcutKeys(LogicalKeyboardKey.keyI, main: true, shift: true),
   ]),
   simplifyLinesToBezier(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyB, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyB, main: true),
   ]),
   simplifyLinesToStraight(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyR, main: true),
   ]),
   splitLineAtPoints(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyP, main: true),

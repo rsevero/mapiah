@@ -1031,8 +1031,8 @@ Simplifying removes the line points that a line can do without, keeping its shap
 ### Simplification methods
 
 * **Simplify lines** (Ctrl+L): each line segment keeps its type, straight or Bézier curve.
-* **Simplify lines forcing Bézier** (Ctrl+Shift+B): everything becomes Bézier curves first.
-* **Simplify lines forcing straight** (Ctrl+Shift+L): everything becomes straight line segments first.
+* **Simplify lines forcing Bézier** (Ctrl+B): everything becomes Bézier curves first.
+* **Simplify lines forcing straight** (Ctrl+R): everything becomes straight line segments first.
 
 ### Simplify with a preview
 

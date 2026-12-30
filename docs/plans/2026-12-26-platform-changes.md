@@ -45,8 +45,9 @@ The old key stops working on the systems where the new one is in bold.
 | Create map connection lines             | Ctrl+Alt+X       | **M**            | **M**            | **M**    |
 | Merge areas                             | Ctrl+Alt+M       | **Ctrl+Shift+A** | **Ctrl+Shift+A** | **⇧⌘A**  |
 | Save all files with unsaved changes     | Ctrl+Alt+S       | **Ctrl+Shift+E** | **Ctrl+Shift+E** | **⇧⌘E**  |
-| Simplify lines, forcing Bézier curves   | Ctrl+Alt+L       | **Ctrl+Shift+B** | **Ctrl+Shift+B** | **⇧⌘B**  |
+| Simplify lines, forcing Bézier curves   | Ctrl+Alt+L       | **Ctrl+B**       | **Ctrl+B**       | **⌘B**   |
 | Simplify lines interactively            | Ctrl+Alt+Shift+L | **Ctrl+Shift+I** | **Ctrl+Shift+I** | **⇧⌘I**  |
+| Simplify lines, forcing straight lines  | Ctrl+Shift+L     | **Ctrl+R**       | **Ctrl+R**       | **⌘R**   |
 | Hide the selected elements, or show all | Ctrl+H           | Ctrl+H           | Ctrl+H           | **⇧⌘H**  |
 | Mirror vertically                       | Ctrl+M           | Ctrl+M           | Ctrl+M           | **⇧⌘M**  |
 | Show or hide all grids                  | Ctrl+G           | Ctrl+G           | Ctrl+G           | **⌥⌘G**  |
@@ -54,6 +55,8 @@ The old key stops working on the systems where the new one is in bold.
 | Show autocomplete suggestions           | Ctrl+Space       | Ctrl+Space       | Ctrl+Space       | **⌥Esc** |
 
 - The first seven leave Ctrl+Alt, which Windows takes as AltGr. They change on every system, to keep the same letters.
+- _Simplify lines, forcing Bézier curves_ was first Ctrl+Shift+B (⇧⌘B on macOS). The user changed it to Ctrl+B on 2026-12-30.
+- _Simplify lines, forcing straight line segments_ changes on every system to go with Ctrl+B. The user decided it on 2026-12-30.
 - Z, D and M work only in the drawing area, like Mapiah's other single letters, and never while a text field has the focus.
 - The last five change only on macOS, which uses ⌘H, ⌘M, ⌘G, ⌘J and ⌃Space for other things.
 
@@ -107,7 +110,6 @@ On macOS, ⌘ takes the place of Ctrl, as today.
 | Duplicate                                      | Ctrl+D                     | ⌘D         |
 | Show or hide all images                        | Ctrl+I                     | ⌘I         |
 | Simplify lines                                 | Ctrl+L                     | ⌘L         |
-| Simplify lines, forcing straight line segments | Ctrl+Shift+L               | ⇧⌘L        |
 | Split lines at the selected line points        | Ctrl+P                     | ⌘P         |
 | Split the selected lines at their crossings    | Ctrl+Shift+X               | ⇧⌘X        |
 | Bring forward, send backward                   | Ctrl+], Ctrl+[             | ⌘], ⌘[     |
