@@ -1,6 +1,8 @@
 #include "my_application.h"
 
+#include <fcntl.h>
 #include <string.h>
+#include <unistd.h>
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -61,7 +63,6 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 }
 #endif
 
-#ifndef MAPIAH_MULTI_WINDOW
 // Whether Mapiah only writes its help or its version in the terminal.
 static gboolean asks_for_information(gchar** arguments) {
   const gchar* const* list = const_cast<const gchar* const*>(arguments);
@@ -70,7 +71,16 @@ static gboolean asks_for_information(gchar** arguments) {
                                g_strv_contains(list, "-h") ||
                                g_strv_contains(list, "--version"));
 }
-#endif
+
+// Discards what is written to stderr from now on.
+static void silence_stderr() {
+  const int null_device = open("/dev/null", O_WRONLY | O_CLOEXEC);
+
+  if (null_device >= 0) {
+    dup2(null_device, STDERR_FILENO);
+    close(null_device);
+  }
+}
 
 // The sizes of the window icons installed in data/icons, next to the
 // executable (see linux/CMakeLists.txt).
@@ -214,6 +224,16 @@ static void my_application_activate(GApplication* application) {
     return;
   }
 
+  // Flutter and GTK write messages of their own while they start, which would
+  // mix with the help or the version, written to stdout. GTK has already
+  // connected to the display here, so a failure to do so is still shown.
+  const gboolean is_information_launch =
+      asks_for_information(self->dart_entrypoint_arguments);
+
+  if (is_information_launch) {
+    silence_stderr();
+  }
+
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
@@ -268,7 +288,7 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 #else
   // --help and --version need Dart to run, but no window.
-  if (asks_for_information(self->dart_entrypoint_arguments)) {
+  if (is_information_launch) {
     gtk_widget_realize(GTK_WIDGET(view));
   } else {
     gtk_widget_show(GTK_WIDGET(window));
