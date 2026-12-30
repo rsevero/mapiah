@@ -12,7 +12,9 @@
 /// `flutter build windows --release -t benchmark/drawing_speed_benchmark.dart`
 /// `build/windows/x64/runner/Release/mapiah.exe <drawing.th2> <results.txt>`
 ///
-/// A third argument, `move`, only times the drag of the selection.
+/// A third argument, `move`, only times the drag of the selection, and `zoom`
+/// only zooms: one step, with each frame's stages, and steps in a row, as with
+/// the mouse wheel.
 ///
 /// It moves elements, but only in memory: it never saves the drawing. For the
 /// steps of a selection, see `selection_window_benchmark.dart`.
@@ -44,12 +46,19 @@ const Duration _settleTime = Duration(seconds: 3);
 
 /// In a release build, Flutter reports the frames about once per second.
 const Duration _quietTime = Duration(milliseconds: 1250);
+
+/// A big drawing takes seconds to be drawn again after a zoom, with no frame
+/// meanwhile.
+const Duration _zoomQuietTime = Duration(milliseconds: 4500);
 const Duration _pollTime = Duration(milliseconds: 50);
 const Duration _maxChangeTime = Duration(seconds: 40);
 const int _repetitions = 3;
 const int _movesCount = 40;
 const double _moveStep = 3.0;
 const double _zoomFactor = 1.25;
+const int _zoomStepsCount = 6;
+const double _zoomStepFactor = 0.05;
+const Duration _zoomStepTime = Duration(milliseconds: 100);
 
 /// The part of the drawing's height, and of each half of its width, that the
 /// elements selected together are in.
@@ -102,7 +111,7 @@ Future<void> main(List<String> arguments) async {
     controller: controller,
     scrap: scrap,
     results: results,
-    isMoveOnly: (arguments.length > 2) && (arguments[2] == 'move'),
+    only: (arguments.length > 2) ? arguments[2] : null,
   );
 
   await benchmark.run();
@@ -115,7 +124,7 @@ class _Benchmark {
   final TH2FileEditSelectionController selection;
   final THScrap scrap;
   final IOSink results;
-  final bool isMoveOnly;
+  final String? only;
   final List<FrameTiming> _frames = <FrameTiming>[];
   int _lastReport = 0;
 
@@ -123,7 +132,7 @@ class _Benchmark {
     required this.controller,
     required this.scrap,
     required this.results,
-    required this.isMoveOnly,
+    required this.only,
   }) : selection = controller.selectionController;
 
   double _sizeOf(THElement element) =>
@@ -183,7 +192,13 @@ class _Benchmark {
     for (final bool loupe in const <bool>[false, true]) {
       final String suffix = loupe ? ', loupe on' : '';
 
-      if (isMoveOnly) {
+      if (only == 'zoom') {
+        _setLoupe(loupe);
+        await _zooms(scale, suffix);
+
+        continue;
+      }
+      if (only == 'move') {
         _setLoupe(loupe);
         await Future<void>.delayed(_settleTime);
         await _moveSelection(many.first, suffix);
@@ -231,6 +246,7 @@ class _Benchmark {
         'zoom$suffix',
         before: () => controller.setCanvasScale(scale),
         change: () => controller.setCanvasScale(scale * _zoomFactor),
+        quietTime: _zoomQuietTime,
       );
       controller.setCanvasScale(scale);
       await _settle();
@@ -259,6 +275,67 @@ class _Benchmark {
       await _moveSelection(many.first, suffix);
       selection.deselectAllElements();
       await _settle();
+    }
+  }
+
+  Future<void> _zooms(double scale, String suffix) async {
+    for (final bool isSketchShown in const <bool>[true, false]) {
+      final String title = '$suffix${isSketchShown ? '' : ', no images'}';
+
+      controller
+        ..setShowImages(isSketchShown)
+        ..setCanvasScale(scale);
+      await Future<void>.delayed(_settleTime);
+      await _change(
+        'zoom$title',
+        before: () => controller.setCanvasScale(scale),
+        change: () => controller.setCanvasScale(scale * _zoomFactor),
+        writesFrames: true,
+        quietTime: _zoomQuietTime,
+      );
+      await _zoomSteps('zoom of $_zoomStepsCount steps$title', scale);
+    }
+    controller.setShowImages(true);
+  }
+
+  /// Zooms in steps, each [_zoomStepTime] after the one before it.
+  Future<void> _zoomSteps(String title, double scale) async {
+    final List<double> shown = <double>[];
+    final List<double> ended = <double>[];
+
+    for (int i = 0; i < _repetitions; i++) {
+      controller.setCanvasScale(scale);
+      SchedulerBinding.instance.scheduleFrame();
+      await _waitForFrames(Timeline.now, quietTime: _zoomQuietTime);
+
+      final int start = Timeline.now;
+
+      for (int step = 1; step <= _zoomStepsCount; step++) {
+        controller.setCanvasScale(scale * (1 + (step * _zoomStepFactor)));
+        await Future<void>.delayed(_zoomStepTime);
+      }
+      await _waitForFrames(start, quietTime: _zoomQuietTime);
+      _addTimes(start, shown, ended);
+    }
+    _write(title, shown);
+    _write('$title, all ended', ended);
+    await results.flush();
+  }
+
+  /// The stages of each frame from [start] on: when it began, its build, the
+  /// wait for its images and its drawing.
+  void _writeFrames(int start) {
+    String ms(int from, int to) => ((to - from) / 1000).toStringAsFixed(0);
+
+    for (final FrameTiming frame in _framesFrom(start)) {
+      int at(FramePhase phase) => frame.timestampInMicroseconds(phase);
+
+      results.writeln(
+        '  frame at ${ms(start, at(FramePhase.buildStart))}: '
+        'build ${ms(at(FramePhase.buildStart), at(FramePhase.buildFinish))}, '
+        'wait ${ms(at(FramePhase.buildFinish), at(FramePhase.rasterStart))}, '
+        'raster ${ms(at(FramePhase.rasterStart), at(FramePhase.rasterFinish))}',
+      );
     }
   }
 
@@ -295,10 +372,13 @@ class _Benchmark {
       )
       .toList();
 
-  Future<void> _waitForFrames(int start) async {
+  Future<void> _waitForFrames(
+    int start, {
+    Duration quietTime = _quietTime,
+  }) async {
     while ((Timeline.now - start < _maxChangeTime.inMicroseconds) &&
         (_framesFrom(start).isEmpty ||
-            (Timeline.now - _lastReport < _quietTime.inMicroseconds))) {
+            (Timeline.now - _lastReport < quietTime.inMicroseconds))) {
       await Future<void>.delayed(_pollTime);
     }
   }
@@ -308,6 +388,8 @@ class _Benchmark {
     String title, {
     required void Function() before,
     required void Function() change,
+    bool writesFrames = false,
+    Duration quietTime = _quietTime,
   }) async {
     final List<double> shown = <double>[];
     final List<double> ended = <double>[];
@@ -315,14 +397,17 @@ class _Benchmark {
     for (int i = 0; i < _repetitions; i++) {
       before();
       SchedulerBinding.instance.scheduleFrame();
-      await _waitForFrames(Timeline.now);
+      await _waitForFrames(Timeline.now, quietTime: quietTime);
 
       final int start = Timeline.now;
 
       change();
       SchedulerBinding.instance.scheduleFrame();
-      await _waitForFrames(start);
+      await _waitForFrames(start, quietTime: quietTime);
       _addTimes(start, shown, ended);
+      if (writesFrames) {
+        _writeFrames(start);
+      }
     }
     _write(title, shown);
     _write('$title, all ended', ended);

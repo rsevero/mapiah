@@ -103,14 +103,31 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
 
     return Observer(
       builder: (_) {
-        final MPBaseLayersRecordingAux recordingAux =
-            th2FileEditController.baseLayersRecordingAux;
-        final THElementsPainter painter = _newPainter(recordingAux.recording);
-
-        _painter = painter;
-        _updateImagesAndInactiveScrapsPainter(
-          recordingAux.imagesAndInactiveScrapsRecording,
+        final bool isShowingZoom = showsZoom(
+          painters: <THElementsPainter>[
+            ?_imagesAndInactiveScrapsPainter,
+            ?_painter,
+          ],
+          drawingKey: (
+            th2FileEditController.redrawTriggerNonSelectedElements,
+            th2FileEditController.redrawTriggerImages,
+            th2FileEditController.redrawTriggerSelectedElementsListChanged,
+            th2FileEditController.activeScrapID,
+          ),
         );
+
+        if (!isShowingZoom) {
+          final MPBaseLayersRecordingAux recordingAux =
+              th2FileEditController.baseLayersRecordingAux;
+
+          _painter = _newPainter(recordingAux.recording);
+          _updateImagesAndInactiveScrapsPainter(
+            recordingAux.imagesAndInactiveScrapsRecording,
+          );
+          endPaintersBuild();
+        }
+
+        final THElementsPainter painter = _painter!;
 
         final THElementsPainter? imagesAndInactiveScrapsPainter =
             _imagesAndInactiveScrapsPainter;

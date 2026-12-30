@@ -45,7 +45,86 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
     });
   }
 
-  void cancelTiles() => _tilesTimer?.cancel();
+  void cancelTiles() {
+    _tilesTimer?.cancel();
+    _zoomTimer?.cancel();
+    _isShowingZoom = false;
+  }
+
+  /// Ends the zoom being shown: see [showsZoom].
+  Timer? _zoomTimer;
+  bool _isShowingZoom = false;
+
+  /// The canvas scale of the last call of [showsZoom].
+  double _lastScale = 0.0;
+
+  /// What the drawing depended on when it was last built: see [showsZoom].
+  Object? _drawingKey;
+
+  /// Whether the next painters are made just after a zoom.
+  bool _isAfterZoom = false;
+
+  /// Whether to keep [painters], the ones in use, and let them show a zoom with
+  /// the images they have. Drawing a big drawing again takes seconds, too long
+  /// for each step of a zoom: it is only drawn once the zoom has stopped for
+  /// [mpCanvasTilesIdleDelay]. Call it inside the `Observer`.
+  ///
+  /// [drawingKey] has the triggers of the changes of the drawing itself, other
+  /// than [TH2FileEditController.redrawTriggerAllElementsExceptPan]: any of
+  /// them ends the zoom being shown.
+  bool showsZoom({
+    required List<THElementsPainter> painters,
+    required Object drawingKey,
+  }) {
+    final double scale = th2FileEditController.canvasScale;
+    final Object key = (
+      drawingKey,
+      th2FileEditController.redrawTriggerAllElementsExceptPan -
+          th2FileEditController.zoomsCount,
+    );
+    final bool isSameDrawing = (key == _drawingKey);
+    final bool isZoomStep = (scale != _lastScale);
+
+    _drawingKey = key;
+    _lastScale = scale;
+
+    final bool isShowing =
+        isSameDrawing &&
+        (isZoomStep || _isShowingZoom) &&
+        painters.any((THElementsPainter painter) => painter.hasHeavyTiles) &&
+        painters.every((THElementsPainter painter) => painter.canShowZoom);
+
+    if (isShowing && isZoomStep) {
+      _zoomTimer?.cancel();
+      _zoomTimer = Timer(mpCanvasTilesIdleDelay, _endZoom);
+    } else if (!isShowing) {
+      _zoomTimer?.cancel();
+    }
+
+    _isShowingZoom = isShowing;
+
+    for (final THElementsPainter painter in painters) {
+      painter.isShowingZoom = isShowing;
+    }
+
+    return isShowing;
+  }
+
+  void _endZoom() {
+    if (isDrawingChanging) {
+      _zoomTimer = Timer(mpCanvasTilesIdleDelay, _endZoom);
+
+      return;
+    }
+
+    setState(() {
+      _isShowingZoom = false;
+      _isAfterZoom = true;
+    });
+  }
+
+  /// Call it once the painters of a build are made.
+  void endPaintersBuild() => _isAfterZoom = false;
 
   THElementsPainter newTilesPainter(
     MPCanvasRecording recording, {
@@ -61,6 +140,7 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
         : mpLoupeTilesMaxCount,
     magnifiedArea: magnifiedArea,
     onTilesNeeded: _scheduleTiles,
+    makesTilesAtOnce: _isAfterZoom,
     repaintForTiles: _tilesNotifier,
   );
 }

@@ -27,7 +27,7 @@ On each change of the selection:
 4. **The area of an element is its points plus `mpCanvasCullingElementMarginOnScreen`** (256 logical pixels). The recordings already rely on this margin to leave out what is off the screen, so this adds no new assumption about how far a symbol, a label or a decoration reaches. At a device pixel ratio of 1, a small element then touches from 4 to 9 tiles of the canvas. A smaller margin, by type of element, is only worth it if the measurements ask for it.
 5. **The tiles to make come from a small recording,** of only what reaches them: `paintWithin` already leaves out the rest. The whole recording is made again only when something needs it, such as a zoom or a pan beyond the tiles kept.
 6. **The canvas and the loupe share the painters,** which are built once for each change. They also share the recording, when it covers what the loupe needs. Each one keeps its own tiles.
-7. **Everything else stays as today.** An edit, an undo, a zoom, a setting or an image draws all again. Edits could use the same tiles later, but it is harder to know what they change: not in this plan.
+7. **Everything else stays as today.** An edit, an undo, a zoom, a setting or an image draws all again. (Later, a zoom first shows the images it has: see _The zoom_.) Edits could use the same tiles later, but it is harder to know what they change: not in this plan.
 8. **No setting,** and nothing changes in what users see.
 
 ## Steps (one commit each, tests first)
@@ -220,4 +220,24 @@ The drawings have 70 (light), 595 (medium) and 9,818 (heavy) points and lines. I
 * About 16 ms per frame is the most the screen shows, 60 frames per second.
 * **The zoom is not faster**, and with the loupe off the drawing is then drawn into images, so its last frame ends later: 389 ms instead of 89 ms in the light drawing, 692 instead of 326 ms in the medium one and 3.9 s instead of 2.0 s in the heavy one. With the loupe on, the heavy one ends after 4.7 instead of 2.7 s, and the medium one about as before.
 * Selections end sooner than before in every drawing: the last frame of one element selected in the heavy drawing came after 4.7 s, and now after 0.5 s.
-* What is still slow in the heavy drawing: zooming, and moving many elements.
+* What is still slow in the heavy drawing: zooming, and moving many elements. For the zoom, see the next section.
+
+### The zoom
+Measured on 2026-12-30, on the same computer and drawings, with the `zoom` argument of `benchmark/drawing_speed_benchmark.dart`, and the loupe off. Medians of 3 repetitions: two runs of each version in the heavy drawing, and one in the medium one.
+
+| Zoom | Drawing | Before | After |
+| --- | --- | --- | --- |
+| One step, first shown | heavy | 2,130 and 2,224 ms, sharp | 50 and 49 ms, scaled |
+| One step, shown sharp | heavy | 2,130 and 2,224 ms | 2,367 and 2,314 ms |
+| One step, all ended | heavy | 3,984 and 4,247 ms | 2,367 and 2,314 ms |
+| 6 steps in 0.6 s, all ended | heavy | 5,925 and 6,087 ms | 2,955 and 3,044 ms |
+| One step, first shown | medium | 349 ms, sharp | 29 ms, scaled |
+| One step, all ended | medium | 726 ms | 643 ms |
+| 6 steps in 0.6 s, all ended | medium | 1,676 ms | 1,158 ms |
+
+* **Each step drew everything**, about 2 s in the heavy drawing, three quarters of it for the XVI sketch, and 0.25 s after the last step it was all drawn once more into images.
+* **While a zoom lasts, the images there are are drawn scaled** (`MPCanvasTilesStateMixin.showsZoom()`), and the painters aren't built again. `mpCanvasTilesIdleDelay` after its last step, the drawing is drawn once, straight into images (`THElementsPainter.makesTilesAtOnce`). Any change of the drawing itself ends the zoom at once.
+* Only for drawings heavy enough to have images. The loupe has images of any drawing, so there it depends on how heavy the drawing is.
+* The sharp drawing after a single step comes a little later than before, by the time waited for another step: 0.15 s in the heavy drawing, 0.3 s in the medium one.
+* After zooming out, the space around the images stays empty until the sharp drawing is shown.
+* The window still waits for the sharp drawing to be made, about 2 s in the heavy one. Making its images a few at a time would let it respond meanwhile: not tried yet.

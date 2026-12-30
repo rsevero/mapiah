@@ -84,6 +84,18 @@ class _MPSelectedElementsWidgetState extends State<MPSelectedElementsWidget>
         th2FileEditController.redrawTriggerSelectedElements;
         th2FileEditController.redrawTriggerSelectedElementsListChanged;
 
+        final THElementsPainter? oldPainter = _painter;
+
+        if (showsZoom(
+          painters: <THElementsPainter>[?oldPainter],
+          drawingKey: (
+            th2FileEditController.redrawTriggerSelectedElements,
+            th2FileEditController.redrawTriggerSelectedElementsListChanged,
+          ),
+        )) {
+          return _layer(oldPainter!);
+        }
+
         final List<CustomPainter> painters = [];
         final Iterable<MPSelectedElement> mpSelectedElements =
             th2FileEditController
@@ -146,14 +158,17 @@ class _MPSelectedElementsWidgetState extends State<MPSelectedElementsWidget>
             : newTilesPainter(MPCanvasRecording(painters: painters));
 
         _painter = painter;
+        endPaintersBuild();
 
-        return RepaintBoundary(
-          child: CustomPaint(
-            painter: painter,
-            size: th2FileEditController.screenSize,
-          ),
-        );
+        return _layer(painter);
       },
     );
   }
+
+  Widget _layer(THElementsPainter painter) => RepaintBoundary(
+    child: CustomPaint(
+      painter: painter,
+      size: th2FileEditController.screenSize,
+    ),
+  );
 }

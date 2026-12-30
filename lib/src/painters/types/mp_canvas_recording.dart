@@ -40,15 +40,21 @@ class MPCanvasRecording {
   Rect _area = Rect.zero;
   double _canvasScale = 0.0;
   double _pixelRatio = 0.0;
-  bool _isHeavy = false;
+  bool _isHeavy;
   int _recordsCount = 0;
 
   final Set<Object> _users = Set<Object>.identity();
 
-  MPCanvasRecording({required this.painters, this.change});
+  /// [isHeavy] is the one of the recording before it, when they differ in just
+  /// some elements: this one may never be recorded, if its tiles come from the
+  /// other one.
+  MPCanvasRecording({required this.painters, this.change, bool isHeavy = false})
+    : _isHeavy = isHeavy;
 
   /// The recorded commands: only after [record].
   ui.Picture get picture => _picture!;
+
+  bool get isRecorded => _picture != null;
 
   /// Whether it is heavy enough to be drawn into tiles: at least
   /// [mpCanvasRecordingRasterizeMinBytes].

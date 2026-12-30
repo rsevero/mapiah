@@ -190,11 +190,13 @@ class MPBaseLayersRecordingAux {
           ideBridgeController: MPLocator().mpIDEBridgeControllerIfCreated,
           kept: kept,
         );
+    final MPCanvasRecording? previous = identical(kept, _lastKept)
+        ? _lastRecording
+        : null;
     final MPCanvasRecording recording = MPCanvasRecording(
       painters: painters,
-      change: identical(kept, _lastKept)
-          ? _changeFrom(_lastRecording!, painters)
-          : null,
+      change: (previous == null) ? null : _changeFrom(previous, painters),
+      isHeavy: previous?.isHeavy ?? false,
     );
 
     _lastKept = kept;

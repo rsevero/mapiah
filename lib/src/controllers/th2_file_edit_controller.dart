@@ -1996,6 +1996,12 @@ abstract class TH2FileEditControllerBase
     _isTrackpadZooming = false;
   }
 
+  /// How many of the changes of [redrawTriggerAllElementsExceptPan] are zooms,
+  /// which keep the drawing itself as it is.
+  int _zoomsCount = 0;
+
+  int get zoomsCount => _zoomsCount;
+
   /// Redraws all elements. [isPan] is true for a canvas move that keeps the
   /// zoom: it leaves [redrawTriggerAllElementsExceptPan] as it is.
   @action
@@ -2228,6 +2234,7 @@ abstract class TH2FileEditControllerBase
     final bool isPan = (_canvasScale == _lastTransformCanvasScale);
 
     if (!isPan) {
+      _zoomsCount++;
       selectionController.warmSelectableElementsCanvasScaleChanged();
     }
 

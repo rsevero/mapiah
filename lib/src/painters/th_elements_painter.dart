@@ -62,6 +62,15 @@ class THElementsPainter extends CustomPainter {
   /// the drawing stays the same for a while: that paint draws the tiles.
   final VoidCallback? onTilesNeeded;
 
+  /// Whether a heavy recording is drawn into tiles from the first paint, as
+  /// after a zoom: drawing it without them first would take as long again.
+  final bool makesTilesAtOnce;
+
+  /// While a zoom lasts, draws what this painter already has, scaled, instead
+  /// of drawing everything again at each step: see [canShowZoom]. The widget
+  /// replaces this painter when the zoom ends.
+  bool isShowingZoom = false;
+
   /// The recording of [painters], with [reuseRecording]: its own, or one
   /// shared with other painters that draw the same.
   final MPCanvasRecording recording;
@@ -93,6 +102,7 @@ class THElementsPainter extends CustomPainter {
     this.rasterizeRecording = false,
     this.maxTiles = mpCanvasTilesMaxCount,
     this.onTilesNeeded,
+    this.makesTilesAtOnce = false,
     this.magnifiedArea,
     MPCanvasRecording? recording,
     Listenable? repaintForTiles,
@@ -107,6 +117,15 @@ class THElementsPainter extends CustomPainter {
                ])
              : null,
        );
+
+  /// Whether it has images to draw scaled while a zoom lasts, of a drawing that
+  /// takes long to draw. The loupe has images of any drawing.
+  bool get hasHeavyTiles => _tiles.isNotEmpty && recording.isHeavy;
+
+  /// Whether what it has can be drawn scaled: its tiles or, without them, a
+  /// recording that is light to draw.
+  bool get canShowZoom =>
+      _tiles.isNotEmpty || (recording.isRecorded && !recording.isHeavy);
 
   /// How many tiles this painter holds.
   @visibleForTesting
@@ -147,6 +166,13 @@ class THElementsPainter extends CustomPainter {
     }
 
     final Rect visibleArea = th2FileEditController.visibleCanvasArea;
+
+    if (isShowingZoom && canShowZoom) {
+      _paintZoom(canvas: canvas, visibleArea: visibleArea);
+
+      return;
+    }
+
     final double canvasScale = th2FileEditController.canvasScale;
     final double pixelRatio = th2FileEditController.devicePixelRatio;
     final bool isFirstPaint =
@@ -163,11 +189,20 @@ class THElementsPainter extends CustomPainter {
       _tilesMagnification = _magnification;
     }
 
-    final bool hasTiles =
-        (magnifiedArea != null) ||
-        (!isFirstPaint && (_hasTakenTiles || recording.isHeavy));
+    if (isFirstPaint && makesTilesAtOnce) {
+      _ensureRecording(
+        neededArea: visibleArea,
+        visibleArea: visibleArea,
+        size: size,
+      );
+    }
 
-    if (!rasterizeRecording || !hasTiles) {
+    final bool isDrawnWithTiles =
+        (magnifiedArea != null) ||
+        ((!isFirstPaint || makesTilesAtOnce) &&
+            (_hasTakenTiles || recording.isHeavy));
+
+    if (!rasterizeRecording || !isDrawnWithTiles) {
       /// A zoom records on each step: tiles are only worth making once the
       /// same recording is drawn again, by a pan or by [repaintForTiles].
       _ensureRecording(
@@ -185,6 +220,43 @@ class THElementsPainter extends CustomPainter {
     }
 
     _paintTiles(canvas: canvas, visibleArea: visibleArea, size: size);
+  }
+
+  /// Draws the tiles made before the zoom, scaled. Where there were none, as
+  /// around the drawing after zooming out, nothing is drawn until it ends.
+  void _paintZoom({required Canvas canvas, required Rect visibleArea}) {
+    if (_tiles.isEmpty) {
+      canvas.drawPicture(recording.picture);
+
+      return;
+    }
+
+    final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
+    final Paint tilePaint = Paint()
+      ..isAntiAlias = false
+      ..filterQuality = FilterQuality.low;
+
+    for (final (int, int) tile in _tiles.keys) {
+      if (_tileRect(tile, pixelsPerCanvasUnit).overlaps(visibleArea)) {
+        _paintTile(canvas, tile, pixelsPerCanvasUnit, tilePaint);
+      }
+    }
+  }
+
+  void _paintTile(
+    Canvas canvas,
+    (int, int) tile,
+    double pixelsPerCanvasUnit,
+    Paint tilePaint,
+  ) {
+    final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
+
+    /// The tile's pixels to canvas coordinates: see [_tileRect].
+    canvas.save();
+    canvas.translate(tile.$1 * tileCanvasSize, -tile.$2 * tileCanvasSize);
+    canvas.scale(1 / pixelsPerCanvasUnit, -1 / pixelsPerCanvasUnit);
+    canvas.drawImage(_tiles[tile]!, Offset.zero, tilePaint);
+    canvas.restore();
   }
 
   /// Draws the screen's tiles, making the missing ones, then makes some of
@@ -230,17 +302,9 @@ class THElementsPainter extends CustomPainter {
     }
 
     final Paint tilePaint = _tilePaint();
-    final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
 
     for (final (int, int) tile in visibleTiles.tiles) {
-      final ui.Image image = _tiles[tile]!;
-
-      /// The tile's pixels to canvas coordinates: see [_tileRect].
-      canvas.save();
-      canvas.translate(tile.$1 * tileCanvasSize, -tile.$2 * tileCanvasSize);
-      canvas.scale(1 / pixelsPerCanvasUnit, -1 / pixelsPerCanvasUnit);
-      canvas.drawImage(image, Offset.zero, tilePaint);
-      canvas.restore();
+      _paintTile(canvas, tile, pixelsPerCanvasUnit, tilePaint);
     }
 
     if (magnifiedArea == null) {

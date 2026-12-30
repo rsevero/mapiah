@@ -269,10 +269,13 @@ void main() {
     /// Only what reaches the images that change is recorded, apart.
     expect(recording.debugRecordsCount, 0);
 
+    /// During a zoom both keep it, and after it they share a new one.
     controller.setCanvasScale(3.0);
     await tester.pump();
-    recording = sharedRecording();
+    expect(sharedRecording(), same(recording));
     await makeTiles();
+    expect(recording.debugIsReleased, isTrue);
+    recording = sharedRecording();
     expect(recording.debugRecordsCount, 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
