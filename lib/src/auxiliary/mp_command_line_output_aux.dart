@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
+import 'package:mapiah/src/auxiliary/mp_win32_console.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -63,9 +64,13 @@ class MPCommandLineOutputAux {
   /// Without a terminal, as when started from a menu on Windows, there may be
   /// nowhere to write to.
   static Future<void> _write(IOSink sink, String text) async {
-    try {
+    Future<void> write() async {
       sink.writeln(text);
       await sink.flush();
+    }
+
+    try {
+      await (Platform.isWindows ? MPWin32Console.runInUTF8(write) : write());
     } on Object catch (_) {
       return;
     }
