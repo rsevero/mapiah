@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_output_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_win32_console.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -98,5 +99,20 @@ void main() {
       MPCommandLineOutputAux.versionText('2.0.0', isMultiWindowBuild: true),
       'Mapiah Multiwindow 2.0.0',
     );
+  });
+
+  test('only a Command Prompt with nothing typed counts as empty', () {
+    expect(MPWin32Console.isEmptyPrompt(r'C:\caves>'), isTrue);
+
+    for (final String line in <String>[
+      '',
+      r'C:\caves>del',
+      r'C:\caves>del ',
+      r'PS C:\caves> ',
+      r'PS C:\caves> del cave.th2',
+      'some text',
+    ]) {
+      expect(MPWin32Console.isEmptyPrompt(line), isFalse, reason: line);
+    }
   });
 }

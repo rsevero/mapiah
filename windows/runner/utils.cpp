@@ -21,48 +21,6 @@ void CreateAndAttachConsole() {
   }
 }
 
-namespace {
-
-// Whether the launch sends this output to a file, a pipe or NUL. Only
-// meaningful before AttachConsole, which replaces the standard handles.
-bool IsOutputRedirected(DWORD standard_handle) {
-  const HANDLE output = ::GetStdHandle(standard_handle);
-
-  if ((output == nullptr) || (output == INVALID_HANDLE_VALUE)) {
-    return false;
-  }
-
-  const DWORD type = ::GetFileType(output);
-
-  if (type == FILE_TYPE_CHAR) {
-    DWORD mode = 0;
-
-    // NUL is a character device too, but has no console mode.
-    return !::GetConsoleMode(output, &mode);
-  }
-
-  return type != FILE_TYPE_UNKNOWN;
-}
-
-}  // namespace
-
-bool AttachToParentConsole() {
-  const bool is_redirected = IsOutputRedirected(STD_OUTPUT_HANDLE) ||
-                             IsOutputRedirected(STD_ERROR_HANDLE);
-
-  if (!::AttachConsole(ATTACH_PARENT_PROCESS)) {
-    return false;
-  }
-
-  // The Flutter library can only point both outputs to the console at once,
-  // so a redirected one, as in `mapiah --help | more`, leaves both as they are.
-  if (!is_redirected) {
-    FlutterDesktopResyncOutputStreams();
-  }
-
-  return true;
-}
-
 std::vector<std::string> GetCommandLineArguments() {
   // Convert the UTF-16 command line arguments to UTF-8 for the Engine to use.
   int argc;

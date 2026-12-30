@@ -64,15 +64,16 @@ class MPCommandLineOutputAux {
   /// Without a terminal, as when started from a menu on Windows, there may be
   /// nowhere to write to.
   static Future<void> _write(IOSink sink, String text) async {
-    Future<void> write() async {
+    try {
       sink.writeln(text);
       await sink.flush();
-    }
-
-    try {
-      await (Platform.isWindows ? MPWin32Console.runInUTF8(write) : write());
     } on Object catch (_) {
-      return;
+      /// On Windows, [sink] only works when the launch sends it to a file, a
+      /// pipe or another device. Otherwise writing to it fails before anything
+      /// is written. Its [StdioType] doesn't tell: it is then a pipe too.
+      if (Platform.isWindows) {
+        MPWin32Console.write(text);
+      }
     }
   }
 }
