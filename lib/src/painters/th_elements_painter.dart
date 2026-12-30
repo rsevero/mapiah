@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
@@ -66,6 +67,18 @@ class THElementsPainter extends CustomPainter {
   /// after a zoom: drawing it without them first would take as long again.
   final bool makesTilesAtOnce;
 
+  /// Called when the tiles of the sharp drawing after a zoom are made: the
+  /// widget repaints this painter. See [_standIn].
+  final VoidCallback? onTilesMade;
+
+  /// The painter of before the zoom, whose tiles are drawn, scaled, while this
+  /// one makes its own: a big drawing takes seconds. This one releases it.
+  THElementsPainter? _standIn;
+
+  /// Changes when the tiles being made aren't needed anymore.
+  int _makingID = 0;
+  bool _isMakingTiles = false;
+
   /// While a zoom lasts, draws what this painter already has, scaled, instead
   /// of drawing everything again at each step: see [canShowZoom]. The widget
   /// replaces this painter when the zoom ends.
@@ -103,11 +116,14 @@ class THElementsPainter extends CustomPainter {
     this.maxTiles = mpCanvasTilesMaxCount,
     this.onTilesNeeded,
     this.makesTilesAtOnce = false,
+    this.onTilesMade,
+    THElementsPainter? replacedAfterZoom,
     this.magnifiedArea,
     MPCanvasRecording? recording,
     Listenable? repaintForTiles,
   }) : assert((recording == null) || identical(recording.painters, painters)),
        recording = recording ?? MPCanvasRecording(painters: painters),
+       _standIn = replacedAfterZoom?._ownStandIn,
        super(
          repaint: reuseRecording
              ? Listenable.merge(<Listenable?>[
@@ -118,14 +134,25 @@ class THElementsPainter extends CustomPainter {
              : null,
        );
 
+  /// What can stand in for a painter that replaces this one after a zoom.
+  THElementsPainter? get _ownStandIn =>
+      _standIn ?? (hasHeavyTiles ? this : null);
+
+  /// Whether it still draws the images of before the zoom.
+  @visibleForTesting
+  bool get debugIsMakingTiles => _standIn != null;
+
   /// Whether it has images to draw scaled while a zoom lasts, of a drawing that
   /// takes long to draw. The loupe has images of any drawing.
-  bool get hasHeavyTiles => _tiles.isNotEmpty && recording.isHeavy;
+  bool get hasHeavyTiles =>
+      (_standIn != null) || (_tiles.isNotEmpty && recording.isHeavy);
 
   /// Whether what it has can be drawn scaled: its tiles or, without them, a
   /// recording that is light to draw.
   bool get canShowZoom =>
-      _tiles.isNotEmpty || (recording.isRecorded && !recording.isHeavy);
+      (_standIn != null) ||
+      _tiles.isNotEmpty ||
+      (recording.isRecorded && !recording.isHeavy);
 
   /// How many tiles this painter holds.
   @visibleForTesting
@@ -148,6 +175,8 @@ class THElementsPainter extends CustomPainter {
   /// Releases the recording and its images, once this painter is no longer
   /// drawn.
   void releaseRecording() {
+    _cancelMakingTiles();
+    _releaseStandIn();
     recording.removeUser(this);
     _tilesScale = 0.0;
     _disposeTiles();
@@ -167,8 +196,20 @@ class THElementsPainter extends CustomPainter {
 
     final Rect visibleArea = th2FileEditController.visibleCanvasArea;
 
+    final THElementsPainter? standIn = _standIn;
+
     if (isShowingZoom && canShowZoom) {
-      _paintZoom(canvas: canvas, visibleArea: visibleArea);
+      _cancelMakingTiles();
+      (standIn ?? this)._paintZoom(canvas: canvas, visibleArea: visibleArea);
+
+      return;
+    }
+
+    if (standIn != null) {
+      if (!_isMakingTiles) {
+        unawaited(_makeTilesInPieces(size));
+      }
+      standIn._paintZoom(canvas: canvas, visibleArea: visibleArea);
 
       return;
     }
@@ -243,6 +284,79 @@ class THElementsPainter extends CustomPainter {
     }
   }
 
+  void _cancelMakingTiles() {
+    _makingID++;
+    _isMakingTiles = false;
+  }
+
+  void _releaseStandIn() {
+    _standIn?.releaseRecording();
+    _standIn = null;
+  }
+
+  /// Makes the tiles of the screen in one image, adding to it one piece of the
+  /// drawing after another. Each one is only sent to be drawn when the one
+  /// before it is ready, so the window is drawn, and may cancel the others,
+  /// between them.
+  Future<void> _makeTilesInPieces(Size size) async {
+    final int makingID = ++_makingID;
+
+    _isMakingTiles = true;
+    recording.addUser(this);
+    _tilesScale = th2FileEditController.canvasScale;
+    _tilesPixelRatio = th2FileEditController.devicePixelRatio;
+    _tilesMagnification = _magnification;
+
+    final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
+    final _MPTileRange range = _tileRange(_shownArea, pixelsPerCanvasUnit);
+    ui.Image? block;
+
+    for (final ui.Picture piece in recording.piecesOf(
+      area: _tileRect((range.firstColumn, range.lastRow), pixelsPerCanvasUnit)
+          .expandToInclude(
+            _tileRect((range.lastColumn, range.firstRow), pixelsPerCanvasUnit),
+          ),
+      canvasScale: _tilesScale,
+      size: size,
+    )) {
+      final ui.Picture picture = _tilesPicture(
+        firstColumn: range.firstColumn,
+        firstRow: range.firstRow,
+        columns: range.columns,
+        rows: range.rows,
+        pixelsPerCanvasUnit: pixelsPerCanvasUnit,
+        source: piece,
+        under: block,
+      );
+      final ui.Image image = await picture.toImage(
+        range.columns * _tileSize,
+        range.rows * _tileSize,
+      );
+
+      picture.dispose();
+      piece.dispose();
+      block?.dispose();
+      block = image;
+      if (makingID != _makingID) {
+        block.dispose();
+
+        return;
+      }
+    }
+
+    _cutTiles(
+      range.tiles,
+      block: block!,
+      firstColumn: range.firstColumn,
+      firstRow: range.firstRow,
+    );
+    block.dispose();
+    recording.markHeavy();
+    _isMakingTiles = false;
+    _releaseStandIn();
+    onTilesMade?.call();
+  }
+
   void _paintTile(
     Canvas canvas,
     (int, int) tile,
@@ -259,6 +373,23 @@ class THElementsPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// The canvas area this painter shows: the one of the screen or, in the
+  /// loupe, only the magnified one.
+  Rect get _shownArea {
+    final Rect? magnifiedScreenRect = magnifiedArea?.value.screenRect;
+
+    return (magnifiedScreenRect == null)
+        ? th2FileEditController.visibleCanvasArea
+        : Rect.fromPoints(
+            th2FileEditController.offsetScreenToCanvas(
+              magnifiedScreenRect.topLeft,
+            ),
+            th2FileEditController.offsetScreenToCanvas(
+              magnifiedScreenRect.bottomRight,
+            ),
+          );
+  }
+
   /// Draws the screen's tiles, making the missing ones, then makes some of
   /// the ring around them and drops those far away.
   void _paintTiles({
@@ -267,18 +398,8 @@ class THElementsPainter extends CustomPainter {
     required Size size,
   }) {
     final double pixelsPerCanvasUnit = _tilePixelsPerCanvasUnit;
-    final Rect? magnifiedScreenRect = magnifiedArea?.value.screenRect;
     final _MPTileRange visibleTiles = _tileRange(
-      (magnifiedScreenRect == null)
-          ? visibleArea
-          : Rect.fromPoints(
-              th2FileEditController.offsetScreenToCanvas(
-                magnifiedScreenRect.topLeft,
-              ),
-              th2FileEditController.offsetScreenToCanvas(
-                magnifiedScreenRect.bottomRight,
-              ),
-            ),
+      _shownArea,
       pixelsPerCanvasUnit,
     );
     final List<(int, int)> missingTiles = visibleTiles.tiles
@@ -508,10 +629,29 @@ class THElementsPainter extends CustomPainter {
       pixelsPerCanvasUnit: pixelsPerCanvasUnit,
       source: source,
     );
+
+    _cutTiles(
+      missing,
+      block: block,
+      firstColumn: firstColumn,
+      firstRow: firstRow,
+    );
+
+    /// The tiles' pictures keep what they draw from it.
+    block.dispose();
+  }
+
+  /// Cuts [tiles] from [block], which starts at [firstColumn] and [firstRow].
+  void _cutTiles(
+    Iterable<(int, int)> tiles, {
+    required ui.Image block,
+    required int firstColumn,
+    required int firstRow,
+  }) {
     final Paint tilePaint = _tilePaint();
     final Rect tileBounds = Offset.zero & Size.square(_tileSize.toDouble());
 
-    for (final (int, int) tile in missing) {
+    for (final (int, int) tile in tiles) {
       final ui.PictureRecorder recorder = ui.PictureRecorder();
 
       Canvas(recorder).drawImageRect(
@@ -531,9 +671,6 @@ class THElementsPainter extends CustomPainter {
       _tiles[tile] = tilePicture.toImageSync(_tileSize, _tileSize);
       tilePicture.dispose();
     }
-
-    /// The tiles' pictures keep what they draw from it.
-    block.dispose();
   }
 
   /// Draws the part of [source] in [tile] into an image.
@@ -562,9 +699,42 @@ class THElementsPainter extends CustomPainter {
     required double pixelsPerCanvasUnit,
     required ui.Picture source,
   }) {
+    final ui.Picture tilesPicture = _tilesPicture(
+      firstColumn: firstColumn,
+      firstRow: firstRow,
+      columns: columns,
+      rows: rows,
+      pixelsPerCanvasUnit: pixelsPerCanvasUnit,
+      source: source,
+    );
+    final ui.Image image = tilesPicture.toImageSync(
+      columns * _tileSize,
+      rows * _tileSize,
+    );
+
+    tilesPicture.dispose();
+
+    return image;
+  }
+
+  /// The commands that draw [source] into the image of [_drawTiles], over
+  /// [under], an image of the same tiles.
+  ui.Picture _tilesPicture({
+    required int firstColumn,
+    required int firstRow,
+    required int columns,
+    required int rows,
+    required double pixelsPerCanvasUnit,
+    required ui.Picture source,
+    ui.Image? under,
+  }) {
     final double tileCanvasSize = _tileSize / pixelsPerCanvasUnit;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas tileCanvas = Canvas(recorder);
+
+    if (under != null) {
+      tileCanvas.drawImage(under, Offset.zero, _tilePaint());
+    }
 
     /// Canvas coordinates to the image's pixels: see [_tileRect].
     tileCanvas.scale(pixelsPerCanvasUnit, -pixelsPerCanvasUnit);
@@ -584,15 +754,7 @@ class THElementsPainter extends CustomPainter {
     );
     tileCanvas.drawPicture(source);
 
-    final ui.Picture tilesPicture = recorder.endRecording();
-    final ui.Image image = tilesPicture.toImageSync(
-      columns * _tileSize,
-      rows * _tileSize,
-    );
-
-    tilesPicture.dispose();
-
-    return image;
+    return recorder.endRecording();
   }
 
   void _disposeTiles() {
@@ -702,7 +864,15 @@ class THElementsPainter extends CustomPainter {
       recording.addUser(this);
       _takeTilesOf(oldDelegate);
     }
-    oldDelegate.releaseRecording();
+
+    /// It is still drawn when it stands in for this one, or when both have the
+    /// same one standing in for them.
+    if (identical(oldDelegate._standIn, _standIn)) {
+      oldDelegate._standIn = null;
+    }
+    if (!identical(oldDelegate, _standIn)) {
+      oldDelegate.releaseRecording();
+    }
 
     return painters.length != oldDelegate.painters.length ||
         !const ListEquality<CustomPainter>().equals(
@@ -733,6 +903,10 @@ class _MPTileRange {
       }
     }
   }
+
+  int get columns => lastColumn - firstColumn + 1;
+
+  int get rows => lastRow - firstRow + 1;
 
   bool contains((int, int) tile) =>
       (tile.$1 >= firstColumn) &&

@@ -276,7 +276,9 @@ void main() {
     await makeTiles();
     expect(recording.debugIsReleased, isTrue);
     recording = sharedRecording();
-    expect(recording.debugRecordsCount, 1);
+
+    /// The drawing after a zoom is made in pieces, not recorded whole.
+    expect(recording.debugRecordsCount, 0);
 
     await tester.pumpWidget(const SizedBox.shrink());
     expect(recording.debugIsReleased, isTrue);

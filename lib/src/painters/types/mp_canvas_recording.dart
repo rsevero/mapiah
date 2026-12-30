@@ -131,17 +131,88 @@ class MPCanvasRecording {
     final Canvas recordingCanvas = Canvas(recorder);
 
     for (final CustomPainter painter in painters) {
-      if (painter is MPCullablePainter) {
-        (painter as MPCullablePainter).paintWithin(
-          recordingCanvas,
-          size,
-          (painter is MPElementPainter) ? elementsCullArea : cullArea,
-        );
-      } else {
-        painter.paint(recordingCanvas, size);
-      }
+      _paintWithin(
+        painter,
+        canvas: recordingCanvas,
+        size: size,
+        cullArea: cullArea,
+        elementsCullArea: elementsCullArea,
+      );
     }
 
     return recorder.endRecording();
   }
+
+  void _paintWithin(
+    CustomPainter painter, {
+    required Canvas canvas,
+    required Size size,
+    required Rect cullArea,
+    required Rect elementsCullArea,
+  }) {
+    if (painter is MPCullablePainter) {
+      (painter as MPCullablePainter).paintWithin(
+        canvas,
+        size,
+        (painter is MPElementPainter) ? elementsCullArea : cullArea,
+      );
+    } else {
+      painter.paint(canvas, size);
+    }
+  }
+
+  /// As [pictureOf], in pieces that take about the same time to be drawn, each
+  /// recorded when it is asked for: drawn in order, they draw the same. They
+  /// are not split by area, as most of a zoomed out drawing may be in a few
+  /// pixels. The caller disposes of them.
+  Iterable<ui.Picture> piecesOf({
+    required Rect area,
+    required double canvasScale,
+    required Size size,
+  }) sync* {
+    final Rect cullArea = area.inflate(
+      mpCanvasCullingMarginOnScreen / canvasScale,
+    );
+    final Rect elementsCullArea = area.inflate(
+      mpElementEdgeMarginOnScreen / canvasScale,
+    );
+    ui.PictureRecorder recorder = ui.PictureRecorder();
+    Canvas recordingCanvas = Canvas(recorder);
+    int weight = 0;
+
+    for (final CustomPainter painter in painters) {
+      final Iterable<(CustomPainter, int)> parts = switch (painter) {
+        final MPSplittablePainter splittable => splittable.split(
+          mpCanvasPieceMaxWeight,
+        ),
+        final MPElementPainter element => <(CustomPainter, int)>[
+          if (element.cullBounds.overlaps(elementsCullArea))
+            (painter, mpElementDrawingWeight),
+        ],
+        _ => <(CustomPainter, int)>[(painter, mpElementDrawingWeight)],
+      };
+
+      for (final (CustomPainter part, int partWeight) in parts) {
+        if ((weight > 0) && (weight + partWeight > mpCanvasPieceMaxWeight)) {
+          yield recorder.endRecording();
+          recorder = ui.PictureRecorder();
+          recordingCanvas = Canvas(recorder);
+          weight = 0;
+        }
+        _paintWithin(
+          part,
+          canvas: recordingCanvas,
+          size: size,
+          cullArea: cullArea,
+          elementsCullArea: elementsCullArea,
+        );
+        weight += partWeight;
+      }
+    }
+
+    yield recorder.endRecording();
+  }
+
+  /// For a drawing drawn into tiles without [record]: see [isHeavy].
+  void markHeavy() => _isHeavy = true;
 }

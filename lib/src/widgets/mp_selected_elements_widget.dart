@@ -155,7 +155,10 @@ class _MPSelectedElementsWidgetState extends State<MPSelectedElementsWidget>
                 th2FileEditController: th2FileEditController,
                 reuseRecording: true,
               )
-            : newTilesPainter(MPCanvasRecording(painters: painters));
+            : newTilesPainter(
+                MPCanvasRecording(painters: painters),
+                replaced: oldPainter,
+              );
 
         _painter = painter;
         endPaintersBuild();

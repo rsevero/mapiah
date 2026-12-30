@@ -66,8 +66,14 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
     _imagesAndInactiveScrapsPainter = null;
   }
 
-  THElementsPainter _newPainter(MPCanvasRecording recording) =>
-      newTilesPainter(recording, magnifiedArea: widget.magnifiedArea);
+  THElementsPainter _newPainter(
+    MPCanvasRecording recording, {
+    required THElementsPainter? replaced,
+  }) => newTilesPainter(
+    recording,
+    magnifiedArea: widget.magnifiedArea,
+    replaced: replaced,
+  );
 
   /// Keeps the painter, with its images, while [recording] is the same.
   void _updateImagesAndInactiveScrapsPainter(MPCanvasRecording recording) {
@@ -78,7 +84,7 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
       _imagesAndInactiveScrapsPainter = null;
     } else if (!identical(old?.recording, recording) ||
         !identical(old?.magnifiedArea, widget.magnifiedArea)) {
-      _imagesAndInactiveScrapsPainter = _newPainter(recording);
+      _imagesAndInactiveScrapsPainter = _newPainter(recording, replaced: old);
     }
   }
 
@@ -120,7 +126,7 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
           final MPBaseLayersRecordingAux recordingAux =
               th2FileEditController.baseLayersRecordingAux;
 
-          _painter = _newPainter(recordingAux.recording);
+          _painter = _newPainter(recordingAux.recording, replaced: _painter);
           _updateImagesAndInactiveScrapsPainter(
             recordingAux.imagesAndInactiveScrapsRecording,
           );

@@ -21,3 +21,11 @@ abstract interface class MPElementPainter implements MPCullablePainter {
   /// of the selection draws again.
   Rect get cullBounds;
 }
+
+/// A painter that may take long, and can be split into others that, painted in
+/// order, draw the same.
+abstract interface class MPSplittablePainter implements MPCullablePainter {
+  /// Its parts, each with how much it draws, at most [maxWeight]: see
+  /// `mpCanvasPieceMaxWeight`.
+  Iterable<(CustomPainter, int)> split(int maxWeight);
+}

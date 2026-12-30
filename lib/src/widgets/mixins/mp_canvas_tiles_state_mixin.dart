@@ -67,7 +67,8 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
   /// Whether to keep [painters], the ones in use, and let them show a zoom with
   /// the images they have. Drawing a big drawing again takes seconds, too long
   /// for each step of a zoom: it is only drawn once the zoom has stopped for
-  /// [mpCanvasTilesIdleDelay]. Call it inside the `Observer`.
+  /// [mpCanvasZoomEndDelay], and in pieces that a new step interrupts. Call it
+  /// inside the `Observer`.
   ///
   /// [drawingKey] has the triggers of the changes of the drawing itself, other
   /// than [TH2FileEditController.redrawTriggerAllElementsExceptPan]: any of
@@ -96,7 +97,7 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
 
     if (isShowing && isZoomStep) {
       _zoomTimer?.cancel();
-      _zoomTimer = Timer(mpCanvasTilesIdleDelay, _endZoom);
+      _zoomTimer = Timer(mpCanvasZoomEndDelay, _endZoom);
     } else if (!isShowing) {
       _zoomTimer?.cancel();
     }
@@ -126,9 +127,11 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
   /// Call it once the painters of a build are made.
   void endPaintersBuild() => _isAfterZoom = false;
 
+  /// [replaced] is the painter in use that the new one replaces, if any.
   THElementsPainter newTilesPainter(
     MPCanvasRecording recording, {
     ValueListenable<MPMagnifiedArea>? magnifiedArea,
+    THElementsPainter? replaced,
   }) => THElementsPainter(
     painters: recording.painters,
     recording: recording,
@@ -141,6 +144,8 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
     magnifiedArea: magnifiedArea,
     onTilesNeeded: _scheduleTiles,
     makesTilesAtOnce: _isAfterZoom,
+    replacedAfterZoom: _isAfterZoom ? replaced : null,
+    onTilesMade: () => _tilesNotifier.value++,
     repaintForTiles: _tilesNotifier,
   );
 }

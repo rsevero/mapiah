@@ -927,6 +927,21 @@ const int mpCanvasRecordingRasterizeMinBytes = 16 * 1024;
 /// `THElementsPainter`'s `onTilesNeeded`).
 const Duration mpCanvasTilesIdleDelay = Duration(milliseconds: 250);
 
+/// How long after the last step of a zoom the drawing starts to be drawn sharp,
+/// in pieces that a new step interrupts. It is shorter than the time between
+/// two quick steps of the mouse wheel only when they are slow, as preparing the
+/// pieces of a big drawing also takes a while.
+const Duration mpCanvasZoomEndDelay = Duration(milliseconds: 100);
+
+/// The most that each piece of the sharp drawing after a zoom draws, in line
+/// segments of an XVI sketch. A piece can't be interrupted: with no 3D
+/// acceleration, one takes about 25 ms.
+const int mpCanvasPieceMaxWeight = 1500;
+
+/// How long an element takes to be drawn, about, in [mpCanvasPieceMaxWeight]'s
+/// line segments.
+const int mpElementDrawingWeight = 3;
+
 /// How far, in logical pixels, the drawing of an image's painter may reach
 /// beyond its points and still be drawn when they are outside a reused
 /// recording's area. The painters of elements give their own area instead (see

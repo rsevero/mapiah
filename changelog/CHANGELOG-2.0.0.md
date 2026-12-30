@@ -129,7 +129,7 @@
   * Selecting or deselecting elements draws less around them again: each element says how far its symbols really reach. `t4261` checks it more strictly.
   * With many elements selected, dragging a new selection window and panning no longer draw all the selected elements again at each move of the mouse: they are kept in images, as the other elements. Added `t4266`.
   * Selecting or deselecting an element in a zoomed out drawing draws less around it again: each line and point counts only what it really draws, and not the most that any symbol could. Added tests to `t4261`, and `benchmark/drawing_speed_benchmark.dart`, which measures the usual actions in any drawing.
-  * Zooming a big drawing responds at once: it is shown enlarged or reduced, a little blurry, and drawn sharp once, just after the zoom stops, instead of being drawn again at each step. Added `t4267`.
+  * Zooming a big drawing responds at once: it is shown enlarged or reduced, a little blurry, and drawn sharp once, just after the zoom stops, instead of being drawn again at each step. Zooming again while it is drawn sharp doesn't wait for it to end. Added `t4267` and `t4268`.
   * A long label whose point is far off the screen no longer disappears while part of its text should still be visible. Added a test to `t4261`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

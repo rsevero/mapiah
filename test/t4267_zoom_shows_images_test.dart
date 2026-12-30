@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -26,6 +27,10 @@ const Size _screenSize = Size(800, 600);
 
 const double _zoomFactor = 1.3;
 
+/// Enough lines on the screen for the sharp drawing to take about 12 pieces.
+const int _severalPiecesCount =
+    12 * mpCanvasPieceMaxWeight ~/ mpElementDrawingWeight;
+
 /// How far, in pixels, a scaled image may draw something from where it is.
 const int _maxShift = 3;
 
@@ -46,7 +51,7 @@ void main() {
 
     for (int i = 0; i < count; i++) {
       final int x = ((i % 20) * 38) - 380;
-      final int y = ((i ~/ 20) * 28) - 280;
+      final int y = (((i ~/ 20) % 20) * 28) - 280;
 
       content.write(
         '  line wall\n    $x $y\n    ${x + 25} ${y + 20}\n  endline\n',
@@ -103,6 +108,40 @@ void main() {
       .whereType<THElementsPainter>()
       .single;
 
+  /// Draws a frame without waiting: `tester.pump` only returns once all the
+  /// pieces of the sharp drawing are made.
+  void drawFrame(WidgetTester tester) {
+    tester.binding.handleBeginFrame(null);
+    tester.binding.handleDrawFrame();
+  }
+
+  /// Ends the zoom, and draws the frame that starts the sharp drawing.
+  void startPieces(WidgetTester tester) {
+    unawaited(tester.binding.delayed(mpCanvasZoomEndDelay));
+    drawFrame(tester);
+    expect(painterOf(tester, layersKey).debugIsMakingTiles, isTrue);
+  }
+
+  /// Ends the zoom, and waits for the images of the sharp drawing, made in
+  /// pieces outside the test's clock.
+  Future<void> pumpSharp(WidgetTester tester, List<Key> keys) async {
+    await tester.pump(mpCanvasZoomEndDelay);
+    await tester.pump();
+    for (int i = 0; i < 500; i++) {
+      if (!keys.any((Key key) => painterOf(tester, key).debugIsMakingTiles)) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
+    for (final Key key in keys) {
+      expect(painterOf(tester, key).debugIsMakingTiles, isFalse);
+    }
+    await tester.pump();
+  }
+
   Future<Uint8List> pixels(THElementsPainter painter) async {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
 
@@ -134,7 +173,7 @@ void main() {
     /// Each step comes before the time after which the zoom ends.
     for (int step = 1; step <= 3; step++) {
       controller.setCanvasScale(1 + ((_zoomFactor - 1) * step / 3));
-      await tester.pump(mpCanvasTilesIdleDelay ~/ 2);
+      await tester.pump(mpCanvasZoomEndDelay ~/ 2);
       expect(painterOf(tester, layersKey), same(painter));
       expect(painter.debugTiles.values, images);
     }
@@ -145,15 +184,13 @@ void main() {
 
     await tester.runAsync(() async => scaled = await pixels(painter));
 
-    await tester.pump(mpCanvasTilesIdleDelay);
-    await tester.pump();
+    await pumpSharp(tester, <Key>[layersKey]);
 
     final THElementsPainter sharp = painterOf(tester, layersKey);
 
     expect(sharp, isNot(same(painter)));
     expect(painter.debugTileCount, 0);
     expect(sharp.debugTileCount, greaterThan(0));
-    expect(sharp.recording.debugRecordsCount, 1);
     expect(
       controller.baseLayersRecordingAux.debugRecordingsCount,
       prepared + 1,
@@ -196,6 +233,84 @@ void main() {
     expect(missing, 0);
 
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a zoom while the sharp images are made cancels them and keeps '
+      'showing the ones of before', (WidgetTester tester) async {
+    await pumpLayers(tester, count: _severalPiecesCount);
+
+    final THElementsPainter painter = painterOf(tester, layersKey);
+    final List<ui.Image> images = painter.debugTiles.values.toList();
+
+    controller.setCanvasScale(_zoomFactor);
+    await tester.pump();
+    startPieces(tester);
+
+    final THElementsPainter cancelled = painterOf(tester, layersKey);
+
+    expect(cancelled, isNot(same(painter)));
+    expect(painter.debugTiles.values, images);
+
+    controller.setCanvasScale(_zoomFactor * _zoomFactor);
+    drawFrame(tester);
+    expect(painterOf(tester, layersKey), same(cancelled));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    expect(cancelled.debugTileCount, 0);
+    expect(painter.debugTiles.values, images);
+
+    await pumpSharp(tester, <Key>[layersKey]);
+
+    final THElementsPainter sharp = painterOf(tester, layersKey);
+
+    expect(sharp, isNot(same(cancelled)));
+    expect(sharp.debugTileCount, greaterThan(0));
+    expect(painter.debugTileCount, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a change of the drawing, or closing it, while the sharp images '
+      'are made cancels them', (WidgetTester tester) async {
+    await pumpLayers(tester, count: _severalPiecesCount);
+
+    final THElementsPainter painter = painterOf(tester, layersKey);
+
+    Future<THElementsPainter> startSharp(double scale) async {
+      controller.setCanvasScale(scale);
+      await tester.pump();
+      startPieces(tester);
+
+      return painterOf(tester, layersKey);
+    }
+
+    Future<void> waitPieces() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
+    }
+
+    final THElementsPainter making = await startSharp(_zoomFactor);
+
+    controller.triggerAllElementsRedraw();
+    drawFrame(tester);
+    expect(painterOf(tester, layersKey), isNot(same(making)));
+    expect(painterOf(tester, layersKey).debugIsMakingTiles, isFalse);
+    expect(painter.debugTileCount, 0);
+    await waitPieces();
+    expect(making.debugTileCount, 0);
+
+    await tester.pump(mpCanvasTilesIdleDelay);
+    await tester.pump();
+
+    final THElementsPainter closed = await startSharp(1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await waitPieces();
+    expect(closed.debugTileCount, 0);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a change of the drawing ends the zoom', (
@@ -249,8 +364,7 @@ void main() {
     controller.setCanvasScale(_zoomFactor);
     await tester.pump();
     expect(painterOf(tester, selectedKey), same(painter));
-    await tester.pump(mpCanvasTilesIdleDelay);
-    await tester.pump();
+    await pumpSharp(tester, <Key>[layersKey, selectedKey]);
     expect(painterOf(tester, selectedKey), isNot(same(painter)));
     expect(painterOf(tester, selectedKey).debugTileCount, greaterThan(0));
     await tester.pumpWidget(const SizedBox.shrink());
@@ -370,15 +484,14 @@ void main() {
         final double scale = controller.canvasScale;
 
         await tester.sendEventToBinding(pointer.scroll(Offset(0, delta)));
-        await tester.pump(mpCanvasTilesIdleDelay ~/ 2);
+        await tester.pump(mpCanvasZoomEndDelay ~/ 2);
         expect(controller.canvasScale, isNot(scale));
         for (int i = 0; i < keys.length; i++) {
           expect(painterOf(tester, keys[i]), same(painters[i]));
         }
       }
 
-      await tester.pump(mpCanvasTilesIdleDelay);
-      await tester.pump();
+      await pumpSharp(tester, keys);
       for (int i = 0; i < keys.length; i++) {
         expect(painterOf(tester, keys[i]), isNot(same(painters[i])));
       }

@@ -14,7 +14,9 @@
 ///
 /// A third argument, `move`, only times the drag of the selection, and `zoom`
 /// only zooms: one step, with each frame's stages, and steps in a row, as with
-/// the mouse wheel, with real events of it over the drawing.
+/// the mouse wheel, with real events of it over the drawing. `wheel` only does
+/// that with the loupe off, and also turns the wheel again after a pause, while
+/// the sharp drawing is made.
 ///
 /// It moves elements, but only in memory: it never saves the drawing. For the
 /// steps of a selection, see `selection_window_benchmark.dart`.
@@ -59,6 +61,9 @@ const double _moveStep = 3.0;
 const double _zoomFactor = 1.25;
 const int _zoomStepsCount = 6;
 const Duration _zoomStepTime = Duration(milliseconds: 100);
+
+/// The pauses, in milliseconds, before the wheel is turned again.
+const List<int> _wheelPauses = <int>[400, 1200];
 
 /// The part of the drawing's height, and of each half of its width, that the
 /// elements selected together are in.
@@ -192,6 +197,23 @@ class _Benchmark {
     for (final bool loupe in const <bool>[false, true]) {
       final String suffix = loupe ? ', loupe on' : '';
 
+      if (only == 'wheel') {
+        if (!loupe) {
+          await _change(
+            'zoom',
+            before: () => controller.setCanvasScale(scale),
+            change: _turnWheel,
+            writesFrames: true,
+            quietTime: _zoomQuietTime,
+          );
+          await _zoomSteps('zoom of $_zoomStepsCount steps', scale);
+          for (final int pause in _wheelPauses) {
+            await _pausedZoomStep(pause, scale);
+          }
+        }
+
+        continue;
+      }
       if (only == 'zoom') {
         _setLoupe(loupe);
         await _zooms(scale, suffix);
@@ -354,6 +376,44 @@ class _Benchmark {
     }
     _write(title, shown);
     _write('$title, all ended', ended);
+    await results.flush();
+  }
+
+  /// Turns the wheel, and again [pause] milliseconds later. The wait of the
+  /// second step counts from when it was due: what keeps Mapiah busy also
+  /// delays the event.
+  Future<void> _pausedZoomStep(int pause, double scale) async {
+    final List<double> shown = <double>[];
+    final List<double> ended = <double>[];
+
+    for (int i = 0; i < _repetitions; i++) {
+      controller.setCanvasScale(scale);
+      SchedulerBinding.instance.scheduleFrame();
+      await _waitForFrames(Timeline.now, quietTime: _zoomQuietTime);
+
+      final int due = Timeline.now + (pause * 1000);
+
+      _turnWheel();
+      await Future<void>.delayed(Duration(milliseconds: pause));
+
+      final int turned = Timeline.now;
+
+      _turnWheel();
+      await _waitForFrames(turned, quietTime: _zoomQuietTime);
+
+      final List<FrameTiming> timed = _framesFrom(turned);
+
+      if (timed.isNotEmpty) {
+        double msToEndOf(FrameTiming frame) =>
+            (frame.timestampInMicroseconds(FramePhase.rasterFinish) - due) /
+            1000;
+
+        shown.add(msToEndOf(timed.first));
+        ended.add(msToEndOf(timed.last));
+      }
+    }
+    _write('step after a pause of $pause ms', shown);
+    _write('step after a pause of $pause ms, all ended', ended);
     await results.flush();
   }
 
