@@ -98,7 +98,7 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
                   "${keyPrefix}MPSelectedElementsWidget|$thFileMPID",
                 ),
                 th2FileEditController: th2FileEditController,
-                isInLoupe: magnifiedArea != null,
+                magnifiedArea: magnifiedArea,
               );
             } else {
               return SizedBox.shrink();

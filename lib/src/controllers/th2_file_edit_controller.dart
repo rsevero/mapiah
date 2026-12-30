@@ -2025,6 +2025,19 @@ abstract class TH2FileEditControllerBase
     }
   }
 
+  /// How many of the changes of [redrawTriggerSelectedElements] only moved all
+  /// the selected elements by the same distance, or not at all.
+  int _selectionMovesCount = 0;
+
+  int get selectionMovesCount => _selectionMovesCount;
+
+  /// Redraws the selected elements after all of them moved by the same
+  /// distance: what was drawn of them is only moved.
+  void triggerSelectedElementsMoveRedraw() {
+    _selectionMovesCount++;
+    triggerSelectedElementsRedraw();
+  }
+
   @action
   void triggerNonSelectedElementsRedraw() {
     _redrawTriggerNonSelectedElements++;

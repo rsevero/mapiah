@@ -117,7 +117,15 @@ abstract class TH2FileEditStateControllerBase
       previousStateType: previousState.type,
       nextStateType: _state.type,
     )) {
-      _th2FileEditController.triggerSelectedElementsRedraw();
+      /// The start of a drag draws the handles again, but the elements are the
+      /// same.
+      if ((previousState.type ==
+              MPTH2FileEditStateType.selectNonEmptySelection) &&
+          (_state.type == MPTH2FileEditStateType.movingElements)) {
+        _th2FileEditController.triggerSelectedElementsMoveRedraw();
+      } else {
+        _th2FileEditController.triggerSelectedElementsRedraw();
+      }
     }
 
     if (_shouldTriggerEditLineRedraw(

@@ -131,6 +131,7 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
   THElementsPainter newTilesPainter(
     MPCanvasRecording recording, {
     ValueListenable<MPMagnifiedArea>? magnifiedArea,
+    ValueListenable<Offset?>? drawingPosition,
     THElementsPainter? replaced,
   }) => THElementsPainter(
     painters: recording.painters,
@@ -142,6 +143,7 @@ mixin MPCanvasTilesStateMixin<T extends StatefulWidget> on State<T> {
         ? mpCanvasTilesMaxCount
         : mpLoupeTilesMaxCount,
     magnifiedArea: magnifiedArea,
+    drawingPosition: drawingPosition,
     onTilesNeeded: _scheduleTiles,
     makesTilesAtOnce: _isAfterZoom,
     replacedAfterZoom: _isAfterZoom ? replaced : null,

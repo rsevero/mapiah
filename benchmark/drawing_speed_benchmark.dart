@@ -566,7 +566,12 @@ class _Benchmark {
     final List<double> perFrame = <double>[];
     final List<double> shown = <double>[];
     final List<double> ended = <double>[];
+    final List<double> events = <double>[];
+    final List<double> builds = <double>[];
+    final List<double> rasters = <double>[];
     double direction = 1;
+
+    double ms(Duration duration) => duration.inMicroseconds / 1000;
 
     for (int i = 0; i < _repetitions; i++) {
       _select(elements);
@@ -580,14 +585,23 @@ class _Benchmark {
 
       Offset at(int step) => start + Offset(direction * step, direction * step);
 
+      final int dragged = Timeline.now;
+
       perFrame.add(
         await _timeFrames((int step) {
+          final Stopwatch watch = Stopwatch()..start();
+
           controller.performSetLoupeFocus(at(step));
           controller.stateController.onPrimaryButtonDragUpdate(
             PointerMoveEvent(position: at(step), buttons: kPrimaryButton),
           );
+          events.add(ms(watch.elapsed));
         }),
       );
+      for (final FrameTiming frame in _framesFrom(dragged)) {
+        builds.add(ms(frame.buildDuration));
+        rasters.add(ms(frame.rasterDuration));
+      }
 
       final int released = Timeline.now;
 
@@ -600,6 +614,9 @@ class _Benchmark {
       direction = -direction;
     }
     _write('drag of many selected$suffix, per frame', perFrame);
+    _write('  its mouse event', events);
+    _write('  its build', builds);
+    _write('  its raster', rasters);
     _write('release after the drag$suffix', shown);
     _write('release after the drag$suffix, all ended', ended);
     await results.flush();

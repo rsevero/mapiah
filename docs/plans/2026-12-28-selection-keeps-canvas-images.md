@@ -189,7 +189,7 @@ Measured on 2026-12-28 and 2026-12-29, on the same computer and drawing, with `b
 ### The selection's images and exact areas
 Measured on 2026-12-29, on the same computer.
 
-* **The selected elements now have images too**, once the selection stays the same for a while. Before, each frame drew all of them again. With 1,124 selected, a frame of the drag of a selection window took about 90 ms to draw, and now 11 to 18 ms. While the selection itself moves there are no images, as they would change in each frame. The loupe only keeps the recording.
+* **The selected elements now have images too**, once the selection stays the same for a while. Before, each frame drew all of them again. With 1,124 selected, a frame of the drag of a selection window took about 90 ms to draw, and now 11 to 18 ms. While the selection itself moves, see _Dragging many elements_.
 * **The canvas' tiles keep their 512 pixels.** With exact areas, 256 pixels took as long, and 128 made one element up to 0.06 s faster and frames with the loupe on or many elements selected up to 2 ms slower. It would also need 16 times as many images.
 * **The real cost were the elements' areas.** Each one claimed at least 42 pixels around it, so in a zoomed out drawing a change of 64 by 32 pixels drew 5,259 of 9,817 elements again. Now a line counts its own strokes and marks, and symbols count what they really reach: 0.5 symbol units for lines, 1 for those with random shapes and 1.5 for points, instead of 6. `t4261` checks it, now also for every subtype.
 
@@ -220,7 +220,7 @@ The drawings have 70 (light), 595 (medium) and 9,818 (heavy) points and lines. I
 * About 16 ms per frame is the most the screen shows, 60 frames per second.
 * **The zoom is not faster**, and with the loupe off the drawing is then drawn into images, so its last frame ends later: 389 ms instead of 89 ms in the light drawing, 692 instead of 326 ms in the medium one and 3.9 s instead of 2.0 s in the heavy one. With the loupe on, the heavy one ends after 4.7 instead of 2.7 s, and the medium one about as before.
 * Selections end sooner than before in every drawing: the last frame of one element selected in the heavy drawing came after 4.7 s, and now after 0.5 s.
-* What is still slow in the heavy drawing: zooming, and moving many elements. For the zoom, see the next section.
+* What is still slow in the heavy drawing: zooming, and moving many elements. See the next sections.
 
 ### The zoom
 Measured on 2026-12-30, on the same computer and drawings, with the `zoom` argument of `benchmark/drawing_speed_benchmark.dart`, and the loupe off. Medians of 3 repetitions: two runs of each version in the heavy drawing, and one in the medium one.
@@ -246,4 +246,24 @@ Measured on 2026-12-30, on the same computer and drawings, with the `zoom` argum
 * Only for drawings heavy enough to have images. The loupe has images of any drawing, so there it depends on how heavy the drawing is.
 * The sharp drawing after a single step comes a little later than before, by the time waited for another step: 0.15 s in the heavy drawing, 0.3 s in the medium one.
 * After zooming out, the space around the images stays empty until the sharp drawing is shown.
-* The window still waits for the sharp drawing to be made, about 2 s in the heavy one. Making its images a few at a time would let it respond meanwhile: not tried yet.
+
+### Dragging many elements
+Measured on 2026-12-30, on the same computer, in the heavy drawing, with the `move` argument of `benchmark/drawing_speed_benchmark.dart`: a drag of 1,124 selected elements. Medians of two alternated runs of each version, in ms.
+
+| Drag of many elements | Loupe | Before | After |
+| --- | --- | --- | --- |
+| Per frame | off | 97 / 95 | 28 / 27 |
+| Its mouse event | off | 14 / 14 | 14 / 13 |
+| Its build | off | 32 / 32 | 4 / 4 |
+| Its raster | off | 95 / 93 | 11 / 10 |
+| Per frame | on | 179 / 180 | 20 / 21 |
+| Release, first shown | off | 750 / 745 | 770 / 772 |
+| Release, first shown | on | 858 / 835 | 910 / 900 |
+| Release, all ended | off | 1,073 / 1,054 | 1,091 / 1,091 |
+| Release, all ended | on | 1,436 / 1,443 | 1,234 / 1,226 |
+
+* **All the selected elements were built and drawn again in each frame**, although they all move by the same distance. Now their painter stays and draws what it has, its images or its recording, at the distance the first element moved since it was made (`THElementsPainter.drawingPosition`), as in a pan.
+* `TH2FileEditController.selectionMovesCount` tells which changes of `redrawTriggerSelectedElements` were only such moves. Any other change, such as scaling, rotating or releasing the mouse, builds the painter again. Starting the drag counts as a move, as it only draws the handles again.
+* **The loupe now has images of the selection**, made only from what reaches them, as those of the base layers. In a drag it moves with the selection, so it has nothing new to draw.
+* What is left of each frame is mostly the mouse event, which changes the position of every element.
+* Releasing the mouse isn't faster: it draws the selection where it is now, and its first frame comes a little later than before.

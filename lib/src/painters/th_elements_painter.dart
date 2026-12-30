@@ -53,6 +53,14 @@ class THElementsPainter extends CustomPainter {
   /// the whole screen. The painter repaints when it changes.
   final ValueListenable<MPMagnifiedArea>? magnifiedArea;
 
+  /// Where the drawing is, as the position of one of its points, for a drawing
+  /// that may move as a whole, or null. This painter repaints when it changes,
+  /// with what it already has, as in a pan: see [_shift].
+  final ValueListenable<Offset?>? drawingPosition;
+
+  /// The value of [drawingPosition] the [painters] are for.
+  final Offset? _paintersPosition;
+
   /// The most tiles kept: see [rasterizeRecording].
   final int maxTiles;
 
@@ -129,11 +137,13 @@ class THElementsPainter extends CustomPainter {
     this.piecesNotifier,
     THElementsPainter? replacedAfterZoom,
     this.magnifiedArea,
+    this.drawingPosition,
     MPCanvasRecording? recording,
     Listenable? repaintForTiles,
   }) : assert((recording == null) || identical(recording.painters, painters)),
        recording = recording ?? MPCanvasRecording(painters: painters),
        _standIn = replacedAfterZoom?._ownStandIn,
+       _paintersPosition = drawingPosition?.value,
        super(
          repaint: reuseRecording
              ? Listenable.merge(<Listenable?>[
@@ -141,6 +151,7 @@ class THElementsPainter extends CustomPainter {
                  repaintForTiles,
                  piecesNotifier,
                  magnifiedArea,
+                 drawingPosition,
                ])
              : null,
        );
@@ -179,6 +190,24 @@ class THElementsPainter extends CustomPainter {
 
   double get _magnification => magnifiedArea?.value.magnification ?? 1.0;
 
+  /// How far the drawing moved since [painters] were made, on the canvas.
+  Offset get _shift {
+    final Offset? from = _paintersPosition;
+    final Offset? to = drawingPosition?.value;
+
+    return ((from == null) || (to == null)) ? Offset.zero : to - from;
+  }
+
+  /// The area of the screen, where [painters] draw.
+  Rect get _visibleArea =>
+      th2FileEditController.visibleCanvasArea.shift(-_shift);
+
+  void _translateByShift(Canvas canvas) {
+    final Offset shift = _shift;
+
+    canvas.translate(shift.dx, shift.dy);
+  }
+
   /// The width and height of the tiles, in pixels.
   int get _tileSize =>
       (magnifiedArea == null) ? mpCanvasTileSize : mpLoupeTileSize;
@@ -209,13 +238,12 @@ class THElementsPainter extends CustomPainter {
       return;
     }
 
-    final Rect visibleArea = th2FileEditController.visibleCanvasArea;
-
+    final Rect visibleArea = _visibleArea;
     final THElementsPainter? standIn = _standIn;
 
     if (isShowingZoom && canShowZoom) {
       _cancelMakingTiles();
-      (standIn ?? this)._paintZoom(canvas: canvas, visibleArea: visibleArea);
+      (standIn ?? this)._paintZoom(canvas);
 
       return;
     }
@@ -228,10 +256,11 @@ class THElementsPainter extends CustomPainter {
       final ui.Image? pieces = _shownPieces;
 
       if (pieces == null) {
-        standIn._paintZoom(canvas: canvas, visibleArea: visibleArea);
+        standIn._paintZoom(canvas);
       } else {
         final _MPTileRange range = _shownPiecesRange!;
 
+        _translateByShift(canvas);
         _paintTile(
           canvas,
           (range.firstColumn, range.firstRow),
@@ -243,6 +272,8 @@ class THElementsPainter extends CustomPainter {
 
       return;
     }
+
+    _translateByShift(canvas);
 
     final double canvasScale = th2FileEditController.canvasScale;
     final double pixelRatio = th2FileEditController.devicePixelRatio;
@@ -295,7 +326,11 @@ class THElementsPainter extends CustomPainter {
 
   /// Draws the tiles made before the zoom, scaled. Where there were none, as
   /// around the drawing after zooming out, nothing is drawn until it ends.
-  void _paintZoom({required Canvas canvas, required Rect visibleArea}) {
+  void _paintZoom(Canvas canvas) {
+    final Rect visibleArea = _visibleArea;
+
+    _translateByShift(canvas);
+
     if (_tiles.isEmpty) {
       canvas.drawPicture(recording.picture);
 
@@ -426,13 +461,13 @@ class THElementsPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// The canvas area this painter shows: the one of the screen or, in the
-  /// loupe, only the magnified one.
+  /// The canvas area this painter shows, where [painters] draw: the one of the
+  /// screen or, in the loupe, only the magnified one.
   Rect get _shownArea {
     final Rect? magnifiedScreenRect = magnifiedArea?.value.screenRect;
 
     return (magnifiedScreenRect == null)
-        ? th2FileEditController.visibleCanvasArea
+        ? _visibleArea
         : Rect.fromPoints(
             th2FileEditController.offsetScreenToCanvas(
               magnifiedScreenRect.topLeft,
@@ -440,7 +475,7 @@ class THElementsPainter extends CustomPainter {
             th2FileEditController.offsetScreenToCanvas(
               magnifiedScreenRect.bottomRight,
             ),
-          );
+          ).shift(-_shift);
   }
 
   /// Draws the screen's tiles, making the missing ones, then makes some of

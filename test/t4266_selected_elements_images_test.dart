@@ -11,6 +11,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:mapiah/src/widgets/mp_selected_elements_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +37,12 @@ void main() {
   const Key canvasKey = ValueKey<String>('canvas');
   const Key loupeKey = ValueKey<String>('loupe');
   late TH2FileEditController controller;
+  late ValueNotifier<MPMagnifiedArea> magnifiedArea;
+
+  MPMagnifiedArea areaAt(Offset focus) => MPMagnifiedArea(
+    screenRect: Rect.fromCenter(center: focus, width: 50, height: 50),
+    magnification: 4,
+  );
 
   Future<void> open() async {
     final StringBuffer content = StringBuffer('encoding utf-8\nscrap s1\n');
@@ -67,6 +74,10 @@ void main() {
 
   Future<void> pumpLayers(WidgetTester tester) async {
     await tester.runAsync(open);
+    magnifiedArea = ValueNotifier<MPMagnifiedArea>(
+      areaAt(_screenSize.center(Offset.zero)),
+    );
+    addTearDown(magnifiedArea.dispose);
     await tester.pumpWidget(
       MaterialApp(
         home: Stack(
@@ -78,7 +89,7 @@ void main() {
             MPSelectedElementsWidget(
               key: loupeKey,
               th2FileEditController: controller,
-              isInLoupe: true,
+              magnifiedArea: magnifiedArea,
             ),
           ],
         ),
@@ -106,6 +117,13 @@ void main() {
     await tester.pump();
   }
 
+  /// What [painter] draws, without its images and where it is now.
+  THElementsPainter directPainter(THElementsPainter painter) =>
+      THElementsPainter(
+        painters: painter.painters,
+        th2FileEditController: controller,
+      );
+
   Future<Uint8List> pixels(THElementsPainter painter) async {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
 
@@ -124,6 +142,28 @@ void main() {
     return bytes.buffer.asUint8List();
   }
 
+  Future<void> expectDrawsTheSame(
+    THElementsPainter painter,
+    THElementsPainter directPainter,
+  ) async {
+    final Uint8List drawn = await pixels(painter);
+    final Uint8List direct = await pixels(directPainter);
+    int mostDifferent = 0;
+    int smoothed = 0;
+
+    for (int i = 0; i < drawn.length; i++) {
+      final int difference = (drawn[i] - direct[i]).abs();
+
+      mostDifferent = (difference > mostDifferent) ? difference : mostDifferent;
+      if (difference > 1) {
+        smoothed++;
+      }
+    }
+    expect(drawn.any((int value) => value != 0), isTrue);
+    expect(mostDifferent, lessThanOrEqualTo(_maxSmoothingDifference));
+    expect(smoothed, lessThanOrEqualTo(drawn.length * _maxSmoothedPart));
+  }
+
   testWidgets('a big selection is drawn into images that a pan keeps, and '
       'draws the same', (WidgetTester tester) async {
     await pumpLayers(tester);
@@ -138,10 +178,11 @@ void main() {
     expect(painter.debugTileCount, greaterThan(0));
     expect(painter.recording.debugRecordsCount, 1);
 
-    /// The loupe draws them without images, and a pan keeps its recording.
+    /// The loupe only draws what it shows, without recording all of them.
     final THElementsPainter loupePainter = painterOf(tester, loupeKey);
 
-    expect(loupePainter.rasterizeRecording, isFalse);
+    expect(loupePainter.debugTileCount, greaterThan(0));
+    expect(loupePainter.recording.debugRecordsCount, 0);
 
     final List<ui.Image> images = painter.debugTiles.values.toList();
 
@@ -149,33 +190,15 @@ void main() {
     await tester.pump();
     expect(painterOf(tester, canvasKey), same(painter));
     expect(painterOf(tester, loupeKey), same(loupePainter));
-    expect(loupePainter.recording.debugRecordsCount, 1);
-    expect(loupePainter.debugTileCount, 0);
+    expect(loupePainter.recording.debugRecordsCount, 0);
     expect(painter.recording.debugRecordsCount, 1);
     for (final ui.Image image in images) {
       expect(painter.debugTiles.values.any(image.isCloneOf), isTrue);
     }
 
-    await tester.runAsync(() async {
-      final Uint8List drawn = await pixels(painter);
-      final Uint8List direct = await pixels(painterOf(tester, loupeKey));
-      int mostDifferent = 0;
-      int smoothed = 0;
-
-      for (int i = 0; i < drawn.length; i++) {
-        final int difference = (drawn[i] - direct[i]).abs();
-
-        mostDifferent = (difference > mostDifferent)
-            ? difference
-            : mostDifferent;
-        if (difference > 1) {
-          smoothed++;
-        }
-      }
-      expect(drawn.any((int value) => value != 0), isTrue);
-      expect(mostDifferent, lessThanOrEqualTo(_maxSmoothingDifference));
-      expect(smoothed, lessThanOrEqualTo(drawn.length * _maxSmoothedPart));
-    });
+    await tester.runAsync(
+      () => expectDrawsTheSame(painter, directPainter(painter)),
+    );
 
     /// Another selection releases them.
     await select(tester, 200);
@@ -185,6 +208,73 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  for (final int count in const <int>[300, 5]) {
+    testWidgets('dragging $count selected lines only moves what was drawn, on '
+        'the canvas and in the loupe', (WidgetTester tester) async {
+      await pumpLayers(tester);
+      await select(tester, count);
+      await tester.pump(mpCanvasTilesIdleDelay);
+      await tester.pump();
+
+      final THElementsPainter painter = painterOf(tester, canvasKey);
+      final THElementsPainter loupePainter = painterOf(tester, loupeKey);
+      final int tileCount = painter.debugTileCount;
+      final List<ui.Image> loupeImages = loupePainter.debugTiles.values
+          .toList();
+
+      expect(tileCount > 0, count == 300);
+      controller.selectionController
+          .setDragStartCoordinatesFromCanvasCoordinates(Offset.zero);
+      controller.stateController.setState(
+        MPTH2FileEditStateType.movingElements,
+      );
+      await tester.pump();
+
+      for (int step = 1; step <= 10; step++) {
+        final Offset moved = Offset(step * 9, step * 5);
+
+        controller.moveScaleRotateElementController
+            .moveSelectedElementsToCanvasCoordinates(moved);
+
+        /// The pointer moves along, down on the screen when Y decreases.
+        magnifiedArea.value = areaAt(
+          _screenSize.center(Offset.zero) + Offset(moved.dx, -moved.dy),
+        );
+        await tester.pump();
+        expect(painterOf(tester, canvasKey), same(painter));
+        expect(painterOf(tester, loupeKey), same(loupePainter));
+      }
+      for (final ui.Image image in loupeImages) {
+        expect(loupePainter.debugTiles.values, contains(image));
+      }
+
+      /// The same as drawing the elements where they are now.
+      controller.triggerSelectedElementsRedraw();
+
+      final Uint8List kept = (await tester.runAsync(() => pixels(painter)))!;
+
+      await tester.pump();
+
+      final THElementsPainter rebuilt = painterOf(tester, canvasKey);
+
+      expect(rebuilt, isNot(same(painter)));
+
+      final Uint8List direct = (await tester.runAsync(
+        () => pixels(directPainter(rebuilt)),
+      ))!;
+      int different = 0;
+
+      for (int i = 0; i < kept.length; i++) {
+        if ((kept[i] - direct[i]).abs() > _maxSmoothingDifference) {
+          different++;
+        }
+      }
+      expect(kept.any((int value) => value != 0), isTrue);
+      expect(different, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets('a small selection has no images', (WidgetTester tester) async {
     await pumpLayers(tester);

@@ -505,7 +505,7 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
       }
     }
 
-    _th2FileEditController.triggerSelectedElementsRedraw();
+    _th2FileEditController.triggerSelectedElementsMoveRedraw();
   }
 
   void scaleSelectedElements({
