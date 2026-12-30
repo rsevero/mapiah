@@ -6,18 +6,22 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/types/th_area_type.dart';
 import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
+import 'package:mapiah/src/painters/th_line_painter.dart';
 import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
+import 'package:mapiah/src/widgets/mixins/mp_line_painting_mixin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -35,6 +39,10 @@ const double _fineLogicalPixelsPerImagePixel = 2.0;
 /// Symbols so large that their reach is most of what the area adds.
 const double _symbolUnit = 600.0;
 
+class _LinePainting with MPLinePaintingMixin {
+  const _LinePainting();
+}
+
 /// Nothing is drawn outside the area that each element says it covers, for
 /// every type in every symbol set: `THElementsPainter` only draws again what
 /// is in that area when an element changes.
@@ -51,6 +59,10 @@ void main() {
     MPSettingID.TH2Edit_LineSymbolUnit,
     MPSettingID.TH2Edit_AreaSymbolUnit,
   ];
+  const List<MPSettingID> thicknessSettings = <MPSettingID>[
+    MPSettingID.TH2Edit_LineThickness,
+    MPSettingID.TH2Edit_PointRadius,
+  ];
 
   setUp(() {
     mpLocator.appLocalizations = AppLocalizationsEn();
@@ -62,6 +74,9 @@ void main() {
 
     settings.resetEnum(MPSettingID.TH2Edit_VisualizationMethod);
     for (final MPSettingID id in unitSettings) {
+      settings.setDouble(id, settings.getDefaultDouble(id));
+    }
+    for (final MPSettingID id in thicknessSettings) {
       settings.setDouble(id, settings.getDefaultDouble(id));
     }
   });
@@ -100,12 +115,14 @@ void main() {
     TH2FileEditController controller, {
     int imageSize = _imageSize,
     double logicalPixelsPerImagePixel = _logicalPixelsPerImagePixel,
+    List<CustomPainter>? onlyPainters,
   }) async {
     final double canvasScale = controller.canvasScale;
     final double canvasUnitsPerPixel = logicalPixelsPerImagePixel / canvasScale;
-    final List<CustomPainter> painters = MPBaseLayersPaintersAux(
-      th2FileEditController: controller,
-    ).painters(ideBridgeController: null, onImageLoading: (_, _) {});
+    final List<CustomPainter> painters =
+        onlyPainters ??
+        MPBaseLayersPaintersAux(th2FileEditController: controller)
+            .painters(ideBridgeController: null, onImageLoading: (_, _) {});
 
     /// How many pixels have something, with the area of each painter erased or
     /// not.
@@ -179,6 +196,31 @@ void main() {
         if (type != THLineType.unknown)
           '  line ${type.toFileString()}\n$linePoints  endline',
     ].join('\n'),
+    'elements of every subtype, and slopes with sizes': <String>[
+      for (final MapEntry<String, Map<String, Object>> type
+          in MPCommandOptionAux.supportedSubtypes['point']!.entries)
+        for (final String subtype in type.value['subtypes']! as Set<String>)
+          '  point 0 0 ${type.key}:$subtype -orientation 30',
+      for (final MapEntry<String, Map<String, Object>> type
+          in MPCommandOptionAux.supportedSubtypes['line']!.entries)
+        for (final String subtype in type.value['subtypes']! as Set<String>)
+          '  line ${type.key}:$subtype\n$linePoints  endline',
+      for (final int size in const <int>[5, 150])
+        '  line slope\n    -200 0\n      orientation 0\n      l-size $size\n'
+            '    200 40\n      l-size $size\n  endline',
+    ].join('\n'),
+    'lines with IDs, hidden, with sharp corners or marks': <String>[
+      for (final (int index, String options) in const <String>[
+        '-id plain',
+        '-id marked',
+        '-visibility off',
+        '-id hidden -visibility off',
+        '-reverse on',
+      ].indexed)
+        '  line wall $options\n    -300 -200\n    0 200\n'
+            '${(index == 1) ? '    mark m\n' : ''}'
+            '    40 -200\n    60 200\n  endline',
+    ].join('\n'),
     'areas': <String>[
       for (final THAreaType type in THAreaType.values)
         if (type != THAreaType.unknown)
@@ -221,6 +263,39 @@ void main() {
       }
     });
   }
+
+  test('the direction ticks of a selected line stay inside its area, also with '
+      'thin lines and small points', () async {
+    for (final MPSettingID id in thicknessSettings) {
+      mpLocator.mpSettingsController.setDouble(id, 0.5);
+    }
+
+    final TH2FileEditController controller = await open(
+      '  line wall\n    -100 0\n    100 0\n  endline',
+    );
+    final THLine line = controller.th2File.getLines().single;
+
+    controller.selectionController.setSelectedElements(<THElement>[line]);
+
+    final List<THLinePainter> painters = const _LinePainting().getLinePainters(
+      line: line,
+      isLineSelected: true,
+      showLineDirectionTicks: true,
+      isFromActiveScrap: true,
+      th2FileEditController: controller,
+    );
+
+    expect(painters.single.lineInfo.addLineDirectionTicks, isTrue);
+    expect(
+      await pixelsOutside(
+        controller,
+        imageSize: _fineImageSize,
+        logicalPixelsPerImagePixel: 0.5,
+        onlyPainters: painters,
+      ),
+      isEmpty,
+    );
+  });
 
   test('labels draw nothing outside their area, however long their text is, '
       'in every alignment and size', () async {

@@ -3,6 +3,7 @@
 
 import 'dart:ui';
 
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
@@ -16,6 +17,13 @@ abstract class MPLineDecorator {
   /// `ATTR__height`, and the AUT `pit` and `wall:pit` macros fill their
   /// triangles only from a height of 10. Every other decorator ignores it.
   MPLineDecorator forLineHeight(double? height) => this;
+
+  /// How far it draws from the line, in symbol units, besides the `l-size`.
+  double get reachInSymbolUnits => mpLineSymbolReachInSymbolUnits;
+
+  /// Whether it draws as far as the `l-size` of the line's points, in canvas
+  /// units, as slopes do.
+  bool get drawsUpToLSize => false;
 
   /// Returns the geometry path that should be passed to [decorate].
   Path buildBasePath({

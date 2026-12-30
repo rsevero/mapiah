@@ -21,6 +21,9 @@ class MPWallBlocksSKBBLineDecorator extends MPLineDecorator {
   const MPWallBlocksSKBBLineDecorator();
 
   @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
+
+  @override
   void decorate({
     required Canvas canvas,
     required Path path,

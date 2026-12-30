@@ -24,6 +24,9 @@ class MPLineSlopeSKBBLineDecorator extends MPLineDecorator {
   const MPLineSlopeSKBBLineDecorator();
 
   @override
+  bool get drawsUpToLSize => true;
+
+  @override
   void decorate({
     required Canvas canvas,
     required Path path,

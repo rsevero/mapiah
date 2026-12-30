@@ -56,12 +56,12 @@ class THPointPainter extends CustomPainter implements MPElementPainter {
     final MPSymbolUnit symbolUnit = _symbolUnit;
     final MPLabelPaint? labelPaint = pointPaint.labelPaint;
     final MPTherionPointSymbol? therionSymbol = pointPaint.therionSymbol;
-    double reach = pointPaint.radius * mpPointShapeReachInRadii;
+    double reach = MPInteractionAux.pointShapeReach(pointPaint);
 
     if (therionSymbol != null) {
       reach = math.max(
         reach,
-        symbolUnit.pointCanvasValue * mpSymbolReachInSymbolUnits,
+        symbolUnit.pointCanvasValue * mpPointSymbolReachInSymbolUnits,
       );
 
       /// Drawn as long as a real distance.

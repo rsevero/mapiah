@@ -132,7 +132,8 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
             th2FileEditController.selectionController.isSelected.contains(
               lineInfo.mpID,
             )
-            ? th2FileEditController.lineDirectionTickLengthOnCanvas * 1.5
+            ? th2FileEditController.lineDirectionTickLengthOnCanvas *
+                  mpLongLineDirectionTickFactor
             : th2FileEditController.lineDirectionTickLengthOnCanvas;
 
         for (int i = 0; i < points.length; i++) {
@@ -196,9 +197,12 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
 
           // Draw the tick
           final Offset normal = Offset(-tangentAtPoint.dy, tangentAtPoint.dx);
+          final double currentTickLength = (i == 0)
+              ? tickLength * mpLongLineDirectionTickFactor
+              : tickLength;
           final Offset tickEnd = lineInfo.isReversed
-              ? point - (normal * ((i == 0) ? tickLength * 1.5 : tickLength))
-              : point + (normal * ((i == 0) ? tickLength * 1.5 : tickLength));
+              ? point - (normal * currentTickLength)
+              : point + (normal * currentTickLength);
 
           lineDirectionTicksPath.moveTo(point.dx, point.dy);
           lineDirectionTicksPath.lineTo(tickEnd.dx, tickEnd.dy);
@@ -336,13 +340,7 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
     }
 
     final Rect pointsBounds = Rect.fromLTRB(left, top, right, bottom);
-    final double strokeReach =
-        th2FileEditController.lineThicknessOnCanvas *
-        mpLineStrokeReachInThicknesses;
-    final double markReach =
-        th2FileEditController.pointRadiusOnCanvas * mpPointShapeReachInRadii;
-
-    final double plainReach = math.max(strokeReach, markReach);
+    final double plainReach = _plainReach;
 
     if (!_hasSymbols) {
       return pointsBounds.inflate(plainReach);
@@ -351,11 +349,57 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
     final MPSymbolUnit symbolUnit = _symbolUnit;
     final double symbolReach =
         math.max(symbolUnit.canvasValue, symbolUnit.areaCanvasValue) *
-        mpSymbolReachInSymbolUnits;
+        (lineDecorator?.reachInSymbolUnits ?? mpLineSymbolReachInSymbolUnits);
+    final double lSizeReach = (lineDecorator?.drawsUpToLSize ?? false)
+        ? largestLSize
+        : 0;
 
-    return pointsBounds.inflate(
-      largestLSize + math.max(symbolReach, plainReach),
+    return pointsBounds.inflate(lSizeReach + math.max(symbolReach, plainReach));
+  }
+
+  /// How far its strokes reach from the line and, only when it draws them, its
+  /// points, marks and direction ticks. Most lines of a big drawing are plain:
+  /// a wide margin would make them seem to reach places far from them.
+  double get _plainReach {
+    double reach = MPInteractionAux.strokesReach(
+      strokes: <Paint?>[
+        linePaint.primaryPaint,
+        linePaint.secondaryPaint,
+        linePaint.fillPaint,
+      ],
+      highlightBorders: linePaint.highlightBorders,
     );
+
+    if (showLinePoints) {
+      reach = math.max(
+        reach,
+        th2FileEditController.lineThicknessOnCanvas *
+            mpLinePointRadiusToLineThicknessFactor,
+      );
+    }
+    if (lineInfo.showMarksOnLineSegments &&
+        lineInfo.lineSegmentsWithMark.isNotEmpty) {
+      reach = math.max(
+        reach,
+        MPInteractionAux.pointShapeReach(
+          th2FileEditController.visualController.getLineSegmentMarkPointPaint(),
+        ),
+      );
+    }
+    if (lineInfo.addLineDirectionTicks) {
+      /// The first tick of a selected line is the longest one.
+      reach = math.max(
+        reach,
+        (th2FileEditController.lineDirectionTickLengthOnCanvas *
+                mpLongLineDirectionTickFactor *
+                mpLongLineDirectionTickFactor) +
+            (lineInfo.lineDirectionTicksPaint.primaryPaint!.strokeWidth *
+                mpSqrt2 /
+                2),
+      );
+    }
+
+    return reach;
   }
 
   /// Whether it draws a decoration or an area's symbols, which reach as far as

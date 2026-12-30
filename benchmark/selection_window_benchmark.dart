@@ -13,9 +13,10 @@
 /// it, and don't touch its window meanwhile:
 ///
 /// `flutter build windows --release -t benchmark/selection_window_benchmark.dart`
-/// `build/windows/x64/runner/Release/mapiah.exe <drawing.th2> <results.txt> [loupe]`
+/// `build/windows/x64/runner/Release/mapiah.exe <drawing.th2> <results.txt> [loupe|drag]`
 ///
-/// With `loupe`, it leaves out the big windows and those without images.
+/// With `loupe`, it leaves out the big windows and those without images. With
+/// `drag`, it only times the frames of the drags of a selection window.
 ///
 /// It also runs on Linux and macOS. The results go to a file, as a Windows
 /// program with a window has no output in the terminal.
@@ -44,6 +45,10 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 const Duration _settleTime = Duration(seconds: 3);
 
+/// Before and after the moves timed: enough for the images they need, and for
+/// the frames to be reported.
+const Duration _movesSettleTime = Duration(milliseconds: 1500);
+
 /// A change has ended when no frame was reported for this time: in a release
 /// build, Flutter reports the frames about once per second.
 const Duration _quietTime = Duration(milliseconds: 1500);
@@ -56,6 +61,11 @@ const double _zoomFactor = 1.25;
 /// The frames timed of the pans, and of the moves of the loupe.
 const int _movesCount = 80;
 const double _moveStep = 3.0;
+
+/// The part of the screen's width and height the dragged selection windows
+/// take.
+const double _bigDrag = 0.9;
+const double _smallDrag = 0.1;
 
 /// The part of the width and height of each half of the drawing its selection
 /// window takes.
@@ -181,7 +191,19 @@ Future<void> main(List<String> arguments) async {
 
   final Rect drawing = _boundingBox(controller, scrap);
 
-  final bool isLoupeOnly = arguments.length > 2;
+  final bool isLoupeOnly = (arguments.length > 2) && (arguments[2] == 'loupe');
+
+  if (!isLoupeOnly) {
+    await _measureDrags(
+      controller: controller,
+      selected: _windows(drawing, _smallWindow).first,
+      results: results,
+    );
+  }
+  if ((arguments.length > 2) && (arguments[2] == 'drag')) {
+    await results.close();
+    exit(0);
+  }
 
   await _measureRedraws(
     controller: controller,
@@ -541,6 +563,73 @@ Future<void> _measureRedraws({
   setLoupe(false);
 }
 
+/// Times the frames of the drag of a selection window, with nothing selected
+/// and with the elements in [selected] already selected.
+Future<void> _measureDrags({
+  required TH2FileEditController controller,
+  required Rect selected,
+  required IOSink results,
+}) async {
+  final TH2FileEditSelectionController selection =
+      controller.selectionController;
+  final Size screenSize = controller.screenSize;
+
+  for (final bool loupe in const <bool>[false, true]) {
+    MPLocator().mpSettingsController.setBool(
+      MPSettingID.TH2Edit_ShowLoupe,
+      loupe,
+    );
+    for (final bool isSelected in const <bool>[false, true]) {
+      if (isSelected) {
+        selection.setSelectedElements(
+          selection.selectableElementsInsideWindow(selected),
+          setState: true,
+        );
+      }
+
+      final int count = selection.mpSelectedElementsLogical.length;
+
+      for (final double size in const <double>[_smallDrag, _bigDrag]) {
+        final Offset start =
+            screenSize.topLeft(Offset.zero) +
+            (screenSize.bottomRight(Offset.zero) * ((1 - size) / 2));
+        Offset end = start + (screenSize.bottomRight(Offset.zero) * size);
+
+        await _measureMoves(
+          controller: controller,
+          title:
+              'drag of a ${(size == _bigDrag) ? 'big' : 'small'} window, '
+              '$count selected, loupe ${loupe ? 'on' : 'off'}',
+          move: (double step) {
+            end += Offset(step / 2, step / 4);
+            controller.performSetLoupeFocus(end);
+            selection.setSelectionWindowCanvasRect(
+              point1: controller.offsetScreenToCanvas(start),
+              point2: controller.offsetScreenToCanvas(end),
+            );
+          },
+          results: results,
+        );
+        selection.clearSelectionWindow();
+      }
+      if (isSelected) {
+        await _measureMoves(
+          controller: controller,
+          title: 'pans, $count selected, loupe ${loupe ? 'on' : 'off'}',
+          move: (double step) =>
+              controller.moveCanvasByScreenDelta(Offset(step, 0)),
+          results: results,
+        );
+        selection.deselectAllElements();
+      }
+    }
+  }
+  MPLocator().mpSettingsController.setBool(
+    MPSettingID.TH2Edit_ShowLoupe,
+    false,
+  );
+}
+
 /// Times the frames of [move], one step each frame, to one side and back.
 Future<void> _measureMoves({
   required TH2FileEditController controller,
@@ -552,13 +641,13 @@ Future<void> _measureMoves({
 
   void addFrames(List<FrameTiming> timings) => frames.addAll(timings);
 
-  await Future<void>.delayed(_settleTime);
+  await Future<void>.delayed(_movesSettleTime);
 
   /// The images this needs are made first.
   move(_moveStep);
-  await Future<void>.delayed(_settleTime);
+  await Future<void>.delayed(_movesSettleTime);
   move(-_moveStep);
-  await Future<void>.delayed(_settleTime);
+  await Future<void>.delayed(_movesSettleTime);
   SchedulerBinding.instance.addTimingsCallback(addFrames);
 
   final int start = Timeline.now;
@@ -568,7 +657,7 @@ Future<void> _measureMoves({
     SchedulerBinding.instance.scheduleFrame();
     await SchedulerBinding.instance.endOfFrame;
   }
-  await Future<void>.delayed(_settleTime);
+  await Future<void>.delayed(_movesSettleTime);
   SchedulerBinding.instance.removeTimingsCallback(addFrames);
 
   double milliseconds(Duration duration) => duration.inMicroseconds / 1000;

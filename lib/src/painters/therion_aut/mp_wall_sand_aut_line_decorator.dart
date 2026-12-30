@@ -20,6 +20,9 @@ class MPWallSandAUTLineDecorator extends MPLineDecorator {
   const MPWallSandAUTLineDecorator();
 
   @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
+
+  @override
   void decorate({
     required Canvas canvas,
     required Path path,

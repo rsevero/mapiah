@@ -937,18 +937,28 @@ const double mpCanvasCullingMarginOnScreen = 256.0;
 /// beyond its `MPElementPainter.cullBounds`.
 const double mpElementEdgeMarginOnScreen = 2.0;
 
-/// How far a Therion symbol, a line's decoration or an area's pattern may
-/// reach from its element's points, in symbol units. `t4261` draws them all
-/// to check it.
-const double mpSymbolReachInSymbolUnits = 6.0;
+/// How far a Therion point symbol may reach from its point, in symbol units.
+/// `t4261` draws them all to check it.
+const double mpPointSymbolReachInSymbolUnits = 1.5;
 
-/// How far a placeholder shape, with its highlight borders, may reach from
-/// its point, in point radii.
-const double mpPointShapeReachInRadii = 6.0;
+/// How far a line's decoration or an area's pattern may reach from the line, in
+/// symbol units, besides the `l-size` of a slope. `t4261` draws them all to
+/// check it. In a zoomed out drawing, each line that seems to reach far from
+/// itself is drawn again for changes far from it.
+const double mpLineSymbolReachInSymbolUnits = 0.5;
 
-/// How far the strokes, ticks and marks of a line may reach from it, in line
-/// thicknesses.
-const double mpLineStrokeReachInThicknesses = 12.0;
+/// As [mpLineSymbolReachInSymbolUnits], for the decorations with random shapes,
+/// different in each line.
+const double mpRandomLineSymbolReachInSymbolUnits = 1.0;
+
+/// How far a placeholder shape may reach from its point, in point radii,
+/// without its strokes.
+const double mpPointShapeReachInRadii = 2.0;
+
+/// How long the tip of a sharp corner of a stroke may be, in stroke widths:
+/// what Flutter uses by default, as the strokes of lines and point shapes do.
+/// `Paint.strokeMiterLimit` doesn't always say it.
+const double mpDefaultStrokeMiterLimit = 4.0;
 
 /// How many XVI segments share a bounding box for culling.
 const int mpXVISegmentsPerCullingChunk = 256;
@@ -1019,10 +1029,15 @@ const int mpAreaPatternOpacityMaxPercent = 100;
 const int mpScrapBackgroundFillTransparency = 15;
 
 const double mpLineDirectionTickLength = 10.0;
+
+/// How much longer the direction ticks of a selected line are, and the first
+/// tick of any line.
+const double mpLongLineDirectionTickFactor = 1.5;
 const double mpAverageTangentDelta = 0.1;
 const int mpLineSegmentsPerDirectionTick = 5;
 const double mpXVILineThickness = 1.0;
 
+const double mpSqrt2 = math.sqrt2;
 final double mpSqrt3 = math.sqrt(3);
 final double mpSqrt3Over2 = mpSqrt3 / 2;
 

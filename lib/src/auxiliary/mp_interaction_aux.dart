@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
@@ -603,6 +605,37 @@ class MPInteractionAux {
   ) {
     canvas.drawCircle(position, radius, paint);
   }
+
+  /// How far strokes reach from the path they are drawn along, with each of
+  /// [highlightBorders] as wide as it is drawn: wider than the ones inside it.
+  static double strokesReach({
+    required Iterable<Paint?> strokes,
+    required List<Paint> highlightBorders,
+  }) {
+    double widest = 0;
+
+    for (final Paint? stroke in strokes) {
+      widest = math.max(widest, stroke?.strokeWidth ?? 0);
+    }
+    for (final Paint highlightBorder in highlightBorders) {
+      widest = math.max(
+        widest,
+        highlightBorder.strokeWidth * ((highlightBorders.length * 2) + 1),
+      );
+    }
+
+    /// The tip of a sharp corner is the farthest a stroke reaches.
+    return widest * mpDefaultStrokeMiterLimit / 2;
+  }
+
+  /// How far the shape of [pointPaint] reaches from its point, or the circle
+  /// drawn around a Therion symbol or under a label.
+  static double pointShapeReach(THPointPaint pointPaint) =>
+      (pointPaint.radius * mpPointShapeReachInRadii) +
+      strokesReach(
+        strokes: <Paint?>[pointPaint.border, pointPaint.fill],
+        highlightBorders: pointPaint.highlightBorders,
+      );
 
   /// Draws each of the point's highlight borders wider than the ones inside
   /// it. The widened paints are copies: a painter paints again on each new

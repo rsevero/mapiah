@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -11,6 +9,7 @@ import 'package:mapiah/src/painters/helpers/mp_base_layers_recording_aux.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
 import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
 import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
+import 'package:mapiah/src/widgets/mixins/mp_canvas_tiles_state_mixin.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The layers under the selected elements, drawn by two painters: one for the
@@ -41,13 +40,11 @@ class MPBaseLayersWidget extends StatefulWidget {
   State<MPBaseLayersWidget> createState() => _MPBaseLayersWidgetState();
 }
 
-class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
+class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
+    with MPCanvasTilesStateMixin<MPBaseLayersWidget> {
+  @override
   late final TH2FileEditController th2FileEditController =
       widget.th2FileEditController;
-
-  /// Repaints the layers to draw them into tiles: see [_scheduleTiles].
-  final ValueNotifier<int> _tilesNotifier = ValueNotifier<int>(0);
-  Timer? _tilesTimer;
 
   /// The painter in use, which holds the recording and its images.
   THElementsPainter? _painter;
@@ -58,18 +55,8 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
 
   @override
   void dispose() {
-    _tilesTimer?.cancel();
-    _tilesNotifier.dispose();
     _releasePainters();
     super.dispose();
-  }
-
-  /// Draws the layers into tiles once they have not been recorded again for
-  /// [mpCanvasTilesIdleDelay], so the next frames of the window, such as
-  /// those of the mouse pointer's moves, don't draw the whole drawing again.
-  void _scheduleTiles() {
-    _tilesTimer?.cancel();
-    _tilesTimer = Timer(mpCanvasTilesIdleDelay, () => _tilesNotifier.value++);
   }
 
   void _releasePainters() {
@@ -79,24 +66,8 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
     _imagesAndInactiveScrapsPainter = null;
   }
 
-  THElementsPainter _newPainter(MPCanvasRecording recording) {
-    final ValueListenable<MPMagnifiedArea>? magnifiedArea =
-        widget.magnifiedArea;
-
-    return THElementsPainter(
-      painters: recording.painters,
-      recording: recording,
-      th2FileEditController: th2FileEditController,
-      reuseRecording: true,
-      rasterizeRecording: true,
-      maxTiles: (magnifiedArea == null)
-          ? mpCanvasTilesMaxCount
-          : mpLoupeTilesMaxCount,
-      magnifiedArea: magnifiedArea,
-      onTilesNeeded: _scheduleTiles,
-      repaintForTiles: _tilesNotifier,
-    );
-  }
+  THElementsPainter _newPainter(MPCanvasRecording recording) =>
+      newTilesPainter(recording, magnifiedArea: widget.magnifiedArea);
 
   /// Keeps the painter, with its images, while [recording] is the same.
   void _updateImagesAndInactiveScrapsPainter(MPCanvasRecording recording) {
@@ -124,7 +95,7 @@ class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
     /// The tabs that aren't active stay built: without the painter, their
     /// images, tens of MB for each file, are released.
     if (!Visibility.of(context)) {
-      _tilesTimer?.cancel();
+      cancelTiles();
       _releasePainters();
 
       return const SizedBox.shrink();

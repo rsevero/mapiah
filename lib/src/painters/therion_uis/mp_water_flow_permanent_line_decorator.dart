@@ -20,6 +20,9 @@ class MPWaterFlowPermanentLineDecorator extends MPLineDecorator {
   const MPWaterFlowPermanentLineDecorator();
 
   @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
+
+  @override
   void decorate({
     required Canvas canvas,
     required Path path,

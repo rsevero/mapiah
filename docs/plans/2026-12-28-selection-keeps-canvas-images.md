@@ -184,4 +184,40 @@ Measured on 2026-12-28 and 2026-12-29, on the same computer and drawing, with `b
 * **The size of the images is what costs here**, not what they draw. Making the loupe's tiles from only the elements that reach them, instead of the recording of the whole screen, took as long as before: up to 1024 by 1024 pixels, twice (see _The sketch apart_), to show 200 by 200. So the loupe's tiles now have 128 pixels (`mpLoupeTileSize`). With 256 they took from 40 to 110 ms longer in most cases.
 * **The loupe makes its tiles from the first paint**, and from only what reaches them. Before, it first drew the recording of the whole screen, and went through it again for its tiles. This is why turning it on is first shown a little later, but then it is already finished.
 * **`MPElementPainter.cullBounds` is now all that an element draws**, with no margin added other than for the smoothing of its edges, and lines with no symbols no longer count the reach of symbols. This only helped when clearing the selection of one element. `t4261` now checks the area without the margin of 256 pixels that hid its errors, also with the default symbol units.
-* With the loupe off, selecting still takes about 0.6 s, even for one element. The canvas' tiles, of 512 pixels, may cost as the loupe's did: not tried yet.
+* With the loupe off, selecting still took about 0.6 s, even for one element: see the next section.
+
+### The selection's images and exact areas
+Measured on 2026-12-29, on the same computer.
+
+* **The selected elements now have images too**, once the selection stays the same for a while. Before, each frame drew all of them again. With 1,124 selected, a frame of the drag of a selection window took about 90 ms to draw, and now 11 to 18 ms. While the selection itself moves there are no images, as they would change in each frame. The loupe only keeps the recording.
+* **The canvas' tiles keep their 512 pixels.** With exact areas, 256 pixels took as long, and 128 made one element up to 0.06 s faster and frames with the loupe on or many elements selected up to 2 ms slower. It would also need 16 times as many images.
+* **The real cost were the elements' areas.** Each one claimed at least 42 pixels around it, so in a zoomed out drawing a change of 64 by 32 pixels drew 5,259 of 9,817 elements again. Now a line counts its own strokes and marks, and symbols count what they really reach: 0.5 symbol units for lines, 1 for those with random shapes and 1.5 for points, instead of 6. `t4261` checks it, now also for every subtype.
+
+### Before and after all the speed work
+Measured on 2026-12-29 with `benchmark/drawing_speed_benchmark.dart`: `d325fd5c`, the commit before the first change, and the version with all of them. Two runs of each, alternated, with 3 repetitions. Each figure is the mean of the two medians, in milliseconds, with the loupe off / on. The computer has no 3D acceleration, and the canvas has 1018 by 491 pixels.
+
+The drawings have 70 (light), 595 (medium) and 9,818 (heavy) points and lines. In the light one 35 elements are selected, in the medium one 3, and in the heavy one 1,124.
+
+| Time until shown | Light, before | Light, after | Medium, before | Medium, after | Heavy, before | Heavy, after |
+| --- | --- | --- | --- | --- | --- | --- |
+| One selected | 103 / 130 | 33 / 29 | 360 / 449 | 57 / 60 | 2,358 / 2,831 | 446 / 501 |
+| Many selected | 105 / 127 | 42 / 47 | 342 / 448 | 63 / 68 | 2,271 / 2,932 | 691 / 913 |
+| Many replaced | 97 / 130 | 36 / 41 | 355 / 475 | 67 / 75 | 2,268 / 3,059 | 693 / 920 |
+| Many cleared | 92 / 125 | 28 / 33 | 338 / 448 | 52 / 65 | 2,056 / 2,876 | 607 / 817 |
+| Zoom | 89 / 131 | 89 / 130 | 326 / 443 | 338 / 465 | 2,026 / 2,721 | 2,047 / 2,781 |
+| Loupe turned on | 121 | 66 | 441 | 138 | 2,597 | 936 |
+| Release after moving many | 117 / 129 | 46 / 52 | 331 / 448 | 22 / 25 | 5,629 / 7,427 | 743 / 844 |
+
+| Time per frame | Light, before | Light, after | Medium, before | Medium, after | Heavy, before | Heavy, after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mouse moves | 80 / 98 | 17 / 18 | 300 / 361 | 16 / 16 | 1,883 / 2,200 | 16 / 16 |
+| Pan | 82 / 84 | 17 / 18 | 299 / 318 | 16 / 16 | 20 / 142 | 16 / 16 |
+| Pan, many selected | 85 / 84 | 21 / 22 | 306 / 305 | 16 / 17 | 92 / 101 | 18 / 21 |
+| Selection window | 81 / 81 | 18 / 20 | 299 / 300 | 16 / 16 | 16 / 16 | 16 / 16 |
+| Selection window, many selected | 85 / 84 | 22 / 23 | 303 / 306 | 16 / 18 | 90 / 94 | 18 / 20 |
+| Moving many | 83 / 110 | 18 / 21 | 303 / 393 | 16 / 17 | 1,882 / 2,525 | 94 / 178 |
+
+* About 16 ms per frame is the most the screen shows, 60 frames per second.
+* **The zoom is not faster**, and with the loupe off the drawing is then drawn into images, so its last frame ends later: 389 ms instead of 89 ms in the light drawing, 692 instead of 326 ms in the medium one and 3.9 s instead of 2.0 s in the heavy one. With the loupe on, the heavy one ends after 4.7 instead of 2.7 s, and the medium one about as before.
+* Selections end sooner than before in every drawing: the last frame of one element selected in the heavy drawing came after 4.7 s, and now after 0.5 s.
+* What is still slow in the heavy drawing: zooming, and moving many elements.
