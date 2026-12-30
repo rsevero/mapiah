@@ -137,6 +137,7 @@
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.
   * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
   * The _Mapiah macOS release_ workflow keeps the installers before it runs Mapiah for the screenshot, so they aren't lost if GitHub's machine fails there. The logs and the screenshot are now in an artifact of their own, `mapiah-macos-logs`.
+  * The _Mapiah macOS build_ workflow checks that `--help` and `--version` write only their text, without a window or a Dock icon: `scripts/check_macos_command_line.swift`.
   * The _Mapiah Windows release_ workflow, when run as _Test only_, tests the update from 1.7.0 with both installers: `packaging/windows/test_update.ps1`.
   * Linux: the packages have a 48×48 icon, and the AppImage has the metainfo file and names its icons as its menu entry does. `scripts/update_flutter_and_mapiah_version.dart` also writes the highlights of the release in the metainfo file, and the _Mapiah Linux_ workflow validates it and the menu entries. Added `t4199`.
   * `scripts/test_fast.sh` clears the loaded assets between test files, as a help page left loading by one kept loading forever in the next ones.

@@ -23,6 +23,9 @@ Tick what works. When something fails, write what happened next to it and go on.
 - [ ] Control+click opens the right-click menu in the project tree, and Control+drag pans the drawing.
 - [ ] ⌘Q with unsaved changes asks first, and the close button of the window has a dot.
 
+## Command line
+- [ ] In the Terminal, `/Applications/Mapiah.app/Contents/MacOS/Mapiah --help` writes only the options, in the language of the system. No window opens and no icon shows in the Dock.
+
 ## Mapiah Multiwindow
 - [ ] Move a tab to a new window: the menus act on the window in use, and ⌘\` goes from one to the other.
 - [ ] Open the options of an element: ⌘W closes only them.

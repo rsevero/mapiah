@@ -48,7 +48,7 @@ In this order:
    - The recipe of the AppImage didn't name its icon, so appimage-builder looked for its own default name, `application-vnd.appimage`.
    - The notes of the release are its highlights, only in English, as the changelog is.
 13. **Small ones:** `--help`, `--version` and unknown options; `…` in the three texts. **Done.**
-   - `--help` and `--version` always run on their own and open no window, except on macOS, where an empty one may show for an instant.
+   - `--help` and `--version` always run on their own and open no window. On macOS, they don't show an icon in the Dock either.
    - The terminal has the language of the system, as the settings aren't read yet. The older error messages are still only in English.
    - An unknown option doesn't stop Mapiah, so the files still open. When they go to a Mapiah already running, only its log names the option.
 14. **Windows installer:** `Program Files`, for both builds. You try an update from 1.7.0 before the merge. **Done.**

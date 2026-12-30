@@ -20,6 +20,55 @@ class AppDelegate: FlutterAppDelegate {
   /// at once.
   private var isDartReady = false
 
+  /// Replaces the `main` that AppKit gives the delegate, which loads the main
+  /// menu nib, and with it Mapiah's window.
+  static func main() {
+    if asksForInformation {
+      runWithoutWindow()
+    } else {
+      _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)
+    }
+  }
+
+  /// Whether Mapiah only writes its help or its version in the terminal.
+  private static var asksForInformation: Bool {
+    return CommandLine.arguments.dropFirst().contains {
+      ["--help", "-h", "--version"].contains($0)
+    }
+  }
+
+  /// --help and --version need Dart to run, but no window, menu bar or Dock
+  /// icon. Dart quits Mapiah once it has written them.
+  private static func runWithoutWindow() {
+    silenceStderr()
+
+    let application = NSApplication.shared
+    application.setActivationPolicy(.prohibited)
+
+    let flutterEngine = FlutterEngine(name: "information", project: nil)
+    RegisterGeneratedPlugins(registry: flutterEngine)
+
+    guard flutterEngine.run(withEntrypoint: nil) else {
+      exit(EXIT_FAILURE)
+    }
+
+    withExtendedLifetime(flutterEngine) {
+      application.run()
+    }
+  }
+
+  /// Discards what is written to stderr from now on: Flutter and macOS write
+  /// messages of their own while they start, which would mix with the help or
+  /// the version, written to stdout.
+  private static func silenceStderr() {
+    let nullDevice = open("/dev/null", O_WRONLY | O_CLOEXEC)
+
+    if nullDevice >= 0 {
+      dup2(nullDevice, STDERR_FILENO)
+      close(nullDevice)
+    }
+  }
+
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return true
   }

@@ -17,6 +17,10 @@ name: Mapiah macOS build
 # download until its quarantine attribute is removed, with
 # `xattr -dr com.apple.quarantine Mapiah.app`.
 #
+# At the end, scripts/check_macos_command_line.swift runs the app to check that
+# --help and --version write only their text, without a window or a Dock icon,
+# and that a launch without options still opens Mapiah's window.
+#
 # GitHub-hosted macOS runners are sometimes unavailable for a long time (see
 # macos.yml): if the run waits too long for one, cancel it and try later.
 
@@ -198,3 +202,12 @@ jobs:
           path: ${{ env.ARCHIVE }}
           if-no-files-found: error
           retention-days: 14
+
+      # After the upload: a failure here doesn't lose the app.
+      - name: Check the command line
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -e
+          swiftc scripts/check_macos_command_line.swift -o "$RUNNER_TEMP/check_macos_command_line"
+          "$RUNNER_TEMP/check_macos_command_line" "$APP_PATH"
