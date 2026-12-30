@@ -23,6 +23,8 @@ Tick what works. When something fails, write what happened next to it and go on.
 ## Pointer after choosing an element
 In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its code was written without Windows, so this is its first trial.
 
+They need a Windows on a real computer. Tried on 2026-12-30 in a QEMU virtual machine, whose mouse is a virtual tablet: the pointer on the screen is the one of the real computer, so it stays where the hand left it, also when another program moves the one of Windows. The position that Windows keeps does jump when an element is chosen, so Mapiah moves it; where it lands and the open hand are still to be seen.
+
 - [ ] Click where two elements overlap and choose one in _Multiple elements clicked_: the pointer goes back to where you clicked, over the chosen element, and becomes an open hand without moving the mouse.
 - [ ] Drag at once, without moving the mouse first: the chosen element moves.
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
