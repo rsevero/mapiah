@@ -1195,7 +1195,7 @@
   "th2FileEditPageSimplifyLines": "Simplificar linhas",
   "th2FileEditPageSimplifyLinesForcingBezier": "Simplificar linhas forçando Bézier",
   "th2FileEditPageSimplifyLinesForcingStraight": "Simplificar linhas forçando reto",
-  "th2FileEditPageSmoothLineSegments": "Ativar a opção suavizar segmentos de linha",
+  "th2FileEditPageSmoothLineSegments": "Alternar opção de suavização nos segmentos de linha",
   "th2FileEditPageSnapButton": "Ajustar a pontos",
   "th2FileEditPageSplitLineAtSelectedEndPoints": "Dividir nos pontos de linha selecionados",
   "th2FileEditPageSplitLinesAtCrossings": "Dividir linhas selecionadas nos cruzamentos",

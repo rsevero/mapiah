@@ -714,7 +714,7 @@ The title of the window shows the name of the active file. While any file of the
 
 ## Top bar
 
-* _Save_ (Ctrl+S) and _Save as_ (Shift+Ctrl+S): save the file of the active tab. They are shown when a file is open.
+* _Save_ (Ctrl+S) and _Save as_ (Ctrl+Shift+S): save the file of the active tab. They are shown when a file is open.
 * _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes (see [Save all](#save-all)).
 * _Run Therion_ (T): runs Therion on the open project (see [Run Therion](#run-therion)).
 * _Settings_ (Ctrl+,): opens Mapiah's settings.

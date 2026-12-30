@@ -88,10 +88,10 @@ In the dialog, you can always choose something else.
 
 These shortcuts work with the focus in the project tree, or with no file open.
 
-| Function                      | Shortcut     |
-| ----------------------------- | ------------ |
-| Redo the last project command | Ctrl+Shift+Z |
-| Undo the last project command | Ctrl+Z       |
+| Function                      | Shortcut               |
+| ----------------------------- | ---------------------- |
+| Redo the last project command | Ctrl+Shift+Z or Ctrl+Y |
+| Undo the last project command | Ctrl+Z                 |
 
 ## Text editor
 
@@ -99,9 +99,12 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 
 | Function                                       | Shortcut                       |
 | ---------------------------------------------- | ------------------------------ |
+| Close the find bar                             | Esc                            |
 | Find in the active text file                   | Ctrl+F                         |
 | Go to the next match                           | F3<!-- macos: ⌘G -->           |
+| Go to the next match, in the find field        | Enter                          |
 | Go to the previous match                       | Shift+F3<!-- macos: ⇧⌘G -->    |
+| Indent the selected lines                      | Tab                            |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
 | Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
 | Replace in the active text file                | Ctrl+H<!-- macos: ⌥⌘F -->      |
@@ -109,15 +112,16 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |
 | Undo the last text edit                        | Ctrl+Z                         |
+| Unindent the selected lines                    | Shift+Tab                      |
 
 ## Dialogs
 
 These shortcuts work in every dialog, in the settings and in the option windows of the drawing area.
 
-| Function                 | Shortcut                 |
-| ------------------------ | ------------------------ |
+| Function                 | Shortcut                     |
+| ------------------------ | ---------------------------- |
 | Cancel                   | Esc<!-- macos: Esc or ⌘. --> |
-| Press the default button | Enter                    |
+| Press the default button | Enter                        |
 
 The default button is the main one, such as _Save_ or _Create_. It is another one only when the main button does something that can't be undone. In _Replace in all files_, for example, it is _Cancel_.
 

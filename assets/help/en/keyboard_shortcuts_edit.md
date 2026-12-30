@@ -56,7 +56,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 | Switch between canvas and text mode (`.th2`)         | F2                                                                                                                   |
 | Undo                                                 | Ctrl+Z                                                                                                               |
 
-You can hold the keys of some commands to repeat them: undo, redo, zoom in and out, bring forward, send backward, next and previous tab, and next and previous match in a text. While you draw a line, hold Backspace to delete its last points one by one. Your system's settings decide how fast keys repeat.
+You can hold the keys of some commands to repeat them: undo, redo, zoom in and out, bring forward, send backward, next and previous tab, and next and previous match in a text. The arrow keys that move what is selected also repeat. While you draw a line, hold Backspace to delete its last points one by one. Your system's settings decide how fast keys repeat.
 
 ### Without the mouse
 
@@ -107,6 +107,8 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Create line                                                  | L        |
 | Create map connection lines from the selected section points | M        |
 | Create point                                                 | P        |
+| Discard the freehand line, while you drag                    | Esc      |
+| Finish the area                                              | Enter    |
 
 ## While you draw a line
 
@@ -154,6 +156,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Open the default options, with nothing selected      | O                           |
 | Open the options of the selected elements            | O                           |
 | Set an option also on types that don't support it    | Ctrl+click the option value |
+| Set the azimuth in steps of 15°, on the compass      | Ctrl+click or Ctrl+drag     |
 | Toggle the border option of the selected slope lines | Ctrl+B                      |
 | Toggle the close option of the selected lines        | Shift+C                     |
 | Toggle the reverse option of the selected lines      | R                           |
@@ -195,24 +198,26 @@ To rotate, first click the image or the selected elements.
 
 ## Lines and line points
 
-| Function                                       | Shortcut                  |
-| ---------------------------------------------- | ------------------------- |
-| Add a line point between the selected ones     | /                         |
-| Bend a Bézier line segment, in line edit       | Drag the curve            |
-| Convert line segments to Bézier curves         | J                         |
-| Convert line segments to straight              | Shift+J                   |
-| Deselect all line points, in line edit         | Esc                       |
-| Edit the line you double-click                 | Double-click              |
-| Edit the selected line                         | N                         |
-| Join lines at coinciding extremities           | Ctrl+J<!-- macos: ⇧⌘J --> |
-| Leave line edit, with no line point selected   | Esc                       |
-| Simplify lines                                 | Ctrl+L                    |
-| Simplify lines interactively                   | Ctrl+Shift+I              |
-| Simplify lines, forcing Bézier curves          | B                         |
-| Simplify lines, forcing straight line segments | Shift+B                   |
-| Split lines at the selected line points        | Ctrl+P                    |
-| Split the selected lines at their crossings    | Ctrl+Shift+X              |
-| Toggle smooth                                  | S                         |
+| Function                                                                | Shortcut                  |
+| ----------------------------------------------------------------------- | ------------------------- |
+| Add a line point between the selected ones                              | /                         |
+| Bend a Bézier line segment, in line edit                                | Drag the curve            |
+| Convert line segments to Bézier curves                                  | J                         |
+| Convert line segments to straight                                       | Shift+J                   |
+| Deselect all line points, in line edit                                  | Esc                       |
+| Edit the line you double-click                                          | Double-click              |
+| Edit the selected line                                                  | N                         |
+| Join lines at coinciding extremities                                    | Ctrl+J<!-- macos: ⇧⌘J --> |
+| Leave line edit, with no line point selected                            | Esc                       |
+| Set also the `l-size`, as you drag the arrow of a slope line point      | Alt+drag                  |
+| Set also the `orientation`, as you drag the arrow of a slope line point | Ctrl+drag                 |
+| Simplify lines                                                          | Ctrl+L                    |
+| Simplify lines interactively                                            | Ctrl+Shift+I              |
+| Simplify lines, forcing Bézier curves                                   | B                         |
+| Simplify lines, forcing straight line segments                          | Shift+B                   |
+| Split lines at the selected line points                                 | Ctrl+P                    |
+| Split the selected lines at their crossings                             | Ctrl+Shift+X              |
+| Toggle smooth                                                           | S                         |
 
 ## Scraps
 
@@ -274,10 +279,10 @@ In the dialog, you can always choose something else.
 
 These shortcuts work with the focus in the project tree, or with no file open.
 
-| Function                      | Shortcut     |
-| ----------------------------- | ------------ |
-| Redo the last project command | Ctrl+Shift+Z |
-| Undo the last project command | Ctrl+Z       |
+| Function                      | Shortcut               |
+| ----------------------------- | ---------------------- |
+| Redo the last project command | Ctrl+Shift+Z or Ctrl+Y |
+| Undo the last project command | Ctrl+Z                 |
 
 ## Text mode
 
@@ -287,9 +292,12 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text a
 
 | Function                                       | Shortcut                       |
 | ---------------------------------------------- | ------------------------------ |
+| Close the find bar                             | Esc                            |
 | Find in the active text file                   | Ctrl+F                         |
 | Go to the next match                           | F3<!-- macos: ⌘G -->           |
+| Go to the next match, in the find field        | Enter                          |
 | Go to the previous match                       | Shift+F3<!-- macos: ⇧⌘G -->    |
+| Indent the selected lines                      | Tab                            |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
 | Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
 | Replace in the active text file                | Ctrl+H<!-- macos: ⌥⌘F -->      |
@@ -297,6 +305,7 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text a
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |
 | Undo the last text edit                        | Ctrl+Z                         |
+| Unindent the selected lines                    | Shift+Tab                      |
 
 ## Searching in text files
 

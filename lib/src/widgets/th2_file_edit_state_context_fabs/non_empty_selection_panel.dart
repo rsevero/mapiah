@@ -305,8 +305,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   onPressed: null,
                   category: TH2FileEditStateContextFABCategory.other,
                   icon: Icons.add_link,
-                  tooltip:
-                      appLocalizations.th2FileEditPageCreateMapConnectionLines,
+                  tooltip: MPShortcut.createMapConnectionLines.tooltip(
+                    appLocalizations.th2FileEditPageCreateMapConnectionLines,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,

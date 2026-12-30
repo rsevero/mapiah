@@ -2187,7 +2187,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         IconButton(
           key: const ValueKey('THTextEditorWidget|SaveButton'),
           icon: const Icon(Icons.save),
-          tooltip: appLocalizations.textEditorSaveTooltip,
+          tooltip: MPShortcut.save.tooltip(
+            appLocalizations.textEditorSaveTooltip,
+          ),
           onPressed: _buffer.canSave ? _handleSaveIntent : null,
         ),
         IconButton(

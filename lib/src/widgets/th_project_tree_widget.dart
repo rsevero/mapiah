@@ -668,33 +668,48 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           children: <Widget>[
             Text(appLocalizations.projectTreeEmptyState),
             const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeOpenProjectButton'),
-              icon: const Icon(Icons.folder_open_outlined),
-              label: Text(appLocalizations.projectTreeOpenProjectButton),
-              onPressed: () => MPDialogAux.pickProjectFile(context),
-            ),
-            const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeNewProjectButton'),
-              icon: const Icon(Icons.create_new_folder_outlined),
-              label: Text(appLocalizations.projectTreeNewProjectButton),
-              onPressed: () => unawaited(
-                (widget.newProject ?? MPDialogAux.newProject)(context),
+            Tooltip(
+              message: MPShortcut.openProject.tooltip(
+                appLocalizations.projectTreeOpenProjectButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeOpenProjectButton'),
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(appLocalizations.projectTreeOpenProjectButton),
+                onPressed: () => MPDialogAux.pickProjectFile(context),
               ),
             ),
             const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeRunTherionButton'),
-              icon: const Icon(Icons.playlist_add_check_outlined),
-              label: Text(appLocalizations.projectTreeRunTherionButton),
-              onPressed: () {
-                final MPPickProjectAndRunTherion openProjectAndRunTherion =
-                    widget.pickProjectAndRunTherion ??
-                    MPDialogAux.pickProjectFileAndRunTherion;
+            Tooltip(
+              message: MPShortcut.newProject.tooltip(
+                appLocalizations.projectTreeNewProjectButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeNewProjectButton'),
+                icon: const Icon(Icons.create_new_folder_outlined),
+                label: Text(appLocalizations.projectTreeNewProjectButton),
+                onPressed: () => unawaited(
+                  (widget.newProject ?? MPDialogAux.newProject)(context),
+                ),
+              ),
+            ),
+            const SizedBox(height: mpButtonSpace),
+            Tooltip(
+              message: MPShortcut.openProjectAndRunTherion.tooltip(
+                appLocalizations.projectTreeRunTherionButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeRunTherionButton'),
+                icon: const Icon(Icons.playlist_add_check_outlined),
+                label: Text(appLocalizations.projectTreeRunTherionButton),
+                onPressed: () {
+                  final MPPickProjectAndRunTherion openProjectAndRunTherion =
+                      widget.pickProjectAndRunTherion ??
+                      MPDialogAux.pickProjectFileAndRunTherion;
 
-                openProjectAndRunTherion(context);
-              },
+                  openProjectAndRunTherion(context);
+                },
+              ),
             ),
             THProjectTreeRecentProjectsList(
               openRecentProject: widget.openRecentProject,

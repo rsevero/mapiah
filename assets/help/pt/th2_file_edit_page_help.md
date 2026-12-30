@@ -104,7 +104,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 ## Barra superior
 
 * ![Ícone salvar](assets/help/images/iconSave.png "Salvar") _Salvar_ (Ctrl+S): salva o arquivo da aba ativa. Só fica habilitado quando há alterações a salvar.
-* ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como") _Salvar como_ (Shift+Ctrl+S): salva o arquivo ativo com outro nome.
+* ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como") _Salvar como_ (Ctrl+Shift+S): salva o arquivo ativo com outro nome.
 * _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas. Só aparece enquanto há algum.
 * ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_ (T): executa o Therion no projeto aberto. Fica desabilitado sem um projeto que tenha arquivo de configuração, e enquanto a aba ativa for um arquivo fora do projeto.
 * ![Ícone configurações](assets/help/images/iconSettings.png "Configurações") _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
@@ -606,7 +606,7 @@ Durante a edição de uma linha, a edição continua se só essa linha foi alter
   * ![Botão adicionar ponto](assets/help/images/buttonAddPoint.png "Adicionar ponto") _Criar ponto_ (P).
   * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha") _Criar linha_ (L): veja [Desenhando linhas](#desenhando-linhas).
   * ![Botão adicionar linha à mão livre](assets/help/images/buttonAddFreehandLine.png "Adicionar linha à mão livre") _Criar linha à mão livre_ (F): arraste o ponteiro para desenhar. A linha é simplificada e feita de segmentos de linha retos.
-  * ![Botão adicionar área](assets/help/images/buttonAddArea.png "Adicionar área") _Criar área_ (A): clique nas linhas que são a borda da área.
+  * ![Botão adicionar área](assets/help/images/buttonAddArea.png "Adicionar área") _Criar área_ (A): clique nas linhas que são a borda da área, e pressione Enter para terminar.
   * _Adicionar imagem_ (I) e _Adicionar croqui_ (K).
 * ![Botão opções de zoom](assets/help/images/buttonZoomOptions.png "Opções de zoom") _Opções de zoom_: deixe o ponteiro sobre ele para ver os botões de zoom (veja [Zoom e pan](#zoom-e-pan)).
 
@@ -693,7 +693,7 @@ As curvas do Therion, e do Mapiah, são curvas Bézier cúbicas: cada segmento d
 Uma conexão de mapa é uma linha que liga um corte à sua base. O Mapiah pode desenhá-la para você, para cortes com os nomes que o TopoDroid dá.
 
 1. Selecione um ou mais pontos do tipo _Corte_.
-2. Pressione M, ou clique em _Criar linhas de conexão de mapa_.
+2. Pressione M.
 
 A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, como em `caverna-xs-12`. O croqui ativo precisa ter um ponto `station` com esse nome. Se os dois existem, o Mapiah desenha uma linha do tipo _Conexão de mapa_ entre os dois pontos.
 
@@ -853,7 +853,7 @@ Um novo elemento só recebe as opções que o tipo dele aceita. Por exemplo, um 
 
 ## Salvar
 
-Pressione Ctrl+S para salvar o arquivo, ou Shift+Ctrl+S para salvá-lo com outro nome.
+Pressione Ctrl+S para salvar o arquivo, ou Ctrl+Shift+S para salvá-lo com outro nome.
 
 ### Formato original do arquivo
 

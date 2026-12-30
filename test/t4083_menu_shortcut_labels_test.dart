@@ -188,6 +188,56 @@ void main() {
     }, variant: _macOS);
   });
 
+  testWidgets('the save button of the text editor shows its shortcut', (
+    WidgetTester tester,
+  ) async {
+    final THTextEditorController controller = THTextEditorController(
+      projectController: mpLocator.thProjectController,
+    );
+
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(body: THTextEditorWidget(controller: controller)),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Save file (Ctrl+S)'), findsOneWidget);
+  }, variant: _linux);
+
+  testWidgets('the buttons shown without a project show their shortcuts', (
+    WidgetTester tester,
+  ) async {
+    MPTextToUser.initialize();
+    mpLocator.thProjectController.closeProject();
+    mpLocator.mpGeneralController.reset();
+    mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
+    mpLocator.mpSettingsController.setBool(
+      MPSettingID.Main_TelemetryConsent,
+      false,
+    );
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const TH2FileTabsPage(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Open project/file (Ctrl+O)'), findsOneWidget);
+    expect(find.byTooltip('New project (Ctrl+N)'), findsOneWidget);
+    expect(find.byTooltip('Run Therion (Ctrl+T)'), findsOneWidget);
+  }, variant: _linux);
+
   group('project tree menus', () {
     late TH2TreeTestProject project;
 

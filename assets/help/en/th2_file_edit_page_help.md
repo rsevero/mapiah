@@ -104,7 +104,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 ## Top bar
 
 * ![Save icon](assets/help/images/iconSave.png "Save") _Save_ (Ctrl+S): saves the file of the active tab. It is enabled only when there are changes to save.
-* ![Save as icon](assets/help/images/iconSaveAs.png "Save as") _Save as_ (Shift+Ctrl+S): saves the active file under another name.
+* ![Save as icon](assets/help/images/iconSaveAs.png "Save as") _Save as_ (Ctrl+Shift+S): saves the active file under another name.
 * _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes. It is shown only while there are any.
 * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_ (T): runs Therion on the open project. It is disabled without a project that has a configuration file, and while the active tab is a file outside the project.
 * ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_ (Ctrl+,): opens Mapiah's settings.
@@ -606,7 +606,7 @@ While you edit a line, you go on editing it if only that line changed. The line 
   * ![Add point button](assets/help/images/buttonAddPoint.png "Add point") _Add point_ (P).
   * ![Add line button](assets/help/images/buttonAddLine.png "Add line") _Add line_ (L): see [Drawing lines](#drawing-lines).
   * ![Add freehand line button](assets/help/images/buttonAddFreehandLine.png "Add freehand line") _Add freehand line_ (F): drag the pointer to draw. The line is simplified and made of straight line segments.
-  * ![Add area button](assets/help/images/buttonAddArea.png "Add area") _Add area_ (A): click the lines that are the border of the area.
+  * ![Add area button](assets/help/images/buttonAddArea.png "Add area") _Add area_ (A): click the lines that are the border of the area, and press Enter to finish.
   * _Add image_ (I) and _Add scrap_ (K).
 * ![Zoom options button](assets/help/images/buttonZoomOptions.png "Zoom options") _Zoom options_: rest the pointer on it to see the zoom buttons (see [Zoom and panning](#zoom-and-panning)).
 
@@ -693,7 +693,7 @@ Curves in Therion, and in Mapiah, are cubic Bézier curves: each line segment ha
 A map connection is a line that links a cross-section to its station. Mapiah can draw it for you, for sections named as TopoDroid does.
 
 1. Select one or more points of the type _Section_.
-2. Press M, or click _Create map connection lines_.
+2. Press M.
 
 The `-scrap` option of each point must end with `-xs-` and the name of the station, as in `cave-xs-12`. The active scrap must have a `station` point with that name. If both exist, Mapiah draws a line of the type _Map connection_ between the two points.
 
@@ -853,7 +853,7 @@ A new element only gets the options that its type accepts. For example, a defaul
 
 ## Save
 
-Press Ctrl+S to save the file, or Shift+Ctrl+S to save it under another name.
+Press Ctrl+S to save the file, or Ctrl+Shift+S to save it under another name.
 
 ### Original file format
 

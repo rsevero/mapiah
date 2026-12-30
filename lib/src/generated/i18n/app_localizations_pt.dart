@@ -3963,7 +3963,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageSmoothLineSegments =>
-      'Ativar a opção suavizar segmentos de linha';
+      'Alternar opção de suavização nos segmentos de linha';
 
   @override
   String get th2FileEditPageSnapButton => 'Ajustar a pontos';

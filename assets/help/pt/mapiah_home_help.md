@@ -714,7 +714,7 @@ O título da janela mostra o nome do arquivo ativo. Enquanto algum arquivo da ja
 
 ## Barra superior
 
-* _Salvar_ (Ctrl+S) e _Salvar como_ (Shift+Ctrl+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
+* _Salvar_ (Ctrl+S) e _Salvar como_ (Ctrl+Shift+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
 * _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
 * _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
 * _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
