@@ -18,7 +18,7 @@ Tick what works. When something fails, write what happened next to it and go on.
 - [x] In the Command Prompt, `"C:\Program Files\Mapiah\mapiah.exe" --help` writes the options and opens no window.
 
 ## Mapiah Multiwindow
-- [ ] Install it and move a tab to a new window: both title bars are light, and Ctrl+Q quits both windows.
+- [x] Install it and move a tab to a new window: both title bars are light, and Ctrl+Q quits both windows.
 
 ## Pointer after choosing an element
 In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its code was written without Windows, so this is its first trial.
@@ -26,15 +26,15 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its c
 They need a Windows on a real computer. Tried on 2026-12-30 in a QEMU virtual machine, whose mouse is a virtual tablet: the pointer on the screen is the one of the real computer, so it stays where the hand left it, also when another program moves the one of Windows. The position that Windows keeps does jump when an element is chosen, so Mapiah moves it; where it lands and the open hand are still to be seen.
 
 - [ ] Click where two elements overlap and choose one in _Multiple elements clicked_: the pointer goes back to where you clicked, over the chosen element, and becomes an open hand without moving the mouse.
-- [ ] Drag at once, without moving the mouse first: the chosen element moves.
+- [x] Drag at once, without moving the mouse first: the chosen element moves.
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
 - [ ] Do the first test again with the scale of the screen at 125% or 150% and, with two screens of different scales, on each one: the pointer lands on the same place.
 
 ## Rename a file
 With a version that has this change, and a copy of a project. Windows takes `Cave.th` and `cave.th` for the same file, so changing only the case is what can go wrong here.
 
-- [ ] Rename a `.th` file changing only the case of its name, such as `cave.th` to `Cave.th`: the dialog accepts it, and File Explorer, the project tree and the tab show the new name.
-- [ ] The line that reads it has the new case. Save its file and run Therion: it finds the file.
-- [ ] Undo it in the right-click menu of the root file: File Explorer shows the old case again.
-- [ ] Do the first test again with a `.th2` file open with unsaved changes, and with the root file: there is only one tab and one row for the file, and the changes are still there.
-- [ ] Keep a `.th` file open in a program that locks it, such as Word, and rename it in Mapiah: the dialog says that it couldn't be renamed on disk, and nothing changes.
+- [x] Rename a `.th` file changing only the case of its name, such as `cave.th` to `Cave.th`: the dialog accepts it, and File Explorer, the project tree and the tab show the new name.
+- [x] The line that reads it has the new case. Save its file and run Therion: it finds the file.
+- [x] Undo it in the right-click menu of the root file: File Explorer shows the old case again.
+- [x] Do the first test again with a `.th2` file open with unsaved changes, and with the root file: there is only one tab and one row for the file, and the changes are still there.
+- [x] Keep a `.th` file open in a program that locks it, such as Word, and rename it in Mapiah: the dialog says that it couldn't be renamed on disk, and nothing changes.
