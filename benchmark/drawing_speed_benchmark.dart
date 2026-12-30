@@ -569,6 +569,7 @@ class _Benchmark {
     final List<double> events = <double>[];
     final List<double> builds = <double>[];
     final List<double> rasters = <double>[];
+    final List<double> releases = <double>[];
     double direction = 1;
 
     double ms(Duration duration) => duration.inMicroseconds / 1000;
@@ -608,9 +609,13 @@ class _Benchmark {
       controller.stateController.onPrimaryButtonDragEnd(
         PointerUpEvent(position: at(_movesCount)),
       );
+      releases.add((Timeline.now - released) / 1000);
       SchedulerBinding.instance.scheduleFrame();
       await _waitForFrames(released);
       _addTimes(released, shown, ended);
+      if (i == 0) {
+        _writeFrames(released);
+      }
       direction = -direction;
     }
     _write('drag of many selected$suffix, per frame', perFrame);
@@ -618,6 +623,7 @@ class _Benchmark {
     _write('  its build', builds);
     _write('  its raster', rasters);
     _write('release after the drag$suffix', shown);
+    _write('  its mouse event', releases);
     _write('release after the drag$suffix, all ended', ended);
     await results.flush();
   }

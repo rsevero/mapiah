@@ -266,4 +266,20 @@ Measured on 2026-12-30, on the same computer, in the heavy drawing, with the `mo
 * `TH2FileEditController.selectionMovesCount` tells which changes of `redrawTriggerSelectedElements` were only such moves. Any other change, such as scaling, rotating or releasing the mouse, builds the painter again. Starting the drag counts as a move, as it only draws the handles again.
 * **The loupe now has images of the selection**, made only from what reaches them, as those of the base layers. In a drag it moves with the selection, so it has nothing new to draw.
 * What is left of each frame is mostly the mouse event, which changes the position of every element.
-* Releasing the mouse isn't faster: it draws the selection where it is now, and its first frame comes a little later than before.
+* That change didn't make releasing the mouse faster: see _Releasing the mouse after dragging many elements_.
+
+### Releasing the mouse after dragging many elements
+Measured on 2026-12-30, in the same way as the drag above, after it. Medians of two alternated runs of each version, in ms.
+
+| Release after dragging many | Loupe | Before | After |
+| --- | --- | --- | --- |
+| First shown | off | 778 / 797 | 384 / 381 |
+| First shown | on | 920 / 918 | 520 / 519 |
+| Its mouse event | off | 272 / 264 | 209 / 210 |
+| Its mouse event | on | 271 / 268 | 221 / 211 |
+| All ended | off | 1,113 / 1,126 | 724 / 809 |
+| All ended | on | 1,240 / 1,246 | 843 / 835 |
+
+* **The project tree checked the text of every line of the file again after each edit**, for its count of the lines Therion reads differently. The build of the frame after the first release took 400 to 425 ms, and now 62 to 78. `TH2FileWarningAux` keeps what it found in each line, by its text, so only new texts are checked. This is for any edit, not only a move.
+* **The stations were sorted once for each station moved**, for the names under the mouse pointer. They are now sorted once, when they are next read.
+* What is left is mostly the mouse event, where each element is replaced and the undo step is made, and drawing the selection at its new place.

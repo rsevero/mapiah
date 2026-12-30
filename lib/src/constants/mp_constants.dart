@@ -979,6 +979,10 @@ const double mpPointShapeReachInRadii = 2.0;
 /// `Paint.strokeMiterLimit` doesn't always say it.
 const double mpDefaultStrokeMiterLimit = 4.0;
 
+/// How many lines of `.th2` files keep what their warnings need, by their text:
+/// see `TH2FileWarningAux`.
+const int mpTH2LineChecksMaxCount = 200000;
+
 /// How many XVI segments share a bounding box for culling.
 const int mpXVISegmentsPerCullingChunk = 256;
 const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 0.75;
