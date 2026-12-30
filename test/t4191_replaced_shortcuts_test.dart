@@ -42,7 +42,7 @@ const List<_Replaced> _everywhere = <_Replaced>[
   (
     shortcut: MPShortcut.simplifyLinesToBezier,
     old: MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, alt: true),
-    label: 'Ctrl+B',
+    label: 'B',
   ),
   (
     shortcut: MPShortcut.simplifyLinesInteractively,
@@ -57,7 +57,12 @@ const List<_Replaced> _everywhere = <_Replaced>[
   (
     shortcut: MPShortcut.simplifyLinesToStraight,
     old: MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, shift: true),
-    label: 'Ctrl+R',
+    label: 'Shift+B',
+  ),
+  (
+    shortcut: MPShortcut.toggleBorder,
+    old: MPShortcutKeys(LogicalKeyboardKey.keyB),
+    label: 'Ctrl+B',
   ),
 ];
 
@@ -132,6 +137,7 @@ void main() {
             ? replaced.label
                   .replaceFirst('Ctrl+Shift+', '⇧⌘')
                   .replaceFirst('Ctrl+', '⌘')
+                  .replaceFirst('Shift+', '⇧')
             : replaced.label,
       );
       expect(press(shortcut, shortcut.keys.first), isTrue);

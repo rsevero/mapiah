@@ -778,7 +778,7 @@ In a number with decimals, type a comma or a point. Mapiah changes the comma to 
 
 Two options also have buttons and shortcuts of their own:
 
-* _Toggle border option on selected slope lines_ (B): turns `border` on or off. Lines of other types don't change.
+* _Toggle border option on selected slope lines_ (Ctrl+B): turns `border` on or off. Lines of other types don't change.
 * _Toggle visibility option on selected elements_ (V): turns `visibility` off or on.
 
 To edit the options of a scrap, right-click its row in the project tree and choose _Options…_.
@@ -1042,8 +1042,8 @@ Simplifying removes the line points that a line can do without, keeping its shap
 ### Simplification methods
 
 * **Simplify lines** (Ctrl+L): each line segment keeps its type, straight or Bézier curve.
-* **Simplify lines forcing Bézier** (Ctrl+B): everything becomes Bézier curves first.
-* **Simplify lines forcing straight** (Ctrl+R): everything becomes straight line segments first.
+* **Simplify lines forcing Bézier** (B): everything becomes Bézier curves first.
+* **Simplify lines forcing straight** (Shift+B): everything becomes straight line segments first.
 
 ### Simplify with a preview
 

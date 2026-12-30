@@ -778,7 +778,7 @@ Em um número com decimais, digite vírgula ou ponto. O Mapiah muda a vírgula p
 
 Duas opções também têm botões e atalhos próprios:
 
-* _Alternar opção de borda nas linhas de declive selecionadas_ (B): liga ou desliga `border`. Linhas de outros tipos não mudam.
+* _Alternar opção de borda nas linhas de declive selecionadas_ (Ctrl+B): liga ou desliga `border`. Linhas de outros tipos não mudam.
 * _Alternar opção de visibilidade nos elementos selecionados_ (V): desliga ou liga `visibility`.
 
 Para editar as opções de um croqui, clique com o botão direito na linha dele na árvore do projeto e escolha _Opções…_.
@@ -1042,8 +1042,8 @@ Simplificar remove os pontos de linha de que uma linha não precisa, mantendo qu
 ### Métodos de simplificação
 
 * **Simplificar linhas** (Ctrl+L): cada segmento de linha mantém o seu tipo, reto ou curva Bézier.
-* **Simplificar linhas forçando Bézier** (Ctrl+B): antes, tudo vira curva Bézier.
-* **Simplificar linhas forçando reto** (Ctrl+R): antes, tudo vira segmento de linha reto.
+* **Simplificar linhas forçando Bézier** (B): antes, tudo vira curva Bézier.
+* **Simplificar linhas forçando reto** (Shift+B): antes, tudo vira segmento de linha reto.
 
 ### Simplificar com uma prévia
 

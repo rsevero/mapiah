@@ -46,7 +46,7 @@ bool get _isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 Map<LogicalKeyboardKey, List<Set<_Modifier>>>
 get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.keyA: <Set<_Modifier>>[_none, _main, _mainShift],
-  LogicalKeyboardKey.keyB: <Set<_Modifier>>[_none, _main],
+  LogicalKeyboardKey.keyB: <Set<_Modifier>>[_none, _main, _shift],
   LogicalKeyboardKey.keyC: <Set<_Modifier>>[_none, _main, _shift],
   LogicalKeyboardKey.keyD: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyE: <Set<_Modifier>>[_none],
@@ -73,7 +73,7 @@ get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.keyO: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyP: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyQ: <Set<_Modifier>>[],
-  LogicalKeyboardKey.keyR: <Set<_Modifier>>[_none, _main],
+  LogicalKeyboardKey.keyR: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyS: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.keyT: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyU: <Set<_Modifier>>[_shift],

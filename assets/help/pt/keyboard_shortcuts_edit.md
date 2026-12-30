@@ -152,7 +152,7 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 | ------------------------------------------------------------ | ----------------------------- |
 | Abrir as opções dos elementos selecionados                   | O                             |
 | Abrir as opções padrão, sem nada selecionado                 | O                             |
-| Alternar a opção de borda das linhas de declive selecionadas | B                             |
+| Alternar a opção de borda das linhas de declive selecionadas | Ctrl+B                        |
 | Alternar a opção de fechamento das linhas selecionadas       | Shift+C                       |
 | Alternar a opção de inversão das linhas selecionadas         | R                             |
 | Alternar a opção de visibilidade                             | V                             |
@@ -211,8 +211,8 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 | Sair da edição de linha, sem ponto de linha selecionado    | Esc                       |
 | Simplificar linhas                                         | Ctrl+L                    |
 | Simplificar linhas interativamente                         | Ctrl+Shift+I              |
-| Simplificar linhas, forçando curvas Bézier                 | Ctrl+B                    |
-| Simplificar linhas, forçando segmentos retos               | Ctrl+R                    |
+| Simplificar linhas, forçando curvas Bézier                 | B                         |
+| Simplificar linhas, forçando segmentos retos               | Shift+B                   |
 
 ## Croquis
 

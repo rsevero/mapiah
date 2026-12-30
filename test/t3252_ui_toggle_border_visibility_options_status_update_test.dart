@@ -16,6 +16,7 @@ import 'package:mapiah/src/widgets/mp_tile_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -41,7 +42,7 @@ void main() {
 
     testWidgets(
       'open options window via right click on the selected line, then '
-      'toggle border (B) and visibility (V) via keyboard shortcuts and see '
+      'toggle border (Ctrl+B) and visibility (V) via keyboard shortcuts and see '
       'the window reflect the change without closing/reopening it',
       (tester) async {
         /// Increase test surface to avoid BottomAppBar Row overflow in
@@ -145,9 +146,11 @@ void main() {
           unsetColor,
         );
 
-        /// Toggle the border option via the B keyboard shortcut while the
+        /// Toggle the border option via the Ctrl+B keyboard shortcut while the
         /// options window is still open, without touching it directly.
+        await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
         await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+        await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
         await tester.pumpAndSettle();
 
         expect(

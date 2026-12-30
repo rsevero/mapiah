@@ -154,7 +154,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Open the default options, with nothing selected      | O                           |
 | Open the options of the selected elements            | O                           |
 | Set an option also on types that don't support it    | Ctrl+click the option value |
-| Toggle the border option of the selected slope lines | B                           |
+| Toggle the border option of the selected slope lines | Ctrl+B                      |
 | Toggle the close option of the selected lines        | Shift+C                     |
 | Toggle the reverse option of the selected lines      | R                           |
 | Toggle the visibility option                         | V                           |
@@ -208,8 +208,8 @@ To rotate, first click the image or the selected elements.
 | Leave line edit, with no line point selected   | Esc                       |
 | Simplify lines                                 | Ctrl+L                    |
 | Simplify lines interactively                   | Ctrl+Shift+I              |
-| Simplify lines, forcing Bézier curves          | Ctrl+B                    |
-| Simplify lines, forcing straight line segments | Ctrl+R                    |
+| Simplify lines, forcing Bézier curves          | B                         |
+| Simplify lines, forcing straight line segments | Shift+B                   |
 | Split lines at the selected line points        | Ctrl+P                    |
 | Split the selected lines at their crossings    | Ctrl+Shift+X              |
 | Toggle smooth                                  | S                         |
