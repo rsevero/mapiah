@@ -18,8 +18,8 @@ name: Mapiah macOS build
 # `xattr -dr com.apple.quarantine Mapiah.app`.
 #
 # At the end, scripts/check_macos_command_line.swift runs the app to check that
-# --help and --version write only their text, without a window or a Dock icon,
-# and that a launch without options still opens Mapiah's window.
+# --help and --version write only their text, without a window, and that a
+# launch without options still opens Mapiah's window.
 #
 # GitHub-hosted macOS runners are sometimes unavailable for a long time (see
 # macos.yml): if the run waits too long for one, cancel it and try later.

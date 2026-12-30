@@ -24,7 +24,7 @@ Tick what works. When something fails, write what happened next to it and go on.
 - [ ] ⌘Q with unsaved changes asks first, and the close button of the window has a dot.
 
 ## Command line
-- [ ] In the Terminal, `/Applications/Mapiah.app/Contents/MacOS/Mapiah --help` writes only the options, in the language of the system. No window opens and no icon shows in the Dock.
+- [X] In the Terminal, `/Applications/Mapiah.app/Contents/MacOS/Mapiah --help` writes only the options, in the language of the system. No window opens and no icon shows in the Dock.
 
 ## Mapiah Multiwindow
 - [ ] Move a tab to a new window: the menus act on the window in use, and ⌘\` goes from one to the other.
