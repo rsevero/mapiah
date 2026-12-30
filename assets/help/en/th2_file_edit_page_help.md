@@ -693,7 +693,7 @@ Curves in Therion, and in Mapiah, are cubic Bézier curves: each line segment ha
 A map connection is a line that links a cross-section to its station. Mapiah can draw it for you, for sections named as TopoDroid does.
 
 1. Select one or more points of the type _Section_.
-2. Press M.
+2. Press M, or click _Create map connection lines_.
 
 The `-scrap` option of each point must end with `-xs-` and the name of the station, as in `cave-xs-12`. The active scrap must have a `station` point with that name. If both exist, Mapiah draws a line of the type _Map connection_ between the two points.
 

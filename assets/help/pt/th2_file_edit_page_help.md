@@ -693,7 +693,7 @@ As curvas do Therion, e do Mapiah, são curvas Bézier cúbicas: cada segmento d
 Uma conexão de mapa é uma linha que liga um corte à sua base. O Mapiah pode desenhá-la para você, para cortes com os nomes que o TopoDroid dá.
 
 1. Selecione um ou mais pontos do tipo _Corte_.
-2. Pressione M.
+2. Pressione M, ou clique em _Criar linhas de conexão de mapa_.
 
 A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, como em `caverna-xs-12`. O croqui ativo precisa ter um ponto `station` com esse nome. Se os dois existem, o Mapiah desenha uma linha do tipo _Conexão de mapa_ entre os dois pontos.
 
