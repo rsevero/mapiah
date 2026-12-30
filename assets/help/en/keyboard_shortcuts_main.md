@@ -25,6 +25,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 | Function                                             | Shortcut                                                                                                             |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 -->                                                                            |
+| Find in the help page shown                          | Ctrl+F                                                                                                               |
 | Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                                                                                               |
 | Go to the next part of the window                    | F6                                                                                                                   |
 | Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |

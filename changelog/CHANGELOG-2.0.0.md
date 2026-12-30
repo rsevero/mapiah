@@ -75,6 +75,7 @@
   * The special borders have new colors, which stand out both from the black of Therion's symbols and from the colors of Mapiah's placeholders: pink for `visibility off`, blue for an ID and amber for a slope line without `l-size`.
   * The zoom tool of the key 5 is now called _Draw zoom rectangle_, instead of _Zoom selection window_, so it is no longer taken for _Zoom to selection_ (2). Its status bar message now says to drag. In English and Portuguese.
   * Entering the text mode of a drawing now also shows the 5 lines before and after the selected element, which was at the top edge of the text. Added `t4257`.
+  * The help pages have a find bar: Ctrl+F (⌘F on macOS), or the magnifying glass at the top of the page, looks for a text in the page and highlights its matches. Enter or F3 goes to the next match, Shift+F3 to the previous one, with ⌘G and ⇧⌘G on macOS, and Esc closes the bar. Added `t4270`.
 * Fixes:
   * Moving the mouse over a drawing no longer keeps a processor core at 100%. In a drawing of about 2,000 lines of text, it takes about 20% of a core with the loupe, and 4% without it, and the loupe follows the mouse three times as smoothly. Mapiah now keeps the drawing, and what the loupe shows, as images once the drawing stays the same for a moment, in files of nearly any size, and moves of the mouse that change nothing visible draw nothing. The files in tabs that aren't active release their images. Changing the mouse pointer, such as from the arrow to the hand over an element, draws nothing either. Added `t4255`, `t4256` and a benchmark.
   * The handles that scale and rotate the selected elements follow the drawing in a pan or a zoom made with the mouse still. Added a test to `t4255`.
@@ -135,6 +136,7 @@
   * Releasing the mouse after dragging many elements takes about half the time in a big drawing, and any edit in it is quicker: the project tree no longer checks all the lines of the file again after each edit, and the stations are sorted once instead of once for each station moved. Added `t4269`.
   * A long label whose point is far off the screen no longer disappears while part of its text should still be visible. Added a test to `t4261`.
 * Infrastructure maintenance:
+  * The find bars of the text editors and of the help pages share their code: `MPFindController` and `MPFindBarWidget`.
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.
   * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
   * The _Mapiah macOS release_ workflow keeps the installers before it runs Mapiah for the screenshot, so they aren't lost if GitHub's machine fails there. The logs and the screenshot are now in an artifact of their own, `mapiah-macos-logs`.

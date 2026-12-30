@@ -3,7 +3,7 @@
 import 'dart:ui' show TextRange;
 
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
-import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
+import 'package:mapiah/src/controllers/mp_find_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mobx/mobx.dart';
 
@@ -15,114 +15,28 @@ class THTextEditorFindController = THTextEditorFindControllerBase
 /// Find/replace state of one text editor buffer. Replacements go through the
 /// buffer's `setContent`, so one replacement updates the buffer's dirty
 /// state, tracking and validation once.
-abstract class THTextEditorFindControllerBase with Store {
+abstract class THTextEditorFindControllerBase extends MPFindController
+    with Store {
   final THTextEditorBuffer _buffer;
 
   THTextEditorFindControllerBase(this._buffer);
 
-  @observable
-  String findQuery = '';
+  @override
+  String get content => _buffer.content;
 
   @observable
   String replaceQuery = '';
 
-  @observable
-  bool findCaseSensitive = false;
-
-  @observable
-  bool isFindBarVisible = false;
-
-  @observable
-  int? activeMatchIndex;
-
-  /// Changes each time [findQuery] or [findCaseSensitive] changes, so the
-  /// editor moves its selection to the active match even when
-  /// [activeMatchIndex] stays the same but now names another range.
-  @observable
-  int findQueryRevision = 0;
-
-  /// Non-overlapping, left-to-right occurrences of [findQuery] in the
-  /// buffer's content. A plain substring scan — no regex support. Delegates to
-  /// the shared [findPlainTextMatches] helper so single-file and multi-file
-  /// search have identical semantics.
-  @computed
-  List<TextRange> get findMatches => findPlainTextMatches(
-    content: _buffer.content,
-    query: findQuery,
-    caseSensitive: findCaseSensitive,
-  );
-
-  @action
-  void openFindBar() {
-    isFindBarVisible = true;
-    _clampActiveMatchIndex();
-
-    if (activeMatchIndex == null && findMatches.isNotEmpty) {
-      activeMatchIndex = 0;
-    }
-  }
-
+  @override
   @action
   void closeFindBar() {
-    isFindBarVisible = false;
-    findQuery = '';
+    super.closeFindBar();
     replaceQuery = '';
-    activeMatchIndex = null;
-  }
-
-  /// Sets [findQuery] and makes its first match the active one, so typing
-  /// the search term jumps to its first occurrence.
-  @action
-  void setFindQuery(String query) {
-    if (query == findQuery) {
-      return;
-    }
-
-    findQuery = query;
-    findQueryRevision++;
-    activeMatchIndex = findMatches.isEmpty ? null : 0;
   }
 
   @action
   void setReplaceQuery(String query) {
     replaceQuery = query;
-  }
-
-  @action
-  void setFindCaseSensitive(bool value) {
-    findCaseSensitive = value;
-    findQueryRevision++;
-    _clampActiveMatchIndex();
-  }
-
-  @action
-  void findNext() {
-    final List<TextRange> matches = findMatches;
-
-    if (matches.isEmpty) {
-      activeMatchIndex = null;
-
-      return;
-    }
-
-    final int currentIndex = activeMatchIndex ?? -1;
-
-    activeMatchIndex = (currentIndex + 1) % matches.length;
-  }
-
-  @action
-  void findPrevious() {
-    final List<TextRange> matches = findMatches;
-
-    if (matches.isEmpty) {
-      activeMatchIndex = null;
-
-      return;
-    }
-
-    final int currentIndex = activeMatchIndex ?? 0;
-
-    activeMatchIndex = (currentIndex - 1 + matches.length) % matches.length;
   }
 
   @action
@@ -145,7 +59,7 @@ abstract class THTextEditorFindControllerBase with Store {
       cursorOffset: match.start + replaceQuery.length,
       undoMode: MPTextUndoMode.command,
     );
-    _clampActiveMatchIndex();
+    clampActiveMatchIndex();
   }
 
   @action
@@ -187,21 +101,5 @@ abstract class THTextEditorFindControllerBase with Store {
   void reset() {
     closeFindBar();
     findCaseSensitive = false;
-  }
-
-  @action
-  void clampActiveMatchIndex() {
-    _clampActiveMatchIndex();
-  }
-
-  void _clampActiveMatchIndex() {
-    final List<TextRange> matches = findMatches;
-
-    if (matches.isEmpty) {
-      activeMatchIndex = null;
-    } else if (activeMatchIndex != null &&
-        activeMatchIndex! >= matches.length) {
-      activeMatchIndex = matches.length - 1;
-    }
   }
 }

@@ -48,6 +48,7 @@ A documentação completa para impressão, incluindo instruções de instalaçã
   - [Atualizar projeto](#atualizar-projeto)
   - [Alterações não salvas](#alterações-não-salvas)
 - [Barra superior](#barra-superior)
+  - [Localizar em uma página de ajuda](#localizar-em-uma-página-de-ajuda)
 - [Tamanho e posição da janela](#tamanho-e-posição-da-janela)
 - [Recuperação após travamento](#recuperação-após-travamento)
   - [Como o trabalho volta](#como-o-trabalho-volta)
@@ -728,6 +729,20 @@ No macOS, tudo isso também está na barra de menus, no alto da tela, com os com
 Na barra de menus, _Editar_ age onde você está trabalhando: em um texto, no texto; fora dele, no desenho.
 
 _Desenhar_ cria pontos, linhas e outras coisas no desenho, e _Elemento_ altera os elementos selecionados. Um comando com uma só letra como atalho, como A para _Criar área_, não a mostra ali. As letras funcionam na área de desenho.
+
+### Localizar em uma página de ajuda
+
+Você pode procurar uma palavra na página de ajuda que está lendo. Em uma página longa, é mais rápido que rolar.
+
+1. Pressione Ctrl+F, ou clique na lupa no alto da página.
+2. Digite o que procura. A página vai para a primeira ocorrência.
+3. Pressione Enter para ir para a próxima ocorrência.
+
+Todas as ocorrências ficam destacadas, a atual em outra cor. Os números ao lado do campo dizem qual é a ocorrência e quantas existem.
+
+F3<!-- macos: ⌘G --> e Shift+F3<!-- macos: ⇧⌘G -->, ou os botões com setas, vão para a próxima ocorrência e para a anterior. _Diferenciar maiúsculas de minúsculas_ separa as letras maiúsculas das minúsculas.
+
+Esc fecha a barra de localização. Pressione de novo para fechar a ajuda.
 
 ## Tamanho e posição da janela
 

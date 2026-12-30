@@ -116,6 +116,8 @@ Numa janela estreita, tudo isso fica no menu _Mais ações_.
 
 Para mostrar o Mapiah em tela cheia, pressione F11<!-- macos: ⌃⌘F -->. Pressione de novo para voltar.
 
+Para localizar um texto nesta página, ou em qualquer outra página de ajuda, pressione Ctrl+F.
+
 Para abrir um projeto ou um arquivo, pressione Ctrl+O. Sem projeto aberto, você também pode usar os botões da árvore do projeto.
 
 ## Abas de arquivo

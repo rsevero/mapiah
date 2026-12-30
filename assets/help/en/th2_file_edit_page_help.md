@@ -116,6 +116,8 @@ In a narrow window, all of these are in the _More actions_ menu.
 
 To show Mapiah in full screen, press F11<!-- macos: ⌃⌘F -->. Press it again to go back.
 
+To find a text in this page, or in any other help page, press Ctrl+F.
+
 To open a project or a file, press Ctrl+O. With no project open, you can also use the buttons of the project tree.
 
 ## File tabs

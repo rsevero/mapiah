@@ -1642,9 +1642,24 @@ const int mpTextEditorReparseDebounceMilliseconds = 300;
 
 /// The pause in typing after which a search or filter field acts on what
 /// was typed, so typing a word acts once, not once per letter: the text
-/// editor's find bar, the project-wide search and the project tree's
-/// filter (`MPTypingPause`).
+/// editor's and the help pages' find bars, the project-wide search and the
+/// project tree's filter (`MPTypingPause`).
 const int mpTypingPauseMilliseconds = 250;
+
+/// The matches of a find bar, in the text editors and the help pages: those
+/// of VS Code's light theme, for its `editor.findMatchHighlightBackground` and
+/// `editor.findMatchBackground`.
+const Color mpFindMatchColor = Color(0x55EA5C00);
+const Color mpActiveFindMatchColor = Color(0xFFA8AC94);
+
+/// How long a help page takes to scroll to a match of its find bar.
+const Duration mpHelpFindScrollDuration = Duration(milliseconds: 150);
+
+/// The space kept above and below the active match of a help page's find bar.
+const double mpHelpFindMatchMargin = 64;
+
+/// How many characters a widget among text counts as, for Flutter.
+const int mpPlaceholderSpanLength = 1;
 
 /// The length, in characters, of the `.th` and thconfig files of a project
 /// from which the references to rename are looked for in another isolate.

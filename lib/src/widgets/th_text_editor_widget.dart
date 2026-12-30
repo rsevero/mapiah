@@ -33,6 +33,7 @@ import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_find_bar_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
@@ -101,11 +102,6 @@ StrutStyle _thTextEditorStrutStyleFor(double fontSize, String fontFamily) {
 /// clicked back into the text. Clicking another focusable widget, such as a
 /// tree row or another text field, still moves the focus there.
 void _keepFocusOnTapOutside(PointerDownEvent event) {}
-
-/// Those of VS Code's light theme, for its `editor.findMatchHighlightBackground`
-/// and `editor.findMatchBackground`.
-const Color _thTextEditorFindMatchColor = Color(0x55EA5C00);
-const Color _thTextEditorActiveFindMatchColor = Color(0xFFA8AC94);
 
 /// Editor surface for one text buffer: a line-number gutter, an editable
 /// text area with a lexical syntax-highlighting overlay, and diagnostic
@@ -1601,12 +1597,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                     diagnostics: linelessDiagnostics,
                   ),
                 if (isFindBarVisible)
-                  _buildFindBar(
-                    context,
-                    appLocalizations,
-                    findMatches,
-                    isReadOnly,
-                  ),
+                  _buildFindBar(context, appLocalizations, isReadOnly),
                 Expanded(child: mainEditor),
               ],
             ),
@@ -2246,13 +2237,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   Widget _buildFindBar(
     BuildContext context,
     AppLocalizations appLocalizations,
-    List<TextRange> findMatches,
     bool isReadOnly,
   ) {
-    final int? activeMatchIndex = _find.activeMatchIndex;
-    final int matchCount = findMatches.length;
-    final int matchPosition = (activeMatchIndex ?? -1) + 1;
-
     return Material(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2276,62 +2262,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 },
               ),
               Expanded(
-                child: TextField(
-                  key: const ValueKey('THTextEditorWidget|FindField'),
-                  controller: _findEditingController,
+                child: MPFindBarWidget(
+                  keyPrefix: 'THTextEditorWidget',
+                  find: _find,
+                  textController: _findEditingController,
                   focusNode: _findFieldFocusNode,
                   onTapOutside: _keepFocusOnTapOutside,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    hintText: appLocalizations.textEditorFindHint,
-                  ),
-                  onSubmitted: (_) => _withFindQueryApplied(_find.findNext),
+                  onNext: () => _withFindQueryApplied(_find.findNext),
+                  onPrevious: () => _withFindQueryApplied(_find.findPrevious),
+                  onClose: _closeFindBar,
                 ),
-              ),
-              Text(
-                key: const ValueKey('THTextEditorWidget|FindMatchCountLabel'),
-                appLocalizations.textEditorFindMatchCount(
-                  matchPosition,
-                  matchCount,
-                ),
-              ),
-              IconButton(
-                key: const ValueKey(
-                  'THTextEditorWidget|FindCaseSensitiveToggle',
-                ),
-                icon: Icon(
-                  Icons.text_fields,
-                  color: _find.findCaseSensitive
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-                tooltip: appLocalizations.textEditorFindCaseSensitiveTooltip,
-                onPressed: () {
-                  _find.setFindCaseSensitive(!_find.findCaseSensitive);
-                },
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindPreviousButton'),
-                icon: const Icon(Icons.keyboard_arrow_up),
-                tooltip: MPShortcut.findPrevious.tooltip(
-                  appLocalizations.textEditorFindPreviousTooltip,
-                ),
-                onPressed: () => _withFindQueryApplied(_find.findPrevious),
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindNextButton'),
-                icon: const Icon(Icons.keyboard_arrow_down),
-                tooltip: MPShortcut.findNext.tooltip(
-                  appLocalizations.textEditorFindNextTooltip,
-                ),
-                onPressed: () => _withFindQueryApplied(_find.findNext),
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindCloseButton'),
-                icon: const Icon(Icons.close),
-                tooltip: appLocalizations.textEditorFindCloseTooltip,
-                onPressed: _closeFindBar,
               ),
             ],
           ),
@@ -2892,8 +2832,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           tokenColors: _thTextEditorTokenColors,
           findMatches: findMatches,
           activeMatchIndex: activeMatchIndex,
-          findMatchColor: _thTextEditorFindMatchColor,
-          activeFindMatchColor: _thTextEditorActiveFindMatchColor,
+          findMatchColor: mpFindMatchColor,
+          activeFindMatchColor: mpActiveFindMatchColor,
         ),
       ),
     );

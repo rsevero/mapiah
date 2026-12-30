@@ -48,6 +48,7 @@ The complete printable documentation, including installation instructions, help 
   - [Refresh project](#refresh-project)
   - [Unsaved changes](#unsaved-changes)
 - [Top bar](#top-bar)
+  - [Find in a help page](#find-in-a-help-page)
 - [Window size and position](#window-size-and-position)
 - [Crash recovery](#crash-recovery)
   - [How the work comes back](#how-the-work-comes-back)
@@ -728,6 +729,20 @@ On macOS, they are also in the menu bar, at the top of the screen, with the comm
 In the menu bar, _Edit_ acts where you are working: in a text, on the text, and otherwise on the drawing.
 
 _Draw_ adds points, lines and other things to the drawing, and _Element_ changes the selected elements. A command with a single letter as its key, such as A for _Add area_, doesn't show it there. The letters work in the drawing area.
+
+### Find in a help page
+
+You can look for a word in the help page you are reading. In a long page, it is quicker than scrolling.
+
+1. Press Ctrl+F, or click the magnifying glass at the top of the page.
+2. Type what you are looking for. The page goes to the first match.
+3. Press Enter to go to the next match.
+
+All the matches are highlighted, the current one in another color. The numbers beside the field say which match it is and how many there are.
+
+F3<!-- macos: ⌘G --> and Shift+F3<!-- macos: ⇧⌘G -->, or the arrow buttons, go to the next and to the previous match. _Match case_ tells capital letters from small ones.
+
+Esc closes the find bar. Press it again to close the help.
 
 ## Window size and position
 
