@@ -33,6 +33,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 | Atalhos de teclado                                        | Ctrl+K<!-- linux: Ctrl+K ou Ctrl+? -->                                                                               |
 | Executar o Therion no projeto aberto                      | T                                                                                                                    |
 | Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 -->                                                                            |
+| Fechar _Pesquisar nos arquivos_                           | Esc                                                                                                                  |
 | Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->                                                                                  |
 | Ir para a parte anterior da janela                        | Shift+F6                                                                                                             |
 | Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |

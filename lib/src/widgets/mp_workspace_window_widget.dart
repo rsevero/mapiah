@@ -519,7 +519,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                       width: sidebarWidth,
                       child: Focus(
                         focusNode: _sidebarFocusNode,
-                        onKeyEvent: _onProjectUndoKey,
+                        onKeyEvent: _onSidebarKey,
                         child:
                             widget.window.sidebarMode ==
                                 THProjectSidebarMode.projectSearch
@@ -1584,6 +1584,32 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                   THProjectSidebarMode.projectSearch)) ||
           (_windowFocusNode.hasPrimaryFocus &&
               (widget.window.activeFilename == null)));
+
+  /// The keys of the sidebar: the one that closes the project search, when it
+  /// is shown, and those of undo and redo.
+  KeyEventResult _onSidebarKey(FocusNode node, KeyEvent event) {
+    if ((event is KeyDownEvent) &&
+        (widget.window.sidebarMode == THProjectSidebarMode.projectSearch) &&
+        MPShortcut.close.matches(event)) {
+      _closeProjectSearch();
+
+      return KeyEventResult.handled;
+    }
+
+    return _onProjectUndoKey(node, event);
+  }
+
+  /// Goes back to the project tree. The focus of the search goes away with it,
+  /// so it goes to the active tab or, with no tab, to the window.
+  void _closeProjectSearch() {
+    widget.window.showTree();
+
+    if (widget.window.activeFilename == null) {
+      _windowFocusNode.requestFocus();
+    } else {
+      _scheduleActiveTabFocus();
+    }
+  }
 
   /// The keys of undo and redo, for the last project command.
   KeyEventResult _onProjectUndoKey(FocusNode node, KeyEvent event) {

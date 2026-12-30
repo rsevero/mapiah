@@ -32,6 +32,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 
 | Function                                             | Shortcut                                                                                                             |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Close _Search in files_                              | Esc                                                                                                                  |
 | Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 -->                                                                            |
 | Find in the help page shown                          | Ctrl+F                                                                                                               |
 | Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                                                                                               |
@@ -311,7 +312,7 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text a
 
 * **Ctrl+F** searches the text of the active tab, also a `.th2` file in text mode. F3<!-- macos: ⌘G --> and Shift+F3<!-- macos: ⇧⌘G --> go to the next and to the previous match.
 * **Ctrl+H<!-- macos: ⌥⌘F -->** also opens the field for the new text. In the drawing area, Ctrl+H<!-- macos: ⇧⌘H --> hides elements.
-* **Ctrl+Shift+F** opens _Search in files_ in the project tree, to search several files at once. It never searches `.th2` files, not even in text mode.
+* **Ctrl+Shift+F** opens _Search in files_ in the project tree, to search several files at once. It never searches `.th2` files, not even in text mode. Esc goes back to the project tree.
 
 ### Which files are searched
 

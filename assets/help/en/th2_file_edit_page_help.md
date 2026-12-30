@@ -182,7 +182,7 @@ Each file keeps its undo history while the project is open, even after you save 
 
 **In the active file**, press _Ctrl+F_ or click the magnifying glass in the editor's toolbar. Mapiah searches when you pause typing, or at once when you press _Enter_.
 
-**In all the files of the project**, press _Ctrl+Shift+F_ or click the magnifying glass at the top of the project tree. `.th2` files aren't searched.
+**In all the files of the project**, press _Ctrl+Shift+F_ or click the magnifying glass at the top of the project tree. `.th2` files aren't searched. Esc goes back to the project tree.
 
 To replace, click _Toggle replace_ at the start of the find bar. In the active file, you can use _Replace_ or _Replace all_. In all the files, only _Replace all_.
 

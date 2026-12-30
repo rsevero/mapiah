@@ -139,6 +139,7 @@
   * More tooltips show the keys of their command: _Save file_ in the text editors, _Create map connection lines_, and the _Open project/file_, _New project_ and _Run Therion_ buttons shown with no project open. The tooltip of the S key now says that it toggles the smooth option, instead of only turning it on. In English and Portuguese. Added tests to `t4083`.
   * Help: the keyboard shortcut pages have some keys that were missing, such as Enter to finish an area, Tab and Shift+Tab to indent and unindent lines of text, and Ctrl+Y to redo a project command. In English and Portuguese.
   * The _Create map connection lines_ button, at the left of the drawing, was always disabled. It now does what the M key does, and is enabled while a point of the type _Section_ is selected. Added `t4272`.
+  * Esc now closes _Search in files_ and goes back to the project tree, with the keyboard focus in the active tab. It did nothing. Added `t4273`.
 * Infrastructure maintenance:
   * The find bars of the text editors and of the help pages share their code: `MPFindController` and `MPFindBarWidget`.
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

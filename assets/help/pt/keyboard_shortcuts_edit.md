@@ -43,6 +43,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 | Desfazer                                                  | Ctrl+Z                                                                                                               |
 | Executar o Therion                                        | T                                                                                                                    |
 | Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 -->                                                                            |
+| Fechar _Pesquisar nos arquivos_                           | Esc                                                                                                                  |
 | Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->                                                                                  |
 | Ir para a parte anterior da janela                        | Shift+F6                                                                                                             |
 | Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |
@@ -311,7 +312,7 @@ Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições
 
 * **Ctrl+F** pesquisa no texto da aba ativa, também em um arquivo `.th2` no modo texto. F3<!-- macos: ⌘G --> e Shift+F3<!-- macos: ⇧⌘G --> vão para a próxima ocorrência e para a anterior.
 * **Ctrl+H<!-- macos: ⌥⌘F -->** abre também o campo do texto novo. Na área de desenho, Ctrl+H<!-- macos: ⇧⌘H --> oculta elementos.
-* **Ctrl+Shift+F** abre _Pesquisar nos arquivos_ na árvore do projeto, para pesquisar em vários arquivos de uma vez. Ele nunca pesquisa em arquivos `.th2`, nem no modo texto.
+* **Ctrl+Shift+F** abre _Pesquisar nos arquivos_ na árvore do projeto, para pesquisar em vários arquivos de uma vez. Ele nunca pesquisa em arquivos `.th2`, nem no modo texto. Esc volta para a árvore do projeto.
 
 ### Em quais arquivos se pesquisa
 

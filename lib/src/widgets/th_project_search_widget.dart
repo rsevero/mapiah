@@ -355,19 +355,23 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
           _isSyncingReplacementFromController = false;
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            _buildHeader(context, appLocalizations),
-            _buildQueryRow(context, appLocalizations),
-            if (_isReplaceRowExpanded)
-              _buildReplacementRow(context, appLocalizations),
-            _buildScopeAndActionsRow(context, appLocalizations),
-            if (_controller.isSearching || _controller.isReplacing)
-              const LinearProgressIndicator(),
-            _buildSummary(context, appLocalizations),
-            Expanded(child: _buildBody(context, appLocalizations)),
-          ],
+        // A click on a button of the search keeps the focus in its field, so
+        // the keys of the search, such as Esc, go on working.
+        return TextFieldTapRegion(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _buildHeader(context, appLocalizations),
+              _buildQueryRow(context, appLocalizations),
+              if (_isReplaceRowExpanded)
+                _buildReplacementRow(context, appLocalizations),
+              _buildScopeAndActionsRow(context, appLocalizations),
+              if (_controller.isSearching || _controller.isReplacing)
+                const LinearProgressIndicator(),
+              _buildSummary(context, appLocalizations),
+              Expanded(child: _buildBody(context, appLocalizations)),
+            ],
+          ),
         );
       },
     );
