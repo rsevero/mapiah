@@ -123,12 +123,33 @@ jobs:
           flutter config --enable-windows-desktop
           flutter pub get
 
+      # How long each test file took on earlier runs, so scripts/test_fast.sh
+      # spreads the files evenly over its shards (see windows-tests.yml, which
+      # shares this cache).
+      - name: Restore test durations
+        if: inputs.run_tests
+        uses: actions/cache@v4
+        with:
+          path: .git/test_fast_durations.json
+          key: test-fast-durations-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: test-fast-durations-${{ runner.os }}-
+
+      # In shards, one per processor (see scripts/test_fast.sh). The JSON
+      # file is for the report and the artifact below; the console output
+      # stays in the log. A commit from before the script could write that
+      # file runs a plain "flutter test".
       - name: Run tests
         id: tests
         if: inputs.run_tests
-        # The JSON file is for the report and the artifact below; the
-        # console output stays in the log.
-        run: flutter test --file-reporter=json:test-results/flutter.json
+        shell: bash
+        env:
+          TEST_FAST_REPORT: test-results/flutter.json
+        run: |
+          if grep -qs TEST_FAST_REPORT scripts/test_fast.sh; then
+            scripts/test_fast.sh
+          else
+            flutter test --file-reporter="json:$TEST_FAST_REPORT"
+          fi
 
       # A check run listing each test, with the failures annotated on the run
       # page.
