@@ -13,6 +13,9 @@ Tick what works. When something fails, write what happened next to it and go on.
 - [ ] _File → Open recent_ opens a file.
 - [ ] _Edit → Undo_ acts on the drawing, and in a text file on the text.
 - [ ] Select a line: _Element_ enables what applies to it, and _Reverse line_ works.
+- [ ] The commands show their keys, also those of a single letter, such as R in _Reverse line_ and ⇧J in _Element → Convert_.
+- [ ] Select a line and press R in the drawing: the line is reversed once. Click a row of the project tree and press R: nothing changes. In a text, R only types.
+- [ ] Open the _Help_ menu and type `reverse` in its search field: it finds _Reverse line_, and the letters do nothing else.
 - [ ] With a dialog open, nearly all the commands are gray.
 - [ ] ⌘H hides Mapiah, ⌘M minimizes it and ⌃⌘F turns full screen on and off.
 

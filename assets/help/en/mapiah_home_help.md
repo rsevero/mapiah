@@ -728,7 +728,7 @@ On macOS, they are also in the menu bar, at the top of the screen, with the comm
 
 In the menu bar, _Edit_ acts where you are working: in a text, on the text, and otherwise on the drawing.
 
-_Draw_ adds points, lines and other things to the drawing, and _Element_ changes the selected elements. A command with a single letter as its key, such as A for _Add area_, doesn't show it there. The letters work in the drawing area.
+_Draw_ adds points, lines and other things to the drawing, and _Element_ changes the selected elements. Each command shows its keys there. Most keys without ⌘, ⌃ or ⌥, such as A for _Add area_, work only in the drawing area.
 
 ### Find in a help page
 

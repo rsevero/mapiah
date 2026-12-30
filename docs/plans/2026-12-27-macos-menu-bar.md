@@ -22,7 +22,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 ## Decisions
 1. **Made in Dart**, for both builds, by one controller that isn't a widget. It follows the active window. The xib files stay only for what shows before Dart starts.
 2. **Every command has its name and its key from the lists that already exist**: `MPShortcut` and the `.arb` files. Only the names of the menus, and of what macOS does itself, are new texts.
-3. **Keys in the menus:** only those with ⌘, ⌃ or ⌥, and the function keys. The item of a command with a single letter shows no key: its tooltip does, as the buttons' tooltips do.
+3. **Keys in the menus:** every command shows its keys, with ⌘, ⌃ or ⌥ if it has such ones (changed by the user on 2026-12-30: before, the commands with a single letter showed none). Those without ⌘, ⌃ or ⌥, other than the function keys, are only shown: `MapiahMainMenu`, in `AppDelegate.swift`, doesn't act on them, so they stay with the drawing area. The menus Flutter makes are moved to it each time they are sent.
 4. **Disabled, not hidden:** a command that doesn't apply is gray. While a dialog or the settings are open, all of them are, except quitting and what macOS does itself, such as hiding and minimizing.
 5. **_Edit_ acts where the focus is:** in a text, on the text; otherwise, on the drawing.
 6. **What macOS does itself** (hide, minimize, zoom, bring all to front) gets Mapiah's own translated items, through the channel `org.mapiah.mapiah/desktop`. _Services_ stays Flutter's.
@@ -79,4 +79,5 @@ Tests run on every system, as the menus are plain data: which items there are, t
 - ⌘? opens the help of Mapiah, and not the search field of the _Help_ menu.
 - ⌃F2 reaches the menu bar, and ⌘\` goes through the windows of Mapiah Multiwindow.
 - The list of windows and the search field are there.
+- The items show the keys of a single letter, and those don't act with the focus in the project tree or in a text.
 - A menu that is open stays open while Therion runs or a file is saved.

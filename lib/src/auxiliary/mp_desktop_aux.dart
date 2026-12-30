@@ -81,7 +81,9 @@ class MPDesktopAux {
   }
 
   /// Tells macOS which menus of the menu bar are _Window_, where it lists the
-  /// windows, and _Help_, where it puts a search field.
+  /// windows, and _Help_, where it puts a search field. Call it after each
+  /// time the menus are sent: it also keeps the keys without a modifier, such
+  /// as R, from acting from the menu bar.
   static void setMenuRoles({
     required int windowMenuIndex,
     required int helpMenuIndex,

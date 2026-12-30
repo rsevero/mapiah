@@ -1,6 +1,31 @@
 import Cocoa
 import FlutterMacOS
 
+/// The menu bar. Its items show all the keys of their commands, but those
+/// without ⌘, ⌃ or ⌥, such as R, belong to the drawing area: from here they
+/// would act wherever the focus is, as in the project tree. The function keys
+/// still act.
+class MapiahMainMenu: NSMenu {
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    let hasModifier = !event.modifierFlags
+      .intersection([.command, .control, .option]).isEmpty
+
+    guard hasModifier || MapiahMainMenu.isFunctionKey(event) else {
+      return false
+    }
+
+    return super.performKeyEquivalent(with: event)
+  }
+
+  private static func isFunctionKey(_ event: NSEvent) -> Bool {
+    guard let key = event.charactersIgnoringModifiers?.unicodeScalars.first else {
+      return false
+    }
+
+    return (NSF1FunctionKey...NSF12FunctionKey).contains(Int(key.value))
+  }
+}
+
 @main
 class AppDelegate: FlutterAppDelegate {
   /// Files Finder asks Mapiah to open reach Dart over this channel; see
@@ -217,6 +242,8 @@ class AppDelegate: FlutterAppDelegate {
   // Flutter makes the menu bar, but doesn't tell macOS which menu gets the
   // list of windows and which one the search field.
   private static func setMenuRoles(_ arguments: [String: Any]) {
+    useMapiahMainMenu()
+
     func menu(_ key: String) -> NSMenu? {
       guard let index = (arguments[key] as? NSNumber)?.intValue,
         let items = NSApp.mainMenu?.items, items.indices.contains(index)
@@ -235,6 +262,26 @@ class AppDelegate: FlutterAppDelegate {
     where window.isVisible && window.canBecomeMain && !window.isExcludedFromWindowsMenu {
       NSApp.addWindowsItem(window, title: window.title, filename: false)
     }
+  }
+
+  // Moves the menus Flutter has just made to a `MapiahMainMenu`. Flutter makes
+  // a new menu bar each time and doesn't look at the old one again.
+  private static func useMapiahMainMenu() {
+    guard let flutterMenu = NSApp.mainMenu, !(flutterMenu is MapiahMainMenu) else {
+      return
+    }
+
+    let items = flutterMenu.items
+    let mainMenu = MapiahMainMenu(title: flutterMenu.title)
+
+    // An item can't be in two menus.
+    flutterMenu.removeAllItems()
+
+    for item in items {
+      mainMenu.addItem(item)
+    }
+
+    NSApp.mainMenu = mainMenu
   }
 
   // The app's window at an address, only compared, never followed.

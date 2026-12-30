@@ -655,9 +655,10 @@ class MPMenuBarController {
         }
       };
 
-  /// The keys of [command] shown in its item, which macOS also obeys when
-  /// nothing in Mapiah used them. Not those without ⌘, ⌃ or ⌥, other than the
-  /// function keys: a letter would act wherever the focus is.
+  /// The keys of [command] shown in its item: the first ones with ⌘, ⌃ or ⌥,
+  /// if any, as macOS expects. macOS also obeys them when nothing in Mapiah
+  /// used them, except those without a modifier, such as a letter alone, which
+  /// `MapiahMainMenu`, in `macos/Runner/AppDelegate.swift`, only shows.
   static MenuSerializableShortcut? _activatorOf(MPShortcut command) {
     final MPShortcutKeys? keys =
         command.keys
@@ -665,9 +666,7 @@ class MPMenuBarController {
               (MPShortcutKeys keys) => keys.main || keys.control || keys.alt,
             )
             .firstOrNull ??
-        command.keys
-            .where((MPShortcutKeys keys) => _functionKeys.contains(keys.key))
-            .firstOrNull;
+        command.keys.firstOrNull;
 
     if (keys == null) {
       return null;
@@ -692,21 +691,6 @@ class MPMenuBarController {
       shift: keys.shift,
     );
   }
-
-  static final Set<LogicalKeyboardKey> _functionKeys = <LogicalKeyboardKey>{
-    LogicalKeyboardKey.f1,
-    LogicalKeyboardKey.f2,
-    LogicalKeyboardKey.f3,
-    LogicalKeyboardKey.f4,
-    LogicalKeyboardKey.f5,
-    LogicalKeyboardKey.f6,
-    LogicalKeyboardKey.f7,
-    LogicalKeyboardKey.f8,
-    LogicalKeyboardKey.f9,
-    LogicalKeyboardKey.f10,
-    LogicalKeyboardKey.f11,
-    LogicalKeyboardKey.f12,
-  };
 
   /// Everything of [items] that shows, to tell if they changed.
   static String _describe(List<PlatformMenuItem> items) {

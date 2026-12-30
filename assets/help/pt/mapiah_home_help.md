@@ -728,7 +728,7 @@ No macOS, tudo isso também está na barra de menus, no alto da tela, com os com
 
 Na barra de menus, _Editar_ age onde você está trabalhando: em um texto, no texto; fora dele, no desenho.
 
-_Desenhar_ cria pontos, linhas e outras coisas no desenho, e _Elemento_ altera os elementos selecionados. Um comando com uma só letra como atalho, como A para _Criar área_, não a mostra ali. As letras funcionam na área de desenho.
+_Desenhar_ cria pontos, linhas e outras coisas no desenho, e _Elemento_ altera os elementos selecionados. Cada comando mostra ali o seu atalho. A maioria das teclas sem ⌘, ⌃ ou ⌥, como A para _Criar área_, só funciona na área de desenho.
 
 ### Localizar em uma página de ajuda
 

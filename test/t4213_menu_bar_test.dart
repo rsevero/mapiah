@@ -181,6 +181,61 @@ void main() {
     );
   }, variant: macOS);
 
+  testWidgets('every item of a command shows its keys', (
+    WidgetTester tester,
+  ) async {
+    await openFile(tester);
+
+    final MPMenuBarController menuBar = MPMenuBarController();
+
+    expect(
+      flatten(menuBar.buildMenus())
+          .where(
+            (PlatformMenuItem item) =>
+                (item is! PlatformProvidedMenuItem) && (item.shortcut == null),
+          )
+          .map((PlatformMenuItem item) => item.label),
+      // They have no keys.
+      <String>[
+        'About Mapiah',
+        'Show all',
+        'Close project',
+        'Zoom',
+        'Bring all to front',
+      ],
+    );
+
+    void expectKey(
+      String label,
+      LogicalKeyboardKey key, {
+      bool shift = false,
+      bool alt = false,
+    }) => expect(
+      itemOf(menuBar, label).shortcut,
+      isA<SingleActivator>()
+          .having((SingleActivator a) => a.trigger, 'trigger', key)
+          .having((SingleActivator a) => a.shift, 'shift', shift)
+          .having((SingleActivator a) => a.alt, 'alt', alt)
+          .having((SingleActivator a) => a.meta, 'meta', isFalse)
+          .having((SingleActivator a) => a.control, 'control', isFalse),
+      reason: label,
+    );
+
+    expectKey('Reverse line', LogicalKeyboardKey.keyR);
+    expectKey('Add point', LogicalKeyboardKey.keyP);
+    expectKey('Run Therion', LogicalKeyboardKey.keyT);
+    expectKey('Change image', LogicalKeyboardKey.keyI, alt: true);
+    expectKey(
+      AppLocalizationsEn().th2FileEditPageToggleCloseOption,
+      LogicalKeyboardKey.keyC,
+      shift: true,
+    );
+    expectKey(
+      AppLocalizationsEn().th2EditModeTextTooltip,
+      LogicalKeyboardKey.f2,
+    );
+  }, variant: macOS);
+
   testWidgets('a command that does not apply is disabled', (
     WidgetTester tester,
   ) async {
@@ -289,10 +344,6 @@ void main() {
         flatten(menuOf(label).menus)
             .where((PlatformMenuItem item) => item.onSelected != null)
             .map((PlatformMenuItem item) => item.label);
-
-    // A letter alone would act wherever the focus is.
-    expect(itemOf(menuBar, 'Add point').shortcut, isNull);
-    expect(itemOf(menuBar, 'Change image').shortcut, isNotNull);
 
     itemOf(menuBar, 'Add point').onSelected!();
     await tester.pumpAndSettle();
@@ -646,6 +697,14 @@ void main() {
         reason: command.name,
       );
     }
+  });
+
+  test('macOS only shows the keys without a modifier', () {
+    final String runner = File('macos/Runner/AppDelegate.swift')
+        .readAsStringSync();
+
+    expect(runner, contains('class MapiahMainMenu: NSMenu'));
+    expect(runner, contains('NSApp.mainMenu = mainMenu'));
   });
 
   test('macOS knows the name of every action', () {
