@@ -7,20 +7,9 @@ definitions:
         set -e
         flutter pub get
 
-    # One process per test file, for the workflow that builds the release: see
-    # run_tests_in_shards.
-    - &run_tests
-      name: Run tests
-      script: |
-        set -e
-        mkdir -p test-results
-        flutter test --machine > test-results/flutter.json
-      test_report: test-results/flutter.json
-
-    # In shards, one per processor (see scripts/test_fast.sh), for the
-    # workflows that publish nothing: faster, but a test that passes only
-    # because of state an earlier file left behind isn't noticed, so the
-    # workflow that builds the release, build-macos, uses run_tests.
+    # In shards, one per processor (see scripts/test_fast.sh): faster than a
+    # plain "flutter test", but a test that passes only because of state an
+    # earlier file left behind isn't noticed.
     #
     # How long each test file took on earlier runs, which spreads the files
     # evenly over the shards, is kept in the workflow's cache
@@ -231,6 +220,8 @@ workflows:
       groups:
         - mapiah_github_token
 
+    cache: *test_durations_cache
+
     # Runs the tests (the same ones as test-macos) and builds the macOS
     # release on vX.Y.Z tags; failing tests stop the release. GitHub-hosted
     # macOS runners are often unavailable (the v1.0.3 job never got one), so
@@ -276,7 +267,7 @@ workflows:
       - *set_installer_path
       - *enable_macos_build
       - *flutter_pub_get
-      - *run_tests
+      - *run_tests_in_shards
       - *build_macos_release
       - *create_dmg
       - *verify_dmg
@@ -340,11 +331,10 @@ workflows:
 
   build-macos-test:
     name: Build MacOS test
-    # Builds and checks the macOS DMG exactly as build-macos does, from the
-    # branch it is started on, but publishes nothing: the DMG is kept as a
-    # build artifact, to download from the build's page in Codemagic. It runs
-    # the same tests, but in shards, to finish sooner. Runs only when started
-    # by hand, and needs no GitHub token.
+    # Builds, tests and checks the macOS DMG exactly as build-macos does, from
+    # the branch it is started on, but publishes nothing: the DMG is kept as a
+    # build artifact, to download from the build's page in Codemagic. Runs
+    # only when started by hand, and needs no GitHub token.
     #
     # The DMG is named after the commit,
     # Mapiah-test-<commit>-macOS-universal.dmg. To name it otherwise, set
