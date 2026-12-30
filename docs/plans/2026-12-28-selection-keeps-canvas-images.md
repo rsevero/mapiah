@@ -237,6 +237,7 @@ Measured on 2026-12-30, on the same computer and drawings, with the `zoom` argum
 
 * **Each step drew everything**, about 2 s in the heavy drawing, three quarters of it for the XVI sketch, and 0.25 s after the last step it was all drawn once more into images.
 * **While a zoom lasts, the images there are are drawn scaled** (`MPCanvasTilesStateMixin.showsZoom()`), and the painters aren't built again. `mpCanvasTilesIdleDelay` after its last step, the drawing is drawn once, straight into images (`THElementsPainter.makesTilesAtOnce`). Any change of the drawing itself ends the zoom at once.
+* **The mouse wheel also asked for a redraw of everything** after each step, which ended the zoom being shown: the figures above, made without it, didn't show that. It no longer does. With real events of the wheel over the heavy drawing, in one run, the first of 6 steps shows after 45 ms, and all ends after 3,344 ms. The benchmark now uses them for the 6 steps.
 * Only for drawings heavy enough to have images. The loupe has images of any drawing, so there it depends on how heavy the drawing is.
 * The sharp drawing after a single step comes a little later than before, by the time waited for another step: 0.15 s in the heavy drawing, 0.3 s in the medium one.
 * After zooming out, the space around the images stays empty until the sharp drawing is shown.

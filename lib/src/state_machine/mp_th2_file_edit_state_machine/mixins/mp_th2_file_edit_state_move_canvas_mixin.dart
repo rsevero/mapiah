@@ -60,7 +60,6 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
         );
       }
     }
-    th2FileEditController.triggerAllElementsRedraw();
   }
 
   @override

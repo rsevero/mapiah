@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -18,6 +19,7 @@ import 'package:mapiah/src/widgets/mp_selected_elements_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
 const Size _screenSize = Size(800, 600);
@@ -321,4 +323,67 @@ void main() {
     expect(painterOf(tester, layersKey), isNot(same(painter)));
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'the mouse wheel over the drawing shows the images scaled, on the '
+    'canvas and in the loupe',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() async {
+        await mpLocator.mpSettingsController.initialized;
+        await open(400);
+      });
+      mpLocator.mpGeneralController.addFileTab(controller.th2File.filename);
+      await tester.pumpWidget(
+        buildTH2FileTabsPageTestApp(th2FileEditController: controller),
+      );
+      await tester.pumpAndSettle();
+
+      final int mpID = controller.th2FileMPID;
+      final Offset position =
+          tester.getTopLeft(find.byKey(ValueKey('MPListenerWidget|$mpID'))) +
+          const Offset(500, 200);
+      final TestPointer pointer = TestPointer(1, PointerDeviceKind.mouse);
+
+      await tester.sendEventToBinding(pointer.hover(position));
+      await tester.pump();
+      await tester.pump(mpCanvasTilesIdleDelay);
+      await tester.pump();
+
+      final List<Key> keys = <Key>[
+        ValueKey<String>('MPBaseLayersWidget|$mpID'),
+        ValueKey<String>('loupe|MPBaseLayersWidget|$mpID'),
+      ];
+      final List<THElementsPainter> painters = <THElementsPainter>[
+        for (final Key key in keys) painterOf(tester, key),
+      ];
+
+      expect(
+        painters.map((THElementsPainter painter) => painter.debugTileCount),
+        everyElement(greaterThan(0)),
+      );
+
+      for (final double delta in const <double>[-100, -100, 100, 100, 100]) {
+        final double scale = controller.canvasScale;
+
+        await tester.sendEventToBinding(pointer.scroll(Offset(0, delta)));
+        await tester.pump(mpCanvasTilesIdleDelay ~/ 2);
+        expect(controller.canvasScale, isNot(scale));
+        for (int i = 0; i < keys.length; i++) {
+          expect(painterOf(tester, keys[i]), same(painters[i]));
+        }
+      }
+
+      await tester.pump(mpCanvasTilesIdleDelay);
+      await tester.pump();
+      for (int i = 0; i < keys.length; i++) {
+        expect(painterOf(tester, keys[i]), isNot(same(painters[i])));
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
 }

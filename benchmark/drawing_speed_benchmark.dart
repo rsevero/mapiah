@@ -14,7 +14,7 @@
 ///
 /// A third argument, `move`, only times the drag of the selection, and `zoom`
 /// only zooms: one step, with each frame's stages, and steps in a row, as with
-/// the mouse wheel.
+/// the mouse wheel, with real events of it over the drawing.
 ///
 /// It moves elements, but only in memory: it never saves the drawing. For the
 /// steps of a selection, see `selection_window_benchmark.dart`.
@@ -38,6 +38,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
+import 'package:mapiah/src/widgets/mp_listener_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -57,7 +58,6 @@ const int _movesCount = 40;
 const double _moveStep = 3.0;
 const double _zoomFactor = 1.25;
 const int _zoomStepsCount = 6;
-const double _zoomStepFactor = 0.05;
 const Duration _zoomStepTime = Duration(milliseconds: 100);
 
 /// The part of the drawing's height, and of each half of its width, that the
@@ -298,6 +298,41 @@ class _Benchmark {
     controller.setShowImages(true);
   }
 
+  /// Where the mouse pointer is while the wheel is turned, in the window.
+  Offset get _wheelPosition {
+    Offset? position;
+
+    void visit(Element element) {
+      if (element.widget is MPListenerWidget) {
+        final RenderBox box = element.renderObject! as RenderBox;
+
+        position = box.localToGlobal(box.size.center(Offset.zero));
+      } else {
+        element.visitChildren(visit);
+      }
+    }
+
+    WidgetsBinding.instance.rootElement!.visitChildren(visit);
+
+    return position!;
+  }
+
+  /// Turns the mouse wheel one step, to zoom in.
+  void _turnWheel() {
+    final Offset position = _wheelPosition;
+
+    GestureBinding.instance
+      ..handlePointerEvent(
+        PointerHoverEvent(position: position, kind: PointerDeviceKind.mouse),
+      )
+      ..handlePointerEvent(
+        PointerScrollEvent(
+          position: position,
+          scrollDelta: const Offset(0, -100),
+        ),
+      );
+  }
+
   /// Zooms in steps, each [_zoomStepTime] after the one before it.
   Future<void> _zoomSteps(String title, double scale) async {
     final List<double> shown = <double>[];
@@ -311,7 +346,7 @@ class _Benchmark {
       final int start = Timeline.now;
 
       for (int step = 1; step <= _zoomStepsCount; step++) {
-        controller.setCanvasScale(scale * (1 + (step * _zoomStepFactor)));
+        _turnWheel();
         await Future<void>.delayed(_zoomStepTime);
       }
       await _waitForFrames(start, quietTime: _zoomQuietTime);
