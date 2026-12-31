@@ -100,6 +100,16 @@ class MPTHElementPasteAux {
     return topLevelCommands;
   }
 
+  /// Whether [entry] is a kept text whose IDs the file already has, as when a
+  /// cut scrap is pasted twice. The text can't be given other IDs, and a file
+  /// with repeated IDs can't be read, so it isn't pasted.
+  bool _isKeptTextWithTakenTHID(MPCopyElementWithChildren entry) {
+    final THElement element = THElement.fromMap(entry.template.elementMap);
+
+    return (element is THUnrecognizedCommand) &&
+        element.thIDs.any(th2File.isTHIDTaken);
+  }
+
   /// Process a single copy entry with depth-first recursion.
   ///
   /// Materializes the element and builds its add command with children as posCommand.
@@ -128,7 +138,7 @@ class MPTHElementPasteAux {
       String newTHID = originalTHID;
 
       if (originalTHID.isNotEmpty) {
-        if (th2File.hasElementByTHID(originalTHID)) {
+        if (th2File.isTHIDTaken(originalTHID)) {
           newTHID = th2File.getNewTHID(prefix: '$originalTHID-');
           _oldTHIDToNewTHIDMap[originalTHID] = newTHID;
         }
@@ -169,7 +179,7 @@ class MPTHElementPasteAux {
           String resolvedTHID = originalTHID;
 
           /// Check if THID already exists in th2File
-          if (th2File.hasElementByTHID(originalTHID)) {
+          if (th2File.isTHIDTaken(originalTHID)) {
             /// Generate new THID with prefix
             resolvedTHID = th2File.getNewTHID(prefix: '$originalTHID-');
           }
@@ -205,6 +215,10 @@ class MPTHElementPasteAux {
     final List<MPCommand> childCommands = [];
 
     for (final childEntry in entry.childrenResult) {
+      if (_isKeptTextWithTakenTHID(childEntry)) {
+        continue;
+      }
+
       final MPCommand childCmd = _processMaterializeAndBuild(
         childEntry,
         newMPID,

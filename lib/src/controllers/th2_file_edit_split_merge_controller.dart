@@ -2062,7 +2062,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
       int counter = 1;
       String candidate = '$prefix$counter';
 
-      while (_th2File.hasElementByTHID(candidate) ||
+      while (_th2File.isTHIDTaken(candidate) ||
           reservedTHIDs.contains(candidate)) {
         counter++;
         candidate = '$prefix$counter';

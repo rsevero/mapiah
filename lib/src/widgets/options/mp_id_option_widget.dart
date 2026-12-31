@@ -140,7 +140,7 @@ class _MPIDOptionWidgetState extends State<MPIDOptionWidget>
         _updateOkButtonEnabled();
       });
     } else if (MPInteractionAux.isValidID(_thIDController.text)) {
-      if ((widget.th2FileEditController.th2File.hasElementByTHID(
+      if ((widget.th2FileEditController.th2File.isTHIDTaken(
             _thIDController.text,
           )) &&
           ((widget.optionInfo.option == null) ||

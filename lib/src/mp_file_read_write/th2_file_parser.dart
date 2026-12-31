@@ -3464,9 +3464,14 @@ class TH2FileParser {
     final Set<int> replacedMPIDs = _mpIDsWithDescendants(element);
     final THIsParentMixin parent = element.parent(th2File: _parsedTH2File);
     final int position = parent.getChildPosition(element);
+    final String? thID = (element is THHasOptionsMixin)
+        ? MPCommandOptionAux.getID(element)
+        : null;
     final THUnrecognizedCommand keptText = THUnrecognizedCommand(
       parentMPID: element.parentMPID,
       value: <dynamic>[element.elementType.name],
+      thIDs: <String>[?thID],
+      keptElementType: element.elementType,
       originalLineInTH2File: _sourceTextOf(element, replacedMPIDs),
     );
 

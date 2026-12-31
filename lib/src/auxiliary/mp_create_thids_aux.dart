@@ -54,7 +54,7 @@ class MPCreateTHIDsAux {
         int counter = nextCounterByPrefix[prefix] ?? 1;
         String thID = '$prefix$counter';
 
-        while (th2File.hasElementByTHID(thID) || reservedTHIDs.contains(thID)) {
+        while (th2File.isTHIDTaken(thID) || reservedTHIDs.contains(thID)) {
           counter++;
           thID = '$prefix$counter';
         }

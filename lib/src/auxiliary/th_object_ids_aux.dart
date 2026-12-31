@@ -10,6 +10,7 @@ import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_object_with_id.dart';
@@ -62,17 +63,11 @@ class THObjectIDsAux {
             _namespaceOf(file.surveyPath),
             namespace,
           ) ||
-          !file.th2File.hasElementByTHID(id)) {
+          !file.th2File.isTHIDTaken(id)) {
         continue;
       }
 
-      final THObjectWithIDKind? kind = switch (file.th2File.elementByTHID(id)) {
-        THArea() => THObjectWithIDKind.area,
-        THLine() => THObjectWithIDKind.line,
-        THPoint() => THObjectWithIDKind.point,
-        THScrap() => THObjectWithIDKind.scrap,
-        _ => null,
-      };
+      final THObjectWithIDKind? kind = _kindInTH2File(file.th2File, id);
 
       if (kind != null) {
         return THObjectWithID(kind: kind, id: id, filePath: file.filePath);
@@ -106,6 +101,22 @@ class THObjectIDsAux {
             filePath: station.filePath,
             lineNumber: station.lineNumber,
           );
+  }
+
+  /// What has the ID [id] in [th2File]: an element, or a text the file keeps
+  /// without an element.
+  static THObjectWithIDKind? _kindInTH2File(TH2File th2File, String id) {
+    if (!th2File.hasElementByTHID(id)) {
+      return _scrapCommands[th2File.keptTextByTHID(id)?.keptElementType?.name];
+    }
+
+    return switch (th2File.elementByTHID(id)) {
+      THArea() => THObjectWithIDKind.area,
+      THLine() => THObjectWithIDKind.line,
+      THPoint() => THObjectWithIDKind.point,
+      THScrap() => THObjectWithIDKind.scrap,
+      _ => null,
+    };
   }
 
   List<String> _namespaceOf(List<String> surveyPath) =>

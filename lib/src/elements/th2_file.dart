@@ -68,6 +68,10 @@ class TH2File
   final LinkedHashMap<String, int> _mpIDByTHID = LinkedHashMap<String, int>();
   final LinkedHashMap<int, String> _thIDByMPID = LinkedHashMap<int, String>();
 
+  /// The [THUnrecognizedCommand] whose text defines each thID that no element
+  /// has. Null when it has to be collected again.
+  Map<String, THUnrecognizedCommand>? _keptTextByTHID;
+
   final Set<int> _areasMPIDs = {};
   final Set<int> _linesMPIDs = {};
   final Set<int> _pointsMPIDs = {};
@@ -326,6 +330,23 @@ class TH2File
     return _mpIDByTHID.containsKey(thID);
   }
 
+  /// Whether a new element can't have [thID]: an element has it, or a text the
+  /// file keeps without an element ([THUnrecognizedCommand.thIDs]) defines it.
+  bool isTHIDTaken(String thID) {
+    return hasElementByTHID(thID) || (keptTextByTHID(thID) != null);
+  }
+
+  /// The kept text that defines [thID], or null.
+  THUnrecognizedCommand? keptTextByTHID(String thID) {
+    _keptTextByTHID ??= <String, THUnrecognizedCommand>{
+      for (final THElement element in _elementByMPID.values)
+        if (element is THUnrecognizedCommand)
+          for (final String keptTHID in element.thIDs) keptTHID: element,
+    };
+
+    return _keptTextByTHID![thID];
+  }
+
   bool hasTHIDByElement(THElement element) {
     return _thIDByMPID.containsKey(element.mpID);
   }
@@ -347,6 +368,7 @@ class TH2File
     final THElement oldElement = elementByMPID(mpID);
 
     _elementByMPID[mpID] = newElement;
+    _keptTextByTHID = null;
 
     if ((newElement is THHasTHID) ||
         ((newElement is THHasOptionsMixin) &&
@@ -436,6 +458,8 @@ class TH2File
         _clearAreaXLineInfo(element);
       case THScrap _:
         _scrapMPIDs = null;
+      case THUnrecognizedCommand _:
+        _keptTextByTHID = null;
       case THXTherionConfig _:
         _xtherionSettingMPIDs = null;
       case MPRuntimeImageInsertConfigMixin _:
@@ -514,6 +538,8 @@ class TH2File
         } else {
           _scrapMPIDs = null;
         }
+      case THUnrecognizedCommand _:
+        _keptTextByTHID = null;
       case THXTherionConfig _:
         if ((_xtherionSettingMPIDs != null) &&
             _xtherionSettingMPIDs!.contains(elementMPID)) {
@@ -800,6 +826,7 @@ class TH2File
     _areasMPIDs.clear();
     _linesMPIDs.clear();
     _pointsMPIDs.clear();
+    _keptTextByTHID = null;
     _scrapMPIDs = null;
     _imageMPIDs = null;
     _xtherionSettingMPIDs = null;
@@ -832,6 +859,7 @@ class TH2File
     _areasMPIDs.clear();
     _linesMPIDs.clear();
     _pointsMPIDs.clear();
+    _keptTextByTHID = null;
     _scrapMPIDs = null;
     _imageMPIDs = null;
     _xtherionSettingMPIDs = null;
@@ -1177,7 +1205,7 @@ class TH2File
     int counter = 1;
     String newTHID = '$prefix$counter';
 
-    while (_mpIDByTHID.containsKey(newTHID)) {
+    while (isTHIDTaken(newTHID)) {
       counter++;
       newTHID = '$prefix$counter';
     }
