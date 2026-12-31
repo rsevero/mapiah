@@ -1099,6 +1099,7 @@
   "th2FileProblemMissingEndscrap": "Scrap sans endscrap",
   "th2FileProblemParseError": "Contenu TH2 non reconnu ou non valide",
   "th2FileProblemPlaOutsideScrap": "Point, ligne ou aire hors d'un scrap",
+  "th2FileProblemRepeatedID": "Cet ID est déjà utilisé dans le fichier",
   "th2FileProblemScrapInsideScrap": "Scrap à l'intérieur d'un autre scrap",
   "th2FileProblemStrayEndscrap": "endscrap sans scrap ouvert",
   "th2FilePropertiesPageClose": "Fermer",
