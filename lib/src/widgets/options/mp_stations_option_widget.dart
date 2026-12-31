@@ -198,6 +198,7 @@ class _MPStationsOptionWidgetState extends State<MPStationsOptionWidget>
       outerAnchorPosition: widget.outerAnchorPosition,
       innerAnchorType: widget.innerAnchorType,
       th2FileEditController: widget.th2FileEditController,
+      fitsPanelWidth: true,
       children: [
         const SizedBox(height: mpButtonSpace),
         MPOverlayWindowBlockWidget(

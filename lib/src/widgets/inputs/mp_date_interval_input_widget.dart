@@ -137,7 +137,11 @@ class _MPDateIntervalInputWidgetState extends State<MPDateIntervalInputWidget> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(mpLocator.appLocalizations.mpDateIntervalIntervalLabel),
+                Flexible(
+                  child: Text(
+                    mpLocator.appLocalizations.mpDateIntervalIntervalLabel,
+                  ),
+                ),
                 Switch(
                   value: _isInterval,
                   onChanged: (value) {

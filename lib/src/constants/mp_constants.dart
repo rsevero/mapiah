@@ -780,6 +780,21 @@ const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
 
+/// The parts of [mpOverlayWindowPadding] around a title that stays in view and
+/// around what scrolls below it.
+const EdgeInsets mpOverlayWindowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  0,
+);
+const EdgeInsets mpOverlayWindowBelowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  0,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+);
+
 /// The icons of the pop out, put back and close buttons in an overlay
 /// window's title (detachable tabs phase 3A, step 7D).
 const double mpOverlayWindowTitleButtonIconSize = 18;

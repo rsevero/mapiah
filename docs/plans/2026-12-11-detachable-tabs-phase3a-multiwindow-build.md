@@ -636,7 +636,7 @@ Where the implementation differs from the steps above, or adds to them.
 
 * `MPMultiWindowAux.windowConstraints` (`mpMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
 * Flutter asserts that a window is created with a size within its constraints, so a smaller one, such as a size saved before, is enlarged to them first.
-* A panel can be narrower than its content, as options have rows of a natural width: `MPOverlayWindowWidget` then scrolls sideways too, except in a sub-panel, which fits its content.
+* A panel can be narrower than its content, as options have rows of a natural width: `MPOverlayWindowWidget` then scrolls sideways too. A sub-panel fits its content up to a limit, 320 x 480 on macOS (Linux is asked for it too, but its popups don't follow it with Flutter 3.50.1): beyond it, the content scrolls sideways under the title, unless its option has `fitsPanelWidth`, which goes to more lines instead.
 * A wide project panel gives way in a narrow window (`MPWorkspaceWindowWidget`), as in the regular build.
 * Checked on Linux in the real app; not yet on Windows and macOS. Tests: `t4112`, `t4115`, `t4057`.
 

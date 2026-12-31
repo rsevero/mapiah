@@ -135,6 +135,7 @@ class _MPDateValueOptionWidgetState extends State<MPDateValueOptionWidget>
       outerAnchorPosition: widget.outerAnchorPosition,
       innerAnchorType: widget.innerAnchorType,
       th2FileEditController: widget.th2FileEditController,
+      fitsPanelWidth: true,
       children: [
         const SizedBox(height: mpButtonSpace),
         MPOverlayWindowBlockWidget(

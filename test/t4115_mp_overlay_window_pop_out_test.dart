@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter_test/flutter_test.dart';
@@ -854,6 +855,96 @@ void main() {
             tester,
             find.widgetWithText(ElevatedButton, texts.mpButtonOK),
           );
+        });
+      }
+    }
+
+    /// Those that get narrower or go to another line instead.
+    const Set<THCommandOptionType> fittingTypes = <THCommandOptionType>{
+      THCommandOptionType.author,
+      THCommandOptionType.copyright,
+      THCommandOptionType.dateValue,
+      THCommandOptionType.from,
+      THCommandOptionType.sketch,
+      THCommandOptionType.station,
+      THCommandOptionType.stations,
+      THCommandOptionType.subtype,
+    };
+
+    /// What can be clicked or typed in in an option window. A menu of units has
+    /// a copy of its items, hidden, to know its width.
+    Finder controls() => find.byElementPredicate((Element element) {
+      final Widget widget = element.widget;
+
+      return (widget is TextField) ||
+          (widget is Radio<String>) ||
+          ((widget is ButtonStyleButton) &&
+              (element.findAncestorWidgetOfExactType<DropdownMenu<String>>() ==
+                  null));
+    });
+
+    /// Checks that everything in the window can be used, and that a bar shows
+    /// when it takes scrolling sideways.
+    Future<void> expectUsable(
+      WidgetTester tester,
+      THCommandOptionType type,
+    ) async {
+      expect(tester.takeException(), isNull);
+      expect(
+        find
+            .byKey(const ValueKey<String>('MPOverlayWindowCloseButton'))
+            .hitTestable(),
+        findsOne,
+      );
+
+      final double sidewaysExtent = sidewaysScrollables(tester)
+          .map((ScrollableState state) => state.position.maxScrollExtent)
+          .fold(0, math.max);
+
+      if (sidewaysExtent > 0) {
+        expect(fittingTypes, isNot(contains(type)));
+        expect(
+          tester
+              .widgetList<Scrollbar>(find.byType(Scrollbar))
+              .where((Scrollbar bar) => bar.thumbVisibility ?? false),
+          hasLength(1),
+        );
+      }
+
+      for (int i = 0; i < controls().evaluate().length; i++) {
+        final Finder control = controls().at(i);
+
+        /// Its center, as a field can be wider than the window.
+        await Scrollable.ensureVisible(tester.element(control), alignment: 0.5);
+        await tester.pumpAndSettle();
+        expect(control.hitTestable(), findsOne, reason: '$control');
+      }
+    }
+
+    for (final double textScale in <double>[1, 2]) {
+      for (final THCommandOptionType type in THCommandOptionType.values) {
+        testWidgets('everything in the ${type.name} window can be used in the '
+            'smallest sub-panel (${(textScale * 100).round()} %)', (
+          WidgetTester tester,
+        ) async {
+          await pumpPageWithDefaultOptions(tester);
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pumpSmallSubPanel(
+            tester,
+            MPOptionInfo(type: type, state: MPOptionStateType.unset),
+          );
+          await expectUsable(tester, type);
+
+          final Finder choices = find.byType(RadioListTile<String>);
+
+          for (int i = 0; i < choices.evaluate().length; i++) {
+            await tester.ensureVisible(choices.at(i));
+            await tester.pumpAndSettle();
+            await tester.tap(find.byType(Radio<String>).at(i));
+            await tester.pumpAndSettle();
+            await expectUsable(tester, type);
+          }
         });
       }
     }
