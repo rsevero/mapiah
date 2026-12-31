@@ -17,8 +17,8 @@ export 'package:mapiah/src/constants/mp_int_limits_native.dart'
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Kintsugi';
-const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Kintsugi';
+const String mpReleaseName = 'Metamorfose Ambulante';
+const String mpReleaseURL = 'https://www.youtube.com/watch?v=CmB4sfoZkwo';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';

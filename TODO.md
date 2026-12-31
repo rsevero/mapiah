@@ -45,9 +45,6 @@
 [X] - Create a find/replace option in text editor mode. Already there: Ctrl+F, or the magnifying glass of the text editor's toolbar, finds and replaces in the active file; Ctrl+Shift+F, or the magnifying glass at the top of the project tree, finds and replaces in all the project's files. In both, _Toggle replace_ shows the replace field.
 
 ## Version 2.0
-[ ] - Raster images tracing.
-[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
-[ ] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
 [X] - Check if the use of Ctrl and Command in the macOS releases follows the usual macOS conventions: keyboard shortcuts, clicks and drags with them, and how the menus, tooltips and help pages show them. Done in steps 1 to 7 of `docs/plans/2026-12-26-platform-changes-work-plan.md`.
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
@@ -66,11 +63,15 @@
 [X] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
 [X] - When setting `-close on` for a line in Mapiah, if the line's start and end points don't coincide, add a line segment joining them. If the line's first and last segments are both straight, add a straight line segment. Otherwise, add a Bézier curve that connects smoothly to the first and last segments that are Bézier curves, and with a corner to a straight one.
 [X] - Replace CocoaPods with Swift Package Manager in the macOS project.
+[X] - Rename file used in project. Done in `docs/plans/2026-12-27-rename-project-file.md`.
+[X] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
+
+## After version 2.0.0
+[ ] - Raster images tracing.
+[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
 [ ] - Monitor these Therion pull requests and adjust Mapiah when each one is merged, closed or changed. Check them with `gh pr view <number> -R therion/therion`, and see in which Therion release a merged one comes out:
   * [#833](https://github.com/therion/therion/pull/833), `endscrap` accepts every ID `scrap` does, such as `x.s`. Until then, Mapiah warns about these IDs on `endscrap` and leaves them out of the ones it writes (`THIDAux.isKeyword`, `TH2FileWarningKind.endscrapID`, `docs/plans/2026-12-25-rename-scrap.md`). Once released, decide from which Therion version on to write them, as older versions still stop at them, and update the warning, its texts and the help.
   * [#834](https://github.com/therion/therion/pull/834), scrap and map IDs with an apostrophe, such as `s'1`, no longer break Therion's SQL export. Until then, the exported file can't be loaded, with no error from Therion. Decide whether Mapiah should warn about these IDs, in _Rename scrap…_ for example, for the versions without the fix.
-[X] - Rename file used in project. Done in `docs/plans/2026-12-27-rename-project-file.md`.
-
-## After version 2.0.0
-
 [ ] - Mouse pointers drawn by Mapiah, starting with the one to add a point. Not before 2.0.0 is released. The trial, with the `native_mouse_cursor` package, is on the branch `feat_native_mouse_cursor_trial`. Still to do there: the tests by hand on Windows and macOS (section _Custom pointer when adding a point_ of its `docs/plans/2026-12-26-platform-changes-manual-tests-*.md`), the first macOS build with the package, and Mapiah Multiwindow, which keeps the system's pointers.
+[ ] - Mouse pointers that show what Ctrl, Shift and Alt change in a click or drag, after the item above: `docs/plans/2026-12-27-modifier-mouse-pointers.md`.
+[ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.

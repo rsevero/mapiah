@@ -2,8 +2,20 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 2.0.0 - not yet released
+## 2.0.0 - 2026-12-31 - The [Metamorfose Ambulante](https://www.youtube.com/watch?v=CmB4sfoZkwo) release
 
+For those who would rather be a walking metamorphosis: the map changes, the hand learns new gestures, and the cave goes on, waiting in the dark: better to keep changing than to grow old with the same old certainties. Mapiah is not the same as yesterday._
+
+* Highlights:
+  * Some keys and mouse gestures changed, to work as in the other programs of your system: for example, Ctrl+click (⌘+click on macOS) now adds to the selection, instead of Shift+click. _Keyboard Shortcuts_ (Ctrl+K, or ⌘K) shows the current keys.
+  * Undo goes much further: it still works after you save, also undoes edits made in the text of a drawing, and can undo a change to the whole project in all its files at once.
+  * Big drawings are much faster to zoom, select and edit, and moving the mouse over a drawing no longer keeps the processor busy.
+  * New _Rename scrap…_ and _Rename file…_ also change every line of the project that names the scrap or reads the file.
+  * On macOS, Mapiah has its own menu bar, with its commands and their keys.
+  * On Linux, Mapiah can also be installed from deb and rpm packages, and from the AUR on Arch Linux.
+  * Shift+C turns the _Close_ option of the selected lines on or off, and turning it on now really closes the line, adding a line segment if needed. Shift+S turns all snapping on or off.
+  * The help is easier to read, and Ctrl+F, or ⌘F on macOS, searches in its pages.
+  * Mapiah 1.7.0 and earlier can't open drawings with scraps created or renamed in this version. If you share files with someone who uses them, either ask them to upgrade Mapiah (recommended) or turn off the new _Write the scrap ID on endscrap_ setting first.
 * New features:
   * _Rename scrap…_ renames a scrap in the whole project: its `scrap` and `endscrap` lines and every reference to it, in `.th`, `.th2` and configuration files, such as `map` items, `join` lines, `select` and the `-scrap` of section points. It is in the right-click menus of the project tree and in the options window of a scrap, and lists the changes before making them. See _Rename a scrap_ in the help. Added `t4182` to `t4186`.
   * Mapiah for Linux is now also available as deb and rpm packages, on the release page. They add Mapiah to the applications menu and open `.th`, `.th2` and `.thconfig` files. See the [installation instructions](../auxiliary/install_instructions/installation.md#option-3-install-the-deb-or-rpm-package).
@@ -78,7 +90,6 @@
   * The help pages have a find bar: Ctrl+F (⌘F on macOS), or the magnifying glass at the top of the page, looks for a text in the page and highlights its matches. Enter or F3 goes to the next match, Shift+F3 to the previous one, with ⌘G and ⇧⌘G on macOS, and Esc closes the bar. Added `t4270`.
   * The arrow with the `l-size` and `orientation` of a slope line point now works as in xTherion. It is as long as the `l-size` on the drawing, instead of keeping its size on the screen, and it can be dragged without opening the options, or even selecting its point first: clicking or dragging the arrow of any point of the line selects that point. It turns yellow under the pointer, and no longer jumps to the pointer when the drag starts. A new `l-size` starts at 40, and a new `orientation` perpendicular to the line, instead of at 0. Added `t4271`.
   * With the new _Keep junk lines_ setting on, changing a `.th2` file no longer deletes from it the lines with fewer than two points, the areas without a border and the repeated line points. They stay in the file as they were, at the same place, and an area keeps its reference to such a line. These lines and areas are still not drawn and can't be selected: the text mode shows them. Moving or deleting a line point also deletes the points that repeat it. Deleting the last drawn border of an area deletes the area too, with its references to lines that aren't drawn. Undo brings them back. Their IDs stay taken: no other element can get them. The setting is off by default, so Mapiah still deletes them. Added `t4274`, `t4275`, `t4276`, `t4278` and `t4279`.
-  * The new _Write the scrap ID on endscrap_ setting, on by default, chooses whether the scraps Mapiah creates or renames get their ID on their `endscrap`. Turn it off to share files with someone who uses Mapiah 1.7.0 or earlier. Added `t4282`.
 * Fixes:
   * A line with fewer than two points that borders several areas no longer makes the file a broken one: its reference is taken out of all of them.
   * A line that starts with several points at the same place no longer stops the drawing of the direction ticks.
