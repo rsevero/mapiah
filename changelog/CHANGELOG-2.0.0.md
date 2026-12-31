@@ -4,7 +4,7 @@
 
 ## 2.0.0 - 2026-12-31 - The [Metamorfose Ambulante](https://www.youtube.com/watch?v=CmB4sfoZkwo) release
 
-For those who would rather be a walking metamorphosis: the map changes, the hand learns new gestures, and the cave goes on, waiting in the dark: better to keep changing than to grow old with the same old certainties. Mapiah is not the same as yesterday._
+_For those who would rather be a walking metamorphosis: the map changes, the hand learns new gestures, and the cave goes on, waiting in the dark: better to keep changing than to grow old with the same old certainties. Mapiah is not the same as yesterday._
 
 * Highlights:
   * Some keys and mouse gestures changed, to work as in the other programs of your system: for example, Ctrl+click (⌘+click on macOS) now adds to the selection, instead of Shift+click. _Keyboard Shortcuts_ (Ctrl+K, or ⌘K) shows the current keys.
