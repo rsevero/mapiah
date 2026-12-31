@@ -655,7 +655,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahTherionRunCloseButtonTooltip => 'Fermer';
 
   @override
-  String get mapiahTherionRunDialogTitle => 'Sortie de Therion';
+  String get mapiahTherionRunDialogTitle => 'Lancer Therion';
 
   @override
   String mapiahTherionRunElapsedLabel(Object elapsed) {
@@ -1974,7 +1974,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap =>
-      'Write the scrap ID on endscrap';
+      'Écrire l\'ID du scrap sur endscrap';
 
   @override
   String get mpSettingsSettingTextEditorAutocomplete =>
@@ -2346,7 +2346,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectRedoRenameFileDialogButton => 'Redo the rename';
+  String get projectRedoRenameFileDialogButton =>
+      'Rétablir le changement de nom';
 
   @override
   String projectRedoRenameFileDialogTitle(String command) {
@@ -3046,7 +3047,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectUndoRenameFileDialogButton => 'Undo the rename';
+  String get projectUndoRenameFileDialogButton =>
+      'Annuler le changement de nom';
 
   @override
   String projectUndoRenameFileDialogTitle(String command) {

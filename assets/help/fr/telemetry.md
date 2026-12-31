@@ -10,7 +10,7 @@ Un enregistrement pour chaque jour où vous utilisez Mapiah, avec :
 
 | Champ                                  | Description                                                               |
 | -------------------------------------- | ------------------------------------------------------------------------- |
-| Date                                   | date UTC (par exemple 2026-03-20)                                         |
+| Date                                   | date sur votre ordinateur (par exemple 2026-03-20)                        |
 | Type de système                        | linux, macos ou windows                                                   |
 | Version du système                     | texte de la version, tel que le système d'exploitation le donne           |
 | Distribution Linux                     | nom de la distribution (Linux seulement, par exemple « Fedora Linux 43 ») |
@@ -46,7 +46,7 @@ Quand vous désactivez ce réglage, toutes les données d'utilisation enregistr�
 
 Pendant la journée, les données restent sur votre ordinateur. L'enregistrement d'une journée est envoyé seulement après la fin de cette journée, quand vous utilisez de nouveau Mapiah. Si l'envoi échoue, Mapiah réessaie toutes les 15 minutes tant qu'il est ouvert.
 
-Pour compter les fichiers différents, Mapiah garde leurs chemins sur votre ordinateur jusqu'à la fin de la journée. Les chemins ne sont jamais envoyés, seulement leur nombre.
+Pour compter les fichiers différents, Mapiah garde leurs chemins sur votre ordinateur. Il les supprime la première fois que vous utilisez Mapiah un jour suivant. Les chemins ne sont jamais envoyés, seulement leur nombre.
 
 Chaque fois que vous acceptez ou refusez, Mapiah le signale aussi aussitôt au serveur. Cela sert seulement à compter combien de personnes acceptent et refusent, et ne contient aucune information d'identification.
 
