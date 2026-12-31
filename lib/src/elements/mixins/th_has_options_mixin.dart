@@ -3,10 +3,10 @@
 part of '../th_element.dart';
 
 mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
-  final SplayTreeMap<THCommandOptionType, THCommandOption> _optionsMap =
-      SplayTreeMap<THCommandOptionType, THCommandOption>();
-  final SplayTreeMap<String, THAttrCommandOption> _attrOptionsMap =
-      SplayTreeMap<String, THAttrCommandOption>();
+  final LinkedHashMap<THCommandOptionType, THCommandOption> _optionsMap =
+      LinkedHashMap<THCommandOptionType, THCommandOption>();
+  final LinkedHashMap<String, THAttrCommandOption> _attrOptionsMap =
+      LinkedHashMap<String, THAttrCommandOption>();
 
   /// The return value is true if:
   /// 1. the were no option with the same name and it was added; or
@@ -67,6 +67,34 @@ mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
     }
 
     return (_optionsMap.remove(type) != null);
+  }
+
+  /// The place of the [type] option among the ones that aren't `-attr`, or
+  /// `null` when it isn't set. It is the order of the options of a line point
+  /// in the file.
+  int? optionPosition(THCommandOptionType type) {
+    final int position = _optionsMap.keys.toList().indexOf(type);
+
+    return (position < 0) ? null : position;
+  }
+
+  /// Moves the [type] option to [position], or to the end when there are fewer
+  /// options. Does nothing when it isn't set.
+  void moveOption(THCommandOptionType type, int position) {
+    final THCommandOption? option = _optionsMap.remove(type);
+
+    if (option == null) {
+      return;
+    }
+
+    final List<THCommandOption> options = _optionsMap.values.toList();
+
+    options.insert(position.clamp(0, options.length), option);
+    _optionsMap
+      ..clear()
+      ..addEntries(
+        options.map((THCommandOption option) => MapEntry(option.type, option)),
+      );
   }
 
   bool removeAttrOption(String name) {
@@ -140,12 +168,12 @@ mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
   }
 
   static Map<String, dynamic> optionsMapToMap(
-    SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap,
   ) => optionsMap.map((key, value) => MapEntry(key.name, value.toMap()));
 
-  static SplayTreeMap<THCommandOptionType, THCommandOption> optionsMapFromMap(
+  static LinkedHashMap<THCommandOptionType, THCommandOption> optionsMapFromMap(
     Map<String, dynamic> map,
-  ) => SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+  ) => LinkedHashMap<THCommandOptionType, THCommandOption>.from(
     map.map(
       (key, value) => MapEntry(
         THCommandOptionType.values.byName(key),
@@ -154,7 +182,7 @@ mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
     ),
   );
 
-  SplayTreeMap<THCommandOptionType, THCommandOption> get optionsMap =>
+  LinkedHashMap<THCommandOptionType, THCommandOption> get optionsMap =>
       _optionsMap;
 
   void addOptionsMap(Map<THCommandOptionType, THCommandOption> optionsMap) {
@@ -164,16 +192,16 @@ mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
   }
 
   static Map<String, dynamic> attrOptionsMapToMap(
-    SplayTreeMap<String, THAttrCommandOption> attrOptionsMap,
+    LinkedHashMap<String, THAttrCommandOption> attrOptionsMap,
   ) => attrOptionsMap.map((key, value) => MapEntry(key, value.toMap()));
 
-  static SplayTreeMap<String, THAttrCommandOption> attrOptionsMapFromMap(
+  static LinkedHashMap<String, THAttrCommandOption> attrOptionsMapFromMap(
     Map<String, dynamic> map,
-  ) => SplayTreeMap<String, THAttrCommandOption>.from(
+  ) => LinkedHashMap<String, THAttrCommandOption>.from(
     map.map((key, value) => MapEntry(key, THAttrCommandOption.fromMap(value))),
   );
 
-  SplayTreeMap<String, THAttrCommandOption> get attrOptionsMap =>
+  LinkedHashMap<String, THAttrCommandOption> get attrOptionsMap =>
       _attrOptionsMap;
 
   void addUpdateAttrOptionsMap(

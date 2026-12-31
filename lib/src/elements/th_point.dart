@@ -43,8 +43,8 @@ class THPoint extends THElement
     required this.position,
     required this.pointType,
     required String unknownPLAType,
-    required SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap,
-    required SplayTreeMap<String, THAttrCommandOption> attrOptionsMap,
+    required LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> attrOptionsMap,
     required super.originalLineInTH2File,
   }) : super.forCWJM() {
     _unknownPLAType = unknownPLAType;
@@ -58,8 +58,8 @@ class THPoint extends THElement
     required this.position,
     required this.pointType,
     required String unknownPLAType,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : super.getMPID() {
     _unknownPLAType = unknownPLAType;
@@ -79,8 +79,8 @@ class THPoint extends THElement
     super.sameLineComment,
     required List<dynamic> pointDataList,
     required String pointTypeString,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : position = THPositionPart.fromStringList(list: pointDataList),
        pointType = THPointType.fromString(pointTypeString),
@@ -98,8 +98,8 @@ class THPoint extends THElement
     super.sameLineComment,
     required this.position,
     required String pointTypeString,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : pointType = THPointType.fromString(pointTypeString),
        super.getMPID() {
@@ -159,8 +159,8 @@ class THPoint extends THElement
     THPositionPart? position,
     THPointType? pointType,
     String? unknownPLAType,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   }) {
     return THPoint.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -175,12 +175,12 @@ class THPoint extends THElement
       unknownPLAType: unknownPLAType ?? this.unknownPLAType,
       optionsMap:
           optionsMap ??
-          SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             this.optionsMap,
           ),
       attrOptionsMap:
           attrOptionsMap ??
-          SplayTreeMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
+          LinkedHashMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
     );
   }
 

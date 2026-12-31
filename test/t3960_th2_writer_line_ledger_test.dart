@@ -245,8 +245,8 @@ endscrap
       final List<int> segmentLines = lineMap.ownLinesOf(firstSegmentMPID);
 
       expect(segmentLines, hasLength(3));
-      expect(lines[segmentLines[1]].trim(), 'orientation 45');
-      expect(lines[segmentLines[2]].trim(), 'smooth off');
+      expect(lines[segmentLines[1]].trim(), 'smooth off');
+      expect(lines[segmentLines[2]].trim(), 'orientation 45');
     }
   });
 

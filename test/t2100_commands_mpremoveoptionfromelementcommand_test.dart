@@ -119,5 +119,28 @@ endscrap
         },
       );
     }
+
+    for (final int? toPosition in <int?>[null, 1]) {
+      test('the command that undoes it keeps its position in JSON: '
+          '$toPosition', () {
+        final MPSetOptionToElementCommand command =
+            MPSetOptionToElementCommand.forCWJM(
+              toOption: THSmoothCommandOption(
+                parentMPID: 7,
+                choice: THOptionChoicesOnOffAutoType.off,
+              ),
+              toPLAOriginalLineInTH2File: '',
+              toPosition: toPosition,
+            );
+        final MPCommand copy = MPCommand.fromJson(command.toJson());
+
+        expect(command.toMap().containsKey('toPosition'), toPosition != null);
+        expect(copy, command);
+        expect(copy.hashCode, command.hashCode);
+        expect((copy as MPSetOptionToElementCommand).toPosition, toPosition);
+        expect(command.copyWith(), command);
+        expect(command.copyWith(toPosition: 2), isNot(command));
+      });
+    }
   });
 }

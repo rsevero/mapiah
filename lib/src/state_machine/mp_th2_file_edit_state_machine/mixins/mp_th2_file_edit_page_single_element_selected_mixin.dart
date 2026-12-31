@@ -194,7 +194,7 @@ mixin MPTH2FileEditPageSingleElementSelectedMixin on MPTH2FileEditState {
   }
 
   String getStatusBarMessageElementOptions(THHasOptionsMixin element) {
-    final SplayTreeMap<THCommandOptionType, THCommandOption> elementOptions =
+    final LinkedHashMap<THCommandOptionType, THCommandOption> elementOptions =
         element.optionsMap;
     final List<THCommandOption> optionsToInclude = <THCommandOption>[];
     final List<String> optionsStringsPre = <String>[];

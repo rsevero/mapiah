@@ -283,8 +283,8 @@ List<THLineSegment> mpConvertCubicBezToTHBezierLineSegments({
     final THPositionPart controlPoint1;
     final THPositionPart controlPoint2;
     final THPositionPart endPoint;
-    final SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap;
-    final SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap;
+    final LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap;
+    final LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap;
 
     if (fittedCubic.isCalculated ||
         (fittedCubic.p1.lineSegment == null) ||

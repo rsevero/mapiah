@@ -45,8 +45,8 @@ class THScrap extends THElement
     super.sameLineComment,
     required String thID,
     required List<int> childrenMPIDs,
-    required SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap,
-    required SplayTreeMap<String, THAttrCommandOption> attrOptionsMap,
+    required LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> attrOptionsMap,
     required super.originalLineInTH2File,
   }) : super.forCWJM() {
     _thID = thID;
@@ -58,8 +58,8 @@ class THScrap extends THElement
   THScrap({
     required super.parentMPID,
     required String thID,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : super.getMPID() {
     _thID = thID;
@@ -116,8 +116,8 @@ class THScrap extends THElement
     String? originalLineInTH2File,
     String? thID,
     List<int>? childrenMPIDs,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   }) {
     return THScrap.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -131,12 +131,12 @@ class THScrap extends THElement
       childrenMPIDs: childrenMPIDs ?? this.childrenMPIDs.toList(),
       optionsMap:
           optionsMap ??
-          SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             this.optionsMap,
           ),
       attrOptionsMap:
           attrOptionsMap ??
-          SplayTreeMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
+          LinkedHashMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
     );
   }
 

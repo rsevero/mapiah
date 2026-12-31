@@ -14,8 +14,8 @@ abstract class THLineSegment extends THElement
     required super.parentMPID,
     super.sameLineComment,
     required this.endPoint,
-    required SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap,
-    required SplayTreeMap<String, THAttrCommandOption> attrOptionsMap,
+    required LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> attrOptionsMap,
     required super.originalLineInTH2File,
   }) : super.forCWJM() {
     addOptionsMap(optionsMap);
@@ -26,8 +26,8 @@ abstract class THLineSegment extends THElement
     required super.parentMPID,
     super.sameLineComment,
     required this.endPoint,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : super.getMPID() {
     if (optionsMap != null) {
@@ -41,8 +41,8 @@ abstract class THLineSegment extends THElement
   THLineSegment.withoutEndPoint({
     required super.parentMPID,
     super.sameLineComment,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : super.getMPID() {
     if (optionsMap != null) {
@@ -106,8 +106,8 @@ abstract class THLineSegment extends THElement
     bool makeSameLineCommentNull = false,
     String? originalLineInTH2File,
     THPositionPart? endPoint,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   });
 
   @override

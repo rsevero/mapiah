@@ -355,10 +355,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
               controlPoint2: originalSegment.controlPoint1.copyWith(),
               endPoint: previousOriginalSegment.endPoint.copyWith(),
               optionsMap:
-                  SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+                  LinkedHashMap<THCommandOptionType, THCommandOption>.from(
                     originalSegment.optionsMap,
                   ),
-              attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+              attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
                 originalSegment.attrOptionsMap,
               ),
             ),
@@ -369,10 +369,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
               parentMPID: newParentMPID,
               endPoint: previousOriginalSegment.endPoint.copyWith(),
               optionsMap:
-                  SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+                  LinkedHashMap<THCommandOptionType, THCommandOption>.from(
                     originalSegment.optionsMap,
                   ),
-              attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+              attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
                 originalSegment.attrOptionsMap,
               ),
             ),
@@ -1044,7 +1044,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
 
       final int newLineMPID = mpLocator.mpGeneralController
           .nextMPIDForElements();
-      final SplayTreeMap<THCommandOptionType, THCommandOption> newOptionsMap =
+      final LinkedHashMap<THCommandOptionType, THCommandOption> newOptionsMap =
           _buildOptionsForSubLine(
             originalLine: originalLine,
             subLineIndex: subLineI,
@@ -1226,7 +1226,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
 
       final int newLineMPID = mpLocator.mpGeneralController
           .nextMPIDForElements();
-      final SplayTreeMap<THCommandOptionType, THCommandOption> newOptionsMap =
+      final LinkedHashMap<THCommandOptionType, THCommandOption> newOptionsMap =
           _buildOptionsForSubLine(
             originalLine: originalLine,
             subLineIndex: i,
@@ -1416,14 +1416,14 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     );
   }
 
-  SplayTreeMap<THCommandOptionType, THCommandOption> _buildOptionsForSubLine({
+  LinkedHashMap<THCommandOptionType, THCommandOption> _buildOptionsForSubLine({
     required THLine originalLine,
     required int subLineIndex,
     required int newLineMPID,
     required String? originalID,
   }) {
-    final SplayTreeMap<THCommandOptionType, THCommandOption> newOptionsMap =
-        SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+    final LinkedHashMap<THCommandOptionType, THCommandOption> newOptionsMap =
+        LinkedHashMap<THCommandOptionType, THCommandOption>.from(
           originalLine.optionsMap,
         );
 
@@ -2073,8 +2073,8 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
 
     reservedTHIDs.add(lineTHIDForGroup);
 
-    final SplayTreeMap<THCommandOptionType, THCommandOption> lineOptionsMap =
-        SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+    final LinkedHashMap<THCommandOptionType, THCommandOption> lineOptionsMap =
+        LinkedHashMap<THCommandOptionType, THCommandOption>.from(
           groupCanonicalLine.optionsMap,
         );
 
@@ -2160,8 +2160,8 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     required int lineInsertOffset,
   }) {
     final int newAreaMPID = mpLocator.mpGeneralController.nextMPIDForElements();
-    final SplayTreeMap<THCommandOptionType, THCommandOption> areaOptionsMap =
-        SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+    final LinkedHashMap<THCommandOptionType, THCommandOption> areaOptionsMap =
+        LinkedHashMap<THCommandOptionType, THCommandOption>.from(
           canonicalArea.optionsMap,
         );
 
@@ -2797,10 +2797,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
         return THStraightLineSegment(
           parentMPID: newParentMPID,
           endPoint: THPositionPart(coordinates: segStart),
-          optionsMap: SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          optionsMap: LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             seg.optionsMap,
           ),
-          attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+          attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
             seg.attrOptionsMap,
           ),
         );
@@ -2810,10 +2810,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
           controlPoint1: seg.controlPoint2.copyWith(),
           controlPoint2: seg.controlPoint1.copyWith(),
           endPoint: THPositionPart(coordinates: segStart),
-          optionsMap: SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          optionsMap: LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             seg.optionsMap,
           ),
-          attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+          attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
             seg.attrOptionsMap,
           ),
         );
@@ -2830,10 +2830,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
         return THStraightLineSegment(
           parentMPID: newParentMPID,
           endPoint: original.endPoint.copyWith(),
-          optionsMap: SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          optionsMap: LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             original.optionsMap,
           ),
-          attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+          attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
             original.attrOptionsMap,
           ),
         );
@@ -2843,10 +2843,10 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
           controlPoint1: original.controlPoint1.copyWith(),
           controlPoint2: original.controlPoint2.copyWith(),
           endPoint: original.endPoint.copyWith(),
-          optionsMap: SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          optionsMap: LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             original.optionsMap,
           ),
-          attrOptionsMap: SplayTreeMap<String, THAttrCommandOption>.from(
+          attrOptionsMap: LinkedHashMap<String, THAttrCommandOption>.from(
             original.attrOptionsMap,
           ),
         );

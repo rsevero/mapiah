@@ -63,8 +63,8 @@ class THStraightLineSegment extends THLineSegment {
     bool makeSameLineCommentNull = false,
     String? originalLineInTH2File,
     THPositionPart? endPoint,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   }) {
     return THStraightLineSegment.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -77,12 +77,12 @@ class THStraightLineSegment extends THLineSegment {
       endPoint: endPoint ?? this.endPoint.copyWith(),
       optionsMap:
           optionsMap ??
-          SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             this.optionsMap,
           ),
       attrOptionsMap:
           attrOptionsMap ??
-          SplayTreeMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
+          LinkedHashMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
     );
   }
 
