@@ -2184,16 +2184,18 @@ class TH2FileParser {
       _addToMPIDsToCleanOriginalLine(_currentHasOptions.mpID);
     }
 
+    /// Registers first: a repeated ID throws here, and then the element must
+    /// not have the option, as removing it would look for an ID it hasn't.
+    _th2FileElementEditController.registerElementWithTHID(
+      _currentHasOptions,
+      thID,
+    );
     MPElementEditAux.addOptionToElement(
       option: THIDCommandOption(
         parentMPID: _currentHasOptions.mpID,
         thID: thID,
       ),
       element: _currentHasOptions,
-    );
-    _th2FileElementEditController.registerElementWithTHID(
-      _currentHasOptions,
-      thID,
     );
   }
 
