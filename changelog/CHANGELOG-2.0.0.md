@@ -155,6 +155,7 @@
   * Opening a `.th2` file with a repeated scrap ID no longer fails with an error dialog that closes its tab. The file is reported as a broken one, with the line that repeats the ID and any other errors, and can be fixed in Mapiah with _Edit as text_. Added tests to `t4280`.
   * A repeated ID in a `.th2` file now has a message of its own, _This ID is already used in the file_, instead of _Unrecognized or invalid TH2 content_.
   * The buttons of the question asked before undoing or redoing the rename of a file now say _Undo the rename_ and _Redo the rename_. In French, the _Undo_ button had the same text as _Cancel_. In English and Portuguese. Updated `t4229`.
+  * The dialog that runs Therion is now titled _Run Therion_, the name the help and its button already used, instead of _Therion output_. In English and Portuguese.
 * Infrastructure maintenance:
   * The find bars of the text editors and of the help pages share their code: `MPFindController` and `MPFindBarWidget`.
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

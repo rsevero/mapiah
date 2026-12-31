@@ -648,7 +648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapiahTherionRunCloseButtonTooltip => 'Close';
 
   @override
-  String get mapiahTherionRunDialogTitle => 'Therion output';
+  String get mapiahTherionRunDialogTitle => 'Run Therion';
 
   @override
   String mapiahTherionRunElapsedLabel(Object elapsed) {

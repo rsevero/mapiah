@@ -1080,10 +1080,10 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get mapiahTherionRunCloseButtonTooltip;
 
-  /// Title for the Therion output dialog. Used on: _MPRunTherionDialogWidgetState.build
+  /// Title for the Run Therion dialog. Used on: _MPRunTherionDialogWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Therion output'**
+  /// **'Run Therion'**
   String get mapiahTherionRunDialogTitle;
 
   /// Label for Therion run elapsed time. Used on: _MPRunTherionDialogWidgetState.build

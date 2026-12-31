@@ -223,7 +223,7 @@
   },
   "mapiahTherionRunBrokenFilesWarning": "{count, plural, one {Este arquivo carregado do projeto está com problemas no disco. O Therion pode falhar:} other {Estes {count} arquivos carregados do projeto estão com problemas no disco. O Therion pode falhar:}}",
   "mapiahTherionRunCloseButtonTooltip": "Fechar",
-  "mapiahTherionRunDialogTitle": "Saída do Therion",
+  "mapiahTherionRunDialogTitle": "Executar Therion",
   "mapiahTherionRunElapsedLabel": "Tempo decorrido: {elapsed} s",
   "mapiahTherionRunEndTime": "Fim: {time}",
   "mapiahTherionRunNoGeneratedFilesTooltip": "O Therion não gerou arquivos nesta execução",
