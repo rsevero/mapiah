@@ -1,65 +1,84 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Cette fenêtre lance Therion avec le fichier de configuration principal du projet chargé, et affiche sa sortie en temps réel.
+<!-- keys-note -->
+
+_Note : sous macOS, utilisez Commande (⌘) partout où « Ctrl » est écrit ci-dessous._
+
+<!-- /keys-note -->
+
+Cette fenêtre lance Therion sur le projet ouvert, et affiche sa sortie pendant l'exécution. Elle utilise le fichier de configuration du projet.
+
+1. Attendez que l'_État_ ne soit plus _en cours_.
+2. S'il y a des erreurs ou des avertissements, cliquez sur l'un d'eux dans la liste sous la sortie pour le voir dans la sortie.
+3. Pour voir les résultats, cliquez sur _Ouvrir les fichiers produits_.
+
+Après avoir corrigé un problème et enregistré le fichier, lancez de nouveau Therion avec _Relancer Therion_.
 
 ## État
 
-Indique où en est l'exécution de Therion :
+* _en cours_ : Therion travaille.
+* _réussi_ : Therion a terminé, sans avertissement ni erreur.
+* _avertissement_ : Therion a terminé, avec un ou plusieurs avertissements.
+* _erreur_ : Therion a terminé avec des erreurs, ou n'a pas pu démarrer.
 
-* **En cours** : Therion travaille.
-* **Réussi** : Therion a terminé sans avertissement ni erreur.
-* **Avertissement** : Therion a terminé, avec un ou plusieurs avertissements.
-* **Erreur** : Therion a terminé avec une ou plusieurs erreurs, ou n'a pas pu démarrer.
+## Paramètres d'exécution
 
-## Paramètres d'exécution de Therion
+Ce sont des options de la ligne de commande de Therion. Par exemple, `-d` sert au débogage. Par défaut, il n'y en a aucune.
 
-Options facultatives de ligne de commande, données à Therion à chaque exécution (par exemple `-d` pour le mode débogage). La valeur est enregistrée dans les réglages. Vous pouvez aussi la définir :
+Ce que vous entrez est enregistré pour les exécutions suivantes, et sert dès que vous cliquez de nouveau sur _Relancer Therion_. C'est la même chose que le réglage _Paramètres d'exécution de Therion_.
 
-* dans la **page des réglages** (champ _Paramètres d'exécution de Therion_, `Therion_RunParameters`) ;
-* avec l'argument de ligne de commande `--therion_run_parameters` de Mapiah (voir l'[aide de la page principale](mapiah_home_help)).
-
-## Avertissement sur les fichiers endommagés
-
-Therion lit les fichiers du disque. Si des fichiers `.th2` du projet, déjà chargés par Mapiah, sont endommagés sur le disque, un avertissement au-dessus de la sortie donne leurs chemins. Therion peut échouer à cause d'eux, mais l'exécution démarre quand même. Vous pouvez sélectionner le texte des chemins, et une longue liste défile.
-
-* La liste contient seulement des fichiers du projet exécuté, et seulement ceux déjà chargés, parce que vous les avez dépliés dans l'arbre du projet ou ouverts dans un onglet. Mapiah ne lit pas les autres fichiers pour y chercher des problèmes.
-* Aucun avertissement n'apparaît si vous exécutez un fichier de configuration qui n'est pas celui du projet chargé, ni juste après le choix d'un projet à exécuter, avant son chargement.
-* Un fichier corrigé en mode texte mais pas encore enregistré reste dans la liste, avec la mention « (correction non enregistrée) ».
-* La liste est établie à l'ouverture de la fenêtre. Quand la correction est enregistrée, ou quand vous avez corrigé le fichier ailleurs puis l'avez rechargé, l'exécution suivante ne le cite plus.
+Vous pouvez aussi les définir avec l'option `--therion_run_parameters` quand vous démarrez Mapiah.
 
 ## Sortie
 
-Le texte complet que Therion produit pendant l'exécution. À la fin, Mapiah ajoute le journal de Therion, puis les heures de début et de fin.
+C'est le texte que Therion écrit. À la fin de l'exécution, Mapiah ajoute à la suite le journal de Therion. Les heures de début et de fin sont aussi affichées.
 
-* Les mots **Warning** (avertissement) et **Error** (erreur) sont en couleur.
-* La zone de sortie défile, et vous pouvez sélectionner son texte.
-* Un clic sur un élément de la liste des problèmes (voir plus bas) fait défiler la sortie jusqu'à la ligne correspondante.
-* Si un message cite un fichier reconnu du projet et une ligne, il peut ouvrir l'onglet de texte à cette ligne. Les messages sans fichier ni ligne restent visibles ici, mais ne peuvent pas être reliés à une entrée de l'arbre.
+Les erreurs et les avertissements sont en couleur. Vous pouvez sélectionner et copier le texte.
+
+## Erreurs et avertissements
+
+La liste sous la sortie contient les erreurs et les avertissements de l'exécution. Elle apparaît seulement s'il y en a. Cliquez sur l'un d'eux pour le voir dans la sortie.
+
+Ils sont aussi dans l'arbre du projet. Là, cliquez sur l'un d'eux pour ouvrir le fichier à sa ligne. Certains n'ont ni fichier ni ligne : ils sont donc seulement ici.
+
+Ils restent dans l'arbre du projet jusqu'à ce que vous lanciez de nouveau Therion, même si vous avez déjà corrigé le fichier.
 
 ## Temps écoulé
 
-Le temps passé depuis le début de l'exécution. Il avance chaque seconde tant que Therion travaille, puis s'arrête à la fin.
-
-## Liste des problèmes
-
-Les avertissements et les erreurs de Therion apparaissent dans une liste, sous la zone de sortie. Un clic sur un élément fait défiler la sortie jusqu'à cette ligne.
+La durée de l'exécution. Elle s'arrête quand Therion a terminé.
 
 ## Ouvrir les fichiers produits
 
-Après une exécution, **Ouvrir les fichiers produits** ouvre les fichiers que cette exécution a écrits, chacun avec l'application par défaut de votre système : la carte PDF dans votre lecteur PDF, le modèle `.lox` dans Loch, etc.
+_Ouvrir les fichiers produits_ ouvre les fichiers que Therion a écrits pendant cette exécution. Chacun s'ouvre dans le programme que votre ordinateur utilise pour son type, comme votre lecteur PDF pour une carte ou Loch pour un modèle `.lox`.
 
-* Ce sont les sorties des commandes `export` du fichier de configuration exécuté, et des fichiers de configuration qu'il lit avec `input` : le fichier de l'option `-o`/`-output`, ou le nom par défaut de Therion (`cave.pdf` pour une carte, `cave.lox` pour un modèle…) si cette option est absente.
-* Mapiah ouvre seulement les fichiers écrits ou réécrits par cette exécution. Il n'ouvre pas un fichier qui reste d'une exécution précédente, ni un fichier que Therion n'a pas réussi à écrire.
-* Mapiah n'ouvre jamais les journaux, comme `therion.log`, ni les dossiers, comme une exportation en shapefile.
-* S'il y a plus de 5 fichiers, Mapiah en donne la liste et vous demande confirmation avant de les ouvrir.
-* Si le système ne peut pas ouvrir un fichier, par exemple parce qu'aucune application n'est définie pour son type, un message le dit en bas de la fenêtre. Les autres fichiers s'ouvrent quand même.
-* Le bouton est désactivé pendant que Therion travaille, et après une exécution qui n'a écrit aucun fichier. Son infobulle donne la liste des fichiers à ouvrir.
+Le bouton est désactivé pendant que Therion travaille, et quand l'exécution n'a écrit aucun fichier. Passez le pointeur sur le bouton pour voir quels fichiers il ouvre.
+
+Quelques détails :
+
+* S'il y a plus de 5 fichiers, Mapiah affiche la liste et demande confirmation avant de les ouvrir.
+* Les fichiers qui restent d'exécutions précédentes ne sont pas ouverts, ni ceux que cette exécution n'a pas réussi à écrire.
+* Les journaux et les dossiers ne sont jamais ouverts. Une exportation en shapefile est un dossier.
+* Si votre ordinateur ne peut pas ouvrir un fichier, un message le dit. Les autres s'ouvrent quand même.
+
+**De quels fichiers il s'agit** : ceux des commandes `export` du fichier de configuration, et des fichiers qu'il lit avec `input`. Le nom de chacun est dans son option `-o` ou `-output`. Sans elle, Therion utilise des noms comme `cave.pdf` pour une carte et `cave.lox` pour un modèle.
+
+## Avertissement sur les fichiers endommagés
+
+Therion peut échouer à cause d'un fichier `.th2` endommagé. Si le projet en contient, un avertissement au-dessus de la sortie donne leurs chemins. L'exécution démarre quand même.
+
+Pour les corriger, voir _Fichiers endommagés_ dans l'aide de l'éditeur de dessin.
+
+Quelques détails :
+
+* Therion lit les fichiers du disque. Un fichier que vous avez corrigé sans l'enregistrer est encore dans la liste, avec la mention « (correction non enregistrée) ».
+* Mapiah connaît seulement les fichiers qu'il a chargés : ceux que vous avez dépliés dans l'arbre du projet ou ouverts dans un onglet.
+* La liste est établie à l'ouverture de la fenêtre. Un fichier que vous corrigez et enregistrez en disparaît à l'exécution suivante.
+* Il n'y a pas d'avertissement quand vous venez de choisir le projet à exécuter, car il n'est pas encore chargé. Il n'y en a pas non plus quand vous exécutez un fichier de configuration qui n'est pas le projet ouvert.
 
 ## Boutons et raccourcis clavier
 
-* **Ouvrir les fichiers produits** (touche **O**) : ouvre les fichiers écrits par la dernière exécution, comme expliqué ci-dessus.
-* **Relancer Therion** (touche **T**) : lance de nouveau Therion avec le même fichier THConfig et les paramètres actuels. Disponible seulement quand Therion ne travaille pas.
-* **Fermer** (touche **Échap**) : arrête l'exécution en cours et ferme la fenêtre.
-* **Ctrl/Cmd+T** : quand aucun projet n'est chargé, ouvre un projet et lance Therion. Ce raccourci ne sert pas à changer de projet quand un projet est chargé, et il est désactivé quand cette fenêtre est ouverte.
+* _Ouvrir les fichiers produits_ (O) : ouvre les fichiers de la dernière exécution.
+* _Relancer Therion_ (T) : lance de nouveau Therion, avec le même fichier de configuration et les paramètres d'exécution actuels. Ce bouton est désactivé pendant que Therion travaille.
+* _Fermer_ (Échap) : ferme la fenêtre. Si Therion travaille encore, il est arrêté.
 
-Les messages de Therion restent affichés jusqu'à l'exécution suivante. Modifier un fichier ne prouve pas que l'erreur est corrigée.
+Quand aucun projet n'est ouvert, appuyez sur Ctrl+T dans la fenêtre principale pour choisir un projet et lancer Therion sur ce projet.
