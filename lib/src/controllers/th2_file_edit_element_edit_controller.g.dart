@@ -167,26 +167,26 @@ mixin _$TH2FileEditElementEditController
     });
   }
 
-  late final _$_isLinePointArrowHighlightedAtom = Atom(
-    name: 'TH2FileEditElementEditControllerBase._isLinePointArrowHighlighted',
+  late final _$_highlightedLinePointArrowMPIDAtom = Atom(
+    name: 'TH2FileEditElementEditControllerBase._highlightedLinePointArrowMPID',
     context: context,
   );
 
-  bool get isLinePointArrowHighlighted {
-    _$_isLinePointArrowHighlightedAtom.reportRead();
-    return super._isLinePointArrowHighlighted;
+  int? get highlightedLinePointArrowMPID {
+    _$_highlightedLinePointArrowMPIDAtom.reportRead();
+    return super._highlightedLinePointArrowMPID;
   }
 
   @override
-  bool get _isLinePointArrowHighlighted => isLinePointArrowHighlighted;
+  int? get _highlightedLinePointArrowMPID => highlightedLinePointArrowMPID;
 
   @override
-  set _isLinePointArrowHighlighted(bool value) {
-    _$_isLinePointArrowHighlightedAtom.reportWrite(
+  set _highlightedLinePointArrowMPID(int? value) {
+    _$_highlightedLinePointArrowMPIDAtom.reportWrite(
       value,
-      super._isLinePointArrowHighlighted,
+      super._highlightedLinePointArrowMPID,
       () {
-        super._isLinePointArrowHighlighted = value;
+        super._highlightedLinePointArrowMPID = value;
       },
     );
   }
@@ -878,13 +878,13 @@ mixin _$TH2FileEditElementEditController
   }
 
   @override
-  void setLinePointArrowHighlighted(bool isHighlighted) {
+  void setHighlightedLinePointArrowMPID(int? lineSegmentMPID) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name: 'TH2FileEditElementEditControllerBase.setLinePointArrowHighlighted',
+          name: 'TH2FileEditElementEditControllerBase.setHighlightedLinePointArrowMPID',
         );
     try {
-      return super.setLinePointArrowHighlighted(isHighlighted);
+      return super.setHighlightedLinePointArrowMPID(lineSegmentMPID);
     } finally {
       _$TH2FileEditElementEditControllerBaseActionController.endAction(
         _$actionInfo,

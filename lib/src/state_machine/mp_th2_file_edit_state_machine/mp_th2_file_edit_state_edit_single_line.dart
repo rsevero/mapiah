@@ -134,7 +134,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       orientation: null,
       lSize: null,
     );
-    elementEditController.setLinePointArrowHighlighted(false);
+    elementEditController.setHighlightedLinePointArrowMPID(null);
 
     elementEditController.resetOriginalFileForLineSimplification();
     th2FileEditController.setStatusBarMessage('');
@@ -303,7 +303,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
 
   @override
   Future<void> onPrimaryButtonClick(PointerUpEvent event) async {
-    /// A click on the arrow without dragging it changes nothing.
+    /// A click on an arrow without dragging it only selects its line point,
+    /// which the press already did.
     if (_isDraggingArrow && !_isLSizeOrientationEdit) {
       _finishLSizeOrientationDrag();
 
@@ -469,15 +470,16 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           th2FileEditController.mousePosition,
         );
 
-    final bool isOverArrow =
-        !isOverPoint &&
-        isPointerShowingWhatIsUnder &&
-        _isOverArrow(th2FileEditController.mousePosition);
+    final int? arrowMPID = _isDraggingArrow
+        ? selectionController.selectedEndControlPoints.keys.firstOrNull
+        : (!isOverPoint && isPointerShowingWhatIsUnder)
+        ? _arrowAt(th2FileEditController.mousePosition)?.lineSegmentMPID
+        : null;
     final MouseCursor cursor;
 
     if (_isDraggingArrow) {
       cursor = SystemMouseCursors.grabbing;
-    } else if (isOverArrow) {
+    } else if (arrowMPID != null) {
       cursor = MPMouseCursorAux.overSelected;
     } else if (isOverPoint) {
       cursor = SystemMouseCursors.click;
@@ -485,9 +487,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       cursor = SystemMouseCursors.precise;
     }
 
-    elementEditController.setLinePointArrowHighlighted(
-      isOverArrow || _isDraggingArrow,
-    );
+    elementEditController.setHighlightedLinePointArrowMPID(arrowMPID);
     th2FileEditController.setCanvasCursor(cursor);
   }
 
@@ -854,11 +854,15 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   }
 
   void _lSizeOrientationDragStart(Offset mouseScreen) {
-    if (!_isOverArrow(mouseScreen)) {
+    final MPLSizeOrientationInfo? arrow = _arrowAt(mouseScreen);
+
+    if (arrow == null) {
       _lSizeOrientationDragStartState = null;
 
       return;
     }
+
+    _selectOnlyLinePointOfArrow(arrow);
 
     final Iterable<MPSelectedEndControlPoint> selectedEndPoints =
         selectionController.selectedEndControlPoints.values;
@@ -935,17 +939,32 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     updateStatusBarMessage();
   }
 
-  /// Whether [screenCoordinates] is over the arrow of the selected line point.
-  bool _isOverArrow(Offset screenCoordinates) {
-    final MPLSizeOrientationInfo? arrow =
-        MPLSizeOrientationAux.selectedLinePointArrow(th2FileEditController);
+  /// The arrow that a press at [screenCoordinates] would drag. While the
+  /// `l-size` or the `orientation` is edited in its option window, only the one
+  /// of the selected line point.
+  MPLSizeOrientationInfo? _arrowAt(Offset screenCoordinates) {
+    return MPLSizeOrientationAux.linePointArrowAt(
+      screenCoordinates: screenCoordinates,
+      onlySelected: _isLSizeOrientationEdit,
+      th2FileEditController: th2FileEditController,
+    );
+  }
 
-    return (arrow != null) &&
-        MPLSizeOrientationAux.isOverArrow(
-          arrow: arrow,
-          screenCoordinates: screenCoordinates,
-          th2FileEditController: th2FileEditController,
-        );
+  /// Pressing the arrow of a line point selects it, as pressing the point does.
+  void _selectOnlyLinePointOfArrow(MPLSizeOrientationInfo arrow) {
+    final int? selectedArrowMPID = MPLSizeOrientationAux.selectedLinePointArrow(
+      th2FileEditController,
+    )?.lineSegmentMPID;
+
+    if (selectedArrowMPID == arrow.lineSegmentMPID) {
+      return;
+    }
+
+    selectionController.setSelectedEndPoints(<THLineSegment>[
+      th2File.lineSegmentByMPID(arrow.lineSegmentMPID),
+    ]);
+    selectionController.updateSelectableEndAndControlPoints();
+    th2FileEditController.triggerEditLineRedraw();
   }
 
   @override

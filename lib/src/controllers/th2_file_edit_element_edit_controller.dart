@@ -89,10 +89,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   @readonly
   double? _linePointLSize;
 
-  /// Whether the pointer is over the `l-size` and `orientation` arrow of the
-  /// selected line point, or is dragging it.
+  /// The line segment of the line point whose `l-size` and `orientation` arrow
+  /// is under the pointer or being dragged, or null when there isn't one.
   @readonly
-  bool _isLinePointArrowHighlighted = false;
+  int? _highlightedLinePointArrowMPID;
 
   @readonly
   String _lastUsedStationName = '';
@@ -3130,8 +3130,8 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   @action
-  void setLinePointArrowHighlighted(bool isHighlighted) {
-    _isLinePointArrowHighlighted = isHighlighted;
+  void setHighlightedLinePointArrowMPID(int? lineSegmentMPID) {
+    _highlightedLinePointArrowMPID = lineSegmentMPID;
   }
 
   void setCommandOptionTypeBeingEdited(THCommandOptionType? value) {

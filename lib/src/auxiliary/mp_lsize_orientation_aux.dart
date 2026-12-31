@@ -45,10 +45,9 @@ class MPLSizeOrientationDragUpdateResult {
 }
 
 class MPLSizeOrientationAux {
-  /// The arrow of the line point being edited, or null when there isn't one:
-  /// as in xTherion, only the arrow of the single selected line point can be
-  /// dragged, and it exists when the point has `l-size` or `orientation`. The
-  /// values being set, in an option window or by a drag, come first.
+  /// The arrow of the single selected line point, or null when there isn't one:
+  /// it exists when the point has `l-size` or `orientation`. The values being
+  /// set, in an option window or by a drag, come first.
   static MPLSizeOrientationInfo? selectedLinePointArrow(
     TH2FileEditController th2FileEditController,
   ) {
@@ -91,12 +90,108 @@ class MPLSizeOrientationAux {
     }
 
     return MPLSizeOrientationInfo(
+      lineSegmentMPID: lineSegmentMPID,
       offset: lineSegment.endPoint.coordinates,
       lSize: lSize,
       orientation:
           orientation ??
           MPNumericAux.segmentNormalFromTH2File(lineSegmentMPID, th2File),
     );
+  }
+
+  /// The arrow at [screenCoordinates] of a point of the line being edited, or
+  /// null when there isn't one. The one of the selected line point, which is
+  /// drawn over the others, comes first. The others are left out with
+  /// [onlySelected].
+  static MPLSizeOrientationInfo? linePointArrowAt({
+    required Offset screenCoordinates,
+    required bool onlySelected,
+    required TH2FileEditController th2FileEditController,
+  }) {
+    final MPLSizeOrientationInfo? selectedArrow = selectedLinePointArrow(
+      th2FileEditController,
+    );
+
+    if ((selectedArrow != null) &&
+        isOverArrow(
+          arrow: selectedArrow,
+          screenCoordinates: screenCoordinates,
+          th2FileEditController: th2FileEditController,
+        )) {
+      return selectedArrow;
+    }
+
+    if (onlySelected ||
+        !th2FileEditController.selectionController.isSingleLineSelected()) {
+      return null;
+    }
+
+    final TH2File th2File = th2FileEditController.th2File;
+    final THElement? line = th2File.tryElementByMPID(
+      th2FileEditController.selectionController.getSelectedLine().mpID,
+    );
+
+    if (line is! THLine) {
+      return null;
+    }
+
+    final Offset pointer = th2FileEditController.offsetScreenToCanvas(
+      screenCoordinates,
+    );
+    final double tolerance = th2FileEditController.scaleScreenToCanvas(
+      mpLSizeOrientationArrowHeadHalfWidthOnScreen,
+    );
+
+    /// The arrows of the last line points are drawn over the previous ones.
+    for (final THLineSegment lineSegment
+        in line.getLineSegments(th2File).reversed) {
+      final int lineSegmentMPID = lineSegment.mpID;
+
+      if (lineSegmentMPID == selectedArrow?.lineSegmentMPID) {
+        continue;
+      }
+
+      final double? lSize = MPCommandOptionAux.getLSize(lineSegment);
+      final double? orientation = MPCommandOptionAux.getOrientation(
+        lineSegment,
+      );
+
+      if ((lSize == null) && (orientation == null)) {
+        continue;
+      }
+
+      final Offset offset = lineSegment.endPoint.coordinates;
+      final double reach =
+          tolerance +
+          arrowLengthOnCanvas(
+            lSize: lSize,
+            th2FileEditController: th2FileEditController,
+          );
+
+      /// Avoids calculating the perpendicular of points far from the pointer.
+      if ((pointer - offset).distance > reach) {
+        continue;
+      }
+
+      final MPLSizeOrientationInfo arrow = MPLSizeOrientationInfo(
+        lineSegmentMPID: lineSegmentMPID,
+        offset: offset,
+        lSize: lSize,
+        orientation:
+            orientation ??
+            MPNumericAux.segmentNormalFromTH2File(lineSegmentMPID, th2File),
+      );
+
+      if (isOverArrow(
+        arrow: arrow,
+        screenCoordinates: screenCoordinates,
+        th2FileEditController: th2FileEditController,
+      )) {
+        return arrow;
+      }
+    }
+
+    return null;
   }
 
   /// The length of an arrow on the canvas: the `l-size`, as Therion draws it,

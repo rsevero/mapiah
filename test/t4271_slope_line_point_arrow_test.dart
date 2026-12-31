@@ -105,7 +105,10 @@ void main() {
         buttons: kPrimaryButton,
       ),
     );
-    expect(controller.elementEditController.isLinePointArrowHighlighted, true);
+    expect(
+      controller.elementEditController.highlightedLinePointArrowMPID,
+      controller.selectionController.selectedEndControlPoints.keys.single,
+    );
     controller.stateController.onPrimaryButtonDragEnd(
       PointerUpEvent(position: controller.offsetCanvasToScreen(to)),
     );
@@ -132,7 +135,7 @@ void main() {
     expect(lengthOnCanvas(), 50);
   });
 
-  test('only the single selected line point has an arrow to drag', () {
+  test('several selected line points have no arrow being edited', () {
     selectPoints(<int>[0, 1]);
     expect(arrow(), isNull);
   });
@@ -216,12 +219,78 @@ void main() {
     controller.performSetMousePosition(
       controller.offsetCanvasToScreen(const Offset(-150, 40)),
     );
-    expect(controller.elementEditController.isLinePointArrowHighlighted, true);
+    expect(
+      controller.elementEditController.highlightedLinePointArrowMPID,
+      segments()[0].mpID,
+    );
 
     controller.performSetMousePosition(
       controller.offsetCanvasToScreen(const Offset(-150, 80)),
     );
-    expect(controller.elementEditController.isLinePointArrowHighlighted, false);
+    expect(
+      controller.elementEditController.highlightedLinePointArrowMPID,
+      isNull,
+    );
+  });
+
+  for (final List<int> selected in <List<int>>[
+    <int>[],
+    <int>[1],
+    <int>[0, 1],
+  ]) {
+    test('dragging the arrow of another line point selects only that point, '
+        'with $selected selected', () async {
+      selectPoints(selected);
+      await drag(const Offset(-150, 40), const Offset(-150, 60));
+
+      expect(lSize(0), 70);
+      expect(orientation(0), isNull);
+      expect(orientation(1), 90);
+      expect(
+        controller.selectionController.selectedEndControlPoints.keys,
+        <int>[segments()[0].mpID],
+      );
+    });
+  }
+
+  test('a click on the arrow of another line point only selects that '
+      'point', () async {
+    selectPoints(<int>[1]);
+    await press(const Offset(-150, 40));
+    await controller.stateController.onPrimaryButtonClick(
+      PointerUpEvent(
+        position: controller.offsetCanvasToScreen(const Offset(-150, 40)),
+      ),
+    );
+
+    expect(lSize(0), 50);
+    expect(controller.selectionController.selectedEndControlPoints.keys, <int>[
+      segments()[0].mpID,
+    ]);
+    expect(
+      controller.stateController.state.type,
+      MPTH2FileEditStateType.editSingleLine,
+    );
+  });
+
+  test('the arrow of a line point not selected is highlighted under the '
+      'pointer, except while the l-size of another one is edited', () {
+    selectPoints(<int>[1]);
+    controller.performSetMousePosition(
+      controller.offsetCanvasToScreen(const Offset(-150, 40)),
+    );
+    expect(
+      controller.elementEditController.highlightedLinePointArrowMPID,
+      segments()[0].mpID,
+    );
+
+    controller.elementEditController.setCommandOptionTypeBeingEdited(
+      THCommandOptionType.lSize,
+    );
+    expect(
+      controller.elementEditController.highlightedLinePointArrowMPID,
+      isNull,
+    );
   });
 
   test('editing the l-size of a line point without it starts at the default '

@@ -49,7 +49,7 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
         th2FileEditController.redrawTriggerEditLine;
         elementEditController.linePointLSize;
         elementEditController.linePointOrientation;
-        elementEditController.isLinePointArrowHighlighted;
+        elementEditController.highlightedLinePointArrowMPID;
 
         final Iterable<MPSelectedElement> logicalSelectedElements =
             selectionController.mpSelectedElementsLogical.values;
@@ -115,9 +115,6 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
         final Map<int, MPLineSegmentSizeOrientationInfo>
         lineSegmentsWithSizeOrientation =
             lineInfo.lineSegmentsWithLSizeOrientation;
-        final bool lSizeOrientationExists =
-            (lineInfo.showSizeOrientationOnLineSegments &&
-            lineSegmentsWithSizeOrientation.isNotEmpty);
 
         CustomPainter painter = THLinePainter(
           lineInfo: lineInfo,
@@ -128,6 +125,7 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
 
         painters.add(painter);
 
+        final List<THControlPointPainter> controlPointPainters = [];
         final List<THEndPointPainter> endPointPainters = [];
         final Set<MPSelectableEndControlPoint> endControlPoints =
             selectionController.selectableEndControlPoints;
@@ -150,51 +148,29 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
 
               if (noControlPointSelected && lineSegmentSelected) {
                 pointPaint = selectedEndPointPaint;
-
-                if (selectedPointArrow != null) {
-                  painters.add(
-                    THLSizeOrientationPainter(
-                      lSizeOrientationInfo: MPLSizeOrientationInfo(
-                        offset: point.position,
-                        lSize: selectedPointArrow.lSize,
-                        orientation: selectedPointArrow.orientation,
-                      ),
-                      th2FileEditController: th2FileEditController,
-                      isHighlighted:
-                          elementEditController.isLinePointArrowHighlighted,
-                    ),
-                  );
-                } else if (lSizeOrientationExists &&
-                    lineSegmentsWithSizeOrientation.containsKey(
-                      lineSegment.mpID,
-                    )) {
-                  _addLSizeOrientationPainter(
-                    position: point.position,
-                    lineSegmentMPID: lineSegment.mpID,
-                    lineSegmentsWithSizeOrientation:
-                        lineSegmentsWithSizeOrientation,
-                    painters: painters,
-                  );
-                }
               } else {
-                if (lSizeOrientationExists &&
-                    lineSegmentsWithSizeOrientation.containsKey(
-                      lineSegment.mpID,
-                    )) {
-                  _addLSizeOrientationPainter(
-                    position: point.position,
-                    lineSegmentMPID: lineSegment.mpID,
-                    lineSegmentsWithSizeOrientation:
-                        lineSegmentsWithSizeOrientation,
-                    painters: painters,
-                  );
-                }
-
                 if (lineSegment is THStraightLineSegment) {
                   pointPaint = unselectedStraightEndPointPaint;
                 } else {
                   pointPaint = unselectedBezierCurveEndPointPaint;
                 }
+              }
+
+              final MPLineSegmentSizeOrientationInfo? sizeOrientationInfo =
+                  lineSegmentsWithSizeOrientation[lineSegment.mpID];
+
+              if ((sizeOrientationInfo != null) &&
+                  (lineSegment.mpID != selectedPointArrow?.lineSegmentMPID)) {
+                painters.add(
+                  _getArrowPainter(
+                    MPLSizeOrientationInfo(
+                      lineSegmentMPID: lineSegment.mpID,
+                      offset: point.position,
+                      lSize: sizeOrientationInfo.lSize,
+                      orientation: sizeOrientationInfo.orientation,
+                    ),
+                  ),
+                );
               }
 
               final THEndPointPainter endPointPainter = THEndPointPainter(
@@ -224,10 +200,17 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
                     th2FileEditController: th2FileEditController,
                   );
 
-              painters.add(controlPointPainter);
+              controlPointPainters.add(controlPointPainter);
           }
         }
 
+        /// In the order a press picks them, from the last one: the arrow of the
+        /// selected line point is over the others, and the points over it.
+        if (selectedPointArrow != null) {
+          painters.add(_getArrowPainter(selectedPointArrow));
+        }
+
+        painters.addAll(controlPointPainters);
         painters.addAll(endPointPainters);
 
         return RepaintBoundary(
@@ -243,25 +226,13 @@ class MPLineEditWidget extends StatelessWidget with MPLinePaintingMixin {
     );
   }
 
-  void _addLSizeOrientationPainter({
-    required Offset position,
-    required int lineSegmentMPID,
-    required Map<int, MPLineSegmentSizeOrientationInfo>
-    lineSegmentsWithSizeOrientation,
-    required List<CustomPainter> painters,
-  }) {
-    final MPLineSegmentSizeOrientationInfo sizeOrientationInfo =
-        lineSegmentsWithSizeOrientation[lineSegmentMPID]!;
-
-    painters.add(
-      THLSizeOrientationPainter(
-        lSizeOrientationInfo: MPLSizeOrientationInfo(
-          offset: position,
-          lSize: sizeOrientationInfo.lSize,
-          orientation: sizeOrientationInfo.orientation,
-        ),
-        th2FileEditController: th2FileEditController,
-      ),
+  THLSizeOrientationPainter _getArrowPainter(MPLSizeOrientationInfo arrow) {
+    return THLSizeOrientationPainter(
+      lSizeOrientationInfo: arrow,
+      th2FileEditController: th2FileEditController,
+      isHighlighted:
+          arrow.lineSegmentMPID ==
+          elementEditController.highlightedLinePointArrowMPID,
     );
   }
 }

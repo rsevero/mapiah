@@ -633,12 +633,13 @@ In line edit, you change the points and the shape of one line.
 
 Dragging a straight line segment doesn't bend it: it draws a selection window.
 
-**To change the `l-size` or the `orientation` of a slope line point**, select only that point and drag its red arrow. The arrow is there when the point has at least one of the two options, and turns yellow under the pointer.
+**To change the `l-size` or the `orientation` of a slope line point**, drag its red arrow. The point doesn't need to be selected first. The arrow is there when the point has at least one of the two options, and turns yellow under the pointer.
 
 * The length of the arrow is the `l-size`, at the scale of the drawing: its tip is where the slope marks end. Without `l-size`, the arrow always has the same length on the screen.
 * The direction of the arrow is the `orientation`. Without it, the arrow is perpendicular to the line.
 * Dragging changes only the options the point already has. Hold Alt to also set the `l-size`, or Ctrl to also set the `orientation`.
-* The points of the line that have one of these options also show their arrows, but only the one of the selected point can be dragged.
+* All the points of the line that have one of these options show their arrows. Clicking or dragging an arrow selects its point, and only that one.
+* While the option window of the `l-size` or the `orientation` is open, only the arrow of the selected point can be dragged.
 
 To give a point its first arrow, set `l-size` or `orientation` in its options (O).
 
