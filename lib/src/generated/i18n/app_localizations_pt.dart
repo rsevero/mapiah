@@ -2314,6 +2314,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectRedoRenameFileDialogButton => 'Refazer a renomeação';
+
+  @override
   String projectRedoRenameFileDialogTitle(String command) {
     return 'Refazer \"$command\"?';
   }
@@ -3011,6 +3014,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String projectUndoOnlyHereMessage(String command, String files) {
     return '\"$command\" foi desfeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
   }
+
+  @override
+  String get projectUndoRenameFileDialogButton => 'Desfazer a renomeação';
 
   @override
   String projectUndoRenameFileDialogTitle(String command) {

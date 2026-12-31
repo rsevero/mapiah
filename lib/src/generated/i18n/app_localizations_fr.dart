@@ -2342,6 +2342,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectRedoRenameFileDialogButton => 'Redo the rename';
+
+  @override
   String projectRedoRenameFileDialogTitle(String command) {
     return 'Rétablir « $command » ?';
   }
@@ -3037,6 +3040,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String projectUndoOnlyHereMessage(String command, String files) {
     return 'La commande « $command » a été annulée seulement dans ce fichier. Ces fichiers ont changé depuis, ou n\'ont plus leur historique d\'annulation : $files.';
   }
+
+  @override
+  String get projectUndoRenameFileDialogButton => 'Undo the rename';
 
   @override
   String projectUndoRenameFileDialogTitle(String command) {

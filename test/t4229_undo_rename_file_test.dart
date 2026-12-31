@@ -399,6 +399,7 @@ void main() {
       await open(tester);
       await pressCtrlZ(tester);
       expect(find.text('Undo "Rename file"?'), findsOneWidget);
+      expect(find.text('Undo the rename'), findsOneWidget);
       expect(
         find.text('b.th2 is renamed to a.th2 on disk at once.'),
         findsOneWidget,
@@ -528,6 +529,7 @@ void main() {
 
       await pressZ(tester, redo: true);
       expect(find.text('Redo "Rename file"?'), findsOneWidget);
+      expect(find.text('Redo the rename'), findsOneWidget);
       await tester.tap(find.byKey(_all));
       await settle(tester);
       expect(project.rootConfigPath, inTemp('one'));

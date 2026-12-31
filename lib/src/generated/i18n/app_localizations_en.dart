@@ -2293,6 +2293,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get projectRedoRenameFileDialogButton => 'Redo the rename';
+
+  @override
   String projectRedoRenameFileDialogTitle(String command) {
     return 'Redo \"$command\"?';
   }
@@ -2974,6 +2977,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectUndoOnlyHereMessage(String command, String files) {
     return '\"$command\" was undone only in this file. These files changed since, or lost their undo history: $files.';
   }
+
+  @override
+  String get projectUndoRenameFileDialogButton => 'Undo the rename';
 
   @override
   String projectUndoRenameFileDialogTitle(String command) {

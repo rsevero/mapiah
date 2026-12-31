@@ -4047,6 +4047,12 @@ abstract class AppLocalizations {
   /// **'\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.'**
   String projectRedoOnlyHereMessage(String command, String files);
 
+  /// Button that redoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Redo the rename'**
+  String get projectRedoRenameFileDialogButton;
+
   /// Title of the question before redoing the rename of a file
   ///
   /// In en, this message translates to:
@@ -4966,6 +4972,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.'**
   String projectUndoOnlyHereMessage(String command, String files);
+
+  /// Button that undoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the rename'**
+  String get projectUndoRenameFileDialogButton;
 
   /// Title of the question before undoing the rename of a file
   ///

@@ -3480,6 +3480,10 @@
       }
     }
   },
+  "projectRedoRenameFileDialogButton": "Redo the rename",
+  "@projectRedoRenameFileDialogButton": {
+    "description": "Button that redoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog"
+  },
   "projectRedoRenameFileDialogTitle": "Redo \"{command}\"?",
   "@projectRedoRenameFileDialogTitle": {
     "description": "Title of the question before redoing the rename of a file",
@@ -4463,6 +4467,10 @@
         "type": "String"
       }
     }
+  },
+  "projectUndoRenameFileDialogButton": "Undo the rename",
+  "@projectUndoRenameFileDialogButton": {
+    "description": "Button that undoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog"
   },
   "projectUndoRenameFileDialogTitle": "Undo \"{command}\"?",
   "@projectUndoRenameFileDialogTitle": {

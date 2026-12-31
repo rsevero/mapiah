@@ -152,11 +152,13 @@ class MPProjectUndoDialog extends StatelessWidget {
                     MPDialogButton(
                       key: const ValueKey<String>('MPProjectUndoDialogAll'),
                       label: switch ((redo, fileRename != null)) {
-                        (true, true) => appLocalizations.textEditorRedoTooltip,
+                        (true, true) =>
+                          appLocalizations.projectRedoRenameFileDialogButton,
                         (true, false) => appLocalizations.projectRedoDialogAll(
                           fileNames.length,
                         ),
-                        (false, true) => appLocalizations.textEditorUndoTooltip,
+                        (false, true) =>
+                          appLocalizations.projectUndoRenameFileDialogButton,
                         (false, false) => appLocalizations.projectUndoDialogAll(
                           fileNames.length,
                         ),
