@@ -168,8 +168,8 @@ void main() {
       expect(mpHelpForSystem('Ctrl+Z', MPHelpSystem.macos), 'Ctrl+Z');
     });
 
-    test('every English and Portuguese page with Ctrl is converted', () {
-      for (final String locale in <String>['en', 'pt']) {
+    test('every page with Ctrl is converted', () {
+      for (final String locale in <String>['en', 'fr', 'pt']) {
         for (final File page
             in Directory('assets/help/$locale')
                 .listSync()
@@ -184,7 +184,7 @@ void main() {
           expect(mpHasHelpKeysNote(source), isTrue, reason: page.path);
           expect(
             mpHelpForSystem(source, MPHelpSystem.macos),
-            isNot(matches(RegExp(r'Ctrl|(Alt|Shift)\+'))),
+            isNot(matches(RegExp(r'Ctrl|(Alt|Shift|Maj)\+'))),
             reason: page.path,
           );
         }
