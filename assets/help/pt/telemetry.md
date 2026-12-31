@@ -46,7 +46,7 @@ Quando você desliga, todos os dados de uso guardados no seu computador são apa
 
 Durante o dia, os dados ficam no seu computador. O registro de um dia só é enviado depois que o dia termina, quando você usa o Mapiah de novo. Se ele não puder ser enviado, o Mapiah tenta de novo a cada 15 minutos enquanto está aberto.
 
-Para contar arquivos diferentes, o Mapiah guarda os caminhos deles no seu computador até o dia terminar. Os caminhos nunca são enviados, só quantos são.
+Para contar arquivos diferentes, o Mapiah guarda os caminhos deles no seu computador. Ele os apaga na primeira vez que você usa o Mapiah em um dia posterior. Os caminhos nunca são enviados, só quantos são.
 
 Cada vez que você aceita ou recusa, o Mapiah também avisa o servidor na hora. Isso só conta quantas pessoas aceitam e recusam, e não tem nenhuma informação que identifique você.
 

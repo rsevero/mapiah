@@ -46,7 +46,7 @@ When you turn it off, all the usage data stored on your computer is deleted at o
 
 During the day, the data stays on your computer. The record of a day is sent only after the day ends, when you use Mapiah again. If it can't be sent, Mapiah tries again every 15 minutes while it is open.
 
-To count different files, Mapiah keeps their paths on your computer until the day ends. The paths are never sent, only how many there are.
+To count different files, Mapiah keeps their paths on your computer. It deletes them the first time you use Mapiah on a later day. The paths are never sent, only how many there are.
 
 Each time you accept or refuse, Mapiah also tells the server at once. This only counts how many people accept and refuse, and has no identifying information.
 
