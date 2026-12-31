@@ -1,18 +1,28 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Cette page permet de configurer Mapiah. Les réglages sont regroupés en sections, affichées dans des cadres.
+Dans cette page, vous changez la façon dont Mapiah fonctionne. Les réglages sont dans des groupes, comme _Général_ et _Édition TH2_.
 
-_Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équivalentes. Ci-dessous, les raccourcis indiquent « Ctrl » pour faire court._
+<!-- keys-note -->
+
+_Note : sous macOS, utilisez Commande (⌘) partout où « Ctrl » est écrit ci-dessous. Quelques raccourcis y ont d'autres touches : l'aide affichée dans Mapiah les montre._
+
+<!-- /keys-note -->
 
 ## Sommaire
 - [Sommaire](#sommaire)
 - [Utiliser les réglages](#utiliser-les-réglages)
   - [Réinitialiser un seul réglage](#réinitialiser-un-seul-réglage)
   - [Boutons](#boutons)
+  - [Champs avec des boutons haut et bas](#champs-avec-des-boutons-haut-et-bas)
+  - [Nombres à virgule](#nombres-à-virgule)
+  - [Où sont les réglages](#où-sont-les-réglages)
 - [Section Général](#section-général)
   - [Sauvegarde automatique (minutes)](#sauvegarde-automatique-minutes)
   - [Langue](#langue)
   - [Projets/fichiers récents](#projetsfichiers-récents)
+  - [Partager des données d'utilisation anonymes](#partager-des-données-dutilisation-anonymes)
+- [Section Arbre du projet](#section-arbre-du-projet)
+  - [Largeur du panneau de l'arbre du projet](#largeur-du-panneau-de-larbre-du-projet)
 - [Section Éditeur de texte](#section-éditeur-de-texte)
   - [Complétion automatique](#complétion-automatique)
   - [La complétion ajoute la fin des blocs](#la-complétion-ajoute-la-fin-des-blocs)
@@ -22,6 +32,7 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
   - [Opacité des motifs d'aire (%)](#opacité-des-motifs-daire-)
   - [Unité des symboles d'aire](#unité-des-symboles-daire)
   - [Permettre de transformer les éléments](#permettre-de-transformer-les-éléments)
+  - [Activer l'aimantation](#activer-laimantation)
   - [Signaler par une bordure les éléments qui ont un ID](#signaler-par-une-bordure-les-éléments-qui-ont-un-id)
   - [Signaler par une bordure les lignes de talus sans l-size](#signaler-par-une-bordure-les-lignes-de-talus-sans-l-size)
   - [Signaler par une bordure les éléments non visibles](#signaler-par-une-bordure-les-éléments-non-visibles)
@@ -31,11 +42,13 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
   - [Grossissement de la loupe](#grossissement-de-la-loupe)
   - [Bouton de la souris qui déplace la vue](#bouton-de-la-souris-qui-déplace-la-vue)
   - [Méthode de création des lignes](#méthode-de-création-des-lignes)
+  - [Pas de déplacement au clavier](#pas-de-déplacement-au-clavier)
   - [Ouvrir en mode texte les fichiers avec des avertissements](#ouvrir-en-mode-texte-les-fichiers-avec-des-avertissements)
   - [Rayon des points](#rayon-des-points)
   - [Unité des symboles de point](#unité-des-symboles-de-point)
   - [Tolérance de sélection](#tolérance-de-sélection)
   - [Afficher le sens des lignes non sélectionnées](#afficher-le-sens-des-lignes-non-sélectionnées)
+  - [Afficher les boutons des derniers types utilisés](#afficher-les-boutons-des-derniers-types-utilisés)
   - [Afficher les points des lignes](#afficher-les-points-des-lignes)
   - [Afficher la loupe](#afficher-la-loupe)
   - [Angle d'aimantation](#angle-daimantation)
@@ -48,131 +61,305 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
 
 ## Utiliser les réglages
 
-Les changements faits dans cette page ne s'appliquent pas aussitôt. Ils restent en attente jusqu'à ce que vous les enregistriez ou les appliquiez.
+1. Changez les réglages que vous voulez.
+2. Cliquez sur _Enregistrer et fermer_, ou sur _Appliquer_ pour garder la page ouverte.
+
+Rien ne change tant que vous n'avez pas fait l'étape 2.
 
 ### Réinitialiser un seul réglage
-Chaque réglage a un bouton de réinitialisation (↺) à sa droite. Il remet ce réglage à sa valeur par défaut, en attente, sans l'enregistrer.
+
+Cliquez sur le bouton de réinitialisation (↺) à droite d'un réglage pour revenir à sa valeur par défaut. Enregistrez-la ou appliquez-la ensuite.
 
 ### Boutons
-* **Enregistrer et fermer** : applique tous les changements et ferme la page. Si un champ contient une valeur non valide, rien n'est enregistré et les champs concernés sont signalés.
-* **Appliquer** : applique tous les changements et laisse la page ouverte.
-* **Annuler** : abandonne tous les changements et ferme la page.
-* **Réinitialiser tous les réglages** : remet tous les réglages à leur valeur par défaut, en attente, sans les enregistrer.
+
+* _Enregistrer et fermer_ : applique les changements et ferme la page. Si une valeur n'est pas valide, la page reste ouverte et montre laquelle.
+* _Appliquer_ : applique les changements et garde la page ouverte.
+* _Annuler_, ou Échap : abandonne les changements et ferme la page.
+* _Réinitialiser tous les réglages_ : remet la valeur par défaut dans chaque réglage. Enregistrez ou appliquez ensuite.
+
+### Champs avec des boutons haut et bas
+
+Certains nombres peuvent changer de un en un. Entrez le nombre, ou utilisez les boutons, les touches fléchées haut et bas ou la molette de la souris. Les touches et la molette fonctionnent seulement après un clic dans le champ.
+
+### Nombres à virgule
+
+Entrez une virgule ou un point, comme dans 0,5 ou 0.5. Mapiah remplace la virgule par un point pendant que vous écrivez.
+
+### Où sont les réglages
+
+Sous Linux, Mapiah garde deux fichiers. `settings.json` contient ce que vous choisissez dans cette page et les options par défaut des éléments. `state.json` contient ce que Mapiah retient de lui-même, comme les projets récents et la place de la fenêtre.
+
+| Système | Emplacement |
+|---|---|
+| Linux (natif et AppImage) | `~/.config/org.mapiah.mapiah/settings.json` et `~/.local/state/org.mapiah.mapiah/state.json` |
+| Linux (Flatpak) | Les mêmes fichiers, dans `~/.var/app/org.mapiah.mapiah/config/org.mapiah.mapiah` et `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah` |
+| macOS | Les préférences `org.mapiah.mapiah`, dans `~/Library/Preferences` |
+| Windows | `%APPDATA%\Mapiah developers\Mapiah\shared_preferences.json` |
+
+Sous Linux, `XDG_CONFIG_HOME` et `XDG_STATE_HOME` remplacent `~/.config` et `~/.local/state` quand elles sont définies.
+
+Jusqu'à la version 1.7.0, tout était dans `~/.local/share/org.mapiah.mapiah/shared_preferences.json` sous Linux. Mapiah copie vos réglages depuis ce fichier la première fois que vous ouvrez une version plus récente. Il garde l'ancien fichier : un ancien Mapiah fonctionne donc encore, mais il ne reçoit pas les changements faits ensuite.
 
 ## Section Général
 
 ### Sauvegarde automatique (minutes)
-Indique à quel intervalle Mapiah sauvegarde les fichiers qui ont des modifications non enregistrées, de 0 à 60 minutes. La valeur par défaut est 2 ; avec 0, il n'y a pas de sauvegarde. Dans ce champ, comme dans _Projets/fichiers récents_, entrez le nombre, ou changez-le de un en un avec ses boutons, ou, quand le champ est actif, avec les flèches haut et bas ou la molette de la souris. Les boutons s'arrêtent aux limites. Chaque sauvegarde contient le travail non enregistré d'un fichier : vous ne le perdez pas si Mapiah ou l'ordinateur s'arrête brutalement (plantage, coupure de courant). Les sauvegardes vont dans un dossier propre à Mapiah, jamais par-dessus vos fichiers : seul « Enregistrer » écrit dans vos fichiers. Voir **Récupération après un arrêt brutal** dans l'aide de la page principale, pour savoir où est ce dossier et comment récupérer les sauvegardes. Mapiah sauvegarde seulement les fichiers qui ont changé depuis leur dernière sauvegarde, et attend la fin d'un déplacement en cours sur le dessin. La sauvegarde d'un fichier est supprimée quand vous enregistrez le fichier, quand ses modifications sont annulées ou abandonnées, et quand son onglet ou son projet se ferme. Toutes sont supprimées quand Mapiah se ferme normalement ou quand ce réglage passe à 0.
+
+À quel intervalle Mapiah sauvegarde les fichiers qui ont des modifications non enregistrées. Si Mapiah ou l'ordinateur s'arrête brutalement, vous pouvez récupérer votre travail.
+
+De 0 à 60 minutes. La valeur par défaut est 2, et 0 désactive les sauvegardes.
+
+* Les sauvegardes ne modifient jamais vos fichiers. Elles vont dans un dossier propre à Mapiah.
+* Mapiah sauvegarde seulement les fichiers qui ont changé depuis leur dernière sauvegarde. Si vous faites glisser quelque chose sur le canevas, la sauvegarde attend.
+* La sauvegarde d'un fichier est supprimée quand vous enregistrez le fichier, quand vous annulez ou abandonnez ses modifications, ou quand vous fermez son onglet ou son projet.
+* Toutes les sauvegardes sont supprimées quand vous quittez Mapiah normalement, ou quand vous mettez ce réglage à 0.
+
+Pour savoir où sont les sauvegardes et comment les récupérer, voir _Récupération après un arrêt brutal_ dans l'aide de la page principale.
 
 ### Langue
-Choisit la langue de toute l'interface. Par défaut, Mapiah suit la langue du système. Le changement prend effet après l'avoir appliqué et après avoir rouvert les pages déjà ouvertes.
+
+La langue de Mapiah. _Système_, la valeur par défaut, utilise la langue de votre ordinateur.
+
+Les pages déjà ouvertes changent seulement quand vous les ouvrez de nouveau.
 
 ### Projets/fichiers récents
-Indique combien de projets et de fichiers la liste des projets/fichiers récents conserve, de 1 à 20 ; la valeur par défaut est 5. Entrez le nombre, ou changez-le de un en un avec les boutons du champ, ou, quand le champ est actif, avec les flèches haut et bas ou la molette de la souris. Si vous le diminuez, les entrées les plus anciennes disparaissent de la liste quand les réglages s'appliquent ; l'augmenter ensuite ne les fait pas revenir. Voir **Projets/fichiers récents** dans l'aide de la page principale.
+
+Combien de projets et de fichiers Mapiah garde dans la liste des projets et fichiers récents. De 1 à 20. La valeur par défaut est 5.
+
+Si vous diminuez ce nombre, les plus anciens quittent la liste. L'augmenter ensuite ne les fait pas revenir.
+
+### Partager des données d'utilisation anonymes
+
+Activez ce réglage pour envoyer des données anonymes sur votre utilisation de Mapiah, et aider ainsi à l'améliorer. Ces données ne contiennent jamais d'information personnelle ni le contenu de vos fichiers.
+
+Pour voir ce qui est collecté, cliquez sur _Revoir le détail de la télémétrie et votre accord_, sous le réglage.
+
+## Section Arbre du projet
+
+### Largeur du panneau de l'arbre du projet
+
+La largeur de l'arbre du projet, en pixels, de 180 à 560. La valeur par défaut est 240. Une nouvelle valeur sert à la prochaine ouverture de Mapiah.
+
+Il est plus facile de faire glisser le bord de l'arbre du projet. La largeur est alors enregistrée ici.
 
 ## Section Éditeur de texte
 
+Ces réglages concernent le texte des fichiers de configuration, des fichiers `.th` et des fichiers `.th2`.
+
 ### Complétion automatique
-Indique quand la liste de complétion s'ouvre dans les éditeurs de texte `.th` et `thconfig` : _Automatique_ (par défaut), pendant que vous écrivez et avec _Ctrl+Espace_ ; _Seulement avec Ctrl+Espace_ ; ou _Désactivée_, jamais. Voir **Éditeur de texte du projet** dans l'aide de l'édition TH2.
+
+Quand la liste des propositions s'ouvre :
+
+* _Automatique_ (par défaut) : pendant que vous écrivez, et avec Ctrl+Espace<!-- macos: ⌥Échap -->.
+* _Seulement avec Ctrl+Espace<!-- macos: ⌥Échap -->_.
+* _Désactivée_ : jamais.
+
+Voir _Complétion automatique_ dans l'aide de l'éditeur de dessin.
 
 ### La complétion ajoute la fin des blocs
-Quand ce réglage est activé (par défaut), choisir dans la liste de complétion un mot qui ouvre un bloc, comme `survey`, `scrap`, `line` ou `layout`, ajoute aussi en dessous le `end…` qui le ferme, comme `endsurvey`. Désactivez-le pour ajouter seulement le mot. Ce réglage ne peut pas changer quand _Complétion automatique_ est _Désactivée_.
+
+Quand vous choisissez un mot qui ouvre un bloc, comme `survey`, Mapiah ajoute aussi le `endsurvey` qui le ferme. Ce réglage est activé par défaut.
+
+Désactivez-le pour insérer seulement le mot. Il ne peut pas changer quand _Complétion automatique_ est _Désactivée_.
 
 ### Police
-Choisit la police du texte dans les éditeurs des fichiers `.th`, `thconfig` et `.th2`. Les numéros de ligne et le reste de Mapiah gardent la police intégrée. La valeur par défaut est _Noto Sans Mono (intégrée)_, la police fournie avec Mapiah.
 
-Le champ est une liste dans laquelle vous pouvez aussi écrire. Sa flèche montre les polices à chasse fixe installées sur l'ordinateur et que Mapiah trouve ; écrire réduit la liste. Sous Linux, ce sont celles que le système indique. Sur tous les systèmes, la liste contient aussi des polices courantes, comme _Consolas_, _Menlo_, _DejaVu Sans Mono_ ou _JetBrains Mono_, si elles sont installées. Vous pouvez aussi écrire le nom de toute police installée, même absente de la liste. Sous le champ, une ligne montre un exemple de texte dans la police et la taille choisies.
+La police du texte. La police par défaut, _Noto Sans Mono (intégrée)_, est fournie avec Mapiah. Les numéros de ligne l'utilisent toujours.
 
-Un avertissement apparaît sous le champ, sans vous empêcher d'appliquer le choix, quand :
-* la police est introuvable : l'éditeur utilise alors _Noto Sans Mono_ ;
-* la police n'est pas à chasse fixe : vous pouvez écrire, mais les colonnes et les retraits ne seront pas alignés.
+Choisissez une police dans la liste, ou entrez son nom. Écrire réduit aussi la liste. Un exemple de la police est sous le champ.
 
-Le changement prend effet dans les éditeurs ouverts dès que vous l'appliquez.
+La liste contient les polices à chasse fixe que Mapiah trouve sur votre ordinateur. Vous pouvez entrer le nom de toute police installée, même absente de la liste.
+
+Un avertissement apparaît dans deux cas, mais vous pouvez quand même utiliser la police :
+
+* **La police est introuvable** : _Noto Sans Mono_ la remplace.
+* **La police n'est pas à chasse fixe** : les colonnes et les retraits ne seront pas alignés.
 
 ### Taille de la police
-Règle la taille du texte (en pixels) dans les éditeurs des fichiers `.th`, `thconfig` et `.th2`, et celle de leurs numéros de ligne. La valeur par défaut est `13`. Les valeurs vont de `6` à `48`. Le changement prend effet dans les éditeurs ouverts dès que vous l'appliquez.
+
+La taille du texte et des numéros de ligne, en pixels. De 6 à 48. La valeur par défaut est 13.
 
 ## Section Édition TH2
 
+Ces réglages concernent l'éditeur de dessin. Aucun ne change le contenu de vos fichiers.
+
 ### Opacité des motifs d'aire (%)
-Règle l'opacité du remplissage de chaque aire avec un mode d'affichage Therion, de 0 à 100 pour cent ; la valeur par défaut est 35. Le remplissage est tout ce qui est à l'intérieur du contour de l'aire : son motif, le fond que certaines aires effacent sous leur motif (comme l'eau et le siphon) et les formes qui remplissent certaines aires (comme les stalagmites et les colonnes de SBE). En dessous de 100, ce qui est sous l'aire, comme d'autres aires, des lignes ou des images, se voit au travers. Le contour est toujours opaque. Le champ fonctionne comme _Projets/fichiers récents_. Ce réglage ne change pas le mode **Symboles simplifiés de Mapiah**, dont les aires ont toujours une couleur légère, ni les aires sélectionnées, remplies d'un vert transparent. Il change seulement l'affichage, pas les données du fichier TH2.
+
+À quel point le remplissage des aires cache ce qui est dessous. À 0, le remplissage est invisible ; à 100, il cache tout. La valeur par défaut est 35.
+
+* Le remplissage est tout ce qui est à l'intérieur du contour de l'aire : son motif, son fond et les formes qui y sont dessinées.
+* Le contour ne change pas.
+* Les aires sélectionnées ne changent pas : elles sont remplies d'un vert transparent.
+* Ce réglage est sans effet avec le mode d'affichage _Symboles simplifiés de Mapiah_.
 
 ### Unité des symboles d'aire
-Règle la taille (en pixels) de `u` dans les motifs et les remplissages d'aire de Therion, comme l'eau de UIS, l'argile de SKBB, les fentes de dessiccation et les colonnes de SBE. Elle est distincte de **Unité des symboles de point** et de **Unité des symboles de ligne** : les motifs d'aire peuvent rester fins, et les points et les lignes rester lisibles. Elle agit sur le canevas seulement avec un mode d'affichage Therion. Ce réglage change seulement l'affichage, pas les données du fichier TH2. La valeur par défaut est de 20 pixels.
+
+La taille des motifs qui remplissent les aires, en pixels. La valeur par défaut est 20. Augmentez-la pour agrandir les motifs.
+
+C'est la taille de l'unité `u` de Therion. Ce réglage est sans effet avec le mode d'affichage _Symboles simplifiés de Mapiah_.
+
+Les points et les lignes ont leur propre unité : _Unité des symboles de point_ et _Unité des symboles de ligne_.
 
 ### Permettre de transformer les éléments
-Quand ce réglage est activé, vous pouvez redimensionner, tourner et retourner les éléments sélectionnés en mode sélection. Faites glisser les poignées de la sélection pour redimensionner ; cliquez sur les éléments sélectionnés pour passer en mode rotation ; dans ce mode, _H_ et _V_ retournent la sélection. Il est désactivé par défaut (`false`).
+
+Vous permet de redimensionner, de tourner et de retourner les éléments sélectionnés avec la souris et le clavier. Ce réglage est désactivé par défaut.
+
+Voir _Redimensionner, tourner et retourner des éléments_ dans l'aide de l'éditeur de dessin.
+
+### Activer l'aimantation
+
+Ce que vous dessinez ou déplacez saute sur les cibles proches, comme une station ou un point de ligne. Ce réglage est activé par défaut.
+
+Quand il est désactivé, rien n'est aimanté, dans aucun fichier. Les cibles que vous avez choisies sont conservées. Maj+S, dans l'éditeur de dessin, change aussi ce réglage.
+
+Voir _Aimantation_ dans l'aide de l'éditeur de dessin.
 
 ### Signaler par une bordure les éléments qui ont un ID
-Quand ce réglage est activé (par défaut), les éléments qui ont un THID/ID ont une bordure particulière sur le canevas. Désactivez-le pour leur laisser seulement l'apparence normale de leur symbole.
+
+Dessine une bordure particulière autour des éléments qui ont un ID. Ce réglage est activé par défaut.
 
 ### Signaler par une bordure les lignes de talus sans l-size
-Quand ce réglage est activé (par défaut), les lignes de talus (`slope`) dont aucun segment ne définit `l-size` ont une bordure particulière sur le canevas. Vous repérez ainsi les lignes de talus auxquelles il manque `l-size`.
+
+Dessine une bordure particulière autour des lignes de talus sans aucun `l-size`, pour vous montrer celles qui en ont encore besoin. Ce réglage est activé par défaut.
 
 ### Signaler par une bordure les éléments non visibles
-Quand ce réglage est activé (par défaut), les éléments avec `visibility off` ont une bordure particulière sur le canevas. Désactivez-le si vous ne voulez pas les mettre en évidence pendant que vous dessinez.
+
+Dessine une bordure particulière autour des éléments avec `visibility off`, qui n'apparaissent pas sur la carte. Ce réglage est activé par défaut.
 
 ### Déplier dans l'arbre du projet les scraps des éléments sélectionnés
-Quand ce réglage est activé (par défaut), sélectionner un point, une ligne ou une aire sur le canevas déplie son scrap dans l'arbre du projet, pour montrer l'entrée de l'élément.
 
-Quand il est désactivé, un scrap replié le reste. Une icône de sélection sur son entrée indique qu'il contient des éléments sélectionnés. Vous pouvez toujours le déplier avec sa flèche ou avec _Maj+K_.
+Quand vous sélectionnez un élément sur le canevas, son scrap se déplie dans l'arbre du projet pour le montrer. Ce réglage est activé par défaut.
+
+Quand il est désactivé, un scrap replié reste replié. Une icône sur son entrée indique qu'il contient des éléments sélectionnés. Pour le déplier, cliquez sur sa flèche ou appuyez sur Maj+K.
 
 ### Unité des symboles de ligne
-Règle la taille (en pixels) de `u` dans les symboles de ligne de Therion, comme les traits des puits et des parois et le cheminement de SBE. Les points utilisent **Unité des symboles de point** et les remplissages d'aire **Unité des symboles d'aire** : chacun a sa propre taille. Elle agit sur le canevas seulement avec un mode d'affichage Therion (pas **Symboles simplifiés de Mapiah**). Ce réglage change seulement l'affichage, pas les données du fichier TH2. La valeur par défaut est de 40 pixels.
+
+La taille des symboles le long des lignes, comme les traits des puits, en pixels. La valeur par défaut est 40. Augmentez-la pour agrandir les symboles.
+
+C'est la taille de l'unité `u` de Therion. Ce réglage est sans effet avec le mode d'affichage _Symboles simplifiés de Mapiah_.
+
+Les points et les aires ont leur propre unité : _Unité des symboles de point_ et _Unité des symboles d'aire_.
 
 ### Épaisseur des lignes
-Règle l'épaisseur (en pixels) des lignes sur le canevas. Ce réglage change seulement l'affichage, pas les données du fichier TH2.
+
+L'épaisseur des lignes dessinées, en pixels. La valeur par défaut est 2.
 
 ### Grossissement de la loupe
-Règle le grossissement de la loupe (voir **Afficher la loupe**) par rapport au zoom actuel : avec 4, la loupe montre le dessin 4 fois plus grand que la zone de dessin, quel que soit le zoom. De 2 à 10 ; la valeur par défaut est 4.
+
+Combien de fois la loupe agrandit le dessin. De 2 à 10. La valeur par défaut est 4.
+
+Ce grossissement est relatif au zoom du canevas. À 4, la loupe montre toujours le dessin 4 fois plus grand que le canevas.
 
 ### Bouton de la souris qui déplace la vue
-Choisit le bouton de la souris qui déplace la vue quand vous faites glisser le dessin : **Bouton droit** (par défaut) ou **Bouton du milieu**. L'autre bouton ne la déplace alors pas. Un clic droit sans glisser fonctionne comme avant, quel que soit le choix.
+
+Le bouton de la souris avec lequel vous faites glisser le dessin pour déplacer la vue : _Bouton droit_ (par défaut) ou _Bouton du milieu_. L'autre bouton ne déplace pas la vue.
+
+Un clic avec le bouton droit, sans glisser, fonctionne de la même façon avec les deux choix.
 
 ### Méthode de création des lignes
-Indique ce qui se passe quand vous créez un segment de ligne en cliquant puis en faisant glisser la souris :
-* **Mapiah, quadratique** : la position de la souris est le seul point de contrôle d'une courbe de Bézier quadratique approchée. Maintenez _Maj_ pendant le glisser pour limiter ce point de contrôle au multiple le plus proche de l'angle d'aimantation, par rapport au nœud commun.
-* **xTherion, cubique lissée** : la position de la souris devient le point de contrôle du segment suivant ; l'autre point de contrôle du segment actuel est son symétrique par rapport à l'extrémité commune. Maintenez _Ctrl_ pendant le glisser pour garder ce point symétrique à une distance fixe. Maintenez _Maj_ pendant le glisser pour limiter le futur point de contrôle au multiple le plus proche de l'angle d'aimantation, par rapport au nœud commun. Maintenez _Maj_ quand vous posez un nœud pour le limiter au multiple le plus proche de l'angle d'aimantation, par rapport au nœud précédent. Maintenez _Alt_ après le début du glisser pour redéfinir seulement le point de contrôle du segment suivant. Dans ce mode, vous pouvez combiner _Maj_ et _Alt_. Cette méthode cherche à reproduire le comportement de XTherion.
 
-Avec les deux méthodes, vous pouvez aussi déplacer un peu le dernier nœud créé avec _Flèche_, _Maj+Flèche_, _Alt+Flèche_ et _Alt+Maj+Flèche_.
+Comment un glisser forme une courbe pendant que vous dessinez une ligne :
+
+* _Mapiah, quadratique_ (par défaut) : le pointeur est le seul point de contrôle de la courbe.
+* _xTherion, cubique lissée_ : fonctionne comme dans XTherion. Le pointeur est le point de contrôle du segment de ligne suivant, et celui du segment actuel est son symétrique.
+
+Pour les touches que vous pouvez utiliser avec chaque méthode, voir _Dessiner des lignes_ dans l'aide de l'éditeur de dessin.
+
+### Pas de déplacement au clavier
+
+De combien les touches fléchées déplacent la sélection, en unités du dessin. La valeur par défaut est 2. Avec Maj, le déplacement est dix fois plus grand.
 
 ### Ouvrir en mode texte les fichiers avec des avertissements
-Quand ce réglage est activé, un fichier TH2 avec des avertissements (des lignes que Therion lit autrement que Mapiah, voir l'aide de l'édition TH2) s'ouvre en mode texte, où des marques signalent ces lignes, au lieu de s'ouvrir comme un dessin. Cela arrive une fois à chaque chargement du fichier : quitter le mode texte montre le dessin, comme d'habitude. Il est désactivé par défaut (`false`).
+
+Ouvre un fichier `.th2` en mode texte quand il a des lignes que Therion lit autrement. Des marques signalent ces lignes. Ce réglage est désactivé par défaut.
+
+Cela arrive une fois à chaque chargement du fichier. Quand vous quittez le mode texte, le dessin apparaît comme d'habitude.
 
 ### Rayon des points
-Règle le rayon (en pixels) des points sur le canevas. Ce réglage change seulement l'affichage, pas les données du fichier TH2.
+
+La taille des points dessinés, en pixels. La valeur par défaut est 7.
 
 ### Unité des symboles de point
-Règle la taille (en pixels) de `u` dans les symboles de point de Therion et dans le texte des étiquettes de Therion. Les lignes utilisent **Unité des symboles de ligne** et les remplissages d'aire **Unité des symboles d'aire** : chacun a sa propre taille. Elle agit sur le canevas seulement avec un mode d'affichage Therion (pas **Symboles simplifiés de Mapiah**). Ce réglage change seulement l'affichage, pas les données du fichier TH2. La valeur par défaut est de 25 pixels.
+
+La taille des symboles des points et du texte des étiquettes, en pixels. La valeur par défaut est 25. Augmentez-la pour les agrandir.
+
+C'est la taille de l'unité `u` de Therion. Ce réglage est sans effet avec le mode d'affichage _Symboles simplifiés de Mapiah_.
+
+Les lignes et les aires ont leur propre unité : _Unité des symboles de ligne_ et _Unité des symboles d'aire_.
 
 ### Tolérance de sélection
-Indique à quelle distance d'un élément (en pixels) le pointeur doit être pour qu'un clic le sélectionne. Une valeur plus grande rend les éléments plus faciles à cliquer.
+
+À quelle distance d'un élément vous pouvez cliquer pour le sélectionner, en pixels. La valeur par défaut est 7. Augmentez-la pour cliquer plus facilement sur les éléments.
 
 ### Afficher le sens des lignes non sélectionnées
-Quand ce réglage est activé, des petits traits indiquent le sens de toutes les lignes du scrap actif, sélectionnées ou non. Quand il est désactivé (par défaut), seules les lignes sélectionnées les montrent. Vous pouvez aussi le changer avec **Ctrl+Alt+R**.
+
+Montre par des petits traits le sens de toutes les lignes du scrap actif. Quand ce réglage est désactivé, comme il l'est par défaut, seules les lignes sélectionnées ont ces traits.
+
+Vous pouvez aussi appuyer sur D dans la zone de dessin.
+
+### Afficher les boutons des derniers types utilisés
+
+Affiche sur le canevas des boutons avec les derniers types de point, de ligne et d'aire que vous avez utilisés. Cliquez sur un bouton pour ajouter un élément de ce type. Ce réglage est activé par défaut.
 
 ### Afficher les points des lignes
-Quand ce réglage est activé (par défaut), chaque point de ligne est un cercle noir, dont le diamètre est 1,5 fois l'épaisseur des lignes. Les points restent visibles sur les lignes sélectionnées ou non, y compris dans les scraps inactifs. Désactivez-le pour dessiner les lignes sans ces points.
+
+Montre chaque point de ligne par un rond, 4 fois plus large que la ligne. Les ronds sont noirs, ou plus clairs sur les lignes sombres. Ce réglage est activé par défaut.
+
+Les ronds apparaissent sur toutes les lignes, y compris celles des scraps inactifs.
 
 ### Afficher la loupe
-Quand ce réglage est activé (par défaut), une loupe apparaît dans le coin inférieur gauche de la zone de dessin, au-dessus de la barre d'échelle, dès que le dessin est affiché. C'est une petite fenêtre qui montre le dessin agrandi autour du pointeur, toujours en son centre et marqué d'une petite croix. Elle suit le pointeur, même quand vous faites glisser un élément. Avant la première arrivée de la souris sur la zone de dessin, elle montre le milieu de cette zone ; quand la souris en sort, elle continue de montrer la dernière position du pointeur. La loupe elle-même ne bouge pas quand le pointeur bouge. Pour la déplacer, faites glisser l'onglet sur son bord supérieur : elle peut aller partout dans la zone de dessin, et garde cette place dans tous les fichiers et après un redémarrage. Double-cliquez sur l'onglet pour la remettre dans le coin. Les clics et les glissers sur la loupe agissent sur le dessin qui est dessous. La loupe n'apparaît pas en mode texte, ni quand la zone de dessin est trop petite. Vous pouvez aussi changer ce réglage avec **Ctrl+Alt+Z**. Voir **Grossissement de la loupe**.
+
+Affiche la loupe, qui agrandit le dessin autour du pointeur. Ce réglage est activé par défaut.
+
+Vous pouvez aussi appuyer sur Z dans la zone de dessin.
+
+* Le pointeur est toujours au centre de la loupe, marqué d'une petite croix.
+* Quand le pointeur sort du canevas, la loupe continue de montrer le dernier endroit. Avant la première arrivée du pointeur, elle montre le milieu du canevas.
+* Si vous déplacez la loupe, elle garde sa place dans tous les fichiers, même après un redémarrage de Mapiah.
+* La loupe n'apparaît pas en mode texte, ni quand le canevas est trop petit pour elle.
+
+Pour la déplacer, voir _Loupe_ dans l'aide de l'éditeur de dessin.
 
 ### Angle d'aimantation
-Règle le pas d'angle (en degrés) utilisé pour tourner une image et pour dessiner une ligne. Quand vous tournez une image, maintenez _Ctrl_ pour limiter l'angle aux multiples de cette valeur. Quand vous dessinez une ligne, maintenez _Maj_ pour limiter un nouveau nœud ou un point de contrôle à ces multiples. Avec `0`, l'aimantation est désactivée, même si vous maintenez la touche.
+
+Le pas des angles, en degrés, quand vous gardez une touche appuyée pour garder la direction. La valeur par défaut est 15, et 0 désactive ce pas.
+
+Il sert quand vous :
+
+* tournez une image ou les éléments sélectionnés avec Ctrl ;
+* dessinez une ligne avec Maj, pour placer un point de ligne ou un point de contrôle.
 
 ### Vitesse du déplacement à deux doigts
-Indique de combien un glisser à deux doigts sur un pavé tactile déplace la vue, par rapport au mouvement des doigts : avec `1`, la valeur par défaut, le dessin suit les doigts ; avec `0.5`, il va deux fois moins loin, et avec `2`, deux fois plus loin. Les valeurs vont de `0.1` à `10`. Ce réglage agit aussi sur le mouvement du dessin après un geste rapide sous macOS. Il ne change ni les boutons ni la molette de la souris.
+
+De combien le dessin se déplace quand vous faites glisser deux doigts sur un pavé tactile. De 0,1 à 10. À 1, la valeur par défaut, le dessin suit vos doigts. À 2, il va deux fois plus loin, et à 0,5, deux fois moins loin.
+
+Ce réglage change aussi la distance que le dessin parcourt après un geste rapide sous macOS. Il ne change rien pour la souris.
 
 ### Mode d'affichage des symboles
-Choisit la façon de dessiner les symboles des points, des lignes et des aires TH2. **Therion (par défaut)** dessine exactement ce que produit Therion sans l'option de layout `symbol-set` (la table de traduction par défaut `thTrans.mp` de Therion). C'est le mode d'une nouvelle installation et d'une réinitialisation. **Therion UIS**, **Therion SKBB**, **Therion AUT**, **Therion BCRA**, **Therion NSS** et **Therion NZSS** correspondent à l'option de layout `symbol-set` de Therion avec ce jeu (UIS, le jeu slovaque SKBB, l'autrichien AUT, le britannique BCRA, l'américain NSS et le néo-zélandais NZSS). Chacun dessine le symbole du jeu choisi partout où ce jeu en définit un, et garde ailleurs celui de `thTrans.mp`. Les jeux dont **Therion (par défaut)** dessine déjà tous les symboles, comme SBE et ASF, ne sont pas proposés, car le résultat serait le même. **Symboles simplifiés de Mapiah** garde le dessin géométrique de Mapiah, sans aucun jeu de symboles de Therion.
+
+Comment les symboles des points, des lignes et des aires sont dessinés :
+
+* _Therion (par défaut)_ : les symboles que Therion utilise quand le layout n'a pas de `symbol-set`.
+* _Therion AUT_, _Therion BCRA_, _Therion NSS_, _Therion NZSS_, _Therion SKBB_ et _Therion UIS_ : les symboles que Therion utilise avec ce `symbol-set`. Les types sans symbole dans le jeu utilisent celui par défaut.
+* _Symboles simplifiés de Mapiah_ : des formes simples, à la place des symboles de Therion.
+
+Ce sont les jeux autrichien (AUT), britannique (BCRA), américain (NSS), néo-zélandais (NZSS), slovaque (SKBB) et international (UIS).
+
+Les jeux SBE et ASF de Therion ne sont pas dans la liste, car le résultat serait le même qu'avec _Therion (par défaut)_.
 
 ## Section Therion
 
 ### Journal de débogage 1
-Quand ce réglage est activé, Mapiah affiche plus d'informations de diagnostic sur le démarrage et l'exécution de Therion. Il est désactivé par défaut (`false`).
+
+Enregistre plus de détails sur la façon dont Mapiah démarre et exécute Therion, pour quand vous signalez un problème. Ce réglage est désactivé par défaut.
 
 ### Chemin du programme Therion
-Le chemin complet du programme Therion sur votre système. Il est nécessaire pour _Lancer Therion_. Cliquez sur l'icône de dossier ou dans le champ pour ouvrir une fenêtre de choix de fichier, et allez jusqu'au programme Therion.
+
+Où est Therion sur votre ordinateur. Mapiah en a besoin pour lancer Therion.
+
+Cliquez sur le champ et choisissez le programme Therion.
 
 ### Paramètres d'exécution de Therion
-Options facultatives de ligne de commande, données à Therion à chaque exécution (par exemple `-d` pour le mode débogage, `-q` pour le mode silencieux). Séparez plusieurs options par des espaces. Vous pouvez aussi changer cette valeur dans la fenêtre d'exécution de Therion, ou la définir avec l'argument de ligne de commande `--therion_run_parameters` de Mapiah. Par défaut, il n'y a aucune option supplémentaire.
+
+Des options de la ligne de commande de Therion, utilisées à chaque exécution. Par exemple, `-d` sert au débogage, et `-q` affiche moins de texte. Séparez-les par des espaces. Par défaut, il n'y en a aucune.
+
+Vous pouvez aussi les changer dans la fenêtre d'exécution de Therion, ou avec l'option `--therion_run_parameters` quand vous démarrez Mapiah.
