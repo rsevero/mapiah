@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
+import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
 import 'package:mapiah/src/auxiliary/th_text_line_diff_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -87,6 +88,7 @@ void main() {
     WidgetTester tester,
     String content, {
     String name = 'cave.th',
+    THTextEditorController? textEditorController,
   }) async {
     tempDir ??= Directory.systemTemp.createTempSync('mapiah_overview_ruler_');
 
@@ -94,9 +96,11 @@ void main() {
 
     File(path).writeAsStringSync(content);
 
-    final THTextEditorController controller = THTextEditorController(
-      projectController: mpLocator.thProjectController,
-    );
+    final THTextEditorController controller =
+        textEditorController ??
+        THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
 
     textControllers.add(controller);
     await tester.runAsync(() => controller.loadFile(path));
@@ -960,6 +964,74 @@ void main() {
       expect(window.lineTop(700), geometry.lineTop(700));
     });
   });
+
+  group('typing in a large file', () {
+    /// Lines of 1 to 3 rows in the editor of these tests.
+    String largeText({
+      required int lineCount,
+      String lineEnding = '\n',
+      bool isEnded = true,
+    }) {
+      final List<String> lines = <String>[
+        for (int line = 0; line < lineCount; line++)
+          switch (line % 7) {
+            0 => '',
+            2 => '  $line ${line + 1} 12.5 180 -3 # ${'word ' * 30}',
+            3 => 'comment',
+            4 => 'survey "not closed',
+            5 => r'  data normal from to \',
+            6 => 'endcomment ${'x' * 90}',
+            _ => 'survey s$line -title "Survey $line"',
+          },
+      ];
+
+      return lines.join(lineEnding) + (isEnded ? lineEnding : '');
+    }
+
+    EditableTextState field(WidgetTester tester) =>
+        tester.state<EditableTextState>(
+          find.descendant(
+            of: find.byKey(_textFieldKey),
+            matching: find.byType(EditableText),
+          ),
+        );
+
+    testWidgets('a key colors only the lines around the view', (
+      WidgetTester tester,
+    ) async {
+      final String saved = largeText(lineCount: 20000);
+      final _TokensInSpyController controller = _TokensInSpyController(
+        projectController: mpLocator.thProjectController,
+      );
+
+      await textController(tester, saved, textEditorController: controller);
+      await pumpEditor(tester, controller);
+      await tester.pumpAndSettle();
+
+      final ScrollPosition position = textScrollPosition(tester);
+
+      position.jumpTo(position.maxScrollExtent / 2);
+      await tester.pumpAndSettle();
+      controller.coloredLines = 0;
+
+      final int offset = saved.indexOf('\n', saved.length ~/ 2);
+      final String text = saved.replaceRange(offset, offset, 'e');
+
+      field(tester).userUpdateTextEditingValue(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: offset + 1),
+        ),
+        SelectionChangedCause.keyboard,
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(controller.coloredLines, inInclusiveRange(1, 500));
+      controller.expectTokensAsWhole(reason: 'a character');
+    });
+  });
+
   group('savedContent', () {
     test('a project file follows its saves', () async {
       tempDir = THProjectControllerTestAux.copyFixtureToTemp(
@@ -1071,6 +1143,46 @@ void main() {
       expect(geometry.lineTop(1000), tall.textHeight);
     });
   });
+}
+
+/// Counts the lines the editor asks the tokens of.
+class _TokensInSpyController extends THTextEditorController {
+  int coloredLines = 0;
+
+  List<THTextEditorToken> _lastTokens = const <THTextEditorToken>[];
+
+  (int, int) _lastRange = (0, 0);
+
+  _TokensInSpyController({required super.projectController});
+
+  @override
+  List<THTextEditorToken> Function(int start, int end) get tokensIn {
+    final String text = content;
+    final List<THTextEditorToken> Function(int start, int end) tokensIn =
+        super.tokensIn;
+
+    return (int start, int end) {
+      coloredLines += '\n'.allMatches(text.substring(start, end)).length + 1;
+      _lastRange = (start, end);
+
+      return _lastTokens = tokensIn(start, end);
+    };
+  }
+
+  /// The tokens last given are those of the whole text in their range.
+  void expectTokensAsWhole({required String reason}) {
+    final (int start, int end) = _lastRange;
+
+    expect(end, greaterThan(start), reason: reason);
+    expect(
+      _lastTokens,
+      tokenizeTherionText(content).where(
+        (THTextEditorToken token) =>
+            (token.start >= start) && (token.end <= end),
+      ),
+      reason: reason,
+    );
+  }
 }
 
 /// Lines 10 high, except [tallLine], 30 high, as a line wrapped to 3 rows;

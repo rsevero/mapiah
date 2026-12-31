@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:mapiah/src/auxiliary/th2_text_editor_lexer.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 
 export 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
@@ -64,27 +65,42 @@ const Set<String> _thTextEditorPunctuation = <String>{
   ':',
 };
 
-/// Tokenizes [text] for syntax highlighting. Token offsets are absolute
-/// offsets in [text].
+/// Tokenizes [text] for syntax highlighting, or only its lines from [start]
+/// to [end]. Token offsets are absolute offsets in [text].
 ///
 /// For [THTextEditorLanguage.therion], tokenizes line by line, recognizing,
 /// in order of specificity: `#` comments, quoted strings, numbers,
 /// `station@cave.passage`-style station references, known block/end
 /// keywords, `-option` tokens, single-character punctuation, and otherwise
-/// plain text. Whitespace is skipped rather than tokenized.
+/// plain text. Whitespace is skipped rather than tokenized. No token depends
+/// on another line, so the tokens of a range are those the whole text has
+/// there: [start] must be the start of a line, and [end] the start of another
+/// one or the end of the text, its default.
 ///
-/// For [THTextEditorLanguage.th2], see [scanTH2EditorText].
+/// For [THTextEditorLanguage.th2], see [scanTH2EditorText]. A line depends on
+/// those before it, as in a multi-line comment: there is no range.
 List<THTextEditorToken> tokenizeTherionText(
   String text, {
   THTextEditorLanguage language = THTextEditorLanguage.therion,
+  int start = 0,
+  int? end,
 }) {
+  final int rangeEnd = end ?? text.length;
+
+  assert((start >= 0) && (start <= rangeEnd) && (rangeEnd <= text.length));
+
   if (language == THTextEditorLanguage.th2) {
+    assert((start == 0) && (rangeEnd == text.length));
+
     return scanTH2EditorText(text).tokens;
   }
 
   final List<THTextEditorToken> tokens = <THTextEditorToken>[];
-  final List<String> lines = text.split('\n');
-  int lineStartOffset = 0;
+
+  assert(_isLineBoundary(text, start) && _isLineBoundary(text, rangeEnd));
+
+  final List<String> lines = text.substring(start, rangeEnd).split('\n');
+  int lineStartOffset = start;
 
   for (final String line in lines) {
     tokens.addAll(_tokenizeLine(line, lineStartOffset));
@@ -93,6 +109,12 @@ List<THTextEditorToken> tokenizeTherionText(
 
   return tokens;
 }
+
+/// Whether a line of [text] starts or the text ends at [offset].
+bool _isLineBoundary(String text, int offset) =>
+    (offset == 0) ||
+    (offset == text.length) ||
+    (text.codeUnitAt(offset - 1) == mpLineFeedByte);
 
 List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
   final List<THTextEditorToken> tokens = <THTextEditorToken>[];

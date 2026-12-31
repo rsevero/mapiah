@@ -55,8 +55,12 @@ abstract interface class THTextEditorBuffer {
   /// neighbouring files autocomplete suggests; empty when there is none.
   String get completionFilePath;
 
-  /// The tokens of [content], recomputed only when [content] changes.
-  List<THTextEditorToken> get tokens;
+  /// Gives the tokens of [content] that are in the lines from the offset
+  /// `start`, where a line starts, to `end`, where one starts or the text
+  /// ends; tokens of other lines may come with them. Read it where [content]
+  /// is observed: the function it gives reads nothing of the buffer, so it can
+  /// be called later, as during the layout.
+  List<THTextEditorToken> Function(int start, int end) get tokensIn;
 
   int get cursorLine;
 

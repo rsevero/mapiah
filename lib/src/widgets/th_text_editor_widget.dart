@@ -1398,7 +1398,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _isSyncingReplaceFromController = false;
         }
 
-        final List<THTextEditorToken> tokens = _buffer.tokens;
+        final List<THTextEditorToken> Function(int start, int end) tokensIn =
+            _buffer.tokensIn;
         final List<THTextEditorDiagnostic> diagnostics = _buffer.diagnostics;
         final List<THTextEditorDiagnostic> linelessDiagnostics =
             thTextEditorLinelessDiagnostics(diagnostics);
@@ -1491,7 +1492,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                                 physics: const NeverScrollableScrollPhysics(),
                                 child: _buildWindowedOverlay(
                                   content: content,
-                                  tokens: tokens,
+                                  tokensIn: tokensIn,
                                   diagnostics: diagnostics,
                                   findMatches: findMatches,
                                   activeMatchIndex: activeMatchIndex,
@@ -2632,7 +2633,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// line.
   Widget _buildWindowedOverlay({
     required String content,
-    required List<THTextEditorToken> tokens,
+    required List<THTextEditorToken> Function(int start, int end) tokensIn,
     required List<THTextEditorDiagnostic> diagnostics,
     required List<TextRange> findMatches,
     required int? activeMatchIndex,
@@ -2660,7 +2661,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     ) = thTextEditorOverlayWindow(
       startOffset: startOffset,
       endOffset: endOffset,
-      tokens: tokens,
+      tokens: tokensIn(startOffset, endOffset),
       findMatches: findMatches,
       activeMatchIndex: activeMatchIndex,
     );

@@ -246,10 +246,18 @@ abstract class TH2TextEditControllerBase
   @computed
   bool get canSave => _owner.canSave;
 
-  @override
+  /// The tokens of the whole text, recomputed only when it changes.
   @computed
   List<THTextEditorToken> get tokens =>
       tokenizeTherionText(_content, language: THTextEditorLanguage.th2);
+
+  /// Every token: how a line is read depends on those before it.
+  @override
+  List<THTextEditorToken> Function(int start, int end) get tokensIn {
+    final List<THTextEditorToken> allTokens = tokens;
+
+    return (int start, int end) => allTokens;
+  }
 
   @computed
   List<THTextEditorFoldRegion> get foldRegions =>
