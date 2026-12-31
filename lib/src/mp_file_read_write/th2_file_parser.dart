@@ -114,7 +114,7 @@ class TH2FileParser {
 
   /// Called by [parse] just before the clean-up passes.
   @visibleForTesting
-  static void Function()? beforeCleanUpForTesting;
+  static void Function(TH2File file)? beforeCleanUpForTesting;
 
   final Set<int> _mpIDsToCleanOriginalLine = {};
 
@@ -1225,7 +1225,7 @@ class TH2FileParser {
 
     final THScrap newScrap = THScrap(
       parentMPID: _currentParentMPID,
-      thID: scrapId,
+      thID: _availableScrapTHID(scrapId),
       originalLineInTH2File: _currentOriginalLine,
     );
     _addElement(
@@ -1243,6 +1243,23 @@ class TH2FileParser {
 
     _optionFromElement(element[2], _scrapRegularOptions);
     _addChildParser(_scrapContentParser);
+  }
+
+  /// [thID], or a stand-in when another element of the file already has it: the
+  /// repeated ID is reported and the rest of the file is still read. The
+  /// stand-in has a space, so it is never the ID of another element.
+  String _availableScrapTHID(String thID) {
+    if (!_parsedTH2File.hasElementByTHID(thID)) {
+      return thID;
+    }
+
+    _addError(
+      "Repeated scrap ID: duplicate thID: '$thID'.",
+      '_injectScrap',
+      _currentOriginalLine.trim(),
+    );
+
+    return _parsedTH2File.getNewTHID(prefix: '$thID ');
   }
 
   void _injectEndScrap(List<dynamic> element) {
@@ -3361,7 +3378,7 @@ class TH2FileParser {
 
     _scanStructureProblems();
     _injectContents();
-    beforeCleanUpForTesting?.call();
+    beforeCleanUpForTesting?.call(_parsedTH2File);
     _cleanOriginalLinesInFile();
     _indexSourceLines();
     _linesCleanUp(_parsedTH2File);

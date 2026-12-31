@@ -151,6 +151,7 @@
   * Esc now closes _Search in files_ and goes back to the project tree, with the keyboard focus in the active tab. It did nothing. Added `t4273`.
   * Reading a `.th2` file no longer fails with an exception when a line with fewer than two points, or an area without a border, repeats the ID of an element before it: the file is reported as a broken one, with the line that repeats the ID. Added `t4280`.
   * When an element of a `.th2` file has two IDs, the second one, which is an error, is no longer registered as if the element had it. Added a test to `t4280`.
+  * Opening a `.th2` file with a repeated scrap ID no longer fails with an error dialog that closes its tab. The file is reported as a broken one, with the line that repeats the ID and any other errors, and can be fixed in Mapiah with _Edit as text_. Added tests to `t4280`.
 * Infrastructure maintenance:
   * The find bars of the text editors and of the help pages share their code: `MPFindController` and `MPFindBarWidget`.
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.

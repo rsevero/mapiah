@@ -20,6 +20,7 @@ import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:path/path.dart' as p;
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th_test_aux.dart';
 
 class _FakeTherionRunner extends MPTherionRunner {
@@ -67,14 +68,6 @@ class _CountingTherionRunner extends _FakeTherionRunner {
 const String _brokenTH2Contents =
     'encoding utf-8\n'
     'point 1 1 station\n';
-
-/// Duplicate scrap ids make the load throw, recording a load error.
-const String _loadErrorTH2Contents =
-    'encoding utf-8\n'
-    'scrap a\n'
-    'endscrap\n'
-    'scrap a\n'
-    'endscrap\n';
 
 const String _validTH2Contents =
     'encoding utf-8\n'
@@ -262,6 +255,7 @@ void main() {
     late Directory tempDir;
 
     setUp(() {
+      TH2UnreadableFileTestAux.install();
       mpLocator.appLocalizations = AppLocalizationsEn();
       mpLocator.mpGeneralController.reset();
       mpLocator.thProjectController.closeProject();
@@ -494,7 +488,7 @@ void main() {
           'zeta.th2': _brokenTH2Contents,
           'alpha.th2': _brokenTH2Contents,
           'good.th2': _validTH2Contents,
-          'throws.th2': _loadErrorTH2Contents,
+          'throws.th2': TH2UnreadableFileTestAux.contents,
         });
         final String zetaPath = projectTH2Path('a', 'zeta.th2');
         final String alphaPath = projectTH2Path('a', 'alpha.th2');

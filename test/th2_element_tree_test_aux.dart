@@ -44,14 +44,6 @@ const String th2TreeOtherBrokenContents =
     'endscrap\n'
     'endscrap\n';
 
-/// A duplicated scrap id makes the parser throw an unexpected exception.
-const String th2TreeThrowingContents =
-    'encoding utf-8\n'
-    'scrap repeated\n'
-    'endscrap\n'
-    'scrap repeated\n'
-    'endscrap\n';
-
 /// A temporary project: `thconfig` sources `cave.th`, which inputs
 /// `a.th2` and `b.th2`.
 class TH2TreeTestProject {

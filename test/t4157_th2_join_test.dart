@@ -20,6 +20,7 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -72,6 +73,7 @@ void main() {
   late TH2TreeTestProject project;
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     locator.appLocalizations = AppLocalizationsEn();
     await locator.mpSettingsController.initialized;
     MPTextToUser.initialize();
@@ -186,7 +188,7 @@ void main() {
     });
 
     test('names the files it cannot read', () async {
-      project.write('b.th2', th2TreeThrowingContents);
+      project.write('b.th2', TH2UnreadableFileTestAux.contents);
       await controller.openProject(project.configPath);
 
       final ({List<THWrittenJoin> joins, List<String> unreadablePaths}) found =
@@ -202,7 +204,7 @@ void main() {
     });
 
     test('a rename names the file it cannot read', () async {
-      project.write('b.th2', th2TreeThrowingContents);
+      project.write('b.th2', TH2UnreadableFileTestAux.contents);
       await controller.openProject(project.configPath);
 
       final THSurveyRenameResult result = await controller.renameSurvey(

@@ -29,6 +29,7 @@ import 'package:mapiah/src/widgets/th2_file_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_type_icon_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -111,6 +112,7 @@ void main() {
   }
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     MPTextToUser.initialize();
@@ -895,7 +897,7 @@ void main() {
     ) async {
       final TH2TreeTestProject project = await openAndExpandA(
         tester,
-        aContents: th2TreeThrowingContents,
+        aContents: TH2UnreadableFileTestAux.contents,
       );
       final String path = project.pathOf('a.th2');
       final TH2FileEditController failed = controllerOf(path)!;
@@ -1088,7 +1090,7 @@ void main() {
     ) async {
       final TH2TreeTestProject project = await openBrokenTab(tester);
 
-      project.write('a.th2', th2TreeThrowingContents);
+      project.write('a.th2', TH2UnreadableFileTestAux.contents);
       await sidebarReload(tester, project);
       await settleTH2Tree(
         tester,
@@ -1110,7 +1112,7 @@ void main() {
     ) async {
       final TH2TreeTestProject project = await openBrokenTab(tester);
 
-      project.write('a.th2', th2TreeThrowingContents);
+      project.write('a.th2', TH2UnreadableFileTestAux.contents);
       await tester.tap(find.text('Reload'));
       await tester.pump();
       await settleTH2Tree(
@@ -1131,7 +1133,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final TH2TreeTestProject project = newProject(
-        aContents: th2TreeThrowingContents,
+        aContents: TH2UnreadableFileTestAux.contents,
       );
       final String path = project.pathOf('a.th2');
 
@@ -1166,7 +1168,7 @@ void main() {
     ) async {
       final TH2TreeTestProject project = await openAndExpandA(
         tester,
-        aContents: th2TreeThrowingContents,
+        aContents: TH2UnreadableFileTestAux.contents,
       );
       final String path = project.pathOf('a.th2');
       final TH2FileEditController failed = controllerOf(path)!;

@@ -16,6 +16,7 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_parser_line_start.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_text_apply_test_aux.dart';
 import 'th2_text_line_map_test_aux.dart';
 import 'th_test_aux.dart';
@@ -26,13 +27,7 @@ const String _validText =
     '  point 1 1 station -id p1\n'
     'endscrap\n';
 
-/// A duplicated scrap id makes the parser throw.
-const String _throwingText =
-    'encoding utf-8\n'
-    'scrap repeated\n'
-    'endscrap\n'
-    'scrap repeated\n'
-    'endscrap\n';
+const String _throwingText = TH2UnreadableFileTestAux.contents;
 
 const String _problemText =
     'encoding utf-8\n'
@@ -46,6 +41,7 @@ void main() {
   final MPLocator mpLocator = MPLocator();
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpGeneralController.reset();

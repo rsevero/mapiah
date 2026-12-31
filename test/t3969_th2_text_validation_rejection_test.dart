@@ -184,7 +184,7 @@ void main() {
     }
   });
 
-  test('a duplicated scrap id is unreadable text on its line', () async {
+  test('a duplicated scrap id is a problem on its line', () async {
     const String text =
         'encoding utf-8\n'
         'scrap s1\n'
@@ -213,9 +213,9 @@ void main() {
     final TH2TextDiagnostic diagnostic =
         (result as TH2TextApplyRejected).diagnostics.single;
 
-    expect(diagnostic.kind, TH2TextDiagnosticKind.unreadableText);
+    expect(diagnostic.kind, TH2TextDiagnosticKind.parseProblem);
     expect(diagnostic.line, 4);
-    expect(diagnostic.detail, contains('s1'));
+    expect(diagnostic.problem!.detail, contains('s1'));
     expect(scratches, hasLength(1));
     expect(scratches.single.isDisposed, isTrue);
 
@@ -232,7 +232,7 @@ void main() {
   });
 
   test('a throw from a clean-up pass is line-less unreadable text', () async {
-    TH2FileParser.beforeCleanUpForTesting = () {
+    TH2FileParser.beforeCleanUpForTesting = (_) {
       throw StateError('forced clean-up failure');
     };
 
@@ -261,7 +261,7 @@ void main() {
   });
 
   test(
-    'loading a file with duplicate scrap ids still sets loadError',
+    'loading a file with duplicate scrap ids makes it a broken one',
     () async {
       final TH2FileEditController controller = mpLocator.mpGeneralController
           .getTH2FileEditController(
@@ -273,8 +273,9 @@ void main() {
             ),
           );
 
-      await expectLater(controller.load(), throwsA(anything));
-      expect(controller.loadError, isNotNull);
+      await controller.load();
+      expect(controller.loadError, isNull);
+      expect(controller.isBroken, isTrue);
     },
   );
 }

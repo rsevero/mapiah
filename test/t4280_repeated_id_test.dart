@@ -19,6 +19,7 @@ const Map<String, String> _elements = <String, String>{
   'a short line with its ID below':
       '  line wall\n    5 5\n    id a\n  endline\n',
   'an area without a border': '  area clay -id a\n  endarea\n',
+  'a scrap': 'endscrap\nscrap a\n',
 };
 
 /// A file that repeats an ID is reported as a broken one, whatever has the ID:
