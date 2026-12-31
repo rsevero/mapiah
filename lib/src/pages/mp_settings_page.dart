@@ -155,7 +155,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
               const SizedBox(height: mpSettingsPageFieldSpacing),
               if (type == MPSettingID.Main_TelemetryConsent) ...[
                 TextButton(
-                  onPressed: () => MPTelemetryConsentDialog.show(context),
+                  onPressed: _reviewTelemetryConsent,
                   child: Text(appLocalizations.telemetrySettingsReviewLink),
                 ),
                 const SizedBox(height: mpSettingsPageFieldSpacing),
@@ -165,6 +165,22 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         ),
       ),
     );
+  }
+
+  /// Asks for the telemetry consent again. The answer is saved at once, so the
+  /// draft follows it: saving the settings must not bring the old one back.
+  Future<void> _reviewTelemetryConsent() async {
+    await MPTelemetryConsentDialog.show(context);
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _draftValues[MPSettingID.Main_TelemetryConsent] = mpLocator
+          .mpSettingsController
+          .getBoolWithDefault(MPSettingID.Main_TelemetryConsent);
+    });
   }
 
   /// Whether [type] can't be changed, since another setting being changed
@@ -797,7 +813,11 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
           final bool boolValue = (_draftValues[type] as bool?) ?? false;
 
           if (type == MPSettingID.Main_TelemetryConsent) {
-            mpLocator.mpTelemetryController.setConsent(boolValue);
+            /// Only a changed choice is an answer: each one is sent to the
+            /// server, and the first question is asked until it has one.
+            if (boolValue != settingsController.getBoolWithDefault(type)) {
+              mpLocator.mpTelemetryController.setConsent(boolValue);
+            }
           } else {
             settingsController.setBool(type, boolValue);
           }
