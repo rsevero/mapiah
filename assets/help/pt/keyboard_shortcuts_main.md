@@ -124,7 +124,7 @@ Estes atalhos funcionam em todos os diálogos, nas configurações e nas janelas
 | Acionar o botão padrão | Enter                        |
 | Cancelar               | Esc<!-- macos: Esc ou ⌘. --> |
 
-O botão padrão é o principal, como _Salvar_ ou _Criar_. Ele é outro só quando o botão principal faz algo que não pode ser desfeito. Ao substituir em todos os arquivos, por exemplo, ele é _Cancelar_.
+O botão padrão é o principal, como _Salvar_ ou _Criar_. Ele é outro só quando o botão principal faz algo que não pode ser desfeito. No diálogo _Substituir todas_, por exemplo, ele é _Cancelar_.
 
 Se outro botão estiver com o foco, Enter aciona esse botão.
 

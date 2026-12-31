@@ -124,7 +124,7 @@ These shortcuts work in every dialog, in the settings and in the option windows 
 | Cancel                   | Esc<!-- macos: Esc or ⌘. --> |
 | Press the default button | Enter                        |
 
-The default button is the main one, such as _Save_ or _Create_. It is another one only when the main button does something that can't be undone. In _Replace in all files_, for example, it is _Cancel_.
+The default button is the main one, such as _Save_ or _Create_. It is another one only when the main button does something that can't be undone. In the _Replace all_ dialog, for example, it is _Cancel_.
 
 If another button has the focus, Enter presses that one.
 
