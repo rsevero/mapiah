@@ -4140,6 +4140,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Point, ligne ou aire hors d\'un scrap';
 
   @override
+  String get th2FileProblemRepeatedID => 'This ID is already used in the file';
+
+  @override
   String get th2FileProblemScrapInsideScrap =>
       'Scrap à l\'intérieur d\'un autre scrap';
 

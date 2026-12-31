@@ -392,6 +392,7 @@ Exemplos de erros:
 * um croqui dentro de outro croqui;
 * um `endscrap` sem um croqui aberto, ou um `endline`, `endarea` ou `endscrap` faltando;
 * uma borda de área que não indica uma linha válida;
+* um ID repetido: dois elementos ou croquis do arquivo com o mesmo;
 * um comando malformado, um comando desconhecido ou uma opção desconhecida.
 
 Um tipo desconhecido de ponto, linha ou área não é um erro.
@@ -473,7 +474,7 @@ Um texto com problemas nunca é aplicado nem salvo. As linhas são marcadas, e o
 * _Continuar editando_, para corrigi-las;
 * _Descartar alterações do texto_, para voltar à área de desenho com o arquivo como estava. Esse botão também fica na barra de ferramentas do texto.
 
-Além dos erros de [arquivos com problemas](#arquivos-com-problemas), também são problemas: um ID repetido, um caractere que a codificação do arquivo não tem e um texto que o Mapiah não consegue ler.
+Além dos erros de [arquivos com problemas](#arquivos-com-problemas), também são problemas: um caractere que a codificação do arquivo não tem e um texto que o Mapiah não consegue ler.
 
 ### Marcadores
 

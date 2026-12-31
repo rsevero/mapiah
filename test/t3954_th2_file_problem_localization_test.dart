@@ -37,6 +37,7 @@ const Map<TH2FileProblemKind, String> _expectedEn =
       TH2FileProblemKind.missingEndscrap: 'Scrap missing endscrap',
       TH2FileProblemKind.invalidBorderReference:
           'Area border does not refer to a valid line',
+      TH2FileProblemKind.repeatedID: 'This ID is already used in the file',
       TH2FileProblemKind.parseError: 'Unrecognized or invalid TH2 content',
     };
 
@@ -51,6 +52,7 @@ const Map<TH2FileProblemKind, String> _expectedPt =
       TH2FileProblemKind.missingEndscrap: 'Croqui sem endscrap',
       TH2FileProblemKind.invalidBorderReference:
           'Borda de área não aponta para uma linha válida',
+      TH2FileProblemKind.repeatedID: 'Este ID já é usado no arquivo',
       TH2FileProblemKind.parseError: 'Conteúdo TH2 não reconhecido ou inválido',
     };
 

@@ -392,6 +392,7 @@ Examples of errors:
 * a scrap inside another scrap;
 * an `endscrap` without an open scrap, or a missing `endline`, `endarea` or `endscrap`;
 * an area border that doesn't name a valid line;
+* a repeated ID: two elements or scraps of the file with the same one;
 * a malformed command, an unknown command or an unknown option.
 
 An unknown type of point, line or area isn't an error.
@@ -473,7 +474,7 @@ A text with problems is never applied or saved. The lines are marked, and Mapiah
 * _Keep editing_, to fix them;
 * _Discard text changes_, to go back to the canvas with the file as it was. This button is also in the toolbar of the text.
 
-Besides the errors of [broken files](#broken-files), these are problems too: a repeated ID, a character that the file's encoding doesn't have, and text Mapiah can't read.
+Besides the errors of [broken files](#broken-files), these are problems too: a character that the file's encoding doesn't have, and text Mapiah can't read.
 
 ### Markers
 

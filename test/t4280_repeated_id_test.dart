@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
 
 import 'th2_text_line_map_test_aux.dart';
 import 'th_test_aux.dart';
@@ -47,7 +48,8 @@ void main() {
     );
 
     expect(parsed.isSuccessful, isFalse);
-    expect(parsed.errors.join('\n'), contains("duplicate thID: '$thID'"));
+    expect(parsed.parser.problems.single.kind, TH2FileProblemKind.repeatedID);
+    expect(parsed.parser.problems.single.detail, contains("'$thID'"));
   }
 
   for (final bool keeps in <bool>[false, true]) {

@@ -1258,6 +1258,10 @@
   "@th2FileProblemPlaOutsideScrap": {
     "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
   },
+  "th2FileProblemRepeatedID": "Este ID já é usado no arquivo",
+  "@th2FileProblemRepeatedID": {
+    "description": "Problem of a broken .th2 file: an element has the ID of another one before it. Used on: TH2FileProblemTextAux.userMessage"
+  },
   "th2FileProblemScrapInsideScrap": "Croqui dentro de outro croqui",
   "@th2FileProblemScrapInsideScrap": {
     "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"

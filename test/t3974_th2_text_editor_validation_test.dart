@@ -339,7 +339,7 @@ void main() {
       ]);
       expect(
         controller.diagnostics.single.message,
-        AppLocalizationsEn().th2FileProblemParseError,
+        AppLocalizationsEn().th2FileProblemRepeatedID,
       );
 
       final TH2TextApplyResult rejected = await file.applyTextContentGated(

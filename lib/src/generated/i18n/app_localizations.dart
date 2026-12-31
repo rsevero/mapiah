@@ -6737,6 +6737,12 @@ abstract class AppLocalizations {
   /// **'Point, line or area outside a scrap'**
   String get th2FileProblemPlaOutsideScrap;
 
+  /// Problem of a broken .th2 file: an element has the ID of another one before it. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'This ID is already used in the file'**
+  String get th2FileProblemRepeatedID;
+
   /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
   ///
   /// In en, this message translates to:

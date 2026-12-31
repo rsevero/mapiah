@@ -1249,17 +1249,26 @@ class TH2FileParser {
   /// repeated ID is reported and the rest of the file is still read. The
   /// stand-in has a space, so it is never the ID of another element.
   String _availableScrapTHID(String thID) {
-    if (!_parsedTH2File.hasElementByTHID(thID)) {
-      return thID;
+    return _reportsRepeatedTHID(thID)
+        ? _parsedTH2File.getNewTHID(prefix: '$thID ')
+        : thID;
+  }
+
+  /// Reports [thID] and returns true when an element other than [mpID] already
+  /// has it.
+  bool _reportsRepeatedTHID(String thID, {int? mpID}) {
+    final int? ownerMPID = _parsedTH2File.mpIDByTHID(thID);
+
+    if ((ownerMPID == null) || (ownerMPID == mpID)) {
+      return false;
     }
 
-    _addError(
-      "Repeated scrap ID: duplicate thID: '$thID'.",
-      '_injectScrap',
-      _currentOriginalLine.trim(),
+    _addProblem(
+      kind: TH2FileProblemKind.repeatedID,
+      detail: "Repeated ID: '$thID'",
     );
 
-    return _parsedTH2File.getNewTHID(prefix: '$thID ');
+    return true;
   }
 
   void _injectEndScrap(List<dynamic> element) {
@@ -2201,8 +2210,12 @@ class TH2FileParser {
       _addToMPIDsToCleanOriginalLine(_currentHasOptions.mpID);
     }
 
-    /// Registers first: a repeated ID throws here, and then the element must
-    /// not have the option, as removing it would look for an ID it hasn't.
+    if (_reportsRepeatedTHID(thID, mpID: _currentHasOptions.mpID)) {
+      return;
+    }
+
+    /// Registers first: a second ID throws here, and then the element must not
+    /// have the option, as removing it would look for an ID it hasn't.
     _th2FileElementEditController.registerElementWithTHID(
       _currentHasOptions,
       thID,

@@ -12,6 +12,9 @@ enum TH2FileProblemKind {
   /// An area border reference that names no line of the file, or names
   /// something that is not a line.
   invalidBorderReference,
+
+  /// An ID that an element before it in the file already has.
+  repeatedID,
   parseError,
 }
 
