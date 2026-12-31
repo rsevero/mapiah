@@ -169,6 +169,43 @@ void main() {
     );
   });
 
+  group('newVersionPageURL', () {
+    String pageURL(MPBuildPackage? package, {bool isMultiWindow = false}) =>
+        newVersionPageURL(
+          package: package,
+          tagName: 'v2.0.1',
+          isMultiWindow: isMultiWindow,
+        );
+
+    test('is the AUR page of its own package for the AUR packages', () {
+      expect(
+        pageURL(MPBuildPackage.aur),
+        'https://aur.archlinux.org/packages/mapiah-bin',
+      );
+      expect(
+        pageURL(MPBuildPackage.aur, isMultiWindow: true),
+        'https://aur.archlinux.org/packages/mapiah-multiwindow-bin',
+      );
+    });
+
+    test('is the GitHub release page for any other build', () {
+      for (final MPBuildPackage? package in <MPBuildPackage?>[
+        null,
+        ...MPBuildPackage.values,
+      ]) {
+        if (package == MPBuildPackage.aur) {
+          continue;
+        }
+
+        expect(
+          pageURL(package),
+          'https://github.com/rsevero/mapiah/releases/tag/v2.0.1',
+          reason: '$package',
+        );
+      }
+    });
+  });
+
   group('isAurPackageUpToDate', () {
     bool isUpToDate(
       List<Map<String, Object>> packages, {

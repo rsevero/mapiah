@@ -509,7 +509,11 @@ class MPDialogAux {
       currentVersion: currentVersion,
       latestVersion: latestVersion,
       tagName: tagName,
-      releaseUrl: '$mpMapiahGithubReleasesURL$tagName',
+      releaseUrl: newVersionPageURL(
+        package: MPBuildDescription.currentPackage,
+        tagName: tagName,
+        isMultiWindow: mpMultiWindowBuild,
+      ),
       newerVersionCount: versionCheckResult.newerVersionCount,
       commitsBehind: installedVersionAgeInfo?.commitsBehind,
       daysOld: installedVersionAgeInfo?.daysOld,

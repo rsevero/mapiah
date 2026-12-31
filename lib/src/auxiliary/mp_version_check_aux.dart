@@ -50,6 +50,8 @@ class MPNewVersionInfo {
   final String currentVersion;
   final String latestVersion;
   final String tagName;
+
+  /// Where the user gets the newer version: see [newVersionPageURL].
   final String releaseUrl;
   final int newerVersionCount;
   final int? commitsBehind;
@@ -567,6 +569,18 @@ bool isFlatpakRepositoryUpToDate({
 /// Multiwindow build.
 String aurPackageName({required bool isMultiWindow}) =>
     isMultiWindow ? mpMapiahMultiWindowAurPackageName : mpMapiahAurPackageName;
+
+/// The page where a user of [package] gets the release [tagName]: the AUR page
+/// of its package for the AUR package, of the Multiwindow build when
+/// [isMultiWindow], and the GitHub release page for any other, or for a build
+/// of no package.
+String newVersionPageURL({
+  required MPBuildPackage? package,
+  required String tagName,
+  required bool isMultiWindow,
+}) => (package == MPBuildPackage.aur)
+    ? '$mpAurPackagePageURLPrefix${aurPackageName(isMultiWindow: isMultiWindow)}'
+    : '$mpMapiahGithubReleasesURL$tagName';
 
 /// Whether the answer of the AUR about [packageName]
 /// ([mpAurPackageInfoURLPrefix]), with [statusCode] and [body], shows that the
