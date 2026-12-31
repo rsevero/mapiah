@@ -1927,6 +1927,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Visualization method';
 
   @override
+  String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap =>
+      'Write the scrap ID on endscrap';
+
+  @override
   String get mpSettingsSettingTextEditorAutocomplete => 'Autocomplete';
 
   @override

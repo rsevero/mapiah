@@ -1945,6 +1945,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Método de visualização';
 
   @override
+  String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap =>
+      'Escrever o ID do croqui no endscrap';
+
+  @override
   String get mpSettingsSettingTextEditorAutocomplete => 'Autocompletar';
 
   @override

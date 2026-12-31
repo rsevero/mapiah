@@ -3465,6 +3465,12 @@ abstract class AppLocalizations {
   /// **'Visualization method'**
   String get mpSettingsSettingTH2EditVisualizationMethod;
 
+  /// Label for the TH2 edit setting that adds the ID of a scrap to its endscrap line when Mapiah creates or renames the scrap. 'endscrap' is a Therion command and is not translated. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Write the scrap ID on endscrap'**
+  String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap;
+
   /// Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

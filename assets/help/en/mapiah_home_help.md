@@ -535,7 +535,7 @@ An ID is refused, with the reason, when Therion doesn't accept it or when anothe
 
 **What changes**
 
-* the `scrap` line, and its `endscrap` line, which gets the new ID even if it had none;
+* the `scrap` line, and its `endscrap` line, which gets the new ID even if it had none, unless the _Write the scrap ID on endscrap_ setting is off;
 * `map` items;
 * `join` lines;
 * the objects of `revise` commands;

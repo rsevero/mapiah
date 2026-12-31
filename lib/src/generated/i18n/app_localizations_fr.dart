@@ -1973,6 +1973,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mode d\'affichage des symboles';
 
   @override
+  String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap =>
+      'Write the scrap ID on endscrap';
+
+  @override
   String get mpSettingsSettingTextEditorAutocomplete =>
       'Complétion automatique';
 

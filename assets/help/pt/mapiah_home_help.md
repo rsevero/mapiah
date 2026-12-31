@@ -535,7 +535,7 @@ Um ID é recusado, com o motivo, quando o Therion não o aceita ou quando outro 
 
 **O que muda**
 
-* a linha `scrap`, e a linha `endscrap` dele, que recebe o novo ID mesmo que não tivesse nenhum;
+* a linha `scrap`, e a linha `endscrap` dele, que recebe o novo ID mesmo que não tivesse nenhum, a menos que a configuração _Escrever o ID do croqui no endscrap_ esteja desligada;
 * os itens de `map`;
 * as linhas `join`;
 * os objetos dos comandos `revise`;

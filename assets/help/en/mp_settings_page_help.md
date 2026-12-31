@@ -55,6 +55,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
   - [Snap angle](#snap-angle)
   - [Two-finger drag speed](#two-finger-drag-speed)
   - [Visualization method](#visualization-method)
+  - [Write the scrap ID on endscrap](#write-the-scrap-id-on-endscrap)
 - [Therion section](#therion-section)
   - [Debug log 1](#debug-log-1)
   - [Therion executable path](#therion-executable-path)
@@ -360,6 +361,16 @@ How the symbols of points, lines and areas are drawn:
 The sets are the Austrian (AUT), British (BCRA), American (NSS), New Zealand (NZSS), Slovak (SKBB) and international (UIS) ones.
 
 Therion's SBE and ASF sets aren't in the list, since they would look the same as _Therion (default)_.
+
+### Write the scrap ID on endscrap
+
+Adds the ID of a scrap to its `endscrap` line, as in `endscrap s1`, when Mapiah creates, pastes, duplicates or renames the scrap. It is on by default. Turn it off to have only `endscrap`.
+
+The ID there is only informative. Mapiah leaves it out when Therion doesn't accept it on `endscrap`, as with `x.s`.
+
+Changing this setting doesn't change the scraps already in your files. When you rename a scrap whose `endscrap` already has an ID, that ID is always updated, since Therion refuses one that isn't the scrap's.
+
+Mapiah 1.7.0 and earlier can't open drawings with an ID on `endscrap`. Turn this setting off if you share files with someone who uses them.
 
 ## Therion section
 

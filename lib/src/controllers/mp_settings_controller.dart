@@ -83,6 +83,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_ShowLastUsedPLATypeButtons: true,
     MPSettingID.TH2Edit_ShowLinePoints: true,
     MPSettingID.TH2Edit_ShowLoupe: true,
+    MPSettingID.TH2Edit_WriteScrapIDOnEndscrap: true,
     MPSettingID.TextEditor_AutocompleteBlockEnds: true,
   };
 
@@ -125,6 +126,12 @@ abstract class MPSettingsControllerBase with Store {
     return getBoolWithDefault(
       MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements,
     );
+  }
+
+  /// Whether Mapiah adds the scrap's ID to the `endscrap` of the scraps it
+  /// creates or renames.
+  bool get writeScrapIDOnEndscrap {
+    return getBoolWithDefault(MPSettingID.TH2Edit_WriteScrapIDOnEndscrap);
   }
 
   /// The font size of the text editors, clamped to

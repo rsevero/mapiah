@@ -22,13 +22,16 @@ class THScrapRenameAux {
   /// Renaming the scrap [scrapID], named at [references], to [newID].
   /// [contents] gives the current text of each `.th` and thconfig file of
   /// the references; [objectWithID], the object that has an ID in the scrap's
-  /// namespace, or null.
+  /// namespace, or null. [addsEndscrapID] is whether an `endscrap` without an
+  /// ID gets the new one; an ID already there always follows the scrap's,
+  /// since Therion refuses another one.
   static THScrapRenamePlan plan({
     required String scrapID,
     required String newID,
     required THNameReferences references,
     required Map<String, String> contents,
     required THObjectWithID? Function(String id) objectWithID,
+    bool addsEndscrapID = true,
   }) {
     final String id = newID.trim();
 
@@ -66,7 +69,7 @@ class THScrapRenameAux {
           return (start: reference.start, end: reference.end, text: id);
         }
         if (reference.word.isEmpty) {
-          return endscrapID.isEmpty
+          return (endscrapID.isEmpty || !addsEndscrapID)
               ? null
               : (
                   start: reference.end,
@@ -87,6 +90,11 @@ class THScrapRenameAux {
 
     for (final TH2NameReference reference in references.th2) {
       final bool isEndscrap = reference.elementType == THElementType.endscrap;
+
+      if (isEndscrap && reference.word.isEmpty && !addsEndscrapID) {
+        continue;
+      }
+
       final String newWord = isEndscrap
           ? endscrapID
           : reference.word.replaceRange(reference.start, reference.end, id);

@@ -36,6 +36,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
   - [Ativar borda especial para visibility off](#ativar-borda-especial-para-visibility-off)
   - [Ativar transformações de elementos](#ativar-transformações-de-elementos)
   - [Botão do mouse que move o desenho](#botão-do-mouse-que-move-o-desenho)
+  - [Escrever o ID do croqui no endscrap](#escrever-o-id-do-croqui-no-endscrap)
   - [Espessura da linha](#espessura-da-linha)
   - [Expandir na árvore do projeto os croquis dos elementos selecionados](#expandir-na-árvore-do-projeto-os-croquis-dos-elementos-selecionados)
   - [Fator de ajuste](#fator-de-ajuste)
@@ -227,6 +228,16 @@ Veja _Redimensionar, rotacionar e espelhar elementos_ na ajuda do editor de dese
 O botão do mouse que você arrasta para mover a vista: _Botão direito_ (o padrão) ou _Botão do meio_. O outro não a move.
 
 Clicar com o botão direito, sem arrastar, funciona do mesmo jeito com os dois.
+
+### Escrever o ID do croqui no endscrap
+
+Acrescenta o ID de um croqui à linha `endscrap` dele, como em `endscrap s1`, quando o Mapiah cria, cola, duplica ou renomeia o croqui. Fica ligada por padrão. Desligue-a para ter só `endscrap`.
+
+O ID ali é só informativo. O Mapiah o omite quando o Therion não o aceita no `endscrap`, como em `x.s`.
+
+Mudar esta configuração não muda os croquis que já estão nos seus arquivos. Quando você renomeia um croqui cujo `endscrap` já tem um ID, esse ID é sempre atualizado, pois o Therion recusa um que não seja o do croqui.
+
+O Mapiah 1.7.0 e os anteriores não conseguem abrir desenhos com um ID no `endscrap`. Desligue esta configuração se você compartilha arquivos com alguém que os usa.
 
 ### Espessura da linha
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+
 /// Therion object id rules (thbook, "keyword" and "ext keyword"; Therion's
 /// `th_is_extkeyword` and `thparse_objectname`).
 class THIDAux {
@@ -26,14 +28,22 @@ class THIDAux {
   static bool isExtKeyword(String value) =>
       value.isNotEmpty && (toExtKeyword(value) == value);
 
-  /// The ID Mapiah writes on the `endscrap` of the scrap [scrapID]: the same
-  /// one, or none when Therion wouldn't accept it there, as `x.s`. It is
-  /// informative only.
+  /// The ID the `endscrap` of the scrap [scrapID] can have: the same one, or
+  /// none when Therion wouldn't accept it there, as `x.s`. It is informative
+  /// only.
   static String endscrapID(String scrapID) => isKeyword(scrapID) ? scrapID : '';
 
-  /// The `endscrap` line of the scrap [scrapID], as [endscrapID] says.
-  static String endscrapLine(String scrapID) {
-    final String id = endscrapID(scrapID);
+  /// The ID Mapiah writes on the `endscrap` of the scrap [scrapID] when it
+  /// creates the scrap: [endscrapID], or none when the user turned it off in
+  /// the settings.
+  static String newEndscrapID(String scrapID) =>
+      MPLocator().mpSettingsController.writeScrapIDOnEndscrap
+      ? endscrapID(scrapID)
+      : '';
+
+  /// The `endscrap` line of a new scrap [scrapID], as [newEndscrapID] says.
+  static String newEndscrapLine(String scrapID) {
+    final String id = newEndscrapID(scrapID);
 
     return id.isEmpty ? _endscrapCommand : '$_endscrapCommand $id';
   }

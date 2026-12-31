@@ -622,6 +622,10 @@
   "mpSettingsSettingTH2EditSnapAngle": "Ângulo preferencial",
   "mpSettingsSettingTH2EditTwoFingerDragSpeed": "Velocidade do arrasto com dois dedos",
   "mpSettingsSettingTH2EditVisualizationMethod": "Método de visualização",
+  "mpSettingsSettingTH2EditWriteScrapIDOnEndscrap": "Escrever o ID do croqui no endscrap",
+  "@mpSettingsSettingTH2EditWriteScrapIDOnEndscrap": {
+    "description": "Label for the TH2 edit setting that adds the ID of a scrap to its endscrap line when Mapiah creates or renames the scrap. 'endscrap' is a Therion command and is not translated. Used on: lib/src/pages/mp_settings_page.dart"
+  },
   "mpSettingsSettingTextEditorAutocomplete": "Autocompletar",
   "mpSettingsSettingTextEditorAutocompleteBlockEnds": "Autocompletar acrescenta fins de bloco",
   "mpSettingsSettingTextEditorFontFamily": "Fonte",

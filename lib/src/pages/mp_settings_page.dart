@@ -1056,6 +1056,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditLineSymbolUnit;
       case MPSettingID.TH2Edit_VisualizationMethod:
         return appLocalizations.mpSettingsSettingTH2EditVisualizationMethod;
+      case MPSettingID.TH2Edit_WriteScrapIDOnEndscrap:
+        return appLocalizations.mpSettingsSettingTH2EditWriteScrapIDOnEndscrap;
       case MPSettingID.TextEditor_Autocomplete:
         return appLocalizations.mpSettingsSettingTextEditorAutocomplete;
       case MPSettingID.TextEditor_AutocompleteBlockEnds:

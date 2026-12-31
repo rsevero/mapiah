@@ -951,7 +951,7 @@ abstract class MPGeneralControllerBase with Store {
     final int thScrapMPID = thScrap.mpID;
     final THEndscrap thEndscrap = THEndscrap(
       parentMPID: thScrapMPID,
-      scrapTHID: THIDAux.endscrapID(scrapTHID),
+      scrapTHID: THIDAux.newEndscrapID(scrapTHID),
     );
 
     th2File.isNewFile = true;

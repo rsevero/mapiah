@@ -840,7 +840,10 @@ class MPCommandFactory {
     }
 
     scrapChildren.add(
-      THEndscrap(parentMPID: newScrapMPID, scrapTHID: THIDAux.endscrapID(thID)),
+      THEndscrap(
+        parentMPID: newScrapMPID,
+        scrapTHID: THIDAux.newEndscrapID(thID),
+      ),
     );
 
     final MPCommand addScrapCommandForNewScrap = MPAddScrapCommand(

@@ -244,7 +244,7 @@ class MPTHElementPasteAux {
     /// the original one had.
     if (element is THEndscrap) {
       element = element.copyWith(
-        scrapTHID: THIDAux.endscrapID(_scrapTHIDByNewMPID[parentMPID] ?? ''),
+        scrapTHID: THIDAux.newEndscrapID(_scrapTHIDByNewMPID[parentMPID] ?? ''),
       );
     }
 

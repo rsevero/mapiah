@@ -27,7 +27,7 @@
 4. **References keep their form:** `xs@main.cave` becomes `new@main.cave`.
 5. **Undo:** one step per file, as in the other renames.
 6. **Limit:** commands inside a thconfig `source` block aren't read, as in _Rename survey…_. The help says so.
-7. **`endscrap` has the scrap's ID by default:** Mapiah writes `endscrap <id>` for every scrap it creates (new scraps, new files, pasted and duplicated scraps) or renames, and plain `endscrap` when Therion wouldn't accept the ID there. Opening and saving a file doesn't add IDs to its other `endscrap` lines, which stay as written.
+7. **`endscrap` has the scrap's ID by default:** Mapiah writes `endscrap <id>` for every scrap it creates (new scraps, new files, pasted and duplicated scraps) or renames, and plain `endscrap` when Therion wouldn't accept the ID there. Opening and saving a file doesn't add IDs to its other `endscrap` lines, which stay as written. Since 2026-12-31, the _Write the scrap ID on endscrap_ setting (`TH2Edit_WriteScrapIDOnEndscrap`), on by default, turns this off: created scraps then get a plain `endscrap`, and a rename only changes an ID already there.
 8. **Reading and writing `endscrap <id>` go in the same release** (decided by the user on 2026-12-25). Not accepting the ID is a bug in Mapiah, so it goes under _Fixes_ and the version stays 1.8.0. The changelog says that Mapiah 1.7.0 and earlier report these lines as stray `endscrap`s.
 
 ## Steps (one commit each, tests first, each with its EN/PT texts, help and changelog entry)
@@ -56,7 +56,7 @@
 - Tests: `t4181`.
 
 **Step 3** (2026-12-25):
-- `THIDAux.endscrapID` gives the ID for an `endscrap`: its scrap's, or none when Therion wouldn't accept it there. `MPCommandFactory.addScrap`, new drawings, new files of a project and pasted scraps use it.
+- `THIDAux.endscrapID` gives the ID for an `endscrap`: its scrap's, or none when Therion wouldn't accept it there. `THIDAux.newEndscrapID`, which also follows the setting, gives the one of a created scrap: `MPCommandFactory.addScrap`, new drawings, new files of a project and pasted scraps use it.
 - A pasted or duplicated scrap gets the ID on its `endscrap` whatever the original had.
 - In text mode, autocompletion still suggests a plain `endscrap`.
 - Therion's pull request #833 makes `endscrap` accept every scrap ID. `TODO.md` has an item to follow it.
