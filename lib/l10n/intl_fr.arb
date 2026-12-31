@@ -540,6 +540,7 @@
   "mpSettingsSettingTH2EditEnableSpecialBorderForSlopeLineWithoutLSize": "Signaler par une bordure les lignes de talus sans l-size",
   "mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff": "Signaler par une bordure les éléments non visibles",
   "mpSettingsSettingTH2EditExpandScrapsOfSelectedElements": "Déplier dans l'arbre du projet les scraps des éléments sélectionnés",
+  "mpSettingsSettingTH2EditKeepJunkLines": "Garder les lignes inutiles",
   "mpSettingsSettingTH2EditLineSymbolUnit": "Unité des symboles de ligne",
   "mpSettingsSettingTH2EditLineThickness": "Épaisseur des lignes",
   "mpSettingsSettingTH2EditLoupeMagnification": "Grossissement de la loupe",

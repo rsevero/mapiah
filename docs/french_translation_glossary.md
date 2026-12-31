@@ -90,6 +90,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb`, the French help pages, `READ
 | freehand line | ligne à main levée | |
 | full screen | plein écran | |
 | installer | programme d'installation | |
+| junk lines | lignes inutiles | the parts of a `.th2` file that add nothing to the drawing; areas and line points too |
 | kind (of file, of element) | nature | |
 | line edit | édition de ligne | the mode; its command is _Modifier la ligne_ |
 | loupe, magnifier | loupe | |
