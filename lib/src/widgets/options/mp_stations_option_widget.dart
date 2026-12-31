@@ -259,6 +259,7 @@ class _MPStationsOptionWidgetState extends State<MPStationsOptionWidget>
                                 onChanged: (value) {
                                   _updateIsValid();
                                 },
+                                fitsPanelWidth: true,
                               ),
                             ),
                             IconButton(

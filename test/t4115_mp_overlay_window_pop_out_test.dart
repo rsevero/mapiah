@@ -23,11 +23,14 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_fr.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
 import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_line_segment_type_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
@@ -681,6 +684,178 @@ void main() {
           reason: 'nothing is hidden',
         );
       });
+    }
+
+    /// Too many sketches for a window without a bar.
+    THCommandOption tenSketches() =>
+        THSketchCommandOption.fromStringWithParentMPID(
+          parentMPID: mpParentMPIDPlaceholder,
+          filename: 'sketch.png',
+          pointList: <String>['1', '2'],
+        ).copyWith(
+          sketches: <THSketchSpec>[
+            for (int i = 0; i < 10; i++)
+              THSketchSpec(
+                filename: 'sketch-$i.png',
+                point: THPositionPart.fromStringList(list: <String>['$i', '2']),
+              ),
+          ],
+        );
+
+    /// Opens [optionInfo]'s window from a panel, and shows it as a sub-panel of
+    /// the largest size it can have on Linux and macOS.
+    Future<void> pumpSmallSubPanel(
+      WidgetTester tester,
+      MPOptionInfo optionInfo,
+    ) async {
+      overlayWindowController.showOptionChoicesOverlayWindow(
+        outerAnchorPosition: rowEdge,
+        optionInfo: optionInfo,
+        fromPoppedOutType: MPWindowType.defaultOptions,
+      );
+      await tester.pumpAndSettle();
+
+      /// The window's own size, which its menus have to fit in.
+      tester.view.physicalSize = mpSubPanelMaxSize;
+      await tester.pumpWidget(
+        Align(
+          key: UniqueKey(),
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints.loose(mpSubPanelMaxSize),
+            child: MPContentSizedPanelWidget(
+              child: MPMaterialAppWidget(
+                navigatorKey: GlobalKey<NavigatorState>(),
+                home: Builder(builder: host.subPanels.last.builder),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// The bars and lists that scroll sideways in the window, without the text
+    /// fields, which scroll their own text.
+    Iterable<ScrollableState> sidewaysScrollables(WidgetTester tester) => tester
+        .stateList<ScrollableState>(
+          find.byWidgetPredicate(
+            (Widget widget) =>
+                (widget is Scrollable) && (widget.axis == Axis.horizontal),
+          ),
+        )
+        .where(
+          (ScrollableState state) =>
+              state.context.findAncestorWidgetOfExactType<EditableText>() ==
+              null,
+        );
+
+    /// Checks that [target], once scrolled into view, is whole in the window's
+    /// width and gets the clicks.
+    Future<void> expectInReach(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+
+      final Rect rect = tester.getRect(target);
+
+      expect(rect.left, greaterThanOrEqualTo(0), reason: '$target');
+      expect(
+        rect.right,
+        lessThanOrEqualTo(mpSubPanelMaxSize.width),
+        reason: '$target',
+      );
+      expect(target.hitTestable(), findsOne);
+    }
+
+    for (final AppLocalizations texts in <AppLocalizations>[
+      AppLocalizationsEn(),
+      AppLocalizationsFr(),
+      AppLocalizationsPt(),
+    ]) {
+      for (final double textScale in <double>[1, 2]) {
+        testWidgets('the sketches only scroll up and down in the smallest '
+            'sub-panel (${texts.localeName}, '
+            '${(textScale * 100).round()} %)', (WidgetTester tester) async {
+          await pumpPageWithDefaultOptions(tester);
+          mpLocator.appLocalizations = texts;
+
+          const String loadedImage = 'images/sketch-0.png';
+          final TH2File th2File = fileController.th2File;
+          final MPRasterImageInsertConfig image = MPRasterImageInsertConfig(
+            parentMPID: th2File.mpID,
+            filename: loadedImage,
+            xx: 0,
+            yy: 0,
+          );
+
+          th2File
+            ..addElement(image)
+            ..addElementToParent(image, elementPositionInParent: 1);
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+          final THCommandOption option = tenSketches();
+
+          await pumpSmallSubPanel(
+            tester,
+            MPOptionInfo(
+              type: option.type,
+              state: MPOptionStateType.set,
+              option: option,
+            ),
+          );
+
+          Finder part(String name) =>
+              find.byKey(ValueKey<String>('MPSketchOptionWidget|$name'));
+
+          expect(tester.takeException(), isNull);
+
+          /// With the message of a coordinate that is missing.
+          await tester.ensureVisible(part('Y|0'));
+          await tester.enterText(part('Y|0'), '');
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text(texts.mpSketchCoordinateInvalid), findsOne);
+          expect(sidewaysScrollables(tester), isEmpty);
+
+          for (final String name in <String>[
+            'Filename|0',
+            'Remove|0',
+            'X|0',
+            'Y|0',
+            'Remove|9',
+            'AddLoadedImage',
+            'AddFromFile',
+          ]) {
+            await expectInReach(tester, part(name));
+          }
+          await expectInReach(
+            tester,
+            find.widgetWithText(ElevatedButton, texts.mpButtonCancel),
+          );
+
+          await tester.ensureVisible(part('AddLoadedImage'));
+          await tester.pumpAndSettle();
+          await tester.tap(part('AddLoadedImage'));
+          await tester.pumpAndSettle();
+          await expectInReach(
+            tester,
+            find.widgetWithText(MenuItemButton, loadedImage),
+          );
+          await tester.tap(part('AddLoadedImage'));
+          await tester.pumpAndSettle();
+
+          await tester.ensureVisible(part('Remove|0'));
+          await tester.pumpAndSettle();
+          await tester.tap(part('Remove|0'));
+          await tester.pumpAndSettle();
+          expect(part('Remove|9'), findsNothing);
+          await expectInReach(
+            tester,
+            find.widgetWithText(ElevatedButton, texts.mpButtonOK),
+          );
+        });
+      }
     }
 
     testWidgets('hiding it closes the sub-panel', (WidgetTester tester) async {

@@ -861,6 +861,14 @@ const double mpIntSpinBoxButtonIconSize = 22;
 /// The height of the text editor font list on the settings page.
 const double mpSettingsTextEditorFontMenuHeight = 320;
 const double mpSketchFilenameFieldWidth = 520;
+
+/// What a menu needs beside the text of its items, with its margins in the
+/// window.
+const double mpSketchImageMenuItemMargin = 64;
+
+/// The lines that the message below a field can take where a panel makes the
+/// field narrower than the message.
+const int mpTextFieldErrorMaxLines = 2;
 const int mpDefaultMinDigitsForTextFields = 6;
 const int mpDefaultMinCharsForTextFields = 10;
 const int mpDefaultMaxCharsForTextFields = 20;
