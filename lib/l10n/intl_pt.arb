@@ -1408,22 +1408,6 @@
       }
     }
   },
-  "th2TextDiagnosticRemovedBorderOfShortLine": "Esta borda de área se refere a uma linha removida e será removida",
-  "@th2TextDiagnosticRemovedBorderOfShortLine": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedDuplicateLinePoint": "Este ponto de linha duplicado será removido",
-  "@th2TextDiagnosticRemovedDuplicateLinePoint": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedEmptyArea": "Esta área não tem borda e será removida",
-  "@th2TextDiagnosticRemovedEmptyArea": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedShortLine": "Esta linha tem menos de dois pontos e será removida",
-  "@th2TextDiagnosticRemovedShortLine": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
   "th2TextDiagnosticRewrittenLine": "Esta linha será reescrita",
   "@th2TextDiagnosticRewrittenLine": {
     "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"

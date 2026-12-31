@@ -134,7 +134,7 @@ endscrap
     },
   );
 
-  test('removed lines', () async {
+  test('lines of elements kept only as text', () async {
     const String text = '''encoding UTF-8
 scrap s1
   line wall
@@ -165,32 +165,39 @@ endscrap
     final Map<int, int> startedAt = mpIDByStartLine(parsed);
     final TH2TextLineMap parserMap = parsed.parserMap;
 
-    /// 1-based source lines whose element was removed.
-    const List<int> removedSourceLines = <int>[5, 8, 9, 10, 18, 21, 22, 23];
+    /// First and last 1-based source lines of each element kept as text.
+    const List<(int, int)> keptSourceLines = <(int, int)>[
+      (8, 10),
+      (18, 18),
+      (21, 23),
+    ];
 
-    for (final int sourceLine in removedSourceLines) {
-      final int line = sourceLine - 1;
-      final int expectedMPID = (sourceLine == 22)
-          ? startedAt[21]!
-          : startedAt[sourceLine]!;
+    for (final (int first, int last) in keptSourceLines) {
+      final THElement kept = file.elementByMPID(startedAt[first]!);
 
-      expect(file.hasElementByMPID(expectedMPID), isFalse, reason: '$line');
-      expect(parserMap.removedLines[line], expectedMPID, reason: '$line');
-      expect(parserMap.ownerOfLine(line), isNull, reason: '$line');
+      expect(kept, isA<THUnrecognizedCommand>());
+      expect(parserMap.ownLinesOf(kept.mpID), <int>[
+        for (int sourceLine = first; sourceLine <= last; sourceLine++)
+          sourceLine - 1,
+      ]);
     }
-    expect(parserMap.removedLines.keys.toSet(), <int>{
-      for (final int sourceLine in removedSourceLines) sourceLine - 1,
-    });
+
+    expect(parserMap.removedLines, isEmpty);
 
     /// The surviving area still owns its remaining border line.
     final int survivingAreaMPID = startedAt[17]!;
 
     expect(file.hasElementByMPID(survivingAreaMPID), isTrue);
     expect(parserMap.ownerOfLine(18), startedAt[19]);
-    expect(childrenOf(file, survivingAreaMPID).first, startedAt[19]);
+    expect(childrenOf(file, survivingAreaMPID), <int>[
+      startedAt[18]!,
+      startedAt[19]!,
+      startedAt[20]!,
+    ]);
 
-    /// The lines around the duplicate point keep their owners.
+    /// The duplicate point belongs to the point it repeats.
     expect(parserMap.ownerOfLine(3), startedAt[4]);
+    expect(parserMap.ownerOfLine(4), startedAt[4]);
     expect(parserMap.ownerOfLine(5), startedAt[6]);
   });
 
@@ -412,9 +419,10 @@ endscrap
 ''';
     final TH2TextParsed parsed = await TH2TextLineMapTestAux.parseText(text);
 
-    /// The empty area is removed by the clean-up, so its elements are counted
-    /// apart from the file's.
+    /// The clean-up replaces the empty area by one element that keeps its text,
+    /// so the area's elements are counted apart from the file's.
     const int removedElementCount = 2;
+    const int keptElementCount = 1;
 
     expect(
       parsed.parser.elementStartLines.length,
@@ -422,7 +430,7 @@ endscrap
     );
     expect(
       parsed.parser.lineStarts.length,
-      parsed.parser.elementStartLines.length + 3,
+      parsed.parser.elementStartLines.length - keptElementCount + 3,
     );
     expect(parsed.parser.parsedLineCount, 13);
   });

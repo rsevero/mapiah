@@ -35,7 +35,8 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
     : _th2File = _th2FileEditController.th2File;
 
   /// A copied scrap leaves out its `join` lines, which name the original's
-  /// elements, unless [keepsJoins], as when it is cut.
+  /// elements, and the text of its [THUnrecognizedCommand]s, unless
+  /// [keepsJoins], as when it is cut.
   @action
   void copySelectedElements({bool keepsJoins = false}) {
     final TH2FileEditSelectionController selectionController =
@@ -152,7 +153,12 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
       for (final int childMPID in parent.childrenMPIDs) {
         final THElement child = _th2File.elementByMPID(childMPID);
 
-        if ((child is TH2Join) && !keepsJoins) {
+        /// The text of a [THUnrecognizedCommand] can hold `-id`s, which a copy
+        /// would double.
+        final bool isKeptOnlyByCut =
+            (child is TH2Join) || (child is THUnrecognizedCommand);
+
+        if (isKeptOnlyByCut && !keepsJoins) {
           continue;
         }
 

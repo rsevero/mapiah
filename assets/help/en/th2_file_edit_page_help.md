@@ -480,7 +480,7 @@ Other markers appear while you edit. They don't stop the text from being applied
 
 **Information markers** show what saving will change:
 
-* lines that will be rewritten or removed, such as repeated line points, lines with fewer than two points and areas without a border;
+* lines that will be rewritten;
 * settings that will move up to the top of the file, and to which line;
 * lines or line endings that will be added.
 
@@ -862,15 +862,16 @@ Mapiah keeps the original text of the file as much as possible. Lines you didn't
 
 Even so, some things are corrected when the file is read, and the corrections are saved with it:
 
-* **Repeated line points**: consecutive line points at the same place become one.
-* **Lines with fewer than two line points** are removed.
 * **Area borders that don't exist** are removed: those whose ID no line of the file has.
-* **Areas without a border** are removed.
 * **Line options among the line points** move to the first line of the `line` command. Options of the line points stay where they are.
 * **A subtype set before or on the first line point** becomes the subtype of the line.
 * **Settings found further down** move up to the settings at the top of the file.
 
 The settings at the top go from the `encoding` line to the first element that isn't a setting, a comment or an empty line. Comments and empty lines between settings are kept. The settings that move up go before the last empty lines of this part. Nothing else moves.
+
+Some elements can't be drawn: lines with fewer than two line points, and areas without a border. Mapiah keeps their text in the file, at the same place. They don't appear on the canvas and can't be selected there. To see or change them, use the [text mode](#text-mode).
+
+Consecutive line points at the same place are kept too. Mapiah usually shows them as one point. If you move or delete this point, its repeated points are deleted from the file.
 
 ## Images
 

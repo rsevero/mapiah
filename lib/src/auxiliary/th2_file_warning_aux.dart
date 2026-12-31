@@ -206,6 +206,7 @@ class TH2FileWarningAux {
         (element is THComment) ||
         (element is THEmptyLine) ||
         (element is THMultilineCommentContent) ||
+        (element is THUnrecognizedCommand) ||
         (element is THXTherionConfig) ||
         (element is THXTherionImageInsertConfig)) {
       return const <TH2FileWarning>[];

@@ -4257,22 +4257,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2TextDiagnosticRemovedBorderOfShortLine =>
-      'Ce contour d\'aire désigne une ligne supprimée : il sera supprimé';
-
-  @override
-  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
-      'Ce point de ligne en double sera supprimé';
-
-  @override
-  String get th2TextDiagnosticRemovedEmptyArea =>
-      'Cette aire n\'a pas de contour : elle sera supprimée';
-
-  @override
-  String get th2TextDiagnosticRemovedShortLine =>
-      'Cette ligne a moins de deux points : elle sera supprimée';
-
-  @override
   String get th2TextDiagnosticRewrittenLine => 'Cette ligne sera réécrite';
 
   @override

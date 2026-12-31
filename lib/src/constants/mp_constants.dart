@@ -196,6 +196,10 @@ const String mpIndentation = '  ';
 
 const int mpthMaxEncodingLength = 20;
 const int mpMaxFileLineLength = 80;
+
+/// The fewest points a line needs to be drawn. A line of a file with fewer is
+/// kept only as text.
+const int mpMinimumLinePoints = 2;
 const int mpMaxDecimalPositions = 6;
 const int mpDefaultDecimalPositions = 4;
 const int mpDefaultDecimalPositionsAzimuth = 1;
