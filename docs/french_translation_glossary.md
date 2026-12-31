@@ -112,7 +112,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb`, the French help pages, `READ
 | redo | rétablir | |
 | release | version | |
 | reset | réinitialiser | never _annuler_, which is undo: _Réinitialiser l'image_ (Reset image transform) |
-| rename a file | renommer un fichier | _Renommer un fichier…_, like _Renommer un scrap…_ |
+| rename a file | renommer un fichier | _Renommer un fichier…_, like _Renommer un scrap…_; _the rename_, as a noun, is _le changement de nom_ |
 | rename a station | renommer une station | _Renommer une station…_, also on a station point |
 | reverse (a line) | inverser le sens | |
 | right-click, right-click menu | clic droit, menu du clic droit | |
@@ -124,7 +124,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb`, the French help pages, `READ
 | status bar | barre d'état | |
 | text mode | mode texte | |
 | toggle | afficher ou masquer, activer ou désactiver, changer | _afficher ou masquer_ for what is seen, _activer ou désactiver_ for a feature such as the snap, _changer l'option de…_ for an option of the elements |
-| undo | annuler | _annuler_ is also the Cancel button. So the question that undoes a project command says _Revenir sur « … »_, and its button _Annuler dans les {count} fichiers_ |
+| undo | annuler | _annuler_ is also the Cancel button. So the question that undoes a project command says _Revenir sur « … »_, and its button _Annuler dans les {count} fichiers_, or _Annuler le changement de nom_ for the rename of a file |
 | undo history | historique d'annulation | |
 | unsaved changes | modifications non enregistrées | |
 | View (menu) | Présentation | |

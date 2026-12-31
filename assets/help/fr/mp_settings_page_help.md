@@ -55,6 +55,7 @@ _Note : sous macOS, utilisez Commande (⌘) partout où « Ctrl » est écrit
   - [Angle d'aimantation](#angle-daimantation)
   - [Vitesse du déplacement à deux doigts](#vitesse-du-déplacement-à-deux-doigts)
   - [Mode d'affichage des symboles](#mode-daffichage-des-symboles)
+  - [Écrire l'ID du scrap sur endscrap](#écrire-lid-du-scrap-sur-endscrap)
 - [Section Therion](#section-therion)
   - [Journal de débogage 1](#journal-de-débogage-1)
   - [Chemin du programme Therion](#chemin-du-programme-therion)
@@ -360,6 +361,16 @@ Comment les symboles des points, des lignes et des aires sont dessinés :
 Ce sont les jeux autrichien (AUT), britannique (BCRA), américain (NSS), néo-zélandais (NZSS), slovaque (SKBB) et international (UIS).
 
 Les jeux SBE et ASF de Therion ne sont pas dans la liste, car le résultat serait le même qu'avec _Therion (par défaut)_.
+
+### Écrire l'ID du scrap sur endscrap
+
+Ajoute l'ID d'un scrap à sa ligne `endscrap`, comme dans `endscrap s1`, quand Mapiah crée, colle, duplique ou renomme le scrap. Ce réglage est activé par défaut. Désactivez-le pour avoir seulement `endscrap`.
+
+L'ID n'y est donné que pour information. Mapiah ne l'écrit pas quand Therion ne l'accepte pas sur `endscrap`, comme `x.s`.
+
+Changer ce réglage ne change pas les scraps déjà présents dans vos fichiers. Quand vous renommez un scrap dont la ligne `endscrap` a déjà un ID, cet ID est toujours mis à jour, car Therion refuse un ID qui n'est pas celui du scrap.
+
+Mapiah 1.7.0 et les versions antérieures ne peuvent pas ouvrir les dessins qui ont un ID sur `endscrap`. Désactivez ce réglage si vous partagez des fichiers avec quelqu'un qui utilise ces versions.
 
 ## Section Therion
 

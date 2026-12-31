@@ -535,7 +535,7 @@ Mapiah refuse un ID, et dit pourquoi, quand Therion ne l'accepte pas ou quand un
 
 **Ce qui change**
 
-* la ligne `scrap`, et sa ligne `endscrap`, qui reçoit le nouvel ID même si elle n'en avait pas ;
+* la ligne `scrap`, et sa ligne `endscrap`, qui reçoit le nouvel ID même si elle n'en avait pas, sauf si le réglage _Écrire l'ID du scrap sur endscrap_ est désactivé ;
 * les éléments des `map` ;
 * les lignes `join` ;
 * les objets des commandes `revise` ;

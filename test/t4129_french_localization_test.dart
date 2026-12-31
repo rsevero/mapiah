@@ -130,6 +130,23 @@ void main() {
     expect(fr.projectSearchSummary(23, 4), '23 résultats dans 4 fichiers');
   });
 
+  /// _Annuler_ is both Undo and Cancel, which the question that undoes the
+  /// rename of a file shows side by side.
+  test('French tells the undo of a file rename from Cancel', () {
+    final AppLocalizationsFr fr = AppLocalizationsFr();
+
+    expect(fr.projectUndoRenameFileDialogButton, isNot(fr.mpButtonCancel));
+    expect(fr.projectRedoRenameFileDialogButton, isNot(fr.mpButtonCancel));
+    expect(
+      fr.projectUndoRenameFileDialogButton,
+      isNot(AppLocalizationsEn().projectUndoRenameFileDialogButton),
+    );
+    expect(
+      fr.projectRedoRenameFileDialogButton,
+      isNot(AppLocalizationsEn().projectRedoRenameFileDialogButton),
+    );
+  });
+
   test('French keeps spaces with the punctuation they belong to', () {
     final RegExp breakingSpaceRegExp = RegExp('« | [:;!?»]');
 
