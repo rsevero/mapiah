@@ -32,11 +32,11 @@ final RegExp _systemKeysMark = RegExp(
   r'<!--\s*(linux|macos|windows):\s*(.*?)\s*-->',
 );
 
-/// A combination with Ctrl, Alt or Shift: its modifiers and, for a key instead
+/// A combination with Ctrl, Alt or Shift (Maj in French): its modifiers and, for a key instead
 /// of a mouse gesture, the key. A gesture (`Ctrl+click`) starts with a lower
 /// case word, and keeps its `+`.
 final RegExp _keys = RegExp(
-  r'(?<![A-Za-z0-9+])((?:Ctrl|Alt|Shift)(?:\+(?:Ctrl|Alt|Shift))*)'
+  r'(?<![A-Za-z0-9+])((?:Ctrl|Alt|Shift|Maj)(?:\+(?:Ctrl|Alt|Shift|Maj))*)'
   r'(?![A-Za-z0-9])'
   r'(?:\+([A-Z][a-zà-ÿ]*(?![A-Za-z0-9])|F\d+|\d(?![A-Za-z0-9])|[^\w\s]))?',
 );
@@ -45,6 +45,7 @@ final RegExp _keys = RegExp(
 const Map<String, String> _macOSModifiers = <String, String>{
   'Alt': '⌥',
   'Shift': '⇧',
+  'Maj': '⇧',
   'Ctrl': '⌘',
 };
 
