@@ -182,7 +182,7 @@ The size of the text and of the line numbers, in pixels. From 6 to 48. The defau
 
 ## TH2 edit section
 
-These settings are for the drawing editor. Only _Keep junk lines_ affects what is saved in your files.
+These settings are for the drawing editor. Only _Keep junk lines_ and _Write the scrap ID on endscrap_ affect what is saved in your files.
 
 ### Area pattern opacity (%)
 

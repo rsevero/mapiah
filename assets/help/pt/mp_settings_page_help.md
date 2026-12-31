@@ -174,7 +174,7 @@ O tamanho do texto e dos números de linha, em pixels. De 6 a 48. O padrão é 1
 
 ## Seção Edição TH2
 
-Estas configurações são para o editor de desenho. Só _Manter linhas inúteis_ afeta o que é salvo nos seus arquivos.
+Estas configurações são para o editor de desenho. Só _Manter linhas inúteis_ e _Escrever o ID do croqui no endscrap_ afetam o que é salvo nos seus arquivos.
 
 ### Abrir arquivos com avisos no modo texto
 
