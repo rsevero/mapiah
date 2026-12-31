@@ -392,6 +392,7 @@ Exemples d'erreurs :
 * un scrap dans un autre scrap ;
 * un `endscrap` sans scrap ouvert, ou un `endline`, un `endarea` ou un `endscrap` manquant ;
 * un contour d'aire qui ne désigne pas une ligne valide ;
+* un ID répété : deux éléments ou scraps du fichier ont le même ;
 * une commande mal écrite, une commande inconnue ou une option inconnue.
 
 Un type inconnu de point, de ligne ou d'aire n'est pas une erreur.
@@ -473,7 +474,7 @@ Mapiah n'applique et n'enregistre jamais un texte qui a des problèmes. Les lign
 * _Continuer à modifier_, pour les corriger ;
 * _Abandonner les modifications du texte_, pour revenir au canevas avec le fichier tel qu'il était. Ce bouton est aussi dans la barre d'outils du texte.
 
-En plus des erreurs des [fichiers endommagés](#fichiers-endommagés), ce sont aussi des problèmes : un ID en double, un caractère que l'encodage du fichier n'a pas, et un texte que Mapiah ne peut pas lire.
+En plus des erreurs des [fichiers endommagés](#fichiers-endommagés), ce sont aussi des problèmes : un caractère que l'encodage du fichier n'a pas, et un texte que Mapiah ne peut pas lire.
 
 ### Marques
 

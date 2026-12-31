@@ -107,7 +107,7 @@
   * French: the help of the settings, of running Therion and of the telemetry, and the pages shown when Therion isn't found or Mapiah comes from Flathub, follow the current English ones.
   * French: the help of the main page follows the current English one, with _Renommer un fichier…_, the undo of project commands, the search in a help page and the current folder of the backups on macOS.
   * French: the help of the drawing editor follows the current English one. All the French help pages now show the keys of macOS on macOS. Updated `t4215`.
-  * French: the _Keep junk lines_ setting, _Garder les lignes inutiles_, and its help are translated.
+  * French: the _Keep junk lines_ setting, _Garder les lignes inutiles_, and its help are translated, as well as the message and the help on repeated IDs in `.th2` files.
   * Mapiah Multiwindow on Windows: opening an option window, as with a right click on the drawing, no longer shows _Unhandled error_ with _Null check operator used on a null value_. The window was created while Flutter was still drawing a frame. Added tests to `t4115`. Issue [#50](https://github.com/rsevero/mapiah/issues/50).
   * With a drawing of the open project, T ran Therion twice at once, when the drawing area had the focus. Added `t4187`.
   * macOS: Command now also works with the mouse wheel to pan vertically, to set an option on types that don't support it, and to keep the distance of the mirrored control point. Only Control did. Added a test to `t4188`.
