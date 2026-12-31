@@ -633,12 +633,13 @@ L'édition de ligne sert à modifier les points et la forme d'une seule ligne.
 
 Faire glisser un segment droit ne le plie pas : cela trace une fenêtre de sélection.
 
-**Pour changer `l-size` ou `orientation` d'un point d'une ligne de talus**, sélectionnez seulement ce point et faites glisser sa flèche rouge. La flèche apparaît quand le point a au moins une de ces deux options. Elle devient jaune sous le pointeur.
+**Pour changer `l-size` ou `orientation` d'un point d'une ligne de talus**, faites glisser sa flèche rouge. Il n'est pas nécessaire de sélectionner d'abord le point. La flèche apparaît quand le point a au moins une de ces deux options. Elle devient jaune sous le pointeur.
 
 * La longueur de la flèche est la valeur de `l-size`, à l'échelle du dessin : sa pointe est là où finissent les traits du talus. Sans `l-size`, la flèche a toujours la même longueur à l'écran.
 * La direction de la flèche est la valeur de `orientation`. Sans cette option, la flèche est perpendiculaire à la ligne.
 * Faire glisser la flèche change seulement les options que le point a déjà. Gardez Alt appuyée pour définir aussi `l-size`, ou Ctrl pour définir aussi `orientation`.
-* Les autres points de la ligne qui ont une de ces options montrent aussi leur flèche, mais vous pouvez faire glisser seulement celle du point sélectionné.
+* Tous les points de la ligne qui ont une de ces options montrent leur flèche. Un clic sur une flèche, ou son glissement, sélectionne son point, et seulement celui-là.
+* Pendant que la fenêtre de l'option `l-size` ou `orientation` est ouverte, vous pouvez faire glisser seulement la flèche du point sélectionné.
 
 Pour donner sa première flèche à un point, définissez `l-size` ou `orientation` dans ses options (O).
 
