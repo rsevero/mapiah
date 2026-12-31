@@ -956,6 +956,7 @@ abstract class MPGeneralControllerBase with Store {
 
     th2File.isNewFile = true;
     th2File.filename = filename;
+    th2File.encoding = thEncoding.encoding;
     th2File.addElement(thEncoding);
     th2File.addElementToParent(thEncoding);
     th2File.addElement(thScrap);
