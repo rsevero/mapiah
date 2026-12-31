@@ -77,3 +77,4 @@
 [ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.
 [ ] - Create arm version for Linux.
 [ ] - Create arm version for Windows.
+[ ] - Create a pure binary Linux release file.
