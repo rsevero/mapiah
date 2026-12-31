@@ -1905,7 +1905,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déplier dans l\'arbre du projet les scraps des éléments sélectionnés';
 
   @override
-  String get mpSettingsSettingTH2EditKeepJunkLines => 'Keep junk lines';
+  String get mpSettingsSettingTH2EditKeepJunkLines =>
+      'Garder les lignes inutiles';
 
   @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>

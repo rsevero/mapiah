@@ -37,6 +37,7 @@ _Note : sous macOS, utilisez Commande (⌘) partout où « Ctrl » est écrit
   - [Signaler par une bordure les lignes de talus sans l-size](#signaler-par-une-bordure-les-lignes-de-talus-sans-l-size)
   - [Signaler par une bordure les éléments non visibles](#signaler-par-une-bordure-les-éléments-non-visibles)
   - [Déplier dans l'arbre du projet les scraps des éléments sélectionnés](#déplier-dans-larbre-du-projet-les-scraps-des-éléments-sélectionnés)
+  - [Garder les lignes inutiles](#garder-les-lignes-inutiles)
   - [Unité des symboles de ligne](#unité-des-symboles-de-ligne)
   - [Épaisseur des lignes](#épaisseur-des-lignes)
   - [Grossissement de la loupe](#grossissement-de-la-loupe)
@@ -180,7 +181,7 @@ La taille du texte et des numéros de ligne, en pixels. De 6 à 48. La valeur pa
 
 ## Section Édition TH2
 
-Ces réglages concernent l'éditeur de dessin. Aucun ne change le contenu de vos fichiers.
+Ces réglages concernent l'éditeur de dessin. Seul _Garder les lignes inutiles_ a un effet sur ce qui est enregistré dans vos fichiers.
 
 ### Opacité des motifs d'aire (%)
 
@@ -230,6 +231,20 @@ Dessine une bordure particulière autour des éléments avec `visibility off`, q
 Quand vous sélectionnez un élément sur le canevas, son scrap se déplie dans l'arbre du projet pour le montrer. Ce réglage est activé par défaut.
 
 Quand il est désactivé, un scrap replié reste replié. Une icône sur son entrée indique qu'il contient des éléments sélectionnés. Pour le déplier, cliquez sur sa flèche ou appuyez sur Maj+K.
+
+### Garder les lignes inutiles
+
+Les lignes inutiles sont des parties d'un fichier `.th2` qui n'ajoutent rien au dessin :
+
+* les lignes de moins de deux points de ligne ;
+* les aires sans contour ;
+* les points de ligne répétés : des points de ligne consécutifs à la même place.
+
+Quand ce réglage est désactivé, comme il l'est par défaut, Mapiah les supprime quand il lit un fichier. Le fichier lui-même change seulement quand vous l'enregistrez.
+
+Quand il est activé, Mapiah garde leur texte dans le fichier, à la même place. Activez-le si vous ne voulez pas que Mapiah change des parties du fichier que vous n'avez pas modifiées, par exemple quand vous utilisez git.
+
+Un changement de ce réglage vaut pour les fichiers que vous ouvrez ensuite. Dans un fichier déjà ouvert, il vaut seulement quand vous modifiez son texte en mode texte.
 
 ### Unité des symboles de ligne
 
