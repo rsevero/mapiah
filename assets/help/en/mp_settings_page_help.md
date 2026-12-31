@@ -37,6 +37,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
   - [Enable special border for slope line without l-size](#enable-special-border-for-slope-line-without-l-size)
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
   - [Expand scraps of selected elements in the project tree](#expand-scraps-of-selected-elements-in-the-project-tree)
+  - [Keep junk lines](#keep-junk-lines)
   - [Line symbol unit](#line-symbol-unit)
   - [Line thickness](#line-thickness)
   - [Loupe magnification](#loupe-magnification)
@@ -180,7 +181,7 @@ The size of the text and of the line numbers, in pixels. From 6 to 48. The defau
 
 ## TH2 edit section
 
-These settings are for the drawing editor. None of them changes what is in your files.
+These settings are for the drawing editor. Only _Keep junk lines_ affects what is saved in your files.
 
 ### Area pattern opacity (%)
 
@@ -230,6 +231,20 @@ Draws a special border around the elements with `visibility off`, which don't ap
 When you select an element on the canvas, its scrap expands in the project tree to show it. It is on by default.
 
 When it is off, a collapsed scrap stays collapsed. An icon in its row shows that it has selected elements. To expand it, click its arrow or press Shift+K.
+
+### Keep junk lines
+
+Junk lines are parts of a `.th2` file that add nothing to the drawing:
+
+* lines with fewer than two line points;
+* areas without a border;
+* repeated line points: consecutive line points at the same place.
+
+When this setting is off, the default, Mapiah deletes them when it reads a file. The file itself changes only when you save it.
+
+When it is on, Mapiah keeps their text in the file, at the same place. Turn it on if you don't want Mapiah to change parts of the file you didn't touch, for example when you use git.
+
+A change to this setting applies to the files you open afterwards. In a file that is already open, it applies only when you change its text in text mode.
 
 ### Line symbol unit
 

@@ -72,14 +72,31 @@ class TH2TextNormalizationAnalyzer {
     final List<String> writerLines = lineTexts(normalizedText);
     final List<TH2TextDiagnostic> markers = <TH2TextDiagnostic>[];
 
-    /// 1. Removed lines. No clean-up pass removes one: this is a safeguard.
+    /// 1. Removed lines.
     final List<int> removedLines = parserMap.removedLines.keys.toList()..sort();
 
     for (final int line in removedLines) {
+      final int mpID = parserMap.removedLines[line]!;
+      TH2FileNormalization? covering;
+
+      for (final TH2FileNormalization normalization in normalizations) {
+        if (normalization.removedMPIDs.contains(mpID)) {
+          covering = normalization;
+          break;
+        }
+      }
+
+      assert(
+        covering != null,
+        'Removed line $line (MPID $mpID) has no normalization record.',
+      );
+
       markers.add(
         TH2TextDiagnostic.information(
           line: line,
-          kind: TH2TextDiagnosticKind.genericRewrite,
+          kind: (covering == null)
+              ? TH2TextDiagnosticKind.genericRewrite
+              : _removalKind(covering.kind),
         ),
       );
     }
@@ -249,6 +266,21 @@ class TH2TextNormalizationAnalyzer {
     }
 
     return true;
+  }
+
+  static TH2TextDiagnosticKind _removalKind(TH2FileNormalizationKind kind) {
+    switch (kind) {
+      case TH2FileNormalizationKind.removedDuplicateLinePoint:
+        return TH2TextDiagnosticKind.removedDuplicateLinePoint;
+      case TH2FileNormalizationKind.removedShortLine:
+        return TH2TextDiagnosticKind.removedShortLine;
+      case TH2FileNormalizationKind.removedBorderOfShortLine:
+        return TH2TextDiagnosticKind.removedBorderOfShortLine;
+      case TH2FileNormalizationKind.removedEmptyArea:
+        return TH2TextDiagnosticKind.removedEmptyArea;
+      case TH2FileNormalizationKind.rewrittenLine:
+        return TH2TextDiagnosticKind.genericRewrite;
+    }
   }
 }
 

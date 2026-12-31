@@ -879,6 +879,14 @@ THTextEditorDiagnostic thTextEditorDiagnosticFromTH2(
               diagnostic.problem!.kind,
               appLocalizations,
             ),
+    TH2TextDiagnosticKind.removedDuplicateLinePoint =>
+      appLocalizations.th2TextDiagnosticRemovedDuplicateLinePoint,
+    TH2TextDiagnosticKind.removedShortLine =>
+      appLocalizations.th2TextDiagnosticRemovedShortLine,
+    TH2TextDiagnosticKind.removedBorderOfShortLine =>
+      appLocalizations.th2TextDiagnosticRemovedBorderOfShortLine,
+    TH2TextDiagnosticKind.removedEmptyArea =>
+      appLocalizations.th2TextDiagnosticRemovedEmptyArea,
     TH2TextDiagnosticKind.rewrittenLine =>
       appLocalizations.th2TextDiagnosticRewrittenLine,
     TH2TextDiagnosticKind.genericRewrite =>

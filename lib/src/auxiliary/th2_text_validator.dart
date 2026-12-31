@@ -30,6 +30,10 @@ enum TH2TextDiagnosticKind {
   therionWarning,
 
   /// Information markers.
+  removedDuplicateLinePoint,
+  removedShortLine,
+  removedBorderOfShortLine,
+  removedEmptyArea,
   rewrittenLine,
   genericRewrite,
   movedSetting,

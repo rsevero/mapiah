@@ -74,9 +74,16 @@ void main() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpGeneralController.reset();
+    mpLocator.mpSettingsController.setBool(
+      MPSettingID.TH2Edit_KeepJunkLines,
+      true,
+    );
   });
 
-  tearDown(mpLocator.mpGeneralController.reset);
+  tearDown(() {
+    mpLocator.mpSettingsController.resetBool(MPSettingID.TH2Edit_KeepJunkLines);
+    mpLocator.mpGeneralController.reset();
+  });
 
   String saved(TH2FileEditController controller) =>
       TH2TextLineMapTestAux.asSaved(controller.th2File);

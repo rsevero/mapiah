@@ -34,23 +34,19 @@ void main() {
     const successes = [
       {
         'file': 'th_file_parser-00080-line_only.th2',
-        'length': 4,
+        'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-	line wall
-	endline
 endscrap
 ''',
       },
       {
         'file': 'th_file_parser-00081-line_with_last_line_with_spaces_only.th2',
-        'length': 5,
+        'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-	line wall
-	endline
 endscrap
 ''',
       },
@@ -245,7 +241,7 @@ endscrap
       },
       {
         'file': '2025-12-05-001-line_with_repeated_points.th2',
-        'length': 8,
+        'length': 6,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap Janelao_3R1-1p
@@ -254,13 +250,6 @@ scrap Janelao_3R1-1p
   # This line is the sole border of an area which should also be removed by the \
       parser.
   # After parsed, this file should produce an empty scrap with these comments.
-	line border -id areaBorder
-		-63.02 12.58
-		-63.02 12.58
-	endline
-	area water
-	areaBorder
-	endarea
 endscrap
 ''',
       },
@@ -289,22 +278,18 @@ endscrap
     const successes = [
       {
         'file': 'th_file_parser-00080-line_only.th2',
-        'length': 4,
+        'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-	line wall
-	endline
 endscrap''',
       },
       {
         'file': 'th_file_parser-00081-line_with_last_line_with_spaces_only.th2',
-        'length': 5,
+        'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding utf-8
 scrap test
-	line wall
-	endline
 endscrap
 ''',
       },

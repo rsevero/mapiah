@@ -63,6 +63,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
   - [Opções em uma janela própria](#opções-em-uma-janela-própria)
 - [Opções padrão](#opções-padrão)
 - [Salvar](#salvar)
+  - [Linhas inúteis](#linhas-inúteis)
   - [Formato original do arquivo](#formato-original-do-arquivo)
 - [Imagens](#imagens)
   - [A lista de imagens](#a-lista-de-imagens)
@@ -480,7 +481,8 @@ Outros marcadores aparecem enquanto você edita. Eles não impedem que o texto s
 
 **Marcadores informativos** mostram o que salvar vai mudar:
 
-* linhas que serão reescritas ou removidas, como pontos de linha repetidos, linhas com menos de dois pontos e áreas sem borda;
+* linhas que serão reescritas;
+* linhas inúteis que serão apagadas, a não ser que a configuração _Manter linhas inúteis_ esteja ligada;
 * configurações que vão subir para o início do arquivo, e para qual linha;
 * linhas ou fins de linha que serão adicionados.
 
@@ -862,15 +864,27 @@ O Mapiah mantém o texto original do arquivo o máximo possível. As linhas que 
 
 Mesmo assim, algumas coisas são corrigidas quando o arquivo é lido, e as correções são salvas com ele:
 
-* **Pontos de linha repetidos**: pontos de linha seguidos no mesmo lugar viram um só.
-* **Linhas com menos de dois pontos de linha** são removidas.
 * **Bordas de área que não existem** são removidas: aquelas cujo ID nenhuma linha do arquivo tem.
-* **Áreas sem borda** são removidas.
 * **Opções da linha entre os pontos de linha** vão para a primeira linha do comando `line`. As opções dos pontos de linha ficam onde estão.
 * **Um subtipo definido antes do primeiro ponto de linha, ou nele**, se torna o subtipo da linha.
 * **Configurações encontradas mais abaixo** sobem para junto das que estão no início do arquivo.
 
 As configurações do início vão da linha `encoding` até o primeiro elemento que não é uma configuração, um comentário ou uma linha vazia. Comentários e linhas vazias entre configurações são mantidos. As configurações que sobem ficam antes das últimas linhas vazias dessa parte. Nada mais é movido.
+
+### Linhas inúteis
+
+Linhas inúteis são partes do arquivo que não acrescentam nada ao desenho:
+
+* linhas com menos de dois pontos de linha;
+* áreas sem borda;
+* pontos de linha repetidos: pontos de linha seguidos no mesmo lugar.
+
+O Mapiah as apaga quando lê o arquivo. Para mantê-las, ligue a configuração _Manter linhas inúteis_ antes de abrir o arquivo.
+
+Quando são mantidas, o texto delas fica no arquivo, no mesmo lugar:
+
+* **Linhas e áreas** não aparecem na área de desenho e não podem ser selecionadas nela. Para vê-las ou mudá-las, use o [modo texto](#modo-texto). Os IDs delas não podem ser dados a outros elementos.
+* **Pontos de linha repetidos** geralmente aparecem como um só ponto. Se você mover ou apagar esse ponto, os pontos repetidos dele são apagados do arquivo.
 
 ## Imagens
 

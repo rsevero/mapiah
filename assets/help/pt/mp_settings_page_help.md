@@ -39,6 +39,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
   - [Espessura da linha](#espessura-da-linha)
   - [Expandir na árvore do projeto os croquis dos elementos selecionados](#expandir-na-árvore-do-projeto-os-croquis-dos-elementos-selecionados)
   - [Fator de ajuste](#fator-de-ajuste)
+  - [Manter linhas inúteis](#manter-linhas-inúteis)
   - [Método de criação de nova linha](#método-de-criação-de-nova-linha)
   - [Método de visualização](#método-de-visualização)
   - [Mostrar botões dos últimos tipos PLA usados](#mostrar-botões-dos-últimos-tipos-pla-usados)
@@ -172,7 +173,7 @@ O tamanho do texto e dos números de linha, em pixels. De 6 a 48. O padrão é 1
 
 ## Seção Edição TH2
 
-Estas configurações são para o editor de desenho. Nenhuma delas muda o que está nos seus arquivos.
+Estas configurações são para o editor de desenho. Só _Manter linhas inúteis_ afeta o que é salvo nos seus arquivos.
 
 ### Abrir arquivos com avisos no modo texto
 
@@ -240,6 +241,20 @@ Quando está desligada, um croqui recolhido continua recolhido. Um ícone na lin
 ### Fator de ajuste
 
 Quanto as setas do teclado movem o que está selecionado, em unidades do desenho. O padrão é 2. Com Shift, é dez vezes mais.
+
+### Manter linhas inúteis
+
+Linhas inúteis são partes de um arquivo `.th2` que não acrescentam nada ao desenho:
+
+* linhas com menos de dois pontos de linha;
+* áreas sem borda;
+* pontos de linha repetidos: pontos de linha seguidos no mesmo lugar.
+
+Quando esta configuração está desligada, o padrão, o Mapiah as apaga ao ler um arquivo. O arquivo em si só muda quando você o salva.
+
+Quando está ligada, o Mapiah mantém o texto delas no arquivo, no mesmo lugar. Ligue-a se você não quer que o Mapiah mude partes do arquivo em que você não mexeu, por exemplo quando usa git.
+
+Uma mudança nesta configuração vale para os arquivos que você abrir depois. Em um arquivo já aberto, ela só vale quando você muda o texto dele no modo texto.
 
 ### Método de criação de nova linha
 

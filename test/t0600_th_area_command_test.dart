@@ -31,26 +31,20 @@ void main() {
     const successes = [
       {
         'file': 'th_file_parser-00090-area_only.th2',
-        'length': 4,
+        'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-area clay -clip on
-
-endarea
 endscrap
 ''',
       },
       {
         'file': 'th_file_parser-00091-area_with_line_id.th2',
-        'length': 4,
+        'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-area clay -clip on
-  l85-3732--20
-endarea
 endscrap
 ''',
       },
@@ -75,7 +69,7 @@ endscrap
       },
       {
         'file': '2025-09-17-001-line_included_in_area_without_id.th2',
-        'length': 10,
+        'length': 9,
         'isSuccessful': false,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -87,9 +81,6 @@ scrap poco_surubim_SCP03 -projection plan -scale [ -164 -2396 3308 -2396 0 0 \
     2072.7 -924.1
     2197.1 -822
   endline
-  area water -id area1
-    area1-line1
-  endarea
 endscrap
 ''',
       },
@@ -119,13 +110,12 @@ endscrap
       },
       {
         'file': '2025-09-20-002-area_line_exists_but_is_empty.th2',
-        'length': 15,
+        'length': 13,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
   area clay
     l85-3732--20
-floor-step-line
   endarea
   line border -id l85-3732--20 -close on -visibility off
     3592 208
@@ -134,8 +124,6 @@ floor-step-line
     3266.87 -423.45 3365.54 -513.28 3476 -524
     3929.86 -568.03 3743.42 89.77 3592 208
   endline
-	line floor-step -id floor-step-line
-	endline
 endscrap
 ''',
       },
@@ -269,14 +257,11 @@ endscrap
       },
       {
         'file': 'th_file_parser-03232-area_with_invalid_command_like_clip_option-failure.th2',
-        'length': 4,
+        'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-area clay
-clip middle
-endarea
 endscrap
 ''',
       },
@@ -502,14 +487,11 @@ endscrap
       },
       {
         'file': 'th_file_parser-03222-area_with_invalid_command_like_place_option-failure.th2',
-        'length': 4,
+        'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-area clay
-place right
-endarea
 endscrap
 ''',
       },
@@ -594,14 +576,11 @@ endscrap
       },
       {
         'file': 'th_file_parser-03242-area_with_invalid_command_like_visibility_option-failure.th2',
-        'length': 4,
+        'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
 scrap test
-area clay
-visibility middle
-endarea
 endscrap
 ''',
       },

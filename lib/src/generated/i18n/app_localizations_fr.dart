@@ -1905,6 +1905,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déplier dans l\'arbre du projet les scraps des éléments sélectionnés';
 
   @override
+  String get mpSettingsSettingTH2EditKeepJunkLines => 'Keep junk lines';
+
+  @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
       'Unité des symboles de ligne';
 
@@ -4255,6 +4258,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String th2TextDiagnosticMovedSetting(int line) {
     return 'Ce réglage sera déplacé à la ligne $line';
   }
+
+  @override
+  String get th2TextDiagnosticRemovedBorderOfShortLine =>
+      'Ce contour d\'aire désigne une ligne supprimée : il sera supprimé';
+
+  @override
+  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
+      'Ce point de ligne en double sera supprimé';
+
+  @override
+  String get th2TextDiagnosticRemovedEmptyArea =>
+      'Cette aire n\'a pas de contour : elle sera supprimée';
+
+  @override
+  String get th2TextDiagnosticRemovedShortLine =>
+      'Cette ligne a moins de deux points : elle sera supprimée';
 
   @override
   String get th2TextDiagnosticRewrittenLine => 'Cette ligne sera réécrite';

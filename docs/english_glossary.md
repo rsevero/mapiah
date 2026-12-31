@@ -60,6 +60,7 @@ The translations start from the English texts, so each term here is one concept 
 | drawing | what a `.th2` file holds | |
 | file name | the name of a file, in two words | filename |
 | image | a picture shown under the drawing, including `.xvi` files | background |
+| junk lines | the parts of a `.th2` file that add nothing to the drawing: lines with fewer than two points, areas without a border and repeated line points | |
 | loupe | the magnified view of the canvas around the pointer | magnifier |
 | menu bar | on macOS, the menus at the top of the screen | |
 | pan | to move the view of the canvas | scroll, for the canvas |

@@ -67,6 +67,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | free software | software livre | |
 | freehand line | linha à mão livre | |
 | installer (of Mapiah, on Windows) | instalador | |
+| junk lines | linhas inúteis | |
 | issue (on GitHub) | issue | GitHub's term, kept in English; _problema_ for the bug or difficulty itself |
 | loupe | lupa | |
 | overview ruler | régua de visão geral | the strip at the right edge of the text editor that stands for the whole file |

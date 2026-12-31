@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -39,9 +40,16 @@ void main() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpGeneralController.reset();
+    mpLocator.mpSettingsController.setBool(
+      MPSettingID.TH2Edit_KeepJunkLines,
+      true,
+    );
   });
 
-  tearDown(mpLocator.mpGeneralController.reset);
+  tearDown(() {
+    mpLocator.mpSettingsController.resetBool(MPSettingID.TH2Edit_KeepJunkLines);
+    mpLocator.mpGeneralController.reset();
+  });
 
   THUnrecognizedCommand keptIn(int parentMPID) => THUnrecognizedCommand(
     parentMPID: parentMPID,

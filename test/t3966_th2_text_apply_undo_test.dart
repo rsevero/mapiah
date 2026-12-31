@@ -21,17 +21,11 @@ const String _text =
     'scrap s1\n'
     '  point 1 1 station -id p1\n'
     '  point 2 2 station -id p2\n'
-    '  line wall -close on\n'
+    '  line wall\n'
     '    1 1\n'
     '    2 2\n'
     '  endline\n'
     'endscrap\n';
-
-/// [_text] with the option of its line below the points: it normalizes back to
-/// [_text].
-final String _textWithOptionBelow = _text
-    .replaceFirst(' -close on', '')
-    .replaceFirst('    2 2\n', '    2 2\n    close on\n');
 
 /// A validation cache whose validations wait for [release].
 class _HeldValidationCache extends TH2TextValidationCache {
@@ -243,7 +237,7 @@ void main() {
       final TH2TextApplyResult result = await apply(
         controller,
         session,
-        _textWithOptionBelow,
+        _text.replaceFirst('    2 2\n', '    2 2\n    2 2\n'),
       );
 
       expect(result, isA<TH2TextApplyUnchanged>());
@@ -353,7 +347,7 @@ void main() {
     await apply(
       controller,
       session,
-      _textWithOptionBelow,
+      _text.replaceFirst('    2 2\n', '    2 2\n    2 2\n'),
       lockBufferOnAccept: true,
     );
     expect(session.lockBufferCalls, 2);

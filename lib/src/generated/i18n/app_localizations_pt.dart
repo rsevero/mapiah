@@ -1880,6 +1880,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Expandir na árvore do projeto os croquis dos elementos selecionados';
 
   @override
+  String get mpSettingsSettingTH2EditKeepJunkLines => 'Manter linhas inúteis';
+
+  @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
       'Unidade de símbolo de linha';
 
@@ -4226,6 +4229,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String th2TextDiagnosticMovedSetting(int line) {
     return 'Esta configuração será movida para a linha $line';
   }
+
+  @override
+  String get th2TextDiagnosticRemovedBorderOfShortLine =>
+      'Esta borda de área se refere a uma linha removida e será removida';
+
+  @override
+  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
+      'Este ponto de linha duplicado será removido';
+
+  @override
+  String get th2TextDiagnosticRemovedEmptyArea =>
+      'Esta área não tem borda e será removida';
+
+  @override
+  String get th2TextDiagnosticRemovedShortLine =>
+      'Esta linha tem menos de dois pontos e será removida';
 
   @override
   String get th2TextDiagnosticRewrittenLine => 'Esta linha será reescrita';

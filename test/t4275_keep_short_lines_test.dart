@@ -7,6 +7,7 @@ import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -79,9 +80,16 @@ void main() {
     MPTextToUser.initialize();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpGeneralController.reset();
+    mpLocator.mpSettingsController.setBool(
+      MPSettingID.TH2Edit_KeepJunkLines,
+      true,
+    );
   });
 
-  tearDown(mpLocator.mpGeneralController.reset);
+  tearDown(() {
+    mpLocator.mpSettingsController.resetBool(MPSettingID.TH2Edit_KeepJunkLines);
+    mpLocator.mpGeneralController.reset();
+  });
 
   String saved(TH2FileEditController controller) =>
       TH2TextLineMapTestAux.asSaved(controller.th2File);

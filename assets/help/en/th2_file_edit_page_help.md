@@ -63,6 +63,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
   - [Options in a window of their own](#options-in-a-window-of-their-own)
 - [Default options](#default-options)
 - [Save](#save)
+  - [Junk lines](#junk-lines)
   - [Original file format](#original-file-format)
 - [Images](#images)
   - [The list of images](#the-list-of-images)
@@ -481,6 +482,7 @@ Other markers appear while you edit. They don't stop the text from being applied
 **Information markers** show what saving will change:
 
 * lines that will be rewritten;
+* junk lines that will be deleted, unless the _Keep junk lines_ setting is on;
 * settings that will move up to the top of the file, and to which line;
 * lines or line endings that will be added.
 
@@ -869,9 +871,20 @@ Even so, some things are corrected when the file is read, and the corrections ar
 
 The settings at the top go from the `encoding` line to the first element that isn't a setting, a comment or an empty line. Comments and empty lines between settings are kept. The settings that move up go before the last empty lines of this part. Nothing else moves.
 
-Some elements can't be drawn: lines with fewer than two line points, and areas without a border. Mapiah keeps their text in the file, at the same place. They don't appear on the canvas and can't be selected there. To see or change them, use the [text mode](#text-mode).
+### Junk lines
 
-Consecutive line points at the same place are kept too. Mapiah usually shows them as one point. If you move or delete this point, its repeated points are deleted from the file.
+Junk lines are parts of the file that add nothing to the drawing:
+
+* lines with fewer than two line points;
+* areas without a border;
+* repeated line points: consecutive line points at the same place.
+
+Mapiah deletes them when it reads the file. To keep them, turn on the _Keep junk lines_ setting before you open the file.
+
+When they are kept, their text stays in the file, at the same place:
+
+* **Lines and areas** don't appear on the canvas and can't be selected there. To see or change them, use the [text mode](#text-mode). Their IDs can't be given to other elements.
+* **Repeated line points** usually appear as one point. If you move or delete this point, its repeated points are deleted from the file.
 
 ## Images
 
