@@ -6914,30 +6914,6 @@ abstract class AppLocalizations {
   /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
   ///
   /// In en, this message translates to:
-  /// **'This area border refers to a removed line and will be removed'**
-  String get th2TextDiagnosticRemovedBorderOfShortLine;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This duplicate line point will be removed'**
-  String get th2TextDiagnosticRemovedDuplicateLinePoint;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This area has no border and will be removed'**
-  String get th2TextDiagnosticRemovedEmptyArea;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This line has fewer than two points and will be removed'**
-  String get th2TextDiagnosticRemovedShortLine;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
   /// **'This line will be rewritten'**
   String get th2TextDiagnosticRewrittenLine;
 

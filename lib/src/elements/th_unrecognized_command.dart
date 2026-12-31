@@ -2,6 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 part of 'th_element.dart';
 
+/// Source text Mapiah keeps and writes back as it was, without drawing it nor
+/// letting it be selected.
 class THUnrecognizedCommand extends THElement {
   final List<dynamic> value;
 
@@ -72,11 +74,12 @@ class THUnrecognizedCommand extends THElement {
     if (other is! THUnrecognizedCommand) return false;
     if (!super.equalsBase(other)) return false;
 
-    return other.value == value;
+    return const DeepCollectionEquality().equals(other.value, value);
   }
 
   @override
-  int get hashCode => super.hashCode ^ value.hashCode;
+  int get hashCode =>
+      super.hashCode ^ const DeepCollectionEquality().hash(value);
 
   @override
   bool isSameClass(Object object) {

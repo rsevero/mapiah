@@ -100,7 +100,9 @@ class THLinePainter extends CustomPainter implements MPElementPainter {
               (i % mpLineSegmentsPerDirectionTick == 0)) ||
           (i == lineSegmentsCount)) {
         points.add(Offset(lineSegment.x, lineSegment.y));
-        distances.add(path.computeMetrics().first.length);
+
+        /// A path whose points so far are all at the same place has no metric.
+        distances.add(path.computeMetrics().firstOrNull?.length ?? 0.0);
       }
     }
 

@@ -6214,22 +6214,6 @@
       }
     }
   },
-  "th2TextDiagnosticRemovedBorderOfShortLine": "This area border refers to a removed line and will be removed",
-  "@th2TextDiagnosticRemovedBorderOfShortLine": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedDuplicateLinePoint": "This duplicate line point will be removed",
-  "@th2TextDiagnosticRemovedDuplicateLinePoint": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedEmptyArea": "This area has no border and will be removed",
-  "@th2TextDiagnosticRemovedEmptyArea": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
-  "th2TextDiagnosticRemovedShortLine": "This line has fewer than two points and will be removed",
-  "@th2TextDiagnosticRemovedShortLine": {
-    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
-  },
   "th2TextDiagnosticRewrittenLine": "This line will be rewritten",
   "@th2TextDiagnosticRewrittenLine": {
     "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"

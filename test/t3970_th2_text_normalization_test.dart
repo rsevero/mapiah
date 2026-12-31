@@ -98,8 +98,8 @@ void main() {
     return result;
   }
 
-  test('a duplicate line point gets only its removal marker', () async {
-    final TH2TextValidationResult result = await check(
+  test('a duplicate line point gets no marker', () async {
+    await check(
       'encoding utf-8\n'
       'scrap s1\n'
       '  line wall\n'
@@ -109,26 +109,12 @@ void main() {
       '    3 3\n'
       '  endline\n'
       'endscrap\n',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.removedDuplicateLinePoint, 5, null, null),
-      ],
-      mapping: <int>[0, 1, 2, 3, 4, 4, 5, 6, 7],
-    );
-
-    expect(
-      result.normalizedText,
-      'encoding utf-8\n'
-      'scrap s1\n'
-      '  line wall\n'
-      '    1 1\n'
-      '    2 2\n'
-      '    3 3\n'
-      '  endline\n'
-      'endscrap\n',
+      markers: <_Marker>[],
+      mapping: <int>[0, 1, 2, 3, 4, 5, 6, 7, 8],
     );
   });
 
-  test('a short line gets its removal marker on every line', () async {
+  test('a short line gets no marker', () async {
     await check(
       'encoding utf-8\n'
       'scrap s1\n'
@@ -137,17 +123,13 @@ void main() {
       '    1 1\n'
       '  endline\n'
       'endscrap\n',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.removedShortLine, 3, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 4, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 5, null, null),
-      ],
-      mapping: <int>[0, 1, 2, 2, 2, 2, 3],
+      markers: <_Marker>[],
+      mapping: <int>[0, 1, 2, 3, 4, 5, 6],
     );
   });
 
   test(
-    'a short border line is removed while the other border survives',
+    'a short border line stays as text while the other border survives',
     () async {
       await check(
         'encoding utf-8\n'
@@ -166,13 +148,8 @@ void main() {
         '    b2\n'
         '  endarea\n'
         'endscrap\n',
-        markers: <_Marker>[
-          (TH2TextDiagnosticKind.removedShortLine, 8, null, null),
-          (TH2TextDiagnosticKind.removedShortLine, 9, null, null),
-          (TH2TextDiagnosticKind.removedShortLine, 10, null, null),
-          (TH2TextDiagnosticKind.removedBorderOfShortLine, 13, null, null),
-        ],
-        mapping: <int>[0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 9, 9, 10, 11],
+        markers: <_Marker>[],
+        mapping: <int>[for (int line = 0; line < 16; line++) line],
       );
 
       final TH2FileEditController live = mpLocator.mpGeneralController
@@ -188,7 +165,7 @@ void main() {
     },
   );
 
-  test('an area left with no border is removed', () async {
+  test('an area left with no border gets no marker', () async {
     await check(
       'encoding utf-8\n'
       'scrap s1\n'
@@ -199,15 +176,8 @@ void main() {
       '    b2\n'
       '  endarea\n'
       'endscrap\n',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.removedShortLine, 2, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 3, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 4, null, null),
-        (TH2TextDiagnosticKind.removedEmptyArea, 5, null, null),
-        (TH2TextDiagnosticKind.removedBorderOfShortLine, 6, null, null),
-        (TH2TextDiagnosticKind.removedEmptyArea, 7, null, null),
-      ],
-      mapping: <int>[0, 1, 1, 1, 1, 1, 1, 1, 2],
+      markers: <_Marker>[],
+      mapping: <int>[0, 1, 2, 3, 4, 5, 6, 7, 8],
     );
   });
 
@@ -418,10 +388,9 @@ void main() {
       markers: <_Marker>[
         (TH2TextDiagnosticKind.rewrittenLine, 4, null, null),
         (TH2TextDiagnosticKind.rewrittenLine, 5, null, null),
-        (TH2TextDiagnosticKind.removedDuplicateLinePoint, 7, null, null),
         (TH2TextDiagnosticKind.movedSetting, 11, 1, null),
       ],
-      mapping: <int>[0, 0, 0, 2, 3, 3, 4, 4, 5, 6, 7, 1],
+      mapping: <int>[0, 0, 0, 2, 3, 3, 4, 5, 6, 7, 8, 1],
     );
   });
 
@@ -465,29 +434,29 @@ void main() {
 
       session.restartFrom(controller);
 
-      const String duplicatePoint =
+      const String optionInHeader =
           'encoding utf-8\n'
           'scrap s0\n'
-          '  line wall\n'
+          '  line wall -close on\n'
           '    1 1\n'
           '    2 2\n'
           '  endline\n'
           'endscrap\n';
 
-      session.content = duplicatePoint;
-      await controller.applyTextContentGated(duplicatePoint, session: session);
+      session.content = optionInHeader;
+      await controller.applyTextContentGated(optionInHeader, session: session);
       session.restartFrom(controller);
 
       final int stepsBefore = controller.undoRedoController.undoCount;
-      final String withDuplicate = duplicatePoint.replaceFirst(
-        '    2 2\n',
-        '    2 2\n    2 2\n',
+      final String optionBelow = optionInHeader.replaceFirst(
+        ' -close on\n',
+        '\n    close on\n',
       );
 
-      session.content = withDuplicate;
+      session.content = optionBelow;
 
       final TH2TextApplyResult unchanged = await controller
-          .applyTextContentGated(withDuplicate, session: session);
+          .applyTextContentGated(optionBelow, session: session);
 
       expect(unchanged, isA<TH2TextApplyUnchanged>());
       expect(controller.undoRedoController.undoCount, stepsBefore);

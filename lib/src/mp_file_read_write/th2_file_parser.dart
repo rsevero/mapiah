@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -76,18 +78,32 @@ class TH2FileParser {
       <int, (int, String, bool)>{};
   int _currentLineNumber = 0;
 
+  /// The IDs of the lines [_keepAsSourceText] took out of the model.
+  final Set<String> _shortLineTHIDs = <String>{};
+
+  /// MPID of each element a clean-up pass took out of the model → MPID of the
+  /// element that writes its text now.
+  final Map<int, int> _textHolderByMPID = <int, int>{};
+
+  /// MPID → 1-based line of the last start of each element, options included,
+  /// and 1-based line → index in [_splittedContents]. Both are filled by
+  /// [_indexSourceLines].
+  final Map<int, int> _lastStartLineByMPID = <int, int>{};
+  final Map<int, int> _splittedIndexByLine = <int, int>{};
+
   /// The 1-based source line of every element start and option line, in parse
   /// order, with the MPID of the element started or receiving the option.
   final List<TH2ParserLineStart> lineStarts = <TH2ParserLineStart>[];
 
-  /// MPID → 1-based start line of each element, in file order.
+  /// MPID → 1-based start line of each element, in file order. The elements
+  /// [_keepAsSourceText] adds come last.
   final LinkedHashMap<int, int> elementStartLines = LinkedHashMap<int, int>();
 
   int _parsedLineCount = 0;
 
   int? _lineNumberInProgress;
 
-  /// What the clean-up passes changed or removed, for the text mode markers.
+  /// What the clean-up passes changed, for the text mode markers.
   final List<TH2FileNormalization> normalizations = <TH2FileNormalization>[];
 
   /// Called by [parse] just before the clean-up passes.
@@ -171,20 +187,17 @@ class TH2FileParser {
   void _addNormalization({
     required TH2FileNormalizationKind kind,
     required int mpID,
-    Set<int> removedMPIDs = const <int>{},
   }) {
     normalizations.add(
       TH2FileNormalization(
         kind: kind,
         line: elementStartLines[mpID] ?? 0,
         mpID: mpID,
-        removedMPIDs: removedMPIDs,
       ),
     );
   }
 
-  /// [element] and all its descendants, for a removal record taken before
-  /// the removal.
+  /// The MPIDs of [element] and of all its descendants.
   Set<int> _mpIDsWithDescendants(THElement element) {
     final Set<int> mpIDs = <int>{element.mpID};
 
@@ -199,17 +212,6 @@ class TH2FileParser {
     }
 
     return mpIDs;
-  }
-
-  void _addRemovalNormalization(
-    TH2FileNormalizationKind kind,
-    THElement element,
-  ) {
-    _addNormalization(
-      kind: kind,
-      mpID: element.mpID,
-      removedMPIDs: _mpIDsWithDescendants(element),
-    );
   }
 
   void _recordLineStart(int mpID) {
@@ -3287,6 +3289,8 @@ class TH2FileParser {
     lineStarts.clear();
     elementStartLines.clear();
     normalizations.clear();
+    _shortLineTHIDs.clear();
+    _textHolderByMPID.clear();
     _parsedLineCount = 0;
     _lineNumberInProgress = null;
 
@@ -3332,8 +3336,10 @@ class TH2FileParser {
     _injectContents();
     beforeCleanUpForTesting?.call();
     _cleanOriginalLinesInFile();
+    _indexSourceLines();
     _linesCleanUp(_parsedTH2File);
     _areasCleanUp(_parsedTH2File);
+    _moveLineStartsToTextHolders();
 
     if (_hasUnreportedOpenMultilineCommand()) {
       _addError(
@@ -3417,6 +3423,99 @@ class TH2FileParser {
     return problems.isEmpty;
   }
 
+  void _indexSourceLines() {
+    _lastStartLineByMPID.clear();
+    _splittedIndexByLine.clear();
+
+    for (final TH2ParserLineStart lineStart in lineStarts) {
+      _lastStartLineByMPID[lineStart.mpID] = lineStart.line;
+    }
+
+    for (int index = 0; index < _splittedContents.length; index++) {
+      _splittedIndexByLine[_splittedContents[index].lineNumber] = index;
+    }
+  }
+
+  /// The source text from the first line of [element] to the last line of its
+  /// last descendant, with all that is between them.
+  String _sourceTextOf(THElement element, Set<int> mpIDsWithDescendants) {
+    final int firstLine = elementStartLines[element.mpID]!;
+    int lastLine = firstLine;
+
+    for (final int mpID in mpIDsWithDescendants) {
+      lastLine = math.max(
+        lastLine,
+        _lastStartLineByMPID[mpID] ?? elementStartLines[mpID]!,
+      );
+    }
+
+    return _splittedContents
+        .sublist(
+          _splittedIndexByLine[firstLine]!,
+          _splittedIndexByLine[lastLine]! + 1,
+        )
+        .map((MPParseableLine line) => line.originalContent)
+        .join();
+  }
+
+  /// Replaces [element], which the model can't hold, by its source text, at
+  /// the same place, so saving the file doesn't lose it.
+  void _keepAsSourceText(THElement element) {
+    final Set<int> replacedMPIDs = _mpIDsWithDescendants(element);
+    final THIsParentMixin parent = element.parent(th2File: _parsedTH2File);
+    final int position = parent.getChildPosition(element);
+    final THUnrecognizedCommand keptText = THUnrecognizedCommand(
+      parentMPID: element.parentMPID,
+      value: <dynamic>[element.elementType.name],
+      originalLineInTH2File: _sourceTextOf(element, replacedMPIDs),
+    );
+
+    _parsedTH2File.removeElement(element);
+    _th2FileElementEditController.executeAddElement(
+      newElement: keptText,
+      parent: parent,
+      childPositionInParent: position,
+      isNewChild: true,
+    );
+    elementStartLines[keptText.mpID] = elementStartLines[element.mpID]!;
+
+    for (final int mpID in replacedMPIDs) {
+      _textHolderByMPID[mpID] = keptText.mpID;
+    }
+  }
+
+  /// Makes the line starts of the elements the clean-up passes took out of
+  /// the model name the element that writes their text now.
+  void _moveLineStartsToTextHolders() {
+    if (_textHolderByMPID.isEmpty) {
+      return;
+    }
+
+    for (int index = 0; index < lineStarts.length; index++) {
+      final TH2ParserLineStart lineStart = lineStarts[index];
+      int mpID = lineStart.mpID;
+
+      /// A holder can have been replaced too, as a border reference in an area
+      /// left without a border.
+      for (int step = 0; step < _textHolderByMPID.length; step++) {
+        final int? holderMPID = _textHolderByMPID[mpID];
+
+        if (holderMPID == null) {
+          break;
+        }
+
+        mpID = holderMPID;
+      }
+
+      if (mpID != lineStart.mpID) {
+        lineStarts[index] = TH2ParserLineStart(
+          line: lineStart.line,
+          mpID: mpID,
+        );
+      }
+    }
+  }
+
   void _linesCleanUp(THIsParentMixin parent) {
     final List<int> childrenMPIDs = parent.childrenMPIDs.toList();
 
@@ -3424,93 +3523,112 @@ class TH2FileParser {
       final THElement child = _parsedTH2File.elementByMPID(childMPID);
 
       if (child is THLine) {
-        final List<int> lineChildrenMPIDs = child.childrenMPIDs.toList();
-
-        THLineSegment? previousLineSegment;
-
-        for (final int lineSegmentMPID in lineChildrenMPIDs) {
-          final THElement lineSegment = _parsedTH2File.elementByMPID(
-            lineSegmentMPID,
-          );
-
-          if (lineSegment is! THLineSegment) {
-            continue;
-          }
-
-          if (previousLineSegment == null) {
-            previousLineSegment = lineSegment;
-            continue;
-          }
-
-          if ((previousLineSegment.endPoint.coordinates ==
-                  lineSegment.endPoint.coordinates) &&
-              (previousLineSegment.elementType == lineSegment.elementType) &&
-              ((previousLineSegment.elementType ==
-                      THElementType.straightLineSegment) ||
-                  (((previousLineSegment as THBezierCurveLineSegment)
-                              .controlPoint1
-                              .coordinates ==
-                          (lineSegment as THBezierCurveLineSegment)
-                              .controlPoint1
-                              .coordinates) &&
-                      (previousLineSegment.controlPoint2.coordinates ==
-                          lineSegment.controlPoint2.coordinates)))) {
-            if (lineSegment.optionsMap.isEmpty &&
-                lineSegment.attrOptionsMap.isEmpty) {
-              _addRemovalNormalization(
-                TH2FileNormalizationKind.removedDuplicateLinePoint,
-                lineSegment,
-              );
-              _parsedTH2File.removeElement(lineSegment);
-            } else if (previousLineSegment.optionsMap.isEmpty &&
-                previousLineSegment.attrOptionsMap.isEmpty) {
-              _addRemovalNormalization(
-                TH2FileNormalizationKind.removedDuplicateLinePoint,
-                previousLineSegment,
-              );
-              _parsedTH2File.removeElement(previousLineSegment);
-              previousLineSegment = lineSegment;
-            }
-          } else {
-            previousLineSegment = lineSegment;
-          }
-        }
-
-        if (child.getLineSegmentMPIDs(_parsedTH2File).length < 2) {
-          final int? areaMPID = _parsedTH2File.getAreaMPIDByLineMPID(
-            child.mpID,
-          );
-
-          if (areaMPID != null) {
-            final THArea area = _parsedTH2File.areaByMPID(areaMPID);
-            final THAreaBorderTHID? areaBorder = area.areaBorderByLineMPID(
-              child.mpID,
-              _parsedTH2File,
-            );
-
-            if (areaBorder == null) {
-              throw THCustomException(
-                "Inconsistent TH2File data: line '${child.mpID}' is linked to area '${area.mpID}' but the area has no border for it at TH2FileParser._cleanDuplicateLinePoints().",
-              );
-            }
-
-            _addRemovalNormalization(
-              TH2FileNormalizationKind.removedBorderOfShortLine,
-              areaBorder,
-            );
-            _parsedTH2File.removeElement(areaBorder);
-          }
-
-          _addRemovalNormalization(
-            TH2FileNormalizationKind.removedShortLine,
-            child,
-          );
-          _parsedTH2File.removeElement(child);
-        }
+        _lineCleanUp(child);
       } else if (child is THScrap) {
         _linesCleanUp(child);
       }
     }
+  }
+
+  /// Joins the repeated points of [line] to the points they repeat, or keeps
+  /// the whole line as text when fewer than two points would be left.
+  void _lineCleanUp(THLine line) {
+    final List<({int duplicateMPID, int keptMPID})> duplicates =
+        _duplicateLinePoints(line);
+    final int pointCount = line.getLineSegmentMPIDs(_parsedTH2File).length;
+
+    if ((pointCount - duplicates.length) < mpMinimumLinePoints) {
+      final String? thID = MPCommandOptionAux.getID(line);
+
+      if (thID != null) {
+        _shortLineTHIDs.add(thID);
+      }
+
+      _keepAsSourceText(line);
+
+      return;
+    }
+
+    for (final ({int duplicateMPID, int keptMPID}) pair in duplicates) {
+      _joinDuplicateLinePoint(line, pair.keptMPID, pair.duplicateMPID);
+    }
+  }
+
+  /// Takes the point [duplicateMPID] out of [line], leaving its text to the
+  /// equal point [keptMPID], which writes both until it is changed.
+  ///
+  /// Does nothing, so [line] is drawn with both points, when the kept point
+  /// couldn't write the two texts in the order they have in the file.
+  void _joinDuplicateLinePoint(THLine line, int keptMPID, int duplicateMPID) {
+    final THLineSegment kept = _parsedTH2File.lineSegmentByMPID(keptMPID);
+    final THLineSegment duplicate = _parsedTH2File.lineSegmentByMPID(
+      duplicateMPID,
+    );
+    final int distance =
+        line.getChildPosition(duplicate) - line.getChildPosition(kept);
+    final bool isDuplicateFirst = distance < 0;
+
+    /// The options of the kept point are written after its text.
+    final bool keepsOrder =
+        (distance.abs() == 1) && (isDuplicateFirst || _hasNoOptions(kept));
+
+    if (!keepsOrder ||
+        kept.originalLineInTH2File.isEmpty ||
+        duplicate.originalLineInTH2File.isEmpty) {
+      return;
+    }
+
+    final String text = isDuplicateFirst
+        ? '${duplicate.originalLineInTH2File}${kept.originalLineInTH2File}'
+        : '${kept.originalLineInTH2File}${duplicate.originalLineInTH2File}';
+
+    _parsedTH2File.removeElement(duplicate);
+    _parsedTH2File.substituteElement(
+      kept.copyWith(originalLineInTH2File: text),
+    );
+    line.resetLineSegmentsLists();
+    _textHolderByMPID[duplicateMPID] = keptMPID;
+  }
+
+  /// The points of [line] that repeat the point beside them, each with the
+  /// point it repeats. Of two equal points, the one without options is the
+  /// duplicate; when both have options, neither is.
+  List<({int duplicateMPID, int keptMPID})> _duplicateLinePoints(THLine line) {
+    final List<({int duplicateMPID, int keptMPID})> duplicates =
+        <({int duplicateMPID, int keptMPID})>[];
+    THLineSegment? previous;
+
+    for (final THLineSegment current in line.getLineSegments(_parsedTH2File)) {
+      if ((previous == null) || !_isSameLinePoint(previous, current)) {
+        previous = current;
+      } else if (_hasNoOptions(current)) {
+        duplicates.add((duplicateMPID: current.mpID, keptMPID: previous.mpID));
+      } else if (_hasNoOptions(previous)) {
+        duplicates.add((duplicateMPID: previous.mpID, keptMPID: current.mpID));
+        previous = current;
+      }
+    }
+
+    return duplicates;
+  }
+
+  static bool _hasNoOptions(THHasOptionsMixin element) =>
+      element.optionsMap.isEmpty && element.attrOptionsMap.isEmpty;
+
+  static bool _isSameLinePoint(THLineSegment first, THLineSegment second) {
+    if ((first.elementType != second.elementType) ||
+        (first.endPoint.coordinates != second.endPoint.coordinates)) {
+      return false;
+    }
+
+    if ((first is THBezierCurveLineSegment) &&
+        (second is THBezierCurveLineSegment)) {
+      return (first.controlPoint1.coordinates ==
+              second.controlPoint1.coordinates) &&
+          (first.controlPoint2.coordinates == second.controlPoint2.coordinates);
+    }
+
+    return true;
   }
 
   /// Reports a border reference that names no line of the file. A rewritten
@@ -3589,6 +3707,14 @@ class TH2FileParser {
         (_parsedTH2File.elementByTHID(thID) is THLine);
   }
 
+  /// Whether [reference] names, in any of the ways [_resolveBorderReference]
+  /// accepts, a line with fewer than two points.
+  bool _isShortLineReference(String reference) {
+    return _shortLineTHIDs.contains(reference) ||
+        _shortLineTHIDs.contains(THIDAux.objectNamePart(reference)) ||
+        _shortLineTHIDs.contains(THIDAux.toExtKeyword(reference));
+  }
+
   void _areasCleanUp(THIsParentMixin parent) {
     final List<int> childrenMPIDs = parent.childrenMPIDs.toList();
 
@@ -3611,6 +3737,12 @@ class TH2FileParser {
               _parsedTH2File.elementByMPID(border.mpID) as THAreaBorderTHID;
 
           if (!_parsedTH2File.hasElementByTHID(resolvedBorder.thID)) {
+            if (_isShortLineReference(resolvedBorder.thID)) {
+              _keepAsSourceText(resolvedBorder);
+
+              continue;
+            }
+
             _reportUnresolvedBorder(resolvedBorder, isMissing: true);
             _parsedTH2File.removeElement(resolvedBorder);
 
@@ -3630,11 +3762,7 @@ class TH2FileParser {
         child.clearAreaXLineInfo();
 
         if (child.getAreaBorderTHIDMPIDs(_parsedTH2File).isEmpty) {
-          _addRemovalNormalization(
-            TH2FileNormalizationKind.removedEmptyArea,
-            child,
-          );
-          _parsedTH2File.removeElement(child);
+          _keepAsSourceText(child);
         }
       } else if (child is THScrap) {
         _areasCleanUp(child);

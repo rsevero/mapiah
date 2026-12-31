@@ -5,10 +5,6 @@
 enum TH2FileNormalizationKind {
   /// The element's stored text was cleared, so the writer rewrites it.
   rewrittenLine,
-  removedDuplicateLinePoint,
-  removedShortLine,
-  removedBorderOfShortLine,
-  removedEmptyArea,
 }
 
 /// A change a parser clean-up pass made to the parsed model.
@@ -20,19 +16,13 @@ class TH2FileNormalization {
 
   final int mpID;
 
-  /// The removed element and all its descendants, collected before the
-  /// removal; empty for [TH2FileNormalizationKind.rewrittenLine].
-  final Set<int> removedMPIDs;
-
   const TH2FileNormalization({
     required this.kind,
     required this.line,
     required this.mpID,
-    this.removedMPIDs = const <int>{},
   });
 
   @override
   String toString() =>
-      'TH2FileNormalization(kind: $kind, line: $line, mpID: $mpID, '
-      'removedMPIDs: $removedMPIDs)';
+      'TH2FileNormalization(kind: $kind, line: $line, mpID: $mpID)';
 }

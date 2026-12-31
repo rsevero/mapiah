@@ -491,12 +491,20 @@ class TH2FileWriter {
       case THElementType.scrap:
         asString += _serializeScrap(thElement);
       case THElementType.unrecognizedCommand:
-        final String newLine = "Unrecognized element: '$thElement'";
-
-        asString += _prepareLineWithOriginalRepresentation(newLine, thElement);
+        asString += _serializeUnrecognizedCommand(thElement);
     }
 
     return asString;
+  }
+
+  /// Writes the source text the element keeps, whatever the representation
+  /// asked for: Mapiah has nothing else to write it from.
+  String _serializeUnrecognizedCommand(THElement thElement) {
+    if (thElement.originalLineInTH2File.isNotEmpty) {
+      return _emit(thElement.mpID, thElement.originalLineInTH2File);
+    }
+
+    return _prepareLine("Unrecognized element: '$thElement'", thElement);
   }
 
   String _elementOriginalLineRepresentation(THElement element) {

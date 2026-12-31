@@ -148,7 +148,9 @@ class MPTHElementPasteAux {
       element = element.copyWith(
         mpID: newMPID,
         parentMPID: parentMPID,
-        originalLineInTH2File: '',
+        originalLineInTH2File: (element is THUnrecognizedCommand)
+            ? element.originalLineInTH2File
+            : '',
       );
 
       /// If element has children, clear the children list.

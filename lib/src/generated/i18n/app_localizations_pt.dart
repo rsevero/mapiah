@@ -4228,22 +4228,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get th2TextDiagnosticRemovedBorderOfShortLine =>
-      'Esta borda de área se refere a uma linha removida e será removida';
-
-  @override
-  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
-      'Este ponto de linha duplicado será removido';
-
-  @override
-  String get th2TextDiagnosticRemovedEmptyArea =>
-      'Esta área não tem borda e será removida';
-
-  @override
-  String get th2TextDiagnosticRemovedShortLine =>
-      'Esta linha tem menos de dois pontos e será removida';
-
-  @override
   String get th2TextDiagnosticRewrittenLine => 'Esta linha será reescrita';
 
   @override
