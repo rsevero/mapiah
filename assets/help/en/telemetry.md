@@ -10,7 +10,7 @@ One record for each day you use Mapiah, with:
 
 | Field                           | Description                                            |
 | ------------------------------- | ------------------------------------------------------ |
-| Date                            | UTC date (e.g. 2026-03-20)                             |
+| Date                            | date on your computer (e.g. 2026-03-20)                |
 | OS type                         | linux, macos, or windows                               |
 | OS version                      | version text, as the operating system gives it         |
 | Linux distro                    | distribution name (Linux only, e.g. "Fedora Linux 43") |

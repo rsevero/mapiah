@@ -10,7 +10,7 @@ Um registro para cada dia em que você usa o Mapiah, com:
 
 | Campo                                 | Descrição                                                   |
 | ------------------------------------- | ----------------------------------------------------------- |
-| Data                                  | Data UTC (ex.: 2026-03-20)                                  |
+| Data                                  | Data no seu computador (ex.: 2026-03-20)                    |
 | Tipo de SO                            | linux, macos ou windows                                     |
 | Versão do SO                          | texto da versão, como o sistema operacional o informa       |
 | Distribuição Linux                    | nome da distribuição (apenas Linux, ex.: "Fedora Linux 43") |

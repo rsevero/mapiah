@@ -36,8 +36,8 @@ void main() {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  String todayUtc() {
-    final DateTime now = DateTime.now().toUtc();
+  String todayLocal() {
+    final DateTime now = DateTime.now();
     final String year = now.year.toString().padLeft(4, '0');
     final String month = now.month.toString().padLeft(2, '0');
     final String day = now.day.toString().padLeft(2, '0');
@@ -220,7 +220,7 @@ void main() {
       final String storedDate = locator.mpSettingsController
           .getStringWithDefault(MPSettingID.Internal_TelemetryCurrentDate);
 
-      expect(storedDate, todayUtc());
+      expect(storedDate, todayLocal());
     });
   });
 
@@ -391,7 +391,7 @@ void main() {
       final String storedDate = locator.mpSettingsController
           .getStringWithDefault(MPSettingID.Internal_TelemetryCurrentDate);
 
-      expect(storedDate, todayUtc());
+      expect(storedDate, todayLocal());
     });
 
     test('clears day counters after rollover', () async {
@@ -476,7 +476,7 @@ void main() {
       );
       locator.mpSettingsController.setString(
         MPSettingID.Internal_TelemetryCurrentDate,
-        todayUtc(),
+        todayLocal(),
       );
       locator.mpSettingsController.setInt(
         MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount,
@@ -673,7 +673,7 @@ void main() {
         locator.mpSettingsController.getStringWithDefault(
           MPSettingID.Internal_TelemetryCurrentDate,
         ),
-        todayUtc(),
+        todayLocal(),
       );
       expect(intOf(MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount), 1);
       expect(listOf(MPSettingID.Internal_TelemetryCurrentDayTH2Files), <String>[
@@ -714,6 +714,32 @@ void main() {
 
       expect(listOf(MPSettingID.Internal_TelemetryCurrentDayTH2Files), isEmpty);
       expect((await onlyPendingRecord())['date'], oldDate);
+    });
+
+    test('a stored day still to come, after moving to a time zone further '
+        'west, is not credited with time to come', () async {
+      const String laterDate = '2099-01-01';
+
+      setOldDay();
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        todayLocal(),
+      );
+      locator.mpTelemetryController.recordTH2Opened('cave.th2');
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        laterDate,
+      );
+      locator.mpTelemetryController.recordTH2Closed('cave.th2');
+
+      final Map<String, dynamic> record = await onlyPendingRecord();
+
+      expect(record['date'], laterDate);
+      expect(record['th2TimeMinutes'], 0);
+      expect(
+        intOf(MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs),
+        lessThan(60),
+      );
     });
 
     test(

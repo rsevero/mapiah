@@ -278,15 +278,16 @@ abstract class MPTelemetryControllerBase with Store {
     }
   }
 
-  /// Makes today the current day. When another day was stored, clears its data
-  /// and returns its usage; otherwise returns null.
+  /// Makes today the current day, in local time, so a record is a day of the
+  /// user. When another day was stored, clears its data and returns its usage;
+  /// otherwise returns null.
   ///
   /// It is synchronous so nothing can be recorded between reading the data of
   /// the day that ended and clearing it.
   Map<String, dynamic>? _rollOverDay(MPLocator locator) {
     final String today = mpDebugTelemetryOverrideDate.isNotEmpty
         ? mpDebugTelemetryOverrideDate
-        : _utcDateString(DateTime.now().toUtc());
+        : _dateString(DateTime.now());
     final String storedDate = locator.mpSettingsController.getStringWithDefault(
       MPSettingID.Internal_TelemetryCurrentDate,
     );
@@ -318,31 +319,38 @@ abstract class MPTelemetryControllerBase with Store {
   /// Credits to [storedDate] the time of the active sessions up to its end,
   /// and makes them start again today, so the rest counts for today.
   void _splitActiveSessions(String storedDate, MPLocator locator) {
-    final DateTime now = DateTime.now().toUtc();
-    final DateTime todayStart = DateTime.utc(now.year, now.month, now.day);
-    final DateTime? storedDayStart = DateTime.tryParse('${storedDate}T00:00Z');
+    final DateTime now = DateTime.now();
+    final DateTime todayStart = DateTime(now.year, now.month, now.day);
+    final DateTime? storedDayStart = DateTime.tryParse(storedDate);
     final DateTime storedDayEnd = (storedDayStart == null)
         ? todayStart
-        : DateTime.utc(
+        : DateTime(
             storedDayStart.year,
             storedDayStart.month,
             storedDayStart.day + 1,
           );
+
+    /// The stored day may not be over yet: the local date goes back when the
+    /// computer moves to a time zone further west.
+    final DateTime creditEnd = storedDayEnd.isBefore(now) ? storedDayEnd : now;
+    final DateTime restart = creditEnd.isAfter(todayStart)
+        ? creditEnd
+        : todayStart;
 
     DateTime? split(DateTime? startedAt, MPSettingID timeID) {
       if (startedAt == null) {
         return null;
       }
 
-      if (startedAt.isBefore(storedDayEnd)) {
+      if (startedAt.isBefore(creditEnd)) {
         locator.mpSettingsController.setInt(
           timeID,
           locator.mpSettingsController.getIntWithDefault(timeID) +
-              storedDayEnd.difference(startedAt).inSeconds,
+              creditEnd.difference(startedAt).inSeconds,
         );
       }
 
-      return startedAt.isBefore(todayStart) ? todayStart : startedAt;
+      return startedAt.isBefore(restart) ? restart.toUtc() : startedAt;
     }
 
     _th2SessionStartedAt = split(
@@ -772,10 +780,10 @@ abstract class MPTelemetryControllerBase with Store {
     return wm;
   }
 
-  String _utcDateString(DateTime utcDate) {
-    final String year = utcDate.year.toString().padLeft(4, '0');
-    final String month = utcDate.month.toString().padLeft(2, '0');
-    final String day = utcDate.day.toString().padLeft(2, '0');
+  String _dateString(DateTime date) {
+    final String year = date.year.toString().padLeft(4, '0');
+    final String month = date.month.toString().padLeft(2, '0');
+    final String day = date.day.toString().padLeft(2, '0');
 
     return '$year-$month-$day';
   }

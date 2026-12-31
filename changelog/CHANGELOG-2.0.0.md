@@ -158,7 +158,8 @@
   * The dialog that runs Therion is now titled _Run Therion_, the name the help and its button already used, instead of _Therion output_. In English and Portuguese.
   * Help: the page of the keyboard shortcuts of the main window calls the _Replace all_ dialog by its title. In English and Portuguese.
   * Help: the telemetry page now says how long Mapiah keeps the paths of the files on the computer: until it is first used on a later day, not until the day ends. In English and Portuguese.
-  * Telemetry: when Mapiah stays open after the day ends, what is done on the new day no longer counts in the record of the day before. Days end at midnight UTC. Added tests to `t3690`.
+  * Telemetry: when Mapiah stays open after the day ends, what is done on the new day no longer counts in the record of the day before. Added tests to `t3690`.
+  * Telemetry: a day now ends at midnight on the user's computer, not at midnight UTC, which split an evening of work into two days in the Americas. Updated `t3690`.
   * Telemetry: saving the settings no longer counts as accepting or refusing to share usage data when that choice didn't change. It told the server again each time and, if the first question had no answer yet, recorded a refusal. An answer given with _Review telemetry details and consent_ is no longer undone by saving the settings. Added `t4281`.
 * Infrastructure maintenance:
   * The find bars of the text editors and of the help pages share their code: `MPFindController` and `MPFindBarWidget`.
