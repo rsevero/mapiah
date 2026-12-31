@@ -50,7 +50,7 @@
       ```markdown
       On Linux, Mapiah Multiwindow needs a Wayland session to open several windows. Under X11 it runs with a single window, like the regular Mapiah.
       ```
-9. Update the AUR package, `mapiah-bin`, once the deb is on the release page (see [below](#the-aur-package)). Until then, Mapiah installed from the AUR doesn't tell about the new version.
+9. Check that the AUR has the new version of [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin) and [`mapiah-multiwindow-bin`](https://aur.archlinux.org/packages/mapiah-multiwindow-bin): the _Mapiah Linux_ workflow publishes them after the debs. If a job of theirs failed, run it again or publish the package by hand (see [below](#the-aur-package)). Until then, Mapiah installed from the AUR doesn't tell about the new version.
 
 ## Mapiah flatpak test release
 
@@ -95,7 +95,7 @@ Don't use the **Build MacOS** workflow for this: started by hand, it attaches th
 
 ## Mapiah Linux test build
 
-Builds the AppImages, the deb, the rpm and the Flatpaks without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
+Builds the AppImages, the deb, the rpm, the AUR packages and the Flatpaks without publishing anything: no GitHub release, nothing pushed to the AUR, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
 
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
@@ -103,12 +103,13 @@ Builds the AppImages, the deb, the rpm and the Flatpaks without publishing anyth
    * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
    * `mapiah-deb-rpm`: the deb and the rpm. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
    * `mapiah-multiwindow-deb-rpm`: the same for the experimental Multiwindow build, `Mapiah-multiwindow-…`.
+   * `mapiah-aur` and `mapiah-multiwindow-aur`: the `PKGBUILD` and `.SRCINFO` of the AUR packages. Their checksum is that of this run's deb, so they are only to look at.
    * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
    * `org.mapiah.mapiah_multiwindow-x86_64`: the Multiwindow build's Flatpak bundle, installed the same way next to Mapiah's.
    * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository, with both Flatpaks, and their `.flatpakref` files, as they would be deployed.
 
-With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
+With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch. It never pushes to the AUR: only a pushed release tag does.
 
 ### The deb and the rpm
 
@@ -135,6 +136,34 @@ To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder w
 ### The AUR package
 
 `mapiah-bin` installs the deb of the release, and `mapiah-multiwindow-bin` that of Mapiah Multiwindow. For each one, the AUR has only its recipe, `PKGBUILD`, and a summary of it, `.SRCINFO`, in a git repository of its own. Both are made from `packaging/linux/aur/PKGBUILD.in`: change that file, not the ones in the AUR.
+
+The _Mapiah Linux_ workflow updates both at each release. For each package:
+
+1. A job makes it from the deb of the run in a container of Arch Linux, and installs, starts and uninstalls it there, with `packaging/linux/aur/check_aur_package.sh`. _Test only_ runs do this too.
+2. Once the deb is on the release page, another job pushes the two files to the AUR, with `packaging/linux/aur/publish_aur_package.sh`. It does nothing if the AUR already has them, and refuses to replace a newer version.
+
+#### The SSH key of the workflow
+
+The workflow has an SSH key of its own, used for nothing else. The private key is the secret `AUR_SSH_PRIVATE_KEY` of the GitHub environment `aur`, which only tags matching `v[0-9]*` can use. Only the step that pushes gets it.
+
+To create the key, or replace it:
+
+1. Make a new one, without a passphrase:
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C mapiah-github-workflow -f ~/.ssh/id_ed25519_aur_workflow
+   ```
+2. Add the contents of `~/.ssh/id_ed25519_aur_workflow.pub` to the SSH keys of the AUR account that maintains the packages, one key per line. When replacing a key, remove the old line.
+3. Store the private key in GitHub:
+   ```bash
+   gh secret set AUR_SSH_PRIVATE_KEY --env aur --repo rsevero/mapiah < ~/.ssh/id_ed25519_aur_workflow
+   ```
+4. Delete both files: a lost key is replaced, not recovered.
+
+If the key leaks, remove it from the AUR account first.
+
+The AUR's host key is written in `publish_aur_package.sh`. If the AUR changes it, the push fails: compare the new one with the fingerprints Arch Linux publishes before changing it there.
+
+#### By hand
 
 This needs Arch Linux, or a distribution based on it, and the AUR account that maintains the package.
 

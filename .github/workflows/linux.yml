@@ -14,6 +14,11 @@ name: Mapiah Linux
 # Those of Mapiah Multiwindow are also checked together with Mapiah's, so they
 # wait for them.
 #
+# The AUR packages, which install the deb of the release, are made and checked
+# in a container of Arch Linux, and pushed to the AUR once the deb is
+# published. The SSH key for it is in the environment `aur`, which only release
+# tags can use, and only the step that pushes gets it.
+#
 # Each Flatpak is built only when its AppImage job got through its Flutter
 # build: a failure up to and including that build skips it, while a failure in
 # the AppImage packaging or upload after it doesn't. Both Flatpaks go into one
@@ -22,7 +27,8 @@ name: Mapiah Linux
 #
 # Started by hand with test_only (the default), it publishes nothing: the
 # AppImages, the deb, the rpm and the user guides are uploaded as workflow artifacts instead of
-# a GitHub release, and the Flatpak repository isn't deployed to GitHub Pages.
+# a GitHub release, the Flatpak repository isn't deployed to GitHub Pages and
+# the AUR packages are only checked.
 # The Flatpak bundles and repository are workflow artifacts either way. Such a
 # run can start from any branch.
 
@@ -41,7 +47,7 @@ on:
         required: false
         default: ''
       test_only:
-        description: 'Test only: upload the AppImages, deb, rpm and Flatpaks as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
+        description: 'Test only: upload the AppImages, deb, rpm and Flatpaks as workflow artifacts; create no GitHub release, deploy no Flatpak repository and push nothing to the AUR'
         type: boolean
         required: false
         default: true
@@ -328,6 +334,68 @@ jobs:
       shell: bash
       run: scripts/publish_release_files.sh "$TAG" packages/*
 
+  aur-check:
+    name: Check the AUR package
+    runs-on: ubuntu-24.04
+    needs: packages-check
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-deb-rpm
+        path: packages
+
+    # The deb of this run, the same file the release gets. An AUR version has
+    # only numbers, so it goes without the suffix of a simulated tag.
+    - name: Make, install, start and uninstall it
+      env:
+        TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
+      shell: bash
+      run: |
+        set -ex
+        VERSION="${TAG#v}"
+        VERSION="${VERSION%%-*}"
+        DEB="$(ls packages/*.deb)"
+        mkdir aur-files
+        docker run --rm -v "$PWD:/work:ro" -v "$PWD/aur-files:/aur-files" archlinux:base-devel \
+          bash /work/packaging/linux/aur/check_aur_package.sh "$VERSION" "/work/$DEB" /aur-files
+
+    - name: Upload the files for the AUR
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-aur
+        path: aur-files/
+        # .SRCINFO is a hidden file.
+        include-hidden-files: true
+        if-no-files-found: error
+
+  aur-publish:
+    name: Publish the AUR package
+    runs-on: ubuntu-24.04
+    # The AUR package downloads the deb of the release, so that one goes first.
+    needs: [aur-check, packages-publish]
+    # Only for release tags, the only ones the environment accepts.
+    if: github.event_name == 'push'
+    environment: aur
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the files for the AUR
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-aur
+        path: aur-files
+
+    - name: Push them to the AUR
+      env:
+        AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+      shell: bash
+      run: packaging/linux/aur/publish_aur_package.sh mapiah-bin aur-files
+
   packages-multiwindow:
     name: Build the deb and the rpm of Mapiah Multiwindow
     runs-on: ubuntu-22.04
@@ -433,6 +501,66 @@ jobs:
         TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
       shell: bash
       run: scripts/publish_release_files.sh "$TAG" packages/*
+
+  aur-multiwindow-check:
+    name: Check the AUR package of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    needs: packages-multiwindow-check
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-multiwindow-deb-rpm
+        path: packages
+
+    - name: Make, install, start and uninstall it
+      env:
+        TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
+      shell: bash
+      run: |
+        set -ex
+        VERSION="${TAG#v}"
+        VERSION="${VERSION%%-*}"
+        DEB="$(ls packages/*.deb)"
+        mkdir aur-files
+        docker run --rm -v "$PWD:/work:ro" -v "$PWD/aur-files:/aur-files" archlinux:base-devel \
+          bash /work/packaging/linux/aur/check_aur_package.sh --multiwindow "$VERSION" "/work/$DEB" /aur-files
+
+    - name: Upload the files for the AUR
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-multiwindow-aur
+        path: aur-files/
+        # .SRCINFO is a hidden file.
+        include-hidden-files: true
+        if-no-files-found: error
+
+  aur-multiwindow-publish:
+    name: Publish the AUR package of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    # The AUR package downloads the deb of the release, so that one goes first.
+    needs: [aur-multiwindow-check, packages-multiwindow-publish]
+    # Only for release tags, the only ones the environment accepts.
+    if: github.event_name == 'push'
+    environment: aur
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the files for the AUR
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-multiwindow-aur
+        path: aur-files
+
+    - name: Push them to the AUR
+      env:
+        AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+      shell: bash
+      run: packaging/linux/aur/publish_aur_package.sh mapiah-multiwindow-bin aur-files
 
   flatpak:
     name: Build Flatpak

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Checks the deb or the rpm in a clean container of a distribution, as root:
+# Checks the deb, the rpm or the Arch Linux package made for the AUR (see
+# packaging/linux/aur/check_aur_package.sh) in a clean container of a distribution, as root:
 # it installs, no library is missing, the file types and the menu entry are
 # in place, Mapiah starts and keeps running, and it uninstalls. It changes the
 # system it runs in: use it only in a container.
@@ -27,6 +28,18 @@ if command -v apt-get > /dev/null; then
   remove() { apt-get remove -y -qq "$@" > /dev/null; }
   apt-get update -qq
   DISPLAY_PACKAGES=(xvfb libgl1-mesa-dri)
+elif command -v pacman > /dev/null; then
+  # Files are installed with -U, and packages of the distribution with -S. The
+  # names of the AUR packages end in -bin.
+  add() {
+    if [[ -f "$1" ]]; then
+      pacman -U --noconfirm "$@" > /dev/null
+    else
+      pacman -S --noconfirm --needed "$@" > /dev/null
+    fi
+  }
+  remove() { pacman -R --noconfirm "$1-bin" > /dev/null; }
+  DISPLAY_PACKAGES=(xorg-server-xvfb mesa)
 elif command -v zypper > /dev/null; then
   add() { zypper --non-interactive --no-gpg-checks install --no-recommends --allow-unsigned-rpm "$@" > /dev/null; }
   remove() { zypper --non-interactive remove "$@" > /dev/null; }
@@ -40,7 +53,7 @@ fi
 # The name of the package in a file, which is also its command and its folder.
 name_of() {
   case "$(basename "$1")" in
-    Mapiah-multiwindow-*) echo mapiah-multiwindow ;;
+    Mapiah-multiwindow-* | mapiah-multiwindow-bin-*) echo mapiah-multiwindow ;;
     *) echo mapiah ;;
   esac
 }

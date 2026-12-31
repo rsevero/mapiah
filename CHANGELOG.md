@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 2.0.1 - not yet released
+
+[Full changelog of 2.0.1](changelog/CHANGELOG-2.0.1.md)
+
 ## 2.0.0 - 2026-12-31 - The [Metamorfose Ambulante](https://www.youtube.com/watch?v=CmB4sfoZkwo) release
 
 [Full changelog of 2.0.0](changelog/CHANGELOG-2.0.0.md)
