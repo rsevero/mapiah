@@ -104,8 +104,9 @@ class THTestAux {
   }
 
   static bool areCommandOptionsMapsEquivalent({
-    required SplayTreeMap<THCommandOptionType, THCommandOption> firstOptionsMap,
-    required SplayTreeMap<THCommandOptionType, THCommandOption>
+    required LinkedHashMap<THCommandOptionType, THCommandOption>
+    firstOptionsMap,
+    required LinkedHashMap<THCommandOptionType, THCommandOption>
     secondOptionsMap,
     int parentMPID = 1,
     String originalLineInTH2File = '',
@@ -146,8 +147,8 @@ class THTestAux {
   }
 
   static bool areAttrCommandOptionsMapsEquivalent({
-    required SplayTreeMap<String, THAttrCommandOption> firstAttrOptionsMap,
-    required SplayTreeMap<String, THAttrCommandOption> secondAttrOptionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> firstAttrOptionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> secondAttrOptionsMap,
     int parentMPID = 1,
     String originalLineInTH2File = '',
   }) {
