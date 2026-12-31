@@ -69,5 +69,18 @@ void main() {
         thID: 'b_1',
       );
     });
+
+    test('two IDs in a short line, junk lines $mode', () async {
+      mpLocator.mpSettingsController.setBool(_setting, keeps);
+
+      final TH2TextParsed parsed = await TH2TextLineMapTestAux.parseText(
+        'encoding utf-8\nscrap s1\n'
+        '  line wall -id a\n    5 5\n    id b\n  endline\n'
+        'endscrap\n',
+      );
+
+      expect(parsed.isSuccessful, isFalse);
+      expect(parsed.file.hasElementByTHID('b'), isFalse);
+    });
   }
 }

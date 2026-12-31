@@ -318,11 +318,11 @@ class TH2File
       }
     }
 
-    _mpIDByTHID[thID] = mpID;
-
     if (_thIDByMPID.containsKey(mpID)) {
       throw THCustomException("'${element.elementType}' already included.");
     }
+
+    _mpIDByTHID[thID] = mpID;
     _thIDByMPID[mpID] = thID;
   }
 
