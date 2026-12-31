@@ -28,6 +28,7 @@ abstract class MPTelemetryControllerBase with Store {
   int _openTH2Count = 0;
   DateTime? _th2SessionStartedAt;
   DateTime? _therionStartedAt;
+  bool _isSending = false;
 
   Future<void> initialize() async {
     final MPLocator locator = MPLocator();
@@ -79,6 +80,7 @@ abstract class MPTelemetryControllerBase with Store {
 
     final MPLocator locator = MPLocator();
 
+    _startNewDayIfNeeded(locator);
     _openTH2Count++;
 
     if (_openTH2Count == 1) {
@@ -111,14 +113,16 @@ abstract class MPTelemetryControllerBase with Store {
         List<String>.from(currentFiles)..add(filePath),
       );
     }
-
-    _ensureCurrentDateSet(locator);
   }
 
   void recordTH2Closed(String filePath) {
     if (consentState != true) {
       return;
     }
+
+    final MPLocator locator = MPLocator();
+
+    _startNewDayIfNeeded(locator);
 
     if (_openTH2Count > 0) {
       _openTH2Count--;
@@ -132,7 +136,6 @@ abstract class MPTelemetryControllerBase with Store {
 
       _th2SessionStartedAt = null;
 
-      final MPLocator locator = MPLocator();
       final int currentSecs = locator.mpSettingsController.getIntWithDefault(
         MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
       );
@@ -149,7 +152,7 @@ abstract class MPTelemetryControllerBase with Store {
       }
     } else {
       if (mpDebugTelemetryVerbose) {
-        MPLocator().mpLog.d(
+        locator.mpLog.d(
           '[Telemetry] recordTH2Closed: file=$filePath openCount=$_openTH2Count (session still active)',
         );
       }
@@ -162,6 +165,9 @@ abstract class MPTelemetryControllerBase with Store {
     }
 
     final MPLocator locator = MPLocator();
+
+    _startNewDayIfNeeded(locator);
+
     final List<String> currentFiles = locator.mpSettingsController
         .getStringListWithDefault(
           MPSettingID.Internal_TelemetryCurrentDayTHConfigFiles,
@@ -173,8 +179,6 @@ abstract class MPTelemetryControllerBase with Store {
         List<String>.from(currentFiles)..add(thConfigPath),
       );
     }
-
-    _ensureCurrentDateSet(locator);
   }
 
   void recordTherionStarted(String thConfigPath) {
@@ -182,9 +186,11 @@ abstract class MPTelemetryControllerBase with Store {
       return;
     }
 
+    final MPLocator locator = MPLocator();
+
+    _startNewDayIfNeeded(locator);
     _therionStartedAt = DateTime.now().toUtc();
 
-    final MPLocator locator = MPLocator();
     final int currentCount = locator.mpSettingsController.getIntWithDefault(
       MPSettingID.Internal_TelemetryCurrentDayTherionRunCount,
     );
@@ -208,6 +214,10 @@ abstract class MPTelemetryControllerBase with Store {
       return;
     }
 
+    final MPLocator locator = MPLocator();
+
+    _startNewDayIfNeeded(locator);
+
     final int elapsedSecs = DateTime.now()
         .toUtc()
         .difference(_therionStartedAt!)
@@ -215,7 +225,6 @@ abstract class MPTelemetryControllerBase with Store {
 
     _therionStartedAt = null;
 
-    final MPLocator locator = MPLocator();
     final int currentSecs = locator.mpSettingsController.getIntWithDefault(
       MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs,
     );
@@ -238,6 +247,43 @@ abstract class MPTelemetryControllerBase with Store {
     }
 
     final MPLocator locator = MPLocator();
+    final Map<String, dynamic>? endedDay = _rollOverDay(locator);
+
+    if (endedDay != null) {
+      await _queueRecord(endedDay, locator);
+    }
+
+    await _sendPendingRecords(locator);
+  }
+
+  /// Ends the stored day if it is over, before something of today is recorded,
+  /// so it isn't counted in the day that ended.
+  void _startNewDayIfNeeded(MPLocator locator) {
+    final Map<String, dynamic>? endedDay = _rollOverDay(locator);
+
+    if (endedDay != null) {
+      unawaited(_queueAndSend(endedDay, locator));
+    }
+  }
+
+  Future<void> _queueAndSend(
+    Map<String, dynamic> endedDay,
+    MPLocator locator,
+  ) async {
+    await _queueRecord(endedDay, locator);
+    await _sendPendingRecords(locator);
+
+    if (consentState == true) {
+      _startRetryTimerIfNeeded();
+    }
+  }
+
+  /// Makes today the current day. When another day was stored, clears its data
+  /// and returns its usage; otherwise returns null.
+  ///
+  /// It is synchronous so nothing can be recorded between reading the data of
+  /// the day that ended and clearing it.
+  Map<String, dynamic>? _rollOverDay(MPLocator locator) {
     final String today = mpDebugTelemetryOverrideDate.isNotEmpty
         ? mpDebugTelemetryOverrideDate
         : _utcDateString(DateTime.now().toUtc());
@@ -245,97 +291,20 @@ abstract class MPTelemetryControllerBase with Store {
       MPSettingID.Internal_TelemetryCurrentDate,
     );
 
-    if (mpDebugTelemetryVerbose) {
-      locator.mpLog.d(
-        '[Telemetry] _tryRolloverAndSend: storedDate=$storedDate today=$today',
-      );
+    if (storedDate == today) {
+      return null;
     }
 
-    if (storedDate.isNotEmpty && (storedDate != today)) {
+    Map<String, dynamic>? endedDay;
+
+    if (storedDate.isNotEmpty) {
       if (mpDebugTelemetryVerbose) {
         locator.mpLog.d('[Telemetry] Rolling over $storedDate → $today');
       }
 
-      // Snapshot any active session time that belongs to the old day.
-      // Elapsed time up to midnight is credited to storedDate; the in-memory
-      // start time is rebased to midnight so the remaining time after midnight
-      // accumulates to the new day when the session eventually closes.
-      final DateTime now = DateTime.now().toUtc();
-      final DateTime midnightUtc = DateTime.utc(now.year, now.month, now.day);
-
-      if (_th2SessionStartedAt != null) {
-        final int elapsedBeforeMidnight = midnightUtc
-            .difference(_th2SessionStartedAt!)
-            .inSeconds
-            .clamp(0, 86400);
-        final int currentTH2Secs = locator.mpSettingsController
-            .getIntWithDefault(
-              MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
-            );
-
-        locator.mpSettingsController.setInt(
-          MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
-          currentTH2Secs + elapsedBeforeMidnight,
-        );
-        _th2SessionStartedAt = midnightUtc;
-
-        if (mpDebugTelemetryVerbose) {
-          locator.mpLog.d(
-            '[Telemetry] TH2 session crosses midnight: '
-            '${elapsedBeforeMidnight}s credited to $storedDate, '
-            'session rebased to midnight.',
-          );
-        }
-      }
-
-      if (_therionStartedAt != null) {
-        final int elapsedBeforeMidnight = midnightUtc
-            .difference(_therionStartedAt!)
-            .inSeconds
-            .clamp(0, 86400);
-        final int currentTherionSecs = locator.mpSettingsController
-            .getIntWithDefault(
-              MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs,
-            );
-
-        locator.mpSettingsController.setInt(
-          MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs,
-          currentTherionSecs + elapsedBeforeMidnight,
-        );
-        _therionStartedAt = midnightUtc;
-
-        if (mpDebugTelemetryVerbose) {
-          locator.mpLog.d(
-            '[Telemetry] Therion session crosses midnight: '
-            '${elapsedBeforeMidnight}s credited to $storedDate, '
-            'session rebased to midnight.',
-          );
-        }
-      }
-
-      final Map<String, dynamic> record = await _buildAggregatedRecord(
-        storedDate,
-        locator,
-      );
-      final String encoded = jsonEncode(record);
-
-      if (mpDebugTelemetryVerbose) {
-        locator.mpLog.d('[Telemetry] Aggregated record: $encoded');
-      }
-
-      final List<String> pending = locator.mpSettingsController
-          .getStringListWithDefault(
-            MPSettingID.Internal_TelemetryPendingRecords,
-          );
-
-      locator.mpSettingsController.setStringList(
-        MPSettingID.Internal_TelemetryPendingRecords,
-        List<String>.from(pending)..add(encoded),
-      );
-
+      _splitActiveSessions(storedDate, locator);
+      endedDay = _usageOfCurrentDay(storedDate, locator);
       _clearCurrentDayData(locator);
-    } else if (mpDebugTelemetryVerbose) {
-      locator.mpLog.d('[Telemetry] No rollover needed.');
     }
 
     locator.mpSettingsController.setString(
@@ -343,10 +312,81 @@ abstract class MPTelemetryControllerBase with Store {
       today,
     );
 
-    await _sendPendingRecords(locator);
+    return endedDay;
+  }
+
+  /// Credits to [storedDate] the time of the active sessions up to its end,
+  /// and makes them start again today, so the rest counts for today.
+  void _splitActiveSessions(String storedDate, MPLocator locator) {
+    final DateTime now = DateTime.now().toUtc();
+    final DateTime todayStart = DateTime.utc(now.year, now.month, now.day);
+    final DateTime? storedDayStart = DateTime.tryParse('${storedDate}T00:00Z');
+    final DateTime storedDayEnd = (storedDayStart == null)
+        ? todayStart
+        : DateTime.utc(
+            storedDayStart.year,
+            storedDayStart.month,
+            storedDayStart.day + 1,
+          );
+
+    DateTime? split(DateTime? startedAt, MPSettingID timeID) {
+      if (startedAt == null) {
+        return null;
+      }
+
+      if (startedAt.isBefore(storedDayEnd)) {
+        locator.mpSettingsController.setInt(
+          timeID,
+          locator.mpSettingsController.getIntWithDefault(timeID) +
+              storedDayEnd.difference(startedAt).inSeconds,
+        );
+      }
+
+      return startedAt.isBefore(todayStart) ? todayStart : startedAt;
+    }
+
+    _th2SessionStartedAt = split(
+      _th2SessionStartedAt,
+      MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
+    );
+    _therionStartedAt = split(
+      _therionStartedAt,
+      MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs,
+    );
+  }
+
+  /// Adds to the records waiting to be sent the one of a day that ended.
+  Future<void> _queueRecord(
+    Map<String, dynamic> endedDay,
+    MPLocator locator,
+  ) async {
+    final String encoded = jsonEncode(await _buildAggregatedRecord(endedDay));
+
+    /// The user may have turned telemetry off meanwhile, which deletes all the
+    /// data.
+    if (consentState != true) {
+      return;
+    }
+
+    if (mpDebugTelemetryVerbose) {
+      locator.mpLog.d('[Telemetry] Aggregated record: $encoded');
+    }
+
+    final List<String> pending = locator.mpSettingsController
+        .getStringListWithDefault(MPSettingID.Internal_TelemetryPendingRecords);
+
+    locator.mpSettingsController.setStringList(
+      MPSettingID.Internal_TelemetryPendingRecords,
+      List<String>.from(pending)..add(encoded),
+    );
   }
 
   Future<void> _sendPendingRecords(MPLocator locator) async {
+    /// The same records must not be sent twice.
+    if (_isSending) {
+      return;
+    }
+
     final List<String> pending = locator.mpSettingsController
         .getStringListWithDefault(MPSettingID.Internal_TelemetryPendingRecords);
 
@@ -382,6 +422,8 @@ abstract class MPTelemetryControllerBase with Store {
       );
     }
 
+    _isSending = true;
+
     try {
       final http.Response response = await http
           .post(
@@ -399,11 +441,22 @@ abstract class MPTelemetryControllerBase with Store {
       }
 
       if (response.statusCode == mpHttpStatusOk) {
+        /// Records queued while sending are kept for the next attempt.
+        final List<String> unsent = locator.mpSettingsController
+            .getStringListWithDefault(
+              MPSettingID.Internal_TelemetryPendingRecords,
+            )
+            .where((String record) => !pending.contains(record))
+            .toList();
+
         locator.mpSettingsController.setStringList(
           MPSettingID.Internal_TelemetryPendingRecords,
-          const <String>[],
+          unsent,
         );
-        _cancelRetryTimer();
+
+        if (unsent.isEmpty) {
+          _cancelRetryTimer();
+        }
 
         if (mpDebugTelemetryVerbose) {
           locator.mpLog.d('[Telemetry] Records sent and cleared.');
@@ -414,6 +467,8 @@ abstract class MPTelemetryControllerBase with Store {
         locator.mpLog.d('[Telemetry] POST failed: $e');
       }
       // Silently ignore — retry timer will handle the next attempt.
+    } finally {
+      _isSending = false;
     }
   }
 
@@ -573,13 +628,9 @@ abstract class MPTelemetryControllerBase with Store {
     _retryTimer = null;
   }
 
-  Future<Map<String, dynamic>> _buildAggregatedRecord(
-    String date,
-    MPLocator locator,
-  ) async {
-    final Map<String, String> osInfo = await _gatherOSInfo();
-    final String mapiahVersion = await _getMapiahVersion();
-
+  /// The usage recorded for [date], the current day: the part of its record
+  /// that is read from the settings.
+  Map<String, dynamic> _usageOfCurrentDay(String date, MPLocator locator) {
     final List<String> th2Files = locator.mpSettingsController
         .getStringListWithDefault(
           MPSettingID.Internal_TelemetryCurrentDayTH2Files,
@@ -601,18 +652,29 @@ abstract class MPTelemetryControllerBase with Store {
       MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs,
     );
 
-    final Map<String, dynamic> record = <String, dynamic>{
+    return <String, dynamic>{
       'date': date,
-      'osType': osInfo['osType']!,
-      'osVersion': osInfo['osVersion']!,
-      'mapiahVersion': mapiahVersion,
-      'buildType': buildTypeOf(MPBuildDescription.currentPackage),
       'th2DifferentFilesCount': th2Files.length,
       'th2OpenCount': th2OpenCount,
       'th2TimeMinutes': th2TimeSecs ~/ 60,
       'thConfigDifferentFilesCount': thConfigFiles.length,
       'therionRunCount': therionRunCount,
       'therionTimeSecs': therionTimeSecs,
+    };
+  }
+
+  Future<Map<String, dynamic>> _buildAggregatedRecord(
+    Map<String, dynamic> usage,
+  ) async {
+    final Map<String, String> osInfo = await _gatherOSInfo();
+    final String mapiahVersion = await _getMapiahVersion();
+
+    final Map<String, dynamic> record = <String, dynamic>{
+      ...usage,
+      'osType': osInfo['osType']!,
+      'osVersion': osInfo['osVersion']!,
+      'mapiahVersion': mapiahVersion,
+      'buildType': buildTypeOf(MPBuildDescription.currentPackage),
     };
 
     if (osInfo.containsKey('linuxDistro')) {
@@ -716,18 +778,5 @@ abstract class MPTelemetryControllerBase with Store {
     final String day = utcDate.day.toString().padLeft(2, '0');
 
     return '$year-$month-$day';
-  }
-
-  void _ensureCurrentDateSet(MPLocator locator) {
-    final String storedDate = locator.mpSettingsController.getStringWithDefault(
-      MPSettingID.Internal_TelemetryCurrentDate,
-    );
-
-    if (storedDate.isEmpty) {
-      locator.mpSettingsController.setString(
-        MPSettingID.Internal_TelemetryCurrentDate,
-        _utcDateString(DateTime.now().toUtc()),
-      );
-    }
   }
 }
