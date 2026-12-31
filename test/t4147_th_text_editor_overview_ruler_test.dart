@@ -18,6 +18,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_marks_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_measures.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
@@ -988,6 +989,71 @@ void main() {
       return lines.join(lineEnding) + (isEnded ? lineEnding : '');
     }
 
+    /// The edits tried, by name: each gives the new text and the caret.
+    final Map<String, (String, int) Function(String text)> edits =
+        <String, (String, int) Function(String text)>{
+          'a character': (String text) {
+            final int offset = text.indexOf('\n', text.length ~/ 2);
+
+            return (text.replaceRange(offset, offset, 'e'), offset + 1);
+          },
+          'a character at the start of a line': (String text) {
+            final int offset = text.indexOf('\n', text.length ~/ 2) + 1;
+
+            return (text.replaceRange(offset, offset, 'e'), offset + 1);
+          },
+          'a line that gets one more row': (String text) {
+            final int offset = text.indexOf('\n', text.length ~/ 2);
+
+            return (
+              text.replaceRange(offset, offset, ' word' * 25),
+              offset + 125,
+            );
+          },
+          'a line ending': (String text) {
+            final int offset = text.indexOf(' ', text.length ~/ 2);
+
+            return (text.replaceRange(offset, offset, '\n'), offset + 1);
+          },
+          'a line ending removed': (String text) {
+            final int offset = text.indexOf('\n', text.length ~/ 2);
+
+            return (text.replaceRange(offset, offset + 1, ''), offset);
+          },
+          'pasted lines': (String text) {
+            final int offset = text.indexOf('\n', text.length ~/ 2) + 1;
+            final String pasted = largeText(lineCount: 80);
+
+            return (
+              text.replaceRange(offset, offset, pasted),
+              offset + pasted.length,
+            );
+          },
+          'removed lines': (String text) {
+            final int start = text.indexOf('\n', text.length ~/ 2) + 3;
+            final int end = text.indexOf('\n', start + 4000) + 2;
+
+            return (text.replaceRange(start, end, ''), start);
+          },
+          'the first character': (String text) => ('e$text', 1),
+          'the first line removed': (String text) =>
+              (text.substring(text.indexOf('\n') + 1), 0),
+          'the end of the text': (String text) => ('${text}e', text.length + 1),
+          'the last lines removed': (String text) {
+            final int end = text.lastIndexOf('\n', text.length - 300) + 1;
+
+            return (text.substring(0, end), end);
+          },
+          'a replaced text': (String text) =>
+              (text.replaceAll('word', 'words and words'), text.length ~/ 2),
+        };
+
+    List<int> lineStartsOf(String text) => <int>[
+      0,
+      for (int offset = 0; offset < text.length; offset++)
+        if (text.codeUnitAt(offset) == mpLineFeedByte) offset + 1,
+    ];
+
     EditableTextState field(WidgetTester tester) =>
         tester.state<EditableTextState>(
           find.descendant(
@@ -995,6 +1061,163 @@ void main() {
             matching: find.byType(EditableText),
           ),
         );
+
+    /// Each line measured now in the field's layout, with nothing kept.
+    THTextEditorFieldLineGeometry measuredNow(
+      WidgetTester tester,
+      String text,
+    ) {
+      final RenderEditable renderEditable = field(tester).renderEditable;
+
+      expect(renderEditable.plainText, text);
+
+      return THTextEditorFieldLineGeometry(
+        renderEditable: renderEditable,
+        lineStarts: lineStartsOf(text),
+        lineHeight: renderEditable.preferredLineHeight,
+        textLength: text.length,
+      );
+    }
+
+    /// The numbers, the overlay and the ruler are where a complete measure
+    /// puts them.
+    void expectPlacesAsMeasuredNow(
+      WidgetTester tester,
+      String text, {
+      required String reason,
+    }) {
+      final THTextEditorFieldLineGeometry exact = measuredNow(tester, text);
+      final int lineCount = exact.lineStarts.length;
+      final THTextEditorLineNumberGutterWidget gutter = tester
+          .widget<THTextEditorLineNumberGutterWidget>(
+            find.byType(THTextEditorLineNumberGutterWidget),
+          );
+      final THTextEditorLineWindow window = gutter.lineWindow!;
+
+      expect(gutter.lineCount, lineCount, reason: reason);
+      expect(
+        window.isAt(
+          THTextEditorLineWindow.measure(
+            exact,
+            firstLine: window.firstLine,
+            endLine: window.endLine,
+            rowHeight: exact.lineHeight,
+          ),
+        ),
+        isTrue,
+        reason: reason,
+      );
+
+      final THTextEditorSampledLineGeometry ruler =
+          rulerWidget(tester).geometry() as THTextEditorSampledLineGeometry;
+      final List<int> lines = ruler.measuredLines;
+      final int longestGap =
+          (lineCount / (mpTextEditorOverviewRulerMaxLineSamples - 1)).ceil();
+
+      expect(lines.first, 0, reason: reason);
+      expect(lines.last, lineCount, reason: reason);
+
+      for (int index = 0; index < lines.length; index++) {
+        final int line = lines[index];
+
+        expect(
+          ruler.lineTop(line),
+          exact.lineTop(line),
+          reason: '$reason, line $line of $lineCount',
+        );
+
+        if (index > 0) {
+          expect(
+            line - lines[index - 1],
+            inInclusiveRange(1, longestGap),
+            reason: reason,
+          );
+        }
+      }
+    }
+
+    for (final (String name, int lineCount, String lineEnding, bool isEnded)
+        in <(String, int, String, bool)>[
+          ('a large file', 3000, '\n', true),
+          ('a large file of Windows', 3000, '\r\n', true),
+          ('a file without a last line ending', 1200, '\n', false),
+          ('a file whose lines are all measured', 300, '\n', true),
+        ]) {
+      testWidgets('$name: each edit places and colors the lines as a complete '
+          'measure and coloring do', (WidgetTester tester) async {
+        final String saved = largeText(
+          lineCount: lineCount,
+          lineEnding: lineEnding,
+          isEnded: isEnded,
+        );
+        final _TokensInSpyController controller = _TokensInSpyController(
+          projectController: mpLocator.thProjectController,
+        );
+
+        await textController(tester, saved, textEditorController: controller);
+        await pumpEditor(tester, controller);
+        await tester.pumpAndSettle();
+
+        final ScrollPosition position = textScrollPosition(tester);
+
+        position.jumpTo(position.maxScrollExtent / 2);
+        await tester.pumpAndSettle();
+        expectPlacesAsMeasuredNow(tester, saved, reason: 'at first');
+
+        for (final MapEntry<String, (String, int) Function(String)> edit
+            in edits.entries) {
+          final (String text, int caret) = edit.value(controller.content);
+
+          field(tester).userUpdateTextEditingValue(
+            TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(offset: caret),
+            ),
+            SelectionChangedCause.keyboard,
+          );
+          await tester.pump();
+          await tester.pump();
+
+          /// Enter also indents the new line: the buffer has the last word.
+          expectPlacesAsMeasuredNow(
+            tester,
+            controller.content,
+            reason: edit.key,
+          );
+          controller.expectTokensAsWhole(reason: edit.key);
+        }
+
+        for (int step = 0; (step < 100) && controller.canUndo; step++) {
+          controller.undo();
+          await tester.pump();
+          await tester.pump();
+          expectPlacesAsMeasuredNow(
+            tester,
+            controller.content,
+            reason: 'undo $step',
+          );
+          controller.expectTokensAsWhole(reason: 'undo $step');
+        }
+        expect(controller.content, saved);
+
+        /// Another width wraps the lines elsewhere, and a larger text also.
+        await tester.binding.setSurfaceSize(const Size(500, 400));
+        await tester.pumpAndSettle();
+        expectPlacesAsMeasuredNow(tester, saved, reason: 'narrower');
+
+        addTearDown(
+          () => mpLocator.mpSettingsController.resetDouble(
+            MPSettingID.TextEditor_FontSize,
+          ),
+        );
+        mpLocator.mpSettingsController.setDouble(
+          MPSettingID.TextEditor_FontSize,
+          26,
+        );
+        await tester.pumpAndSettle();
+        expectPlacesAsMeasuredNow(tester, saved, reason: 'larger text');
+      });
+    }
 
     testWidgets('a key colors only the lines around the view', (
       WidgetTester tester,
@@ -1029,6 +1252,166 @@ void main() {
 
       expect(controller.coloredLines, inInclusiveRange(1, 500));
       controller.expectTokensAsWhole(reason: 'a character');
+    });
+
+    testWidgets('a key measures at most 8 lines', (WidgetTester tester) async {
+      final String saved = largeText(lineCount: 20000);
+      final THTextEditorController controller = await textController(
+        tester,
+        saved,
+      );
+
+      await pumpEditor(tester, controller);
+      await tester.pumpAndSettle();
+
+      final ScrollPosition position = textScrollPosition(tester);
+
+      position.jumpTo(position.maxScrollExtent / 2);
+      await tester.pumpAndSettle();
+
+      int offset = field(tester).renderEditable
+          .getPositionForPoint(const Offset(300, 200))
+          .offset;
+
+      /// Typed, then a new line, then both removed, one key at a time.
+      for (final String key in <String>['e', '7', '\n', 'e', '', '', '', '']) {
+        final String text = controller.content;
+        final bool isBackspace = key.isEmpty;
+        final String newText = isBackspace
+            ? text.replaceRange(offset - 1, offset, '')
+            : text.replaceRange(offset, offset, key);
+
+        offset += isBackspace ? -1 : 1;
+        THTextEditorFieldLineGeometry.measureCount = 0;
+        field(tester).userUpdateTextEditingValue(
+          TextEditingValue(
+            text: newText,
+            selection: TextSelection.collapsed(offset: offset),
+          ),
+          SelectionChangedCause.keyboard,
+        );
+        offset = field(tester).textEditingValue.selection.baseOffset;
+        await tester.pump();
+        await tester.pump();
+
+        final int measuredLines = THTextEditorFieldLineGeometry.measureCount;
+
+        expect(measuredLines, inInclusiveRange(1, 8), reason: '"$key"');
+        expectPlacesAsMeasuredNow(tester, controller.content, reason: '"$key"');
+      }
+    });
+  });
+
+  group('THTextEditorLineEdit', () {
+    THTextEditorLineEdit between(String oldText, String newText) {
+      List<int> lineStartsOf(String text) => <int>[
+        0,
+        for (int offset = 0; offset < text.length; offset++)
+          if (text[offset] == '\n') offset + 1,
+      ];
+
+      return THTextEditorLineEdit.between(
+        oldText: oldText,
+        oldLineStarts: lineStartsOf(oldText),
+        newText: newText,
+        newLineStarts: lineStartsOf(newText),
+      );
+    }
+
+    test('leaves out only lines that are the same in both texts', () {
+      final List<String> texts = <String>[
+        '',
+        '\n',
+        '\n\n',
+        'a',
+        'a\n',
+        'a\nb',
+        'a\nb\n',
+        'a\nb\nc',
+        'a\nc',
+        'ab\nc',
+        'a\na\na\n',
+        'a\na\na\na\n',
+        'b\na\na',
+        'a\r\nb\r\nc',
+        'a\r\nc',
+        'a\nb\r\nc',
+      ];
+
+      for (final String oldText in texts) {
+        for (final String newText in texts) {
+          final THTextEditorLineEdit edit = between(oldText, newText);
+          final List<String> oldLines = oldText.split('\n');
+          final List<String> newLines = newText.split('\n');
+          final String reason = '"$oldText" to "$newText"'
+              .replaceAll('\n', r'\n')
+              .replaceAll('\r', r'\r');
+
+          expect(edit.oldEndLine, greaterThan(edit.firstLine), reason: reason);
+          expect(edit.newEndLine, greaterThan(edit.firstLine), reason: reason);
+          expect(
+            newLines.sublist(0, edit.firstLine),
+            oldLines.sublist(0, edit.firstLine),
+            reason: reason,
+          );
+          expect(
+            newLines.sublist(edit.newEndLine),
+            oldLines.sublist(edit.oldEndLine),
+            reason: reason,
+          );
+        }
+      }
+    });
+
+    test('a character typed in a line changes only that line', () {
+      final THTextEditorLineEdit edit = between('a\nb\nc\n', 'a\nbx\nc\n');
+
+      expect(edit.firstLine, 1);
+      expect(edit.oldEndLine, 2);
+      expect(edit.newEndLine, 2);
+    });
+  });
+
+  group('THTextEditorLineMeasures', () {
+    test('the ruler measures all its lines again once it has too many', () {
+      const int maxSamples = 8;
+      int lineCount = 100;
+      THTextEditorLineMeasures measures = THTextEditorLineMeasures(
+        exact: _FakeLineGeometry(lineCount: lineCount),
+        lineCount: lineCount,
+        rowHeight: 10,
+        maxSamples: maxSamples,
+      );
+
+      expect(measures.samples().measuredLines, hasLength(maxSamples));
+
+      /// Lines added one by one at the same place, then at others.
+      for (int added = 0; added < 500; added++) {
+        final int line = (added < 250) ? 50 : ((added * 37) % lineCount);
+
+        lineCount++;
+
+        final _FakeLineGeometry exact = _FakeLineGeometry(lineCount: lineCount);
+
+        measures = measures.afterEdit(
+          THTextEditorLineEdit(
+            firstLine: line,
+            oldEndLine: line + 1,
+            newEndLine: line + 2,
+          ),
+          newExact: exact,
+        );
+
+        final List<int> lines = measures.samples().measuredLines;
+
+        expect(lines.length, lessThanOrEqualTo((2 * maxSamples) + 2));
+        expect(lines.first, 0);
+        expect(lines.last, lineCount);
+
+        for (final int sample in lines) {
+          expect(measures.samples().lineTop(sample), sample * 10.0);
+        }
+      }
     });
   });
 

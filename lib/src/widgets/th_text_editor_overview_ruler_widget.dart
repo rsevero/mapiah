@@ -108,6 +108,11 @@ class THTextEditorFieldLineGeometry
 
   final int textLength;
 
+  /// How many places were measured in the text field's layout, so tests can
+  /// tell how many a key takes.
+  @visibleForTesting
+  static int measureCount = 0;
+
   const THTextEditorFieldLineGeometry({
     required this.renderEditable,
     required this.lineStarts,
@@ -118,15 +123,18 @@ class THTextEditorFieldLineGeometry
   /// The caret is centered on its row, so the row's top is half a line above
   /// the caret's center. The caret's rectangle is measured from the visible
   /// part of the field, so the field's scroll offset is added back.
-  double _rowTop(int offset) =>
-      renderEditable
-          .getLocalRectForCaret(
-            TextPosition(offset: offset.clamp(0, textLength)),
-          )
-          .center
-          .dy +
-      renderEditable.offset.pixels -
-      (lineHeight / 2);
+  double _rowTop(int offset) {
+    measureCount++;
+
+    return renderEditable
+            .getLocalRectForCaret(
+              TextPosition(offset: offset.clamp(0, textLength)),
+            )
+            .center
+            .dy +
+        renderEditable.offset.pixels -
+        (lineHeight / 2);
+  }
 
   @override
   double lineTop(int line) {
@@ -161,11 +169,27 @@ class THTextEditorSampledLineGeometry
 
   /// Measures every line of [exact] when there are at most [maxSamples] of
   /// them with the end of the text, otherwise [maxSamples] lines evenly
-  /// spread from the first line to the end of the text.
+  /// spread from the first line to the end of the text. [lines] gives the lines
+  /// to measure instead, ascending, from 0 to [lineCount].
   factory THTextEditorSampledLineGeometry.measure(
     THTextEditorOverviewRulerGeometry exact, {
     required int lineCount,
     int maxSamples = mpTextEditorOverviewRulerMaxLineSamples,
+    List<int>? lines,
+  }) {
+    final List<int> measuredLines =
+        lines ?? _spreadLines(lineCount: lineCount, maxSamples: maxSamples);
+
+    assert((measuredLines.first == 0) && (measuredLines.last == lineCount));
+
+    return THTextEditorSampledLineGeometry._(measuredLines, <double>[
+      for (final int line in measuredLines) exact.lineTop(line),
+    ]);
+  }
+
+  static List<int> _spreadLines({
+    required int lineCount,
+    required int maxSamples,
   }) {
     final List<int> lines = <int>[];
 
@@ -183,10 +207,12 @@ class THTextEditorSampledLineGeometry
       }
     }
 
-    return THTextEditorSampledLineGeometry._(lines, <double>[
-      for (final int line in lines) exact.lineTop(line),
-    ]);
+    return lines;
   }
+
+  /// The lines whose places are not interpolated, the end of the text
+  /// included.
+  List<int> get measuredLines => List<int>.unmodifiable(_lines);
 
   /// How many lines were measured, the end of the text included.
   int get measuredLineCount => _lines.length;
