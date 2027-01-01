@@ -15,11 +15,11 @@ name: Mapiah Linux
 # wait for them. A distribution whose servers are unavailable is skipped with a
 # warning, but at least one with the deb and one with the rpm must be checked.
 #
-# The deb, the rpm, the tar.xz and the Flatpak of Mapiah are also built for ARM
-# (64 bits), in jobs of their own on ARM runners with the same steps. A failure in one of
-# them doesn't hold back the files for Intel and AMD, nor the other way round,
-# but the Flatpak for ARM needs the one for Intel and AMD, whose repository it
-# goes into. The AppImage, the AUR packages and Mapiah Multiwindow are only for
+# The deb, the rpm, the tar.xz and the Flatpak of both are also built for ARM
+# (64 bits), in jobs of their own on ARM runners with the same steps. A failure
+# in one of them doesn't hold back the files for Intel and AMD, nor the other
+# way round, but every Flatpak needs that of Mapiah for Intel and AMD, whose
+# repository it goes into. The AppImages and the AUR packages are only for
 # Intel and AMD.
 #
 # The AUR packages, which install the deb of the release, are made and checked
@@ -29,7 +29,7 @@ name: Mapiah Linux
 #
 # Each Flatpak is built only when its AppImage job got through its Flutter
 # build: a failure up to and including that build skips it, while a failure in
-# the AppImage packaging or upload after it doesn't. Both Flatpaks go into one
+# the AppImage packaging or upload after it doesn't. All the Flatpaks go into one
 # repository, deployed to GitHub Pages once: each deploy replaces the whole
 # repository, so they can't be deployed on their own.
 #
@@ -503,7 +503,9 @@ jobs:
   packages-multiwindow:
     name: Build the deb, the rpm and the tar.xz of Mapiah Multiwindow
     runs-on: ubuntu-22.04
-    steps:
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm
+    steps: &packages_multiwindow_steps
     - name: Checkout code
       uses: actions/checkout@v6
       with:
@@ -536,18 +538,30 @@ jobs:
       shell: bash
       run: |
         set -ex
+        # The name Flutter gives the computer's architecture in its folders.
+        FLUTTER_ARCH=x64
+        if [[ "$RUNNER_ARCH" == ARM64 ]]; then
+          FLUTTER_ARCH=arm64
+        fi
         sudo apt-get update
         sudo apt-get install -y patchelf
         packaging/linux/native/install_nfpm.sh "$RUNNER_TEMP/bin"
         PATH="$RUNNER_TEMP/bin:$PATH" packaging/linux/native/build_packages.sh --multiwindow \
-          build/linux/x64/multiwindow/release/bundle "$TAG_NUMBER" build/packages
+          "build/linux/$FLUTTER_ARCH/multiwindow/release/bundle" "$TAG_NUMBER" build/packages
 
     - name: Upload the packages
       uses: actions/upload-artifact@v7
       with:
-        name: mapiah-multiwindow-deb-rpm
+        name: ${{ env.PACKAGES }}
         path: build/packages/
         if-no-files-found: error
+
+  packages-multiwindow-arm64:
+    name: Build the deb, the rpm and the tar.xz of Mapiah Multiwindow for ARM
+    runs-on: ubuntu-22.04-arm
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm-arm64
+    steps: *packages_multiwindow_steps
 
   packages-multiwindow-check:
     name: Check the Mapiah Multiwindow package on ${{ matrix.image }}
@@ -556,20 +570,21 @@ jobs:
     strategy: *distributions
     env:
       PACKAGES: mapiah-multiwindow-deb-rpm
-    steps:
+      MAPIAH_PACKAGES: mapiah-deb-rpm
+    steps: &packages_multiwindow_check_steps
     - name: Checkout code
       uses: actions/checkout@v6
 
     - name: Download the packages
       uses: actions/download-artifact@v8
       with:
-        name: mapiah-multiwindow-deb-rpm
+        name: ${{ env.PACKAGES }}
         path: packages
 
     - name: Download Mapiah's packages
       uses: actions/download-artifact@v8
       with:
-        name: mapiah-deb-rpm
+        name: ${{ env.MAPIAH_PACKAGES }}
         path: mapiah-packages
 
     - name: Install, start and uninstall it, alone and next to Mapiah
@@ -587,12 +602,30 @@ jobs:
 
     - *upload_checked
 
+  packages-multiwindow-arm64-check:
+    name: Check the Mapiah Multiwindow ARM package on ${{ matrix.image }}
+    runs-on: ubuntu-24.04-arm
+    needs: [packages-arm64, packages-multiwindow-arm64]
+    strategy: *distributions
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm-arm64
+      MAPIAH_PACKAGES: mapiah-deb-rpm-arm64
+    steps: *packages_multiwindow_check_steps
+
   packages-multiwindow-checked:
     name: Confirm the checks of the packages of Mapiah Multiwindow
     runs-on: ubuntu-24.04
     needs: packages-multiwindow-check
     env:
       PACKAGES: mapiah-multiwindow-deb-rpm
+    steps: *packages_checked_steps
+
+  packages-multiwindow-arm64-checked:
+    name: Confirm the checks of the ARM packages of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    needs: packages-multiwindow-arm64-check
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm-arm64
     steps: *packages_checked_steps
 
   packages-multiwindow-publish:
@@ -603,22 +636,21 @@ jobs:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       contents: write
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v6
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm
+    steps: *packages_publish_steps
 
-    - name: Download the packages
-      uses: actions/download-artifact@v8
-      with:
-        name: mapiah-multiwindow-deb-rpm
-        path: packages
-
-    - name: Publish Release
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
-      shell: bash
-      run: scripts/publish_release_files.sh "$TAG" packages/*
+  packages-multiwindow-arm64-publish:
+    name: Publish the deb, the rpm and the tar.xz of Mapiah Multiwindow for ARM
+    runs-on: ubuntu-24.04
+    # Only when the packages passed the check on every available distribution.
+    needs: packages-multiwindow-arm64-checked
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+    permissions:
+      contents: write
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm-arm64
+    steps: *packages_publish_steps
 
   aur-multiwindow-check:
     name: Check the AUR package of Mapiah Multiwindow
@@ -728,7 +760,7 @@ jobs:
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
-    steps:
+    steps: &flatpak_multiwindow_steps
       - name: Checkout code
         uses: actions/checkout@v6
 
@@ -742,10 +774,22 @@ jobs:
           app-id: ${{ env.MULTIWINDOW_APP_ID }}
           build-info: build-info-multiwindow
 
+  flatpak-multiwindow-arm64:
+    name: Build Flatpak of Mapiah Multiwindow for ARM
+    runs-on: ubuntu-24.04-arm
+    # Like the one for Intel and AMD: its build information comes from the
+    # same AppImage job.
+    needs: appimage-multiwindow
+    if: ${{ !cancelled() && needs.appimage-multiwindow.outputs.flutter_build == 'success' }}
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps: *flatpak_multiwindow_steps
+
   flatpak-repository:
     name: Make the Flatpak repository
     runs-on: ubuntu-24.04
-    needs: [flatpak, flatpak-arm64, flatpak-multiwindow]
+    needs: [flatpak, flatpak-arm64, flatpak-multiwindow, flatpak-multiwindow-arm64]
     # The Flatpaks for ARM and of Mapiah Multiwindow may be missing: the
     # repository then goes without them.
     if: ${{ !cancelled() && needs.flatpak.result == 'success' }}
@@ -795,7 +839,7 @@ jobs:
           }
 
           write_flatpakref "$APP_ID" 'Mapiah'
-          if [[ "${{ needs.flatpak-multiwindow.result }}" == success ]]; then
+          if [[ "${{ needs.flatpak-multiwindow.result }}" == success || "${{ needs.flatpak-multiwindow-arm64.result }}" == success ]]; then
             write_flatpakref "$MULTIWINDOW_APP_ID" 'Mapiah Multiwindow'
           fi
 
@@ -830,6 +874,13 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: flatpak-repo-${{ env.MULTIWINDOW_APP_ID }}-x86_64
+          path: .
+
+      - name: Download Mapiah Multiwindow's repository for ARM
+        if: needs.flatpak-multiwindow-arm64.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: flatpak-repo-${{ env.MULTIWINDOW_APP_ID }}-aarch64
           path: .
 
       - name: Prepare repository for GitHub Pages
@@ -870,6 +921,15 @@ jobs:
             write_version_marker mapiah_multiwindow_version.json
           else
             echo "::warning::The Flatpak of Mapiah Multiwindow wasn't built; the repository goes without it."
+          fi
+
+          if [[ -f "$MULTIWINDOW_APP_ID-aarch64.repo.tar" ]]; then
+            mkdir multiwindow-arm64
+            tar -xf "$MULTIWINDOW_APP_ID-aarch64.repo.tar" -C multiwindow-arm64
+            packaging/linux/flatpak/merge_flatpak_repo.sh multiwindow-arm64/repo repo
+            write_version_marker mapiah_multiwindow_version_aarch64.json
+          else
+            echo "::warning::The Flatpak of Mapiah Multiwindow for ARM wasn't built; the repository goes without it."
           fi
 
           # Static deltas make the first install fetch a few large files

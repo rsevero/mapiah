@@ -11,7 +11,7 @@ Mapiah is released on:
 - macOS (DMG — built by Codemagic)
 - Windows
 
-Each release also has the experimental **Mapiah Multiwindow** build (`--flavor multiwindow`, see `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`), which installs next to Mapiah. On Linux it is only for x86_64:
+Each release also has the experimental **Mapiah Multiwindow** build (`--flavor multiwindow`, see `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`), which installs next to Mapiah. On Linux, its deb, rpm, tar.xz and Flatpak are also for 64-bit ARM, with the same names as Mapiah's after `Mapiah-multiwindow-`:
 - Linux: `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`, and the Flatpak `org.mapiah.mapiah_multiwindow`, in the same repository as Mapiah's
 - Linux: `Mapiah-multiwindow-<version>-linux-amd64.deb` and `Mapiah-multiwindow-<version>-linux-x86_64.rpm`, and the AUR package `mapiah-multiwindow-bin`, without the file associations, which stay Mapiah's
 - Linux: `Mapiah-multiwindow-<version>-linux-x86_64.tar.xz`

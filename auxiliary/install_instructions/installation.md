@@ -165,7 +165,7 @@ Mapiah isn't added to the menu of applications, and double-clicking a Therion fi
 To update, extract the new version's file and delete the old folder. Your settings are kept elsewhere, so they stay.
 
 #### Mapiah Multiwindow (experimental)
-The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah. Opening several windows needs a Wayland session: under X11 it works with a single window, like Mapiah. On Linux, it is only for 64-bit Intel and AMD computers.
+The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah. Opening several windows needs a Wayland session: under X11 it works with a single window, like Mapiah. On 64-bit ARM computers with Linux, it is available from version 2.1.0 on, as a Flatpak, a deb, an rpm or a tar.xz.
 
 Double-clicking a Therion file still opens Mapiah, not Mapiah Multiwindow.
 
