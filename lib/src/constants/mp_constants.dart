@@ -1554,6 +1554,10 @@ const String mpTelemetryOptOutEndpoint =
 const int mpTelemetryRetryIntervalMinutes = 15;
 const int mpTelemetryHttpTimeoutSeconds = 15;
 
+// Telemetry processor architecture identifiers.
+const String mpTelemetryArchArm64 = 'arm64';
+const String mpTelemetryArchX64 = 'x64';
+
 // Telemetry build type identifiers.
 const String mpTelemetryBuildTypeAppImage = 'AppImage';
 const String mpTelemetryBuildTypeAur = 'aur';

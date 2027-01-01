@@ -13,6 +13,7 @@ One record for each day you use Mapiah, with:
 | Date                            | date on your computer (e.g. 2026-03-20)                |
 | OS type                         | linux, macos, or windows                               |
 | OS version                      | version text, as the operating system gives it         |
+| Processor type                  | x64 (Intel or AMD) or arm64, as Mapiah was built for   |
 | Linux distro                    | distribution name (Linux only, e.g. "Fedora Linux 43") |
 | Window manager                  | desktop environment (Linux only, e.g. "KDE")           |
 | Mapiah version                  | the version of Mapiah you are running                  |

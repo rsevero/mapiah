@@ -91,6 +91,12 @@ components:
           enum: [linux, macos, windows]
         osVersion:
           type: string
+        arch:
+          type: string
+          enum: [arm64, x64]
+          description: |
+            Processor architecture this build of Mapiah is for. Not sent by
+            versions before 2.1.0, whose records count as unknown.
         linuxDistro:
           type: string
           description: Only present when osType is linux
@@ -101,7 +107,7 @@ components:
           type: string
         buildType:
           type: string
-          enum: [AppImage, Flatpak, aur, deb, rpm, Other]
+          enum: [AppImage, Flatpak, aur, deb, rpm, tar.xz, Other]
         th2DifferentFilesCount:
           type: integer
           minimum: 0

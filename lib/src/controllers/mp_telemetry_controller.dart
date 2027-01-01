@@ -681,6 +681,7 @@ abstract class MPTelemetryControllerBase with Store {
       ...usage,
       'osType': osInfo['osType']!,
       'osVersion': osInfo['osVersion']!,
+      'arch': archOf(isArm64: MPPlatform.isArm64),
       'mapiahVersion': mapiahVersion,
       'buildType': buildTypeOf(MPBuildDescription.currentPackage),
     };
@@ -694,6 +695,13 @@ abstract class MPTelemetryControllerBase with Store {
     }
 
     return record;
+  }
+
+  /// The processor architecture sent for a build of Mapiah, which is for
+  /// 64-bit ARM computers when [isArm64] and for Intel and AMD ones otherwise.
+  @visibleForTesting
+  static String archOf({required bool isArm64}) {
+    return isArm64 ? mpTelemetryArchArm64 : mpTelemetryArchX64;
   }
 
   /// The build type sent for a build made for [package].
