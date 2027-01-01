@@ -789,6 +789,21 @@ const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
 
+/// The parts of [mpOverlayWindowPadding] around a title that stays in view and
+/// around what scrolls below it.
+const EdgeInsets mpOverlayWindowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  0,
+);
+const EdgeInsets mpOverlayWindowBelowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  0,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+);
+
 /// The icons of the pop out, put back and close buttons in an overlay
 /// window's title (detachable tabs phase 3A, step 7D).
 const double mpOverlayWindowTitleButtonIconSize = 18;
@@ -870,6 +885,14 @@ const double mpIntSpinBoxButtonIconSize = 22;
 /// The height of the text editor font list on the settings page.
 const double mpSettingsTextEditorFontMenuHeight = 320;
 const double mpSketchFilenameFieldWidth = 520;
+
+/// What a menu needs beside the text of its items, with its margins in the
+/// window.
+const double mpSketchImageMenuItemMargin = 64;
+
+/// The lines that the message below a field can take where a panel makes the
+/// field narrower than the message.
+const int mpTextFieldErrorMaxLines = 2;
 const int mpDefaultMinDigitsForTextFields = 6;
 const int mpDefaultMinCharsForTextFields = 10;
 const int mpDefaultMaxCharsForTextFields = 20;

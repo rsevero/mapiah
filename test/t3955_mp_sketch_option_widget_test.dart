@@ -342,4 +342,37 @@ void main() {
     );
     expect(isOkEnabled(tester), isFalse);
   });
+
+  testWidgets('each row stays on one line in the drawing area', (
+    WidgetTester tester,
+  ) async {
+    final TH2FileEditController controller = (await tester.runAsync(
+      () => loadController('1'),
+    ))!;
+
+    Rect rectOf(String name) =>
+        tester.getRect(find.byKey(ValueKey('MPSketchOptionWidget|$name')));
+
+    /// [right] is beside [left], at the usual distance.
+    void expectSideBySide(String left, String right) {
+      expect(rectOf(right).left, rectOf(left).right + mpButtonSpace);
+      expect(rectOf(right).center.dy, rectOf(left).center.dy);
+    }
+
+    await pumpSketchWidget(tester, controller);
+    await chooseSet(tester);
+
+    /// Without a sketch, they alone give the window its width.
+    expectSideBySide('AddLoadedImage', 'AddFromFile');
+    await addLoadedImage(tester, './sketch.png');
+    expectSideBySide('AddLoadedImage', 'AddFromFile');
+    expectSideBySide('Filename|0', 'Remove|0');
+    expectSideBySide('X|0', 'Y|0');
+    expect(rectOf('Filename|0').width, mpSketchFilenameFieldWidth);
+
+    await tester.enterText(fieldFinder('X', 0), '');
+    await tester.pumpAndSettle();
+    expect(rectOf('Y|0').left, rectOf('X|0').right + mpButtonSpace);
+    expect(rectOf('Y|0').top, rectOf('X|0').top);
+  });
 }

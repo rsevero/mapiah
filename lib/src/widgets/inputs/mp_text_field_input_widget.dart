@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPTextFieldInputWidget extends StatelessWidget {
@@ -19,6 +20,10 @@ class MPTextFieldInputWidget extends StatelessWidget {
   final String? hintText;
   final ValueChanged<String>? onChanged;
 
+  /// Whether a panel can make this field narrower than its message, which then
+  /// takes a second line there. In the drawing area, nothing changes.
+  final bool fitsPanelWidth;
+
   const MPTextFieldInputWidget({
     super.key,
     required this.labelText,
@@ -31,6 +36,7 @@ class MPTextFieldInputWidget extends StatelessWidget {
     this.autofocus = false,
     this.selectAllOnFocus = true,
     this.onChanged,
+    this.fitsPanelWidth = false,
   });
 
   @override
@@ -47,6 +53,9 @@ class MPTextFieldInputWidget extends StatelessWidget {
         errorText == null ? 0 : errorText!.length,
       ),
     );
+    final bool wrapsError =
+        fitsPanelWidth &&
+        (MPPoppedOutOverlayWindowScope.maybeOf(context) != null);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -66,6 +75,7 @@ class MPTextFieldInputWidget extends StatelessWidget {
             hintText: hintText,
             border: OutlineInputBorder(),
             errorText: errorText,
+            errorMaxLines: wrapsError ? mpTextFieldErrorMaxLines : null,
           ),
           onChanged: onChanged,
         ),

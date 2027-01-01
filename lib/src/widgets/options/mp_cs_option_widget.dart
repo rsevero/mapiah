@@ -220,32 +220,36 @@ class _MPCSOptionWidgetState extends State<MPCSOptionWidget>
       case 'OSGB':
         return Padding(
           padding: const EdgeInsets.only(left: mpButtonSpace),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Wrap(
+            runSpacing: mpButtonSpace,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(appLocalizations.mpCSOSGBMajorLabel),
-                  DropdownMenu<String>(
-                    initialSelection: _osgbMajor,
-                    dropdownMenuEntries: const [
-                      DropdownMenuEntry(value: 'H', label: 'H'),
-                      DropdownMenuEntry(value: 'N', label: 'N'),
-                      DropdownMenuEntry(value: 'O', label: 'O'),
-                      DropdownMenuEntry(value: 'S', label: 'S'),
-                      DropdownMenuEntry(value: 'T', label: 'T'),
-                    ],
-                    onSelected: (value) {
-                      if (value != null && value.isNotEmpty) {
-                        _osgbMajor = value;
-                      }
-                      _onSelectedOSGB();
-                    },
-                  ),
-                ],
+              /// The space goes with the menu, as a [Wrap] leaves its `spacing`
+              /// out of its width, which the window takes its own from.
+              Padding(
+                padding: const EdgeInsets.only(right: mpButtonSpace),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(appLocalizations.mpCSOSGBMajorLabel),
+                    DropdownMenu<String>(
+                      initialSelection: _osgbMajor,
+                      dropdownMenuEntries: const [
+                        DropdownMenuEntry(value: 'H', label: 'H'),
+                        DropdownMenuEntry(value: 'N', label: 'N'),
+                        DropdownMenuEntry(value: 'O', label: 'O'),
+                        DropdownMenuEntry(value: 'S', label: 'S'),
+                        DropdownMenuEntry(value: 'T', label: 'T'),
+                      ],
+                      onSelected: (value) {
+                        if (value != null && value.isNotEmpty) {
+                          _osgbMajor = value;
+                        }
+                        _onSelectedOSGB();
+                      },
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: mpButtonSpace),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -278,17 +282,21 @@ class _MPCSOptionWidgetState extends State<MPCSOptionWidget>
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              MPIntRangeInputWidget(
-                label: appLocalizations.mpCSUTMZoneNumberLabel,
-                min: mpUTMMin,
-                max: mpUTMMax,
-                initialValue: _utmZone,
-                onChanged: (value) {
-                  if (value != null) {
-                    _utmZone = value;
-                  }
-                  _updateIsValid();
-                },
+              /// It never gets narrower: the window that scrolls sideways then
+              /// knows its width.
+              IntrinsicWidth(
+                child: MPIntRangeInputWidget(
+                  label: appLocalizations.mpCSUTMZoneNumberLabel,
+                  min: mpUTMMin,
+                  max: mpUTMMax,
+                  initialValue: _utmZone,
+                  onChanged: (value) {
+                    if (value != null) {
+                      _utmZone = value;
+                    }
+                    _updateIsValid();
+                  },
+                ),
               ),
               const SizedBox(width: mpButtonSpace),
               Flexible(
@@ -431,7 +439,7 @@ class _MPCSOptionWidgetState extends State<MPCSOptionWidget>
       optionWidgets.add(
         Row(
           children: [
-            Text(appLocalizations.mpCSForOutputLabel),
+            Flexible(child: Text(appLocalizations.mpCSForOutputLabel)),
             const SizedBox(width: mpButtonSpace),
             Switch(
               value: _forOutput,
