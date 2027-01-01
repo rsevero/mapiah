@@ -43,7 +43,7 @@ The shortcut is Ctrl+Shift+B, or ⇧⌘B on macOS.
 | After closing and opening Mapiah, the project is shown the way last chosen | [x] | [ ] | [ ] |
 
 ### On any one system
-- [ ] In the light and dark themes, the icons of the folder rows are easy to see.
+- [x] In the light and dark themes, the icons of the folder rows are easy to see.
 
 ### macOS only
 - [ ] _View_ has _Show project tree by folder_, with ⇧⌘B. After choosing it, the entry says _Show project tree by project structure_.
