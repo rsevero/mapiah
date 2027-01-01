@@ -1908,6 +1908,13 @@ const double mpTextEditorContextMenuShortcutOpacity = 0.6;
 /// The idle delay before a TH2 text buffer is validated after a change.
 const int mpTH2TextValidationIdleMilliseconds = 500;
 
+/// From this length on, a TH2 text buffer is validated in slices, so the
+/// editor answers meanwhile. A shorter one takes less than some 30 ms.
+const int mpTH2TextSlicedValidationMinLength = 50000;
+
+/// How long the slices of a long work on the thread of the interface take.
+const int mpSlicedWorkSliceMilliseconds = 8;
+
 // Zoom loupe: the small window over the drawing area with a magnified view
 // centered on the mouse cursor. Sizes are in logical pixels.
 

@@ -795,14 +795,18 @@ abstract class TH2TextEditControllerBase
     final String content = _content;
 
     try {
-      final TH2TextValidationResult result = await _validationCache.validate(
-        content,
-        filename: _owner.filename,
-        th2FileMPID: _owner.th2FileMPID,
-        lineEnding: _owner.defaultLineEnding,
-      );
+      final TH2TextValidationResult? result = await _validationCache
+          .validateInSlices(
+            content,
+            filename: _owner.filename,
+            th2FileMPID: _owner.th2FileMPID,
+            lineEnding: _owner.defaultLineEnding,
+            isWanted: () => _isCurrent(revision, generation),
+          );
 
-      if (!_isCurrent(revision, generation) || (result.content != _content)) {
+      if ((result == null) ||
+          !_isCurrent(revision, generation) ||
+          (result.content != _content)) {
         return;
       }
 
