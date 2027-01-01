@@ -11,6 +11,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -72,11 +73,11 @@ void main() {
         MPTH2FileEditStateType.editSingleLine,
       );
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.keyL);
       await tester.pump();
       await tester.sendKeyUpEvent(LogicalKeyboardKey.keyL);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pumpAndSettle();
 
       final THLine linePost = th2File.getLines().first;

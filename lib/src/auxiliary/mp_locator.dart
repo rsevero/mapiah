@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
+import 'package:mapiah/src/controllers/mp_project_tree_view_controller.dart';
 import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
@@ -38,6 +39,7 @@ class MPLocator {
   final MPUnsavedChangesGuard mpUnsavedChangesGuard = MPUnsavedChangesGuard();
 
   MPSettingsController? _mpSettingsController;
+  MPProjectTreeViewController? _mpProjectTreeViewController;
   MPRecentProjectsController? _mpRecentProjectsController;
   MPAutosaveController? _mpAutosaveController;
   THProjectTreeUIController? _thProjectTreeUIController;
@@ -48,6 +50,13 @@ class MPLocator {
 
   MPSettingsController get mpSettingsController =>
       _mpSettingsController ??= MPSettingsController();
+
+  /// How the open project is shown in the project tree.
+  MPProjectTreeViewController get mpProjectTreeViewController =>
+      _mpProjectTreeViewController ??= MPProjectTreeViewController(
+        settingsController: mpSettingsController,
+        projectController: thProjectController,
+      );
 
   /// The recently opened projects, read from the settings once they load.
   MPRecentProjectsController get mpRecentProjectsController =>

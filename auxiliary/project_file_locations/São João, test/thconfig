@@ -1,0 +1,7 @@
+encoding utf-8
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2023- Mapiah Ltda
+#
+# Example project for docs/plans/2027-01-01-project-file-locations-manual-tests.md
+# Two of its files are missing on purpose: see cave.th. Therion can't run it.
+source cave.th

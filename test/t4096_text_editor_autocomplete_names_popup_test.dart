@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
@@ -16,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'auxiliary/th2_text_edit_fake_owner.dart';
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 /// Names in the autocomplete list, from
@@ -123,10 +125,8 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pressCtrlSpace(WidgetTester tester) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  Future<void> pressAutocomplete(WidgetTester tester) async {
+    await MPShortcutTestAux.press(tester, MPShortcut.autocomplete);
     await tester.pump();
     await tester.pump();
   }
@@ -180,7 +180,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpTHEditor(tester, 'input ');
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
       await waitForDisk(tester);
 
       expect(find.byKey(_popupKey), findsOneWidget);
@@ -258,7 +258,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpTHEditor(tester, 'input ');
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
 
       /// A space closes the list without asking again; the listing would
       /// still fit after it.

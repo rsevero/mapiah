@@ -2,6 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'mp_shortcut_test_aux.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -218,9 +220,9 @@ void main() {
     await pumpWindow(tester, second);
     await pumpFocus(tester);
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
@@ -246,11 +248,11 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );

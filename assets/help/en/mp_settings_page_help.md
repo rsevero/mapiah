@@ -23,6 +23,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
   - [Share anonymous usage data](#share-anonymous-usage-data)
 - [Project tree section](#project-tree-section)
   - [Project tree width](#project-tree-width)
+  - [Show project tree](#show-project-tree)
 - [Text editor section](#text-editor-section)
   - [Autocomplete](#autocomplete)
   - [Autocomplete adds block ends](#autocomplete-adds-block-ends)
@@ -142,6 +143,15 @@ To see what is collected, click _Review telemetry details and consent_, below th
 The width of the project tree, in pixels, from 180 to 560. The default is 240. A new value is used the next time you open Mapiah.
 
 It is easier to drag the edge of the project tree. The width is then saved here.
+
+### Show project tree
+
+How the project tree shows the files:
+
+* _By project structure_: each file is under the one that reads it. This is the default.
+* _By folder_: each file is in its folder on disk.
+
+A project for which you chose the way in the project tree itself (Ctrl+Shift+B) keeps that choice.
 
 ## Text editor section
 

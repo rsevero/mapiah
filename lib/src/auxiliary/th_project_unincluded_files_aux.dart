@@ -103,7 +103,10 @@ class THProjectUnincludedFilesAux {
   /// The key two paths are compared by: the path itself, or in lower case
   /// where the file system ignores case (macOS, Windows).
   static String comparisonKey(String path) =>
-      (MPPlatform.isWindows || MPPlatform.isMacOS) ? path.toLowerCase() : path;
+      ignoresCase ? path.toLowerCase() : path;
+
+  /// Whether the file system usually ignores case (macOS, Windows).
+  static bool get ignoresCase => MPPlatform.isWindows || MPPlatform.isMacOS;
 
   /// [path] relative to [rootFolder], with `/` separators (decision 4).
   static String relativeLabel(String rootFolder, String path) {

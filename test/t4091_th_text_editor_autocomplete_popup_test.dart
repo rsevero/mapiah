@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -17,6 +18,7 @@ import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 /// Longer than Flutter's native undo grouping and initial recording window.
@@ -165,10 +167,8 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pressCtrlSpace(WidgetTester tester) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  Future<void> pressAutocomplete(WidgetTester tester) async {
+    await MPShortcutTestAux.press(tester, MPShortcut.autocomplete);
     await tester.pump();
     await tester.pump();
   }
@@ -355,9 +355,9 @@ void main() {
 
       expect(fieldText(tester), 'survey \n  \nendsurvey');
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
 
       expect(fieldText(tester), 'surv');
@@ -404,7 +404,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpEditor(tester);
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
 
       expect(find.byKey(_popupKey), findsOneWidget);
 
@@ -417,7 +417,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpEditor(tester);
-      await pressCtrlSpace(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pump();
+      await tester.pump();
       expect(find.byKey(_popupKey), findsNothing);
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
@@ -431,9 +435,9 @@ void main() {
     testWidgets('no list in the find field', (WidgetTester tester) async {
       final THTextEditorController controller = await pumpEditor(tester);
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await tester.pump();
 
@@ -444,7 +448,7 @@ void main() {
         'su',
       );
       await tester.pump();
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
 
       expect(find.byKey(_popupKey), findsNothing);
     });
@@ -566,7 +570,7 @@ void main() {
 
       expect(find.byKey(_popupKey), findsNothing);
 
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
 
       expect(find.byKey(_popupKey), findsOneWidget);
     });
@@ -582,7 +586,7 @@ void main() {
 
       expect(find.byKey(_popupKey), findsNothing);
 
-      await pressCtrlSpace(tester);
+      await pressAutocomplete(tester);
 
       expect(find.byKey(_popupKey), findsNothing);
     });

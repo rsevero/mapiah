@@ -193,6 +193,7 @@ String _shardSource(List<String> files) {
     ..writeln('    final MPLocator locator = MPLocator();')
     ..writeln()
     ..writeln('    await locator.mpSettingsController.initialized;')
+    ..writeln('    await locator.mpProjectTreeViewController.loaded;')
     ..writeln('    await locator.mpRecentProjectsController.loaded;')
     ..writeln('  });')
     ..writeln();

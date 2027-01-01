@@ -168,11 +168,11 @@ void main() {
     mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(true);
     await pumpPage(tester);
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(
@@ -193,9 +193,9 @@ void main() {
   ) async {
     await pumpPage(tester);
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(

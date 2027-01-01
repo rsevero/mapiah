@@ -1772,6 +1772,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpSettingsEnumPanMouseButtonRight => 'Bouton droit';
 
   @override
+  String get mpSettingsEnumProjectTreeViewFolder => 'By folder';
+
+  @override
+  String get mpSettingsEnumProjectTreeViewProjectStructure =>
+      'By project structure';
+
+  @override
   String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatique';
 
   @override
@@ -1867,6 +1874,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mpSettingsSettingMainTherionRunParameters =>
       'Paramètres d\'exécution de Therion';
+
+  @override
+  String get mpSettingsSettingProjectTreeDefaultView => 'Show project tree';
 
   @override
   String get mpSettingsSettingProjectTreeSidebarWidth =>
@@ -2597,6 +2607,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeCoordinateSystems => 'Systèmes de coordonnées…';
 
   @override
+  String projectTreeCopyPaths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $count paths',
+      one: 'Copy path',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectTreeCreateMissingFile => 'Créer le fichier';
 
   @override
@@ -2613,6 +2634,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String projectTreeErrorSummary(int count) {
     return 'Erreurs du projet : $count';
+  }
+
+  @override
+  String projectTreeErrorSummaryLine(String file, String message) {
+    return '$file: $message';
   }
 
   @override
@@ -2870,6 +2896,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeNewTHFile => 'Fichier .th…';
 
   @override
+  String get projectTreeOpenContainingFolder => 'Open containing folder';
+
+  @override
+  String projectTreeOpenContainingFolderFailed(String folder) {
+    return 'The folder couldn\'t be opened: $folder';
+  }
+
+  @override
+  String get projectTreeOpenFolder => 'Open folder';
+
+  @override
   String get projectTreeOpenProjectButton => 'Ouvrir un projet/fichier';
 
   @override
@@ -2961,6 +2998,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get projectTreeSelectProjectDialogTitle =>
       'Choisissez un projet ou un fichier Therion';
+
+  @override
+  String get projectTreeShowByFolder => 'Show project tree by folder';
+
+  @override
+  String get projectTreeShowByProjectStructure =>
+      'Show project tree by project structure';
 
   @override
   String get projectTreeTitle => 'Projet';

@@ -22,6 +22,7 @@ The complete printable documentation, including installation instructions, help 
 - [New project](#new-project)
 - [Project tree](#project-tree)
   - [Opening files from the tree](#opening-files-from-the-tree)
+  - [Show the tree by folder](#show-the-tree-by-folder)
   - [Finding a row](#finding-a-row)
   - [Errors and warnings](#errors-and-warnings)
   - [Where files are looked for](#where-files-are-looked-for)
@@ -143,6 +144,10 @@ Dots at the end of a file's row tell its state:
 
 Rest the pointer on a dot to see what it means.
 
+Many files of a project can have the same name. To know which one a row is, rest the pointer on its name: Mapiah shows its full path. To copy the path, right-click the row and choose _Copy path_.
+
+To find a file on disk, right-click its row and choose _Open containing folder_. Your file manager opens the folder, usually with the file selected.
+
 ### Opening files from the tree
 
 * Click a `.th2` file to open its drawing.
@@ -155,9 +160,26 @@ Opening a `.th2` file also expands its row. Scraps you expanded before stay expa
 
 For more, see _Drawing order and element tree_ and _Broken files_ in the help of the `.th2` file edit page.
 
+### Show the tree by folder
+
+The project tree can show the files in two ways:
+
+* **By project structure**: each file is under the one that reads it. This is the usual way.
+* **By folder**: each file is in its folder on disk, once.
+
+To change from one to the other, click the button with a folder or a tree, at the top of the project tree, or press Ctrl+Shift+B. The shortcut also expands the project tree when it is collapsed.
+
+By folder, a file's row still shows its surveys, centrelines, maps and scraps. The files it reads are in their own folders instead.
+
+A folder that holds only another folder shares its row with it, as in `data/2024`. Right-click a folder to copy its path or to open it in your file manager.
+
+Mapiah remembers the way you choose for each project. To choose the one for the other projects, use _Show project tree_ in the settings.
+
 ### Finding a row
 
 Type in _Filter tree_ to show only the rows whose name contains the text. The field is shown while a project or a `.th2` file is open.
+
+With the tree by folder, typing the name of a folder shows all the files in it, except for the folder at the top.
 
 The filter doesn't look inside the files. For that, use _Search in files_ (Ctrl+Shift+F).
 
@@ -167,6 +189,8 @@ A red dot on a file means that it has problems, found by Mapiah when it read the
 
 * Rest the pointer on the dot to see the first problems, with their lines.
 * Click the dot to open the file at the first problem. If Therion reported any, it opens at Therion's first one.
+
+To see all of them, click the red line above the tree. Each one starts with the path of its file, from the project's folder.
 
 Problems found by Therion stay until the next run, even if you edit the file.
 
@@ -300,6 +324,8 @@ The right-click menu then offers:
 * _Include 2 files in <file>_, when all the files have the same default place;
 * _Include 2 files, each at its default place_, when they don't. It names the files that have none;
 * _Include in…_, with the places every selected file can go in.
+
+_Copy 2 paths_ copies the paths of the selected files, one per line.
 
 The files that go to one place are included in a single change, so one undo takes them all back. The menu of a row outside the selection acts on that row only.
 

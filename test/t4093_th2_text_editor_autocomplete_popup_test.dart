@@ -3,6 +3,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -12,6 +13,7 @@ import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auxiliary/th2_text_edit_fake_owner.dart';
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 /// The autocomplete list in `.th2` text tabs, from
@@ -131,10 +133,8 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(key);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  Future<void> press(WidgetTester tester, MPShortcut shortcut) async {
+    await MPShortcutTestAux.press(tester, shortcut);
     await tester.pump();
     await tester.pump();
   }
@@ -277,7 +277,7 @@ void main() {
       const TextSelection.collapsed(offset: 15),
     );
 
-    await pressCtrl(tester, LogicalKeyboardKey.keyZ);
+    await press(tester, MPShortcut.undo);
 
     expect(fieldText(tester), 'scrap s1\r\nare\r\nendscrap\r\n');
 
@@ -296,7 +296,7 @@ void main() {
 
     expect(fieldText(tester), 'scrap s1\n  point \nendscrap\n');
 
-    await pressCtrl(tester, LogicalKeyboardKey.keyZ);
+    await press(tester, MPShortcut.undo);
 
     expect(fieldText(tester), 'scrap s1\n  po\nendscrap\n');
 
@@ -314,7 +314,7 @@ void main() {
       caret: 11,
       owner: owner,
     );
-    await pressCtrl(tester, LogicalKeyboardKey.space);
+    await press(tester, MPShortcut.autocomplete);
 
     expect(find.byKey(_popupKey), findsOneWidget);
 
@@ -324,7 +324,7 @@ void main() {
 
     expect(find.byKey(_popupKey), findsNothing);
 
-    await pressCtrl(tester, LogicalKeyboardKey.space);
+    await press(tester, MPShortcut.autocomplete);
 
     expect(find.byKey(_popupKey), findsNothing);
 
@@ -342,7 +342,7 @@ void main() {
       caret: 11,
     );
 
-    await pressCtrl(tester, LogicalKeyboardKey.space);
+    await press(tester, MPShortcut.autocomplete);
 
     expect(find.byKey(_popupKey), findsOneWidget);
     expect(controller.hasTextEdits, isFalse);

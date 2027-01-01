@@ -24,6 +24,7 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -146,7 +147,9 @@ void main() {
     expect(label.style?.fontStyle, FontStyle.italic);
     expect(
       find.byTooltip(
-        "Not included in the project: Therion doesn't read this file.",
+        RegExp(
+          "\nNot included in the project: Therion doesn't read this file\\.\$",
+        ),
       ),
       findsNWidgets(2),
     );
@@ -520,9 +523,9 @@ void main() {
 
     await tester.tap(fileRow(p.join('sections', 'extra.th')));
     await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow('loose.th2'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(
@@ -537,9 +540,9 @@ void main() {
       isNot(Colors.transparent),
     );
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow(p.join('sections', 'extra.th')));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(
@@ -598,9 +601,9 @@ void main() {
 
     await tester.tap(fileRow('loose.th2'));
     await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow(p.join('sections', 'extra.th')));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(find.byTooltip('Include 2 files in cave.th'), findsNWidgets(2));
@@ -644,9 +647,9 @@ void main() {
 
     await tester.tap(fileRow('loose.th2'));
     await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow(p.join('sections', 'near.th2')));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
     await rightClick(tester, fileRow(p.join('sections', 'near.th2')));
 
@@ -688,9 +691,9 @@ void main() {
 
     await tester.tap(fileRow('loose.th2'));
     await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow(p.join('sections', 'extra.th')));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
     await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
     await tester.tap(menuEntry('IncludeIn|$rowId'));
@@ -719,9 +722,9 @@ void main() {
 
     await tester.tap(fileRow('loose.th2'));
     await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(fileRow('other.th2'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
     await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
 

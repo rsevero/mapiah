@@ -54,6 +54,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 | Save all files with unsaved changes                  | Ctrl+Shift+E                                                                                                         |
 | Save file                                            | Ctrl+S                                                                                                               |
 | Save file as                                         | Ctrl+Shift+S                                                                                                         |
+| Show the project tree by folder or structure         | Ctrl+Shift+B                                                                                                         |
 | Switch between canvas and text mode (`.th2`)         | F2                                                                                                                   |
 | Undo                                                 | Ctrl+Z                                                                                                               |
 

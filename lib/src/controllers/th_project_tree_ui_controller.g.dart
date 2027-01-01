@@ -27,6 +27,46 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
     });
   }
 
+  late final _$expandedNodeIdsByFolderAtom = Atom(
+    name: 'THProjectTreeUIControllerBase.expandedNodeIdsByFolder',
+    context: context,
+  );
+
+  @override
+  ObservableSet<String> get expandedNodeIdsByFolder {
+    _$expandedNodeIdsByFolderAtom.reportRead();
+    return super.expandedNodeIdsByFolder;
+  }
+
+  @override
+  set expandedNodeIdsByFolder(ObservableSet<String> value) {
+    _$expandedNodeIdsByFolderAtom.reportWrite(
+      value,
+      super.expandedNodeIdsByFolder,
+      () {
+        super.expandedNodeIdsByFolder = value;
+      },
+    );
+  }
+
+  late final _$collapsedFolderIdsAtom = Atom(
+    name: 'THProjectTreeUIControllerBase.collapsedFolderIds',
+    context: context,
+  );
+
+  @override
+  ObservableSet<String> get collapsedFolderIds {
+    _$collapsedFolderIdsAtom.reportRead();
+    return super.collapsedFolderIds;
+  }
+
+  @override
+  set collapsedFolderIds(ObservableSet<String> value) {
+    _$collapsedFolderIdsAtom.reportWrite(value, super.collapsedFolderIds, () {
+      super.collapsedFolderIds = value;
+    });
+  }
+
   late final _$expandedStandaloneTH2FileIdsAtom = Atom(
     name: 'THProjectTreeUIControllerBase.expandedStandaloneTH2FileIds',
     context: context,
@@ -125,6 +165,17 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
     name: 'THProjectTreeUIControllerBase',
     context: context,
   );
+
+  @override
+  void _revealSelectedRow() {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(name: 'THProjectTreeUIControllerBase._revealSelectedRow');
+    try {
+      return super._revealSelectedRow();
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
 
   @override
   void revealTH2Selection(String th2FilePath) {
@@ -331,6 +382,8 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   String toString() {
     return '''
 expandedNodeIds: ${expandedNodeIds},
+expandedNodeIdsByFolder: ${expandedNodeIdsByFolder},
+collapsedFolderIds: ${collapsedFolderIds},
 expandedStandaloneTH2FileIds: ${expandedStandaloneTH2FileIds},
 expandedTH2ScrapIds: ${expandedTH2ScrapIds},
 filterText: ${filterText},

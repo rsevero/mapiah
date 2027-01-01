@@ -55,6 +55,7 @@ The translations start from the English texts, so each term here is one concept 
 | Term | Meaning | Don't use |
 |---|---|---|
 | broken file | a file with errors that keep Mapiah from showing it on the canvas | corrupt file |
+| by folder, by project structure | the two ways of showing the project tree: each file in its folder on disk, or under the file that reads it | |
 | canvas | the part of the window where the drawing is shown and edited. The Therion Book calls it _drawing area_ in XTherion, too close to _area_, the element | drawing area |
 | cursor | the text cursor; for the mouse, _pointer_ | |
 | delete | to take an element, or a file, out of existence | erase |
@@ -62,7 +63,9 @@ The translations start from the English texts, so each term here is one concept 
 | dialog | a window that asks or shows something | dialog box, pop-up |
 | disabled | shown but not usable | grayed out |
 | drawing | what a `.th2` file holds | |
+| file manager | the program of the system that shows folders and files; its own name, such as _Finder_, only in texts for one system | file explorer, file browser |
 | file name | the name of a file, in two words | filename |
+| folder | a folder on disk | directory |
 | image | a picture shown under the drawing, including `.xvi` files; the Therion Book's _background image_, shortened | background |
 | junk lines | the parts of a `.th2` file that add nothing to the drawing: lines with fewer than two points, areas without a border and repeated line points | |
 | loupe | the magnified view of the canvas around the pointer | magnifier |

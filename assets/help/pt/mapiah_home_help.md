@@ -22,6 +22,7 @@ A documentação completa para impressão, incluindo instruções de instalaçã
 - [Novo projeto](#novo-projeto)
 - [Árvore do projeto](#árvore-do-projeto)
   - [Abrir arquivos pela árvore](#abrir-arquivos-pela-árvore)
+  - [Mostrar a árvore por pasta](#mostrar-a-árvore-por-pasta)
   - [Encontrar uma linha da árvore](#encontrar-uma-linha-da-árvore)
   - [Erros e avisos](#erros-e-avisos)
   - [Onde os arquivos são procurados](#onde-os-arquivos-são-procurados)
@@ -143,6 +144,10 @@ Pontos no fim da linha de um arquivo mostram o seu estado:
 
 Deixe o ponteiro sobre um ponto para ver o que ele significa.
 
+Muitos arquivos de um projeto podem ter o mesmo nome. Para saber qual deles é o de uma linha da árvore, deixe o ponteiro sobre o nome: o Mapiah mostra o caminho completo. Para copiar o caminho, clique na linha com o botão direito e escolha _Copiar caminho_.
+
+Para encontrar um arquivo no disco, clique na linha dele com o botão direito e escolha _Abrir a pasta do arquivo_. O seu gerenciador de arquivos abre a pasta, em geral com o arquivo selecionado.
+
 ### Abrir arquivos pela árvore
 
 * Clique em um arquivo `.th2` para abrir o desenho dele.
@@ -155,9 +160,26 @@ Abrir um arquivo `.th2` também expande a linha dele. Os croquis que você expan
 
 Para mais detalhes, veja _Ordem de desenho e árvore de elementos_ e _Arquivos com problemas_ na ajuda da página de edição de arquivos `.th2`.
 
+### Mostrar a árvore por pasta
+
+A árvore do projeto pode mostrar os arquivos de duas maneiras:
+
+* **Pela estrutura do projeto**: cada arquivo fica abaixo do que o lê. É a maneira usual.
+* **Por pasta**: cada arquivo fica na sua pasta no disco, uma só vez.
+
+Para mudar de uma para a outra, clique no botão com uma pasta ou uma árvore, no topo da árvore do projeto, ou pressione Ctrl+Shift+B. O atalho também expande a árvore do projeto quando ela está recolhida.
+
+Por pasta, a linha de um arquivo continua a mostrar as suas topografias, poligonais, mapas e croquis. Os arquivos que ele lê ficam nas pastas deles.
+
+Uma pasta que só contém outra pasta divide a linha com ela, como em `data/2024`. Clique em uma pasta com o botão direito para copiar o caminho dela ou abri-la no seu gerenciador de arquivos.
+
+O Mapiah lembra a maneira que você escolhe para cada projeto. Para escolher a dos outros projetos, use _Mostrar a árvore do projeto_ nas configurações.
+
 ### Encontrar uma linha da árvore
 
 Digite em _Filtrar árvore_ para mostrar só as linhas cujo nome contém o texto. O campo aparece enquanto um projeto ou um arquivo `.th2` está aberto.
+
+Com a árvore por pasta, digitar o nome de uma pasta mostra todos os arquivos dela, exceto o da pasta do topo.
 
 O filtro não procura dentro dos arquivos. Para isso, use _Pesquisar nos arquivos_ (Ctrl+Shift+F).
 
@@ -167,6 +189,8 @@ Um ponto vermelho num arquivo significa que ele tem problemas, encontrados pelo 
 
 * Deixe o ponteiro sobre o ponto para ver os primeiros problemas, com as suas linhas.
 * Clique no ponto para abrir o arquivo no primeiro problema. Se o Therion relatou algum, ele abre no primeiro do Therion.
+
+Para ver todos, clique na linha vermelha acima da árvore. Cada um começa com o caminho do seu arquivo, a partir da pasta do projeto.
 
 Os problemas encontrados pelo Therion ficam até a próxima execução, mesmo que você edite o arquivo.
 
@@ -300,6 +324,8 @@ O menu do botão direito então oferece:
 * _Incluir 2 arquivos em <arquivo>_, quando todos os arquivos têm o mesmo lugar padrão;
 * _Incluir 2 arquivos, cada um em seu lugar padrão_, quando não têm. Ele diz quais arquivos não têm um;
 * _Incluir em…_, com os lugares em que todos os arquivos selecionados podem entrar.
+
+_Copiar 2 caminhos_ copia os caminhos dos arquivos selecionados, um por linha.
 
 Os arquivos que vão para um mesmo lugar são incluídos numa única alteração, então um só desfazer reverte todos. O menu de uma linha fora da seleção age só sobre essa linha.
 

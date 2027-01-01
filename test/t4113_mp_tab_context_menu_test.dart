@@ -433,25 +433,28 @@ void main() {
     });
   });
 
-  testWidgets('no menu with a single window host, and no debug button', (
-    WidgetTester tester,
-  ) async {
-    mpLocator.mpWindowHost = const MPSingleWindowHost();
-    openTextFile('a.th');
-    openTextFile('b.th');
+  testWidgets(
+    'only the entries of the file with a single window host, and no debug button',
+    (WidgetTester tester) async {
+      mpLocator.mpWindowHost = const MPSingleWindowHost();
+      openTextFile('a.th');
+      openTextFile('b.th');
 
-    await pumpWindow(tester);
-    await rightClickTab(tester, 'b');
+      await pumpWindow(tester);
+      await rightClickTab(tester, 'b');
 
-    expect(find.text('Move to new window'), findsNothing);
-    expect(find.byType(MenuItemButton), findsNothing);
-    expect(
-      find.byKey(
-        const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
-      ),
-      findsNothing,
-    );
-  });
+      expect(find.text('Move to new window'), findsNothing);
+      expect(find.byType(MenuItemButton), findsNWidgets(2));
+      expect(find.text('Copy path'), findsOneWidget);
+      expect(find.text('Open containing folder'), findsOneWidget);
+      expect(
+        find.byKey(
+          const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   group('dropping a tab on the tab bar', () {
     const ValueKey<String> markerKey = ValueKey<String>(

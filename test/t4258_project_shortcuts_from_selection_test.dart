@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_project_command_start.dart';
@@ -154,17 +153,7 @@ void main() {
     MPShortcut command,
     Type dialog,
   ) async {
-    final MPShortcutKeys keys = command.keys.first;
-
-    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
-    if (keys.shift) {
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-    }
-    await tester.sendKeyEvent(keys.key!);
-    if (keys.shift) {
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    }
-    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
+    await MPShortcutTestAux.press(tester, command);
     await settleTH2Tree(
       tester,
       until: () => find.byType(dialog).evaluate().isNotEmpty,
