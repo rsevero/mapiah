@@ -358,11 +358,11 @@ class MPMenuBarController {
       ],
       <PlatformMenuItem>[
         _windowItem(MPShortcut.addPoint, _texts.th2FileEditPageAddPoint),
-        _windowItem(MPShortcut.addLine, _texts.th2FileEditPageAddLine),
         _windowItem(
           MPShortcut.addFreehandLine,
           _texts.th2FileEditPageAddFreehandLine,
         ),
+        _windowItem(MPShortcut.addLine, _texts.th2FileEditPageAddLine),
         _windowItem(MPShortcut.addArea, _texts.th2FileEditPageAddArea),
         _windowItem(MPShortcut.addImage, _texts.th2FileEditPageAddImageButton),
         _windowItem(MPShortcut.addScrap, _texts.th2FileEditPageAddScrapButton),

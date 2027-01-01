@@ -23,6 +23,8 @@ class THConfigFileParser {
 
   late final Parser _statementParser;
 
+  static final Parser _lookupRowParser = GrammarUtils.lookupRow();
+
   /// The file system [parseFile] reads from: the one given to the
   /// constructor, or `MPLocator().mpFileSystem`.
   final MPFileSystem? _fileSystemOverride;
@@ -74,6 +76,7 @@ class THConfigFileParser {
     );
 
     int lineIndex = 0;
+    bool isInsideLookup = false;
 
     while (lineIndex < lines.length) {
       final int startLineNumber = lineIndex + 1;
@@ -205,7 +208,15 @@ class THConfigFileParser {
       }
 
       // Single-line statement parsing
-      final Result<dynamic> parseResult = _statementParser.parse(currentLine);
+      Result<dynamic> parseResult = _statementParser.parse(currentLine);
+
+      if (isInsideLookup && (parseResult is! Success)) {
+        parseResult = _lookupRowParser.parse(currentLine);
+      }
+      isInsideLookup = GrammarUtils.isInsideLookupAfter(
+        currentLine,
+        isInsideLookup: isInsideLookup,
+      );
 
       if (parseResult is Success) {
         final Map<String, dynamic> data =
