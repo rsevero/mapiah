@@ -78,4 +78,4 @@
 [ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.
 [ ] - Arm version for Linux: the deb, the rpm, the tar.xz and the Flatpak of Mapiah are done. Still without one: the AppImage, as `appimage-builder` has no ARM release, and Mapiah Multiwindow.
 [ ] - Create arm version for Windows.
-[ ] - Create a pure binary Linux release file.
+[X] - Create a pure binary Linux release file.
