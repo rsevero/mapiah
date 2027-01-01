@@ -1772,6 +1772,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpSettingsEnumPanMouseButtonRight => 'Bouton droit';
 
   @override
+  String get mpSettingsEnumProjectTreeViewFolder => 'By folder';
+
+  @override
+  String get mpSettingsEnumProjectTreeViewProjectStructure =>
+      'By project structure';
+
+  @override
   String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatique';
 
   @override
@@ -1867,6 +1874,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mpSettingsSettingMainTherionRunParameters =>
       'Paramètres d\'exécution de Therion';
+
+  @override
+  String get mpSettingsSettingProjectTreeDefaultView => 'Show project tree';
 
   @override
   String get mpSettingsSettingProjectTreeSidebarWidth =>

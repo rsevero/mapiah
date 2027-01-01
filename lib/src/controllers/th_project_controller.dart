@@ -2150,6 +2150,7 @@ abstract class THProjectControllerBase with Store {
 
     if (isRootChange) {
       rootConfigPath = newPath;
+      mpLocator.mpProjectTreeViewController.copyChoice(oldPath, newPath);
       mpLocator.mpGeneralController.moveProjectRootInControllers(
         oldRootPath: oldPath,
         newRootPath: newPath,
@@ -2546,6 +2547,7 @@ abstract class THProjectControllerBase with Store {
     }
 
     mpLocator.mpRecentProjectsController.moveFile(oldPath, newPath);
+    mpLocator.mpProjectTreeViewController.moveChoice(oldPath, newPath);
     mpLocator.thProjectSearchController.moveFile(oldPath, newPath);
     _fileMoveCount++;
   }

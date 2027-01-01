@@ -26,7 +26,7 @@ void main() {
     commands = <List<String>>[];
     opened = <Uri>[];
 
-    final Directory temp = Directory.systemTemp.createTempSync('mapiah_t4286_');
+    final Directory temp = Directory.systemTemp.createTempSync('mapiah_t4289_');
 
     addTearDown(() => THTestAux.deleteTempDirectory(temp));
     folder = Directory(p.join(temp.path, "São João, d'água"))..createSync();

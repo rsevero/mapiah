@@ -672,6 +672,11 @@ const String mpAutosaveRecoveredCopyTimestampFormat = 'yyyyMMdd-HHmmss';
 /// The width of the auto save recovery dialog.
 const double mpAutosaveRecoveryDialogWidth = 640;
 
+/// How many projects Mapiah remembers the way of showing the project tree of,
+/// and what separates it from the project's path in the setting.
+const int mpProjectTreeViewsMaxCount = 200;
+const String mpProjectTreeViewSeparator = ':';
+
 /// The folder shown for a recent project inside the home folder starts with
 /// this, on Linux and macOS.
 const String mpRecentProjectsHomeFolderAbbreviation = '~';
@@ -1548,12 +1553,12 @@ const String mpHelpPageTelemetryConsent = 'telemetry_consent';
 // Therion project incremental re-parsing.
 const int mpProjectReparseDebounceMilliseconds = 300;
 
-// Therion project tree sidebar sizing and interaction constants.
 /// The program that asks Linux's file manager to select a file, and how long
 /// it waits for one that may have to start first.
 const String mpGDBusExecutableName = 'gdbus';
 const int mpFileManagerTimeoutSeconds = 10;
 
+// Therion project tree sidebar sizing and interaction constants.
 const double mpProjectTreeSidebarDefaultWidth = 240.0;
 const double mpProjectTreeSidebarMinWidth = 180.0;
 const double mpProjectTreeSidebarMaxWidth = 560.0;

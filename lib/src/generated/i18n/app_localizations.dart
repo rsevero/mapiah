@@ -3128,6 +3128,18 @@ abstract class AppLocalizations {
   /// **'Right button'**
   String get mpSettingsEnumPanMouseButtonRight;
 
+  /// Value of the project tree setting: the files are shown in their folders. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'By folder'**
+  String get mpSettingsEnumProjectTreeViewFolder;
+
+  /// Value of the project tree setting: each file is shown under the one that reads it. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'By project structure'**
+  String get mpSettingsEnumProjectTreeViewProjectStructure;
+
   /// Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI
   ///
   /// In en, this message translates to:
@@ -3301,6 +3313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Therion run parameters'**
   String get mpSettingsSettingMainTherionRunParameters;
+
+  /// Label of the setting for how the project tree is shown by default, by project structure or by folder. Used on: MPSettingsPage._localizedSettingName
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree'**
+  String get mpSettingsSettingProjectTreeDefaultView;
 
   /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
   ///

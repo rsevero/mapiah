@@ -2655,6 +2655,16 @@
     "description": "Label for the right mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI",
     "type": "text"
   },
+  "mpSettingsEnumProjectTreeViewFolder": "By folder",
+  "@mpSettingsEnumProjectTreeViewFolder": {
+    "description": "Value of the project tree setting: the files are shown in their folders. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumProjectTreeViewProjectStructure": "By project structure",
+  "@mpSettingsEnumProjectTreeViewProjectStructure": {
+    "description": "Value of the project tree setting: each file is shown under the one that reads it. Used on: enum-backed settings UI",
+    "type": "text"
+  },
   "mpSettingsEnumTextEditorAutocompleteAutomatic": "Automatic",
   "@mpSettingsEnumTextEditorAutocompleteAutomatic": {
     "description": "Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI",
@@ -2768,6 +2778,11 @@
   "mpSettingsSettingMainTherionRunParameters": "Therion run parameters",
   "@mpSettingsSettingMainTherionRunParameters": {
     "description": "Label for Therion run parameters setting. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_run_therion_dialog_widget.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingProjectTreeDefaultView": "Show project tree",
+  "@mpSettingsSettingProjectTreeDefaultView": {
+    "description": "Label of the setting for how the project tree is shown by default, by project structure or by folder. Used on: MPSettingsPage._localizedSettingName",
     "type": "text"
   },
   "mpSettingsSettingProjectTreeSidebarWidth": "Project tree width",

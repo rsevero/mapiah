@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 and 2 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 3 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -69,7 +69,7 @@
 Steps 1 and 2 are useful without the others, and could be released first.
 
 ## Tests
-From `t4285` on, in temporary folders and with `p.join`, so they pass on Windows:
+From `t4288` on, in temporary folders and with `p.join`, so they pass on Windows:
 - **Folders:** one folder, nested ones, shared rows, files above and beside the root file's folder, two Windows drives, missing files, a file read twice, files that read each other, order.
 - **Commands:** on every kind of row and on tabs; absent on surveys and scraps; the command run on each system, its fallback and the message when all fail; paths with spaces, accents and commas.
 - **Both ways:** changing and coming back keeps the expanded rows; selecting an element on the canvas scrolls to its row; opening a tab expands the right folders; a `.th2` file loads only when its row shows.
@@ -94,7 +94,7 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - `MPFileLocationAux.copyPathMenuItem` is shared by the project rows, the rows not included and the tabs. With one file it uses the text that broken files already had.
 - The tabs had a right-click menu only in Mapiah Multiwindow. Now they have one in every build.
 - The list of errors names each file by its path from the project's folder, which fits better in the narrow tree than the full one.
-- Tests: `t4285`, `t4113`, `t4074`, `t3943`, `t3883`.
+- Tests: `t4288`, `t4113`, `t4074`, `t3943`, `t3883`.
 
 **Step 2:**
 - `MPFileManagerAux` runs the commands of decision 4. `MPFileLocationAux.menuItems` gives both entries, and replaces `copyPathMenuItem`.
@@ -103,4 +103,13 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - With several files not included selected, _Open containing folder_ opens only the folder of the row clicked.
 - The manifest of the Flatpak of Mapiah Multiwindow is made from the one of Mapiah, so it gets the permission too.
 - The tests by hand are in the _Open containing folder_ section of each system's list (`2026-12-26-platform-changes-manual-tests-*.md`).
-- Tests: `t4286`, `t3943`, `t4113`.
+- Tests: `t4289`, `t3943`, `t4113`.
+
+**Step 3:**
+- `MPProjectTreeViewController` gives how the open project is shown (`view`) and changes it (`toggle`, `choose`). It keeps nothing itself: the choices are read from the setting each time.
+- After _Save as_ of the root file, both files have the choice, as the old one stays on disk. A rename moves it.
+- A choice equal to the default is also remembered, as the default may change later.
+- `MPSettingID.isInSettingsPage` says which settings the page shows. For step 5: take `ProjectTree_DefaultView` out of it.
+- On Linux the choices are in the state file, not in the one of the settings, as the recent projects are.
+- The tests of steps 1 and 2 were renumbered, as `main` got a `t4285` and a `t4286` of its own.
+- Tests: `t4290`, `t4220`.

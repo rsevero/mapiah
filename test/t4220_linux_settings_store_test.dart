@@ -86,6 +86,7 @@ void main() {
       'Internal_LastUpdateCheckMS',
       'Internal_LastUpdateCheckFailureReportMS',
       'Internal_LoupePosition',
+      'Internal_ProjectTreeViews',
       'Internal_RecentProjects',
       'Internal_TelemetryCurrentDate',
       'Internal_TelemetryCurrentDayTH2Files',
