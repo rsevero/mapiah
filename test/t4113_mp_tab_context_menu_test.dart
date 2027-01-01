@@ -433,7 +433,7 @@ void main() {
     });
   });
 
-  testWidgets('no menu with a single window host, and no debug button', (
+  testWidgets('only Copy path with a single window host, and no debug button', (
     WidgetTester tester,
   ) async {
     mpLocator.mpWindowHost = const MPSingleWindowHost();
@@ -444,7 +444,8 @@ void main() {
     await rightClickTab(tester, 'b');
 
     expect(find.text('Move to new window'), findsNothing);
-    expect(find.byType(MenuItemButton), findsNothing);
+    expect(find.byType(MenuItemButton), findsOneWidget);
+    expect(find.text('Copy path'), findsOneWidget);
     expect(
       find.byKey(
         const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),

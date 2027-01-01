@@ -143,6 +143,8 @@ Dots at the end of a file's row tell its state:
 
 Rest the pointer on a dot to see what it means.
 
+Many files of a project can have the same name. To know which one a row is, rest the pointer on its name: Mapiah shows its full path. To copy the path, right-click the row and choose _Copy path_.
+
 ### Opening files from the tree
 
 * Click a `.th2` file to open its drawing.
@@ -167,6 +169,8 @@ A red dot on a file means that it has problems, found by Mapiah when it read the
 
 * Rest the pointer on the dot to see the first problems, with their lines.
 * Click the dot to open the file at the first problem. If Therion reported any, it opens at Therion's first one.
+
+To see all of them, click the red line above the tree. Each one starts with the path of its file, from the project's folder.
 
 Problems found by Therion stay until the next run, even if you edit the file.
 
@@ -300,6 +304,8 @@ The right-click menu then offers:
 * _Include 2 files in <file>_, when all the files have the same default place;
 * _Include 2 files, each at its default place_, when they don't. It names the files that have none;
 * _Include in…_, with the places every selected file can go in.
+
+_Copy 2 paths_ copies the paths of the selected files, one per line.
 
 The files that go to one place are included in a single change, so one undo takes them all back. The menu of a row outside the selection acts on that row only.
 

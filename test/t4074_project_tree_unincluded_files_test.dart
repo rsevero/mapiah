@@ -146,7 +146,9 @@ void main() {
     expect(label.style?.fontStyle, FontStyle.italic);
     expect(
       find.byTooltip(
-        "Not included in the project: Therion doesn't read this file.",
+        RegExp(
+          "\nNot included in the project: Therion doesn't read this file\\.\$",
+        ),
       ),
       findsNWidgets(2),
     );

@@ -791,6 +791,28 @@ class _THProjectTreeErrorSummaryState
     extends State<_THProjectTreeErrorSummary> {
   bool _isExpanded = false;
 
+  /// The text of [error] after its file, by its path from the project's
+  /// folder, as many files of a project can have the same name.
+  String _errorLine(THProjectParseError error) {
+    final String message = THProjectParseErrorTextAux.userMessage(
+      error,
+      widget.appLocalizations,
+    );
+    final String folder =
+        mpLocator.thProjectUnincludedFilesController.projectFolder;
+
+    if (error.filePath.isEmpty) {
+      return message;
+    }
+
+    return widget.appLocalizations.projectTreeErrorSummaryLine(
+      folder.isEmpty
+          ? error.filePath
+          : THProjectUnincludedFilesAux.relativeLabel(folder, error.filePath),
+      message,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
@@ -839,15 +861,7 @@ class _THProjectTreeErrorSummaryState
                   ),
                   child: SingleChildScrollView(
                     child: Text(
-                      widget.errors
-                          .map(
-                            (THProjectParseError error) =>
-                                THProjectParseErrorTextAux.userMessage(
-                                  error,
-                                  widget.appLocalizations,
-                                ),
-                          )
-                          .join('\n'),
+                      widget.errors.map(_errorLine).join('\n'),
                       style: TextStyle(color: colorScheme.onErrorContainer),
                     ),
                   ),

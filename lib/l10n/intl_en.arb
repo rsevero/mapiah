@@ -3776,6 +3776,16 @@
   "@projectTreeCoordinateSystems": {
     "description": "Project tree right-click entry that opens the coordinate systems dialog."
   },
+  "projectTreeCopyPaths": "{count, plural, =1{Copy path} other{Copy {count} paths}}",
+  "@projectTreeCopyPaths": {
+    "description": "Entry of the right-click menu of the files not included in the project that copies the paths of the selected ones. Used on: MPFileLocationAux",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "projectTreeCreateMissingFile": "Create file",
   "@projectTreeCreateMissingFile": {
     "description": "Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget",
@@ -3806,6 +3816,19 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "projectTreeErrorSummaryLine": "{file}: {message}",
+  "@projectTreeErrorSummaryLine": {
+    "description": "Line of the list of project errors: the file's path from the project's folder, then the error. Used on: _THProjectTreeErrorSummaryState",
+    "type": "text",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
       }
     }
   },

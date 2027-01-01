@@ -7,6 +7,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_location_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
@@ -88,15 +89,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
             children: <Widget>[
               SizedBox(width: depth * mpProjectTreeIndent),
               _buildExpandControl(context, isExpanded),
-              THProjectTreeNodeIconWidget(node: node),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  node.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              Expanded(child: _buildIconAndLabel()),
               if (currentNode is TH2FileNode)
                 _buildTH2StatusBadge(context, currentNode),
               if (isDirty) _buildDirtyDot(context),
@@ -127,6 +120,35 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       collapsedScrap: false,
       expanded: isExpanded,
       child: content,
+    );
+  }
+
+  /// The row's icon and name. On a file's row, they have its path as tooltip;
+  /// the badges and dots after them have their own.
+  Widget _buildIconAndLabel() {
+    final THProjectNode currentNode = node;
+    final Widget iconAndLabel = Row(
+      children: <Widget>[
+        THProjectTreeNodeIconWidget(node: currentNode),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            currentNode.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+
+    if (currentNode is! THProjectFileNode) {
+      return iconAndLabel;
+    }
+
+    return Tooltip(
+      key: ValueKey('THProjectTreeNodePathTooltip|${node.id}'),
+      message: currentNode.absolutePath,
+      child: iconAndLabel,
     );
   }
 
@@ -217,6 +239,20 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children
         ..add(const Divider())
         ..addAll(projectUndo);
+    }
+
+    if (currentNode is THProjectFileNode) {
+      if (children.isNotEmpty) {
+        children.add(const Divider());
+      }
+
+      children.add(
+        MPFileLocationAux.copyPathMenuItem(
+          rowId: currentNode.id,
+          paths: <String>[currentNode.absolutePath],
+          appLocalizations: l10n,
+        ),
+      );
     }
 
     /// _Remove from project_, on rows with an include line of their own. See

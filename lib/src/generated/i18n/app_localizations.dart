@@ -4317,6 +4317,12 @@ abstract class AppLocalizations {
   /// **'Coordinate systems…'**
   String get projectTreeCoordinateSystems;
 
+  /// Entry of the right-click menu of the files not included in the project that copies the paths of the selected ones. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Copy path} other{Copy {count} paths}}'**
+  String projectTreeCopyPaths(int count);
+
   /// Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -4346,6 +4352,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project errors: {count}'**
   String projectTreeErrorSummary(int count);
+
+  /// Line of the list of project errors: the file's path from the project's folder, then the error. Used on: _THProjectTreeErrorSummaryState
+  ///
+  /// In en, this message translates to:
+  /// **'{file}: {message}'**
+  String projectTreeErrorSummaryLine(String file, String message);
 
   /// Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body
   ///

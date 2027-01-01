@@ -143,6 +143,8 @@ Pontos no fim da linha de um arquivo mostram o seu estado:
 
 Deixe o ponteiro sobre um ponto para ver o que ele significa.
 
+Muitos arquivos de um projeto podem ter o mesmo nome. Para saber qual deles é o de uma linha da árvore, deixe o ponteiro sobre o nome: o Mapiah mostra o caminho completo. Para copiar o caminho, clique na linha com o botão direito e escolha _Copiar caminho_.
+
 ### Abrir arquivos pela árvore
 
 * Clique em um arquivo `.th2` para abrir o desenho dele.
@@ -167,6 +169,8 @@ Um ponto vermelho num arquivo significa que ele tem problemas, encontrados pelo 
 
 * Deixe o ponteiro sobre o ponto para ver os primeiros problemas, com as suas linhas.
 * Clique no ponto para abrir o arquivo no primeiro problema. Se o Therion relatou algum, ele abre no primeiro do Therion.
+
+Para ver todos, clique na linha vermelha acima da árvore. Cada um começa com o caminho do seu arquivo, a partir da pasta do projeto.
 
 Os problemas encontrados pelo Therion ficam até a próxima execução, mesmo que você edite o arquivo.
 
@@ -300,6 +304,8 @@ O menu do botão direito então oferece:
 * _Incluir 2 arquivos em <arquivo>_, quando todos os arquivos têm o mesmo lugar padrão;
 * _Incluir 2 arquivos, cada um em seu lugar padrão_, quando não têm. Ele diz quais arquivos não têm um;
 * _Incluir em…_, com os lugares em que todos os arquivos selecionados podem entrar.
+
+_Copiar 2 caminhos_ copia os caminhos dos arquivos selecionados, um por linha.
 
 Os arquivos que vão para um mesmo lugar são incluídos numa única alteração, então um só desfazer reverte todos. O menu de uma linha fora da seleção age só sobre essa linha.
 

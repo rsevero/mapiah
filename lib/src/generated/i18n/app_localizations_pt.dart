@@ -2574,6 +2574,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeCoordinateSystems => 'Sistemas de coordenadas…';
 
   @override
+  String projectTreeCopyPaths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copiar $count caminhos',
+      one: 'Copiar caminho',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectTreeCreateMissingFile => 'Criar arquivo';
 
   @override
@@ -2590,6 +2601,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String projectTreeErrorSummary(int count) {
     return 'Erros do projeto: $count';
+  }
+
+  @override
+  String projectTreeErrorSummaryLine(String file, String message) {
+    return '$file: $message';
   }
 
   @override
