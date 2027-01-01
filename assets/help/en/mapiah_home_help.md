@@ -813,6 +813,10 @@ If the root file of the project no longer exists, the project can't be reopened.
 * Its configuration and `.th` files are saved as copies next to the originals, with `.recovered-` and the date and time of the backup in the name, such as `cave.th.recovered-20261209-103000`. A message lists them. No existing file is overwritten.
 * Its `.th2` files still open, outside any project.
 
+A copy keeps the encoding of its file. If that encoding doesn't have a character of the text, the copy is in UTF-8 and its `encoding` line says so.
+
+A `.th2` file is backed up even when it can't be saved because of a character that its encoding doesn't have. Its text comes back with that character. To save the file, replace that character first.
+
 ### Several projects
 
 Only one project is recovered at each start, the one with the most recent backup. The others are offered at the next starts.

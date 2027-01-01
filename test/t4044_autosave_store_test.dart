@@ -426,7 +426,8 @@ void main() {
       originalPath: '',
       belongsToSessionProject: false,
       displayName: 'mapiah_new_file_3',
-      encoding: 'ISO8859-1',
+      encoding: 'UTF-8',
+      fileEncoding: 'ISO8859-1',
       lineEnding: '\r\n',
       originalModifiedMS: null,
       originalSize: null,
@@ -439,6 +440,44 @@ void main() {
       ),
       entry,
     );
+  });
+
+  test('a description without the encoding of the file, as Mapiah 1.7.0 and '
+      'earlier wrote it, gives the one of the backup', () {
+    final Map<String, dynamic> json = jsonDecode(
+      '{"number":1,"kind":"th2","originalPath":"/caves/a.th2",'
+      '"belongsToSessionProject":true,"displayName":"a.th2",'
+      '"encoding":"ISO8859-1","lineEnding":"\\n",'
+      '"originalModifiedMS":1000,"originalSize":42,'
+      '"backupTimeMS":2000}',
+    ) as Map<String, dynamic>;
+    final MPAutosaveEntry entry = MPAutosaveEntry.fromJson(json);
+
+    expect(entry.encoding, 'ISO8859-1');
+    expect(entry.fileEncoding, 'ISO8859-1');
+
+    /// Those versions read the same names in a new description.
+    expect(entry.toJson().keys, containsAll(json.keys));
+  });
+
+  test('two descriptions with other encodings of the file differ', () {
+    MPAutosaveEntry entry(String? fileEncoding) => MPAutosaveEntry(
+      number: 1,
+      kind: MPAutosaveEntryKind.th2,
+      originalPath: '/caves/a.th2',
+      belongsToSessionProject: true,
+      displayName: 'a.th2',
+      encoding: 'UTF-8',
+      fileEncoding: fileEncoding,
+      lineEnding: '\n',
+      originalModifiedMS: 1000,
+      originalSize: 42,
+      backupTimeMS: 2000,
+    );
+
+    expect(entry(null), entry('UTF-8'));
+    expect(entry(null).hashCode, entry('UTF-8').hashCode);
+    expect(entry(null), isNot(entry('ISO8859-1')));
   });
 
   /// The real probe against another process, as a crash really happens

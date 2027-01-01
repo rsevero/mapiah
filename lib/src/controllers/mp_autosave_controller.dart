@@ -508,8 +508,8 @@ class MPAutosaveController {
       return;
     }
 
-    final ({MPAutosaveEntryKind kind, Uint8List bytes})? content = controller
-        .autosaveContent();
+    final ({MPAutosaveEntryKind kind, String text})? content = controller
+        .autosaveText();
 
     if (content == null) {
       return;
@@ -532,13 +532,17 @@ class MPAutosaveController {
             !isNewFile &&
             projectController.projectOwnedCanonicalPaths.contains(originalPath),
         displayName: p.basename(filename),
-        encoding: controller.th2File.encoding,
+        encoding: mpDefaultEncoding,
+        fileEncoding: controller.th2File.encoding,
         lineEnding: controller.th2File.lineEnding,
         originalModifiedMS: originalStat?.modified.millisecondsSinceEpoch,
         originalSize: originalStat?.size,
         backupTimeMS: DateTime.now().millisecondsSinceEpoch,
       ),
-      content.bytes,
+
+      /// In UTF-8, which has every character: the encoding of the file may
+      /// lack one, and then the file can't be saved either.
+      MPEncodingAux.encode(content.text, mpDefaultEncoding),
     );
     _writeCount++;
     _th2Backups[controller] = _MPAutosaveBackup(

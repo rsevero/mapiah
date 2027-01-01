@@ -3985,26 +3985,32 @@ abstract class TH2FileEditControllerBase
   /// What an auto save backup of this file holds (decision 2 of
   /// `docs/plans/2026-12-08-auto-save-backups.md`): the text session's
   /// buffer while it has edits or the file is broken, otherwise the model
-  /// as Save writes it. Null when there is nothing to back up (a broken
-  /// file without an open text session) or the model can't be serialized
-  /// (logged); the caller then keeps the previous backup.
-  ({MPAutosaveEntryKind kind, Uint8List bytes})? autosaveContent() {
+  /// as Save writes it. The encoding of the file may lack some of its
+  /// characters. Null when there is nothing to back up (a broken file without
+  /// an open text session) or the model can't be serialized (logged); the
+  /// caller then keeps the previous backup.
+  ({MPAutosaveEntryKind kind, String text})? autosaveText() {
     final TH2TextEditController? session = _textEditController;
     final bool isSessionOpen = (session != null) && session.isOpen;
+    final bool isText = isSessionOpen && (session.isDirty || _isBroken);
 
-    if (isSessionOpen && (session.isDirty || _isBroken)) {
-      return (
-        kind: MPAutosaveEntryKind.th2Text,
-        bytes: MPEncodingAux.encode(session.content, _th2File.encoding),
-      );
-    }
-
-    if (_isBroken) {
+    if (!isText && _isBroken) {
       return null;
     }
 
     try {
-      return (kind: MPAutosaveEntryKind.th2, bytes: _encodedFileContents());
+      if (isText) {
+        return (kind: MPAutosaveEntryKind.th2Text, text: session.content);
+      }
+
+      return (
+        kind: MPAutosaveEntryKind.th2,
+        text: TH2FileWriter().serialize(
+          _th2File,
+          includeEmptyLines: _savedIncludeEmptyLines,
+          useOriginalRepresentation: _savedUseOriginalRepresentation,
+        ),
+      );
     } on Object catch (error, stackTrace) {
       mpLocator.mpLog.w(
         "Can't serialize ${_th2File.filename} for its auto save backup",
