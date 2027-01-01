@@ -199,7 +199,7 @@ class _TH2ElementRow extends StatelessWidget {
           if (row.isScrap && !row.isExpanded)
             _buildContainsSelectionMark(context),
           if (row.isScrap) _buildScrapVisibilityButton(context),
-          const SizedBox(width: 4),
+          const SizedBox(width: mpProjectTreeRowEndPadding),
         ],
       ),
     );
@@ -1331,7 +1331,7 @@ class _TH2JoinRow extends StatelessWidget {
                   semanticsLabel: row.label.plainText,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: mpProjectTreeRowEndPadding),
             ],
           ),
         ),
@@ -1374,7 +1374,7 @@ class _TH2FileStatusRow extends StatelessWidget {
                   style: TextStyle(color: _statusColor(colorScheme)),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: mpProjectTreeRowEndPadding),
             ],
           ),
         ),

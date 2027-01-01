@@ -1781,6 +1781,7 @@
   "thProjectReloadFailed": "Falha ao recarregar o projeto: {error}",
   "thProjectSaveAsFailed": "Falha ao salvar {path} como {destination}: {error}",
   "thProjectSaveFailed": "Falha ao salvar {path}: {error}",
+  "thProjectTreeDirtyDotTooltip": "Alterações não salvas",
   "thProjectTreeErrorDotLine": "Linha {lineNumber}: {detail}",
   "thProjectTreeErrorDotMore": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
   "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",

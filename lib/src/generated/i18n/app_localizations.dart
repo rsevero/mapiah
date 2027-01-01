@@ -8777,6 +8777,12 @@ abstract class AppLocalizations {
   /// **'Failed to save {path}: {error}'**
   String thProjectSaveFailed(Object path, Object error);
 
+  /// Tooltip of the dot on a project tree file row whose file has unsaved changes. Used on: THProjectTreeNodeWidget._buildDirtyDot
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get thProjectTreeDirtyDotTooltip;
+
   /// One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip
   ///
   /// In en, this message translates to:

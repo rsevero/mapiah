@@ -136,7 +136,12 @@ A árvore do projeto mostra os arquivos do projeto (de configuração, `.th` e `
 
 Clique na seta de uma linha da árvore para expandi-la ou recolhê-la. Você pode mudar a largura da árvore, e o Mapiah a lembra. A árvore sempre aparece quando o Mapiah inicia, mesmo que você a tenha recolhido.
 
-Uma marca num arquivo significa que ele tem alterações não salvas.
+Pontos no fim da linha de um arquivo mostram o seu estado:
+
+* Um ponto amarelo-escuro significa que o arquivo tem alterações não salvas.
+* Um ponto vermelho significa que o arquivo tem problemas (veja [Erros e avisos](#erros-e-avisos)).
+
+Deixe o ponteiro sobre um ponto para ver o que ele significa.
 
 ### Abrir arquivos pela árvore
 
@@ -158,7 +163,7 @@ O filtro não procura dentro dos arquivos. Para isso, use _Pesquisar nos arquivo
 
 ### Erros e avisos
 
-Um ponto num arquivo significa que ele tem problemas, encontrados pelo Mapiah ao ler o arquivo ou pelo Therion ao ser executado.
+Um ponto vermelho num arquivo significa que ele tem problemas, encontrados pelo Mapiah ao ler o arquivo ou pelo Therion ao ser executado.
 
 * Deixe o ponteiro sobre o ponto para ver os primeiros problemas, com as suas linhas.
 * Clique no ponto para abrir o arquivo no primeiro problema. Se o Therion relatou algum, ele abre no primeiro do Therion.

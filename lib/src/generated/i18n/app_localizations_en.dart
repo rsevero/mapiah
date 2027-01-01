@@ -5141,6 +5141,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get thProjectTreeDirtyDotTooltip => 'Unsaved changes';
+
+  @override
   String thProjectTreeErrorDotLine(int lineNumber, String detail) {
     return 'Line $lineNumber: $detail';
   }
