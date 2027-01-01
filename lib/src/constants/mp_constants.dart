@@ -1305,8 +1305,9 @@ const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
 // The names of the release assets the release workflows upload, one for each
 // package published on the release page: keep them in step with
 // .github/workflows/linux.yml, macos.yml, windows.yml and codemagic.yaml. The
-// names of the AppImage, the deb and the rpm have the version without the "v"
-// of its tag; the others have the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
+// names of the AppImage, the deb, the rpm and the tar.xz have the version
+// without the "v" of its tag; the others have the tag. The Multiwindow build's
+// files add "multiwindow-" after the prefix.
 // The Flatpak isn't on the release page: the Linux release workflow deploys
 // it to its own repository, with this file naming the version it serves.
 const String mpMapiahFlatpakVersionMarkerURL =
