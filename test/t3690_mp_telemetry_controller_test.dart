@@ -4,6 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -467,6 +469,16 @@ void main() {
           );
 
       expect(pending.length, 1);
+
+      final Map<String, dynamic> record =
+          jsonDecode(pending.single) as Map<String, dynamic>;
+
+      expect(record['arch'], MPPlatform.isArm64 ? 'arm64' : 'x64');
+    });
+
+    test('names the processor architecture of the build', () {
+      expect(MPTelemetryControllerBase.archOf(isArm64: true), 'arm64');
+      expect(MPTelemetryControllerBase.archOf(isArm64: false), 'x64');
     });
 
     test('no rollover when stored date already matches today', () async {

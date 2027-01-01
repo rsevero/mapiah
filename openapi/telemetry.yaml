@@ -1,7 +1,7 @@
 openapi: "3.0.3"
 info:
   title: Mapiah Telemetry API
-  version: "1.0.0"
+  version: "1.1.0"
   description: |
     Anonymous, aggregated usage telemetry for Mapiah.
     No identifying information (IPs, device IDs, user IDs, file paths)
@@ -91,6 +91,13 @@ components:
           enum: [linux, macos, windows]
         osVersion:
           type: string
+        arch:
+          type: string
+          enum: [arm64, x64]
+          description: |
+            Processor architecture this build of Mapiah is for. Not sent by
+            versions before 2.1.0, whose records count as x64 on Linux and
+            Windows, and as unknown on macOS.
         linuxDistro:
           type: string
           description: Only present when osType is linux
@@ -101,7 +108,7 @@ components:
           type: string
         buildType:
           type: string
-          enum: [AppImage, Flatpak, aur, deb, rpm, Other]
+          enum: [AppImage, Flatpak, aur, deb, rpm, tar.xz, Other]
         th2DifferentFilesCount:
           type: integer
           minimum: 0

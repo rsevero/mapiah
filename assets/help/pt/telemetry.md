@@ -13,6 +13,7 @@ Um registro para cada dia em que você usa o Mapiah, com:
 | Data                                  | Data no seu computador (ex.: 2026-03-20)                    |
 | Tipo de SO                            | linux, macos ou windows                                     |
 | Versão do SO                          | texto da versão, como o sistema operacional o informa       |
+| Tipo de processador                   | x64 (Intel ou AMD) ou arm64, para o qual o Mapiah foi feito |
 | Distribuição Linux                    | nome da distribuição (apenas Linux, ex.: "Fedora Linux 43") |
 | Gerenciador de janelas                | ambiente de desktop (apenas Linux, ex.: "KDE")              |
 | Versão do Mapiah                      | a versão do Mapiah que você está usando                     |
