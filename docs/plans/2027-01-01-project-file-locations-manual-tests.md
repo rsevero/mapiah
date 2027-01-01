@@ -16,11 +16,11 @@ Each test is done once per system.
 
 | Test | Linux | macOS | Windows |
 |---|---|---|---|
-| Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected | [x] | [ ] | [x] |
-| The same from the tab of the file | [x] | [ ] | [x] |
-| The same for a file not included in the project | [x] | [ ] | [x] |
-| For a missing file whose folder exists, the folder opens with nothing selected | [x] | [ ] | [x] |
-| For a missing file whose folder doesn't exist, the entry is disabled | [x] | [ ] | [x] |
+| Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected | [x] | [x] | [x] |
+| The same from the tab of the file | [x] | [x] | [x] |
+| The same for a file not included in the project | [x] | [x] | [x] |
+| For a missing file whose folder exists, the folder opens with nothing selected | [x] | [x] | [x] |
+| For a missing file whose folder doesn't exist, the entry is disabled | [x] | [x] | [x] |
 
 ### Linux only
 - [x] The first test in the AppImage.
@@ -37,16 +37,16 @@ The shortcut is Ctrl+Shift+B, or ⇧⌘B on macOS.
 
 | Test | Linux | macOS | Windows |
 |---|---|---|---|
-| The button at the top of the project tree changes from one way to the other, and the selected row stays in sight | [x] | [ ] | [x] |
-| The shortcut does the same | [x] | [ ] | [x] |
-| Right-click a folder and choose _Open folder_: the file manager opens that folder | [x] | [ ] | [x] |
-| After closing and opening Mapiah, the project is shown the way last chosen | [x] | [ ] | [x] |
+| The button at the top of the project tree changes from one way to the other, and the selected row stays in sight | [x] | [x] | [x] |
+| The shortcut does the same | [x] | [x] | [x] |
+| Right-click a folder and choose _Open folder_: the file manager opens that folder | [x] | [x] | [x] |
+| After closing and opening Mapiah, the project is shown the way last chosen | [x] | [x] | [x] |
 
 ### On any one system
 - [x] In the light and dark themes, the icons of the folder rows are easy to see.
 
 ### macOS only
-- [ ] _View_ has _Show project tree by folder_, with ⇧⌘B. After choosing it, the entry says _Show project tree by project structure_.
+- [x] _View_ has _Show project tree by folder_, with ⇧⌘B. After choosing it, the entry says _Show project tree by project structure_.
 
 ### Windows only
 - [x] A project with files on two drives has a row at the top for each drive.
