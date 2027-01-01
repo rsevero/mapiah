@@ -204,11 +204,21 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpWindow(tester, <String>[]);
-    await tester.runAsync(() async {
-      await press(tester, LogicalKeyboardKey.keyN);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => press(tester, LogicalKeyboardKey.keyN));
+    // The dialog opens only after the real file I/O that checks its initial
+    // location, which can take long on slow CI runners (macOS): wait for it
+    // instead of assuming it's done. While it is opening, Mapiah ignores the
+    // key, so giving up too early would also fail the next variants.
+    for (int attempt = 0; attempt < 500; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+
+      if (find.byType(MPNewProjectDialogWidget).evaluate().isNotEmpty) {
+        break;
+      }
+    }
 
     expect(find.byType(MPNewProjectDialogWidget), findsOneWidget);
     await tester.tap(find.text('Cancel'));
