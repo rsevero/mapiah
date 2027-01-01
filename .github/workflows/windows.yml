@@ -115,6 +115,9 @@ jobs:
         shell: bash
         env:
           TEST_FAST_REPORT: test-results/flutter.json
+          # As Windows, not as Linux, their default (see
+          # test/flutter_test_config.dart).
+          MAPIAH_TEST_PLATFORM: windows
         run: scripts/test_fast.sh
 
       # A check run listing each test, with the failures annotated on the run
