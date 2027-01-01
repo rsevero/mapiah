@@ -59,7 +59,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
   - [Create IDs](#create-ids)
 - [Element options](#element-options)
   - [Close a line](#close-a-line)
-  - [Sketches of a scrap](#sketches-of-a-scrap)
+  - [Scrap Background Sketches](#scrap-background-sketches)
   - [Options in a window of their own](#options-in-a-window-of-their-own)
 - [Default options](#default-options)
 - [Save](#save)
@@ -806,11 +806,11 @@ If _Close_ is _On_ in the [default options](#default-options), each new line is 
 
 Setting the option to _Off_ or _Auto_ later, or removing it, doesn't remove the line segment.
 
-### Sketches of a scrap
+### Scrap background sketches
 
-The _Sketch_ option of a scrap sets the images that Therion draws under it. They are drawn when the layout has `sketches on`.
+The _-sketch_ option of a scrap sets the images that Therion will export with the scrap. They are only drawn when the layout has `sketches on` set.
 
-Choose _Set_ to see the sketches of the scrap. For each one, you can edit the file name and the coordinates of its lower left corner.
+Right-click the scrap in the project tree, and choose _Sketch_ and then _Set_ in the scrap options dialog to see the scrap background sketches. For each sketch, you can edit the file name and the coordinates of its lower left corner.
 
 * _Add loaded image_ adds an image that is already in the drawing, and fills in its file name and coordinates.
 * _Add from file…_ adds an image from the disk. Type its coordinates, since it has no place on the canvas.
@@ -818,7 +818,7 @@ Choose _Set_ to see the sketches of the scrap. For each one, you can edit the fi
 
 The path of the image is saved relative to the `.th2` file.
 
-Therion doesn't scale or rotate sketches. Mapiah warns you if the image is scaled or rotated on the canvas.
+The XTherion editor doesn't scale or rotate sketches. For cross-editor compatibility Mapiah warns you if the image is scaled or rotated on the canvas.
 
 ### Options in a window of their own
 
