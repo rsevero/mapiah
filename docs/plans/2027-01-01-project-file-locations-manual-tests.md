@@ -9,6 +9,8 @@ Use a version with this change, 2.1.0 or later. Mark each test when it passes, a
 ## Open containing folder
 Use a project in a folder with a space, an accent and a comma in its name, such as `São João, test`.
 
+For the two tests of missing files, open the `thconfig` of the example project in [auxiliary/project_file_locations](../../auxiliary/project_file_locations/). Its `missing_file.th` is missing from a folder that exists, `sections`, and its `lost.th` is in a folder that doesn't exist, `missing_folder`. Don't create them: _Create file_, in the same menu, would spoil the example.
+
 ### On every system
 Each test is done once per system.
 

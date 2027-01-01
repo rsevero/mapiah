@@ -1,0 +1,14 @@
+encoding utf-8
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2023- Mapiah Ltda
+survey cave
+  input sections/entrance.th
+
+  # Missing file in a folder that exists: "Open containing folder" opens
+  # the folder "sections", with nothing selected.
+  input sections/missing_file.th
+
+  # Missing file in a folder that doesn't exist: "Open containing folder"
+  # is disabled. Don't create the folder "missing_folder".
+  input missing_folder/lost.th
+endsurvey
