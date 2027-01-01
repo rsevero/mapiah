@@ -395,9 +395,10 @@ class _THProjectUnincludedFileRowWidgetState
         child: Text(appLocalizations.projectTreeIncludeInMenu),
       ),
       const Divider(),
-      MPFileLocationAux.copyPathMenuItem(
+      ...MPFileLocationAux.menuItems(
         rowId: row.rowId,
-        paths: paths,
+        path: row.path,
+        pathsToCopy: paths,
         appLocalizations: appLocalizations,
       ),
     ];

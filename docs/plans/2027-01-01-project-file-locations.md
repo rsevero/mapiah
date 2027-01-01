@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Step 1 done. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 and 2 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -95,3 +95,12 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - The tabs had a right-click menu only in Mapiah Multiwindow. Now they have one in every build.
 - The list of errors names each file by its path from the project's folder, which fits better in the narrow tree than the full one.
 - Tests: `t4285`, `t4113`, `t4074`, `t3943`, `t3883`.
+
+**Step 2:**
+- `MPFileManagerAux` runs the commands of decision 4. `MPFileLocationAux.menuItems` gives both entries, and replaces `copyPathMenuItem`.
+- On Windows, `/select,` and the path are two arguments, so that Dart quotes only the path. Whether `explorer` takes a path with a comma is still to be seen in the test by hand.
+- `gdbus` waits up to 10 seconds, as the file manager may have to start first.
+- With several files not included selected, _Open containing folder_ opens only the folder of the row clicked.
+- The manifest of the Flatpak of Mapiah Multiwindow is made from the one of Mapiah, so it gets the permission too.
+- The tests by hand are in the _Open containing folder_ section of each system's list (`2026-12-26-platform-changes-manual-tests-*.md`).
+- Tests: `t4286`, `t3943`, `t4113`.

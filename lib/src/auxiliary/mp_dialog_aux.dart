@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_file_manager_aux.dart';
 import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 
 import 'dart:async';
@@ -1575,6 +1576,19 @@ class MPDialogAux {
   /// it to read the message.
   @visibleForTesting
   static void Function(String message) showMessage = showSnackBar;
+
+  /// Shows the file [path] in the system's file manager, or says that its
+  /// folder couldn't be opened. See
+  /// `docs/plans/2027-01-01-project-file-locations.md`, decision 4.
+  static Future<void> openContainingFolder(String path) async {
+    if (!await MPFileManagerAux.instance.openContainingFolder(path)) {
+      showMessage(
+        mpLocator.appLocalizations.projectTreeOpenContainingFolderFailed(
+          p.dirname(path),
+        ),
+      );
+    }
+  }
 
   static void showSnackBar(String message) {
     final BuildContext? context =

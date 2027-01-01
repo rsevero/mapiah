@@ -1549,6 +1549,11 @@ const String mpHelpPageTelemetryConsent = 'telemetry_consent';
 const int mpProjectReparseDebounceMilliseconds = 300;
 
 // Therion project tree sidebar sizing and interaction constants.
+/// The program that asks Linux's file manager to select a file, and how long
+/// it waits for one that may have to start first.
+const String mpGDBusExecutableName = 'gdbus';
+const int mpFileManagerTimeoutSeconds = 10;
+
 const double mpProjectTreeSidebarDefaultWidth = 240.0;
 const double mpProjectTreeSidebarMinWidth = 180.0;
 const double mpProjectTreeSidebarMaxWidth = 560.0;

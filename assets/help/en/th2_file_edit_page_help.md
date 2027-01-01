@@ -154,6 +154,7 @@ Each open file has a tab at the top of the window. The active one is highlighted
 * **Scroll the tabs**: drag them sideways, when there are too many to fit.
 * **See the full path of a file**: rest the pointer on its name.
 * **Copy the path of a file**: right-click its tab and choose _Copy path_.
+* **Find a file on disk**: right-click its tab and choose _Open containing folder_.
 
 The icon before the name shows the kind of file, as in the project tree:
 

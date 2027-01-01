@@ -1026,16 +1026,17 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   }
 
   /// The items of [filename]'s tab context menu: the ones that move the tab
-  /// between windows, where several can show, then _Copy path_.
+  /// between windows, where several can show, then _Copy path_ and
+  /// _Open containing folder_.
   List<Widget> _tabContextMenuChildren(String filename) {
     final List<Widget> moveChildren = _tabMoveMenuChildren(filename);
 
     return <Widget>[
       ...moveChildren,
       if (moveChildren.isNotEmpty) const Divider(),
-      MPFileLocationAux.copyPathMenuItem(
+      ...MPFileLocationAux.menuItems(
         rowId: filename,
-        paths: <String>[filename],
+        path: filename,
         appLocalizations: AppLocalizations.of(context),
       ),
     ];

@@ -2861,6 +2861,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeNewTHFile => 'Arquivo .th…';
 
   @override
+  String get projectTreeOpenContainingFolder => 'Abrir a pasta do arquivo';
+
+  @override
+  String projectTreeOpenContainingFolderFailed(String folder) {
+    return 'Não foi possível abrir a pasta: $folder';
+  }
+
+  @override
   String get projectTreeOpenProjectButton => 'Abrir projeto/arquivo';
 
   @override

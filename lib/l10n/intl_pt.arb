@@ -834,6 +834,8 @@
   "projectTreeNewProjectNoFolder": "Nenhuma pasta escolhida. Escolha uma com Procurar… ou Criar pasta.",
   "projectTreeNewTH2File": "Arquivo .th2…",
   "projectTreeNewTHFile": "Arquivo .th…",
+  "projectTreeOpenContainingFolder": "Abrir a pasta do arquivo",
+  "projectTreeOpenContainingFolderFailed": "Não foi possível abrir a pasta: {folder}",
   "projectTreeOpenProjectButton": "Abrir projeto/arquivo",
   "projectTreeRecentProjectNotFound": "Não encontrado",
   "projectTreeRecentProjectsCaption": "Projetos/arquivos recentes",

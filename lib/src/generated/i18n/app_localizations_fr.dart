@@ -2886,6 +2886,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeNewTHFile => 'Fichier .th…';
 
   @override
+  String get projectTreeOpenContainingFolder => 'Open containing folder';
+
+  @override
+  String projectTreeOpenContainingFolderFailed(String folder) {
+    return 'The folder couldn\'t be opened: $folder';
+  }
+
+  @override
   String get projectTreeOpenProjectButton => 'Ouvrir un projet/fichier';
 
   @override

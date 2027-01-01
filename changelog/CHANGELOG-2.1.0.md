@@ -6,6 +6,7 @@
 
 * New features:
   * The project tree shows where the files are: resting the pointer on the name of a file shows its full path, as its tab already did. _Copy path_, in the right-click menu of the files of the tree and of the tabs, copies it. Added `t4285`. [suggested by CaverBruce, #97]
+  * _Open containing folder_, in the same menus, opens the folder of the file in the system's file manager, with the file selected where the file manager can do it. Added `t4286`. [suggested by CaverBruce, #97]
   * The list of project errors, above the project tree, says which file each error is in. [#97]
 * Fixes:
   * In Mapiah installed from the AUR, the new version dialog and _About Mapiah_ link to the package's page in the AUR, `mapiah-bin` or `mapiah-multiwindow-bin`, instead of the GitHub release page.

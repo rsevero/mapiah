@@ -246,10 +246,10 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         children.add(const Divider());
       }
 
-      children.add(
-        MPFileLocationAux.copyPathMenuItem(
+      children.addAll(
+        MPFileLocationAux.menuItems(
           rowId: currentNode.id,
-          paths: <String>[currentNode.absolutePath],
+          path: currentNode.absolutePath,
           appLocalizations: l10n,
         ),
       );

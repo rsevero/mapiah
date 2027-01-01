@@ -154,6 +154,7 @@ Cada arquivo aberto tem uma aba no topo da janela. A ativa fica destacada.
 * **Rolar as abas**: arraste-as para os lados, quando não cabem todas.
 * **Ver o caminho completo de um arquivo**: deixe o ponteiro sobre o nome dele.
 * **Copiar o caminho de um arquivo**: clique na aba dele com o botão direito e escolha _Copiar caminho_.
+* **Encontrar um arquivo no disco**: clique na aba dele com o botão direito e escolha _Abrir a pasta do arquivo_.
 
 O ícone antes do nome mostra o tipo do arquivo, como na árvore do projeto:
 

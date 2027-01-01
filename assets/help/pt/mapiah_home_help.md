@@ -145,6 +145,8 @@ Deixe o ponteiro sobre um ponto para ver o que ele significa.
 
 Muitos arquivos de um projeto podem ter o mesmo nome. Para saber qual deles é o de uma linha da árvore, deixe o ponteiro sobre o nome: o Mapiah mostra o caminho completo. Para copiar o caminho, clique na linha com o botão direito e escolha _Copiar caminho_.
 
+Para encontrar um arquivo no disco, clique na linha dele com o botão direito e escolha _Abrir a pasta do arquivo_. O seu gerenciador de arquivos abre a pasta, em geral com o arquivo selecionado.
+
 ### Abrir arquivos pela árvore
 
 * Clique em um arquivo `.th2` para abrir o desenho dele.

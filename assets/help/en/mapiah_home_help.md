@@ -145,6 +145,8 @@ Rest the pointer on a dot to see what it means.
 
 Many files of a project can have the same name. To know which one a row is, rest the pointer on its name: Mapiah shows its full path. To copy the path, right-click the row and choose _Copy path_.
 
+To find a file on disk, right-click its row and choose _Open containing folder_. Your file manager opens the folder, usually with the file selected.
+
 ### Opening files from the tree
 
 * Click a `.th2` file to open its drawing.

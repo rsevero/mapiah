@@ -38,3 +38,11 @@ With a version that has this change, and a copy of a project. Windows takes `Cav
 - [x] Undo it in the right-click menu of the root file: File Explorer shows the old case again.
 - [x] Do the first test again with a `.th2` file open with unsaved changes, and with the root file: there is only one tab and one row for the file, and the changes are still there.
 - [x] Keep a `.th` file open in a program that locks it, such as Word, and rename it in Mapiah: the dialog says that it couldn't be renamed on disk, and nothing changes.
+
+## Open containing folder
+With a version that has this change, and a project in a folder with a space, an accent and a comma in its name, such as `São João, test`.
+
+- [ ] Right-click a file of the project tree and choose _Open containing folder_: File Explorer opens the right folder, in front of Mapiah, with the file selected.
+- [ ] The same from the tab of the file, and for a file not included in the project.
+- [ ] For a missing file whose folder exists, the folder opens with nothing selected. When the folder doesn't exist, the entry is disabled.
+- [ ] The same with a folder that has a comma and no spaces, such as `a,b`.

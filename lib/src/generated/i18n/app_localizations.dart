@@ -4735,6 +4735,18 @@ abstract class AppLocalizations {
   /// **'.th file…'**
   String get projectTreeNewTHFile;
 
+  /// Entry of the right-click menu of files and tabs that shows the file in the system's file manager. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'Open containing folder'**
+  String get projectTreeOpenContainingFolder;
+
+  /// Message when no file manager could open the folder of a file. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'The folder couldn\'t be opened: {folder}'**
+  String projectTreeOpenContainingFolderFailed(String folder);
+
   /// Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
