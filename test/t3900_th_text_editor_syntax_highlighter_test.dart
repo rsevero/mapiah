@@ -191,6 +191,98 @@ void main() {
     test('an empty string tokenizes to no tokens', () {
       expect(tokenizeTherionText(''), isEmpty);
     });
+
+    test('a character of two UTF-16 code units is never split', () {
+      for (final String source in <String>[
+        '😀',
+        'survey 😀 x',
+        'survey 😀😀',
+        'a😀b',
+        '-😀',
+        '12😀 3',
+        '[😀]',
+        '"😀" # 😀',
+      ]) {
+        for (final THTextEditorLanguage language
+            in THTextEditorLanguage.values) {
+          final Set<int> characterStarts = <int>{source.length};
+          int offset = 0;
+
+          for (final int rune in source.runes) {
+            characterStarts.add(offset);
+            offset += String.fromCharCode(rune).length;
+          }
+
+          for (final THTextEditorToken token in tokenizeTherionText(
+            source,
+            language: language,
+          )) {
+            expect(
+              characterStarts,
+              containsAll(<int>[token.start, token.end]),
+              reason: '$language $source',
+            );
+          }
+        }
+      }
+
+      expect(
+        tokenizeTherionText('😀 x').first,
+        const THTextEditorToken(
+          start: 0,
+          end: 2,
+          type: THTextEditorTokenType.plain,
+        ),
+      );
+    });
+
+    test('a range gives the tokens the whole text has in its lines', () {
+      const String source =
+          'encoding utf-8\r\n'
+          'survey one -title "Cave: one" # a comment\r\n'
+          '\n'
+          'comment\n'
+          '  survey 12 "never closed\n'
+          'endcomment\n'
+          '  data normal from to \\\n'
+          '    tape 12.5 -3 2024.01.02 a@b.c [1 2]\n'
+          "  'open quote\n"
+          'endsurvey # end\n';
+      final List<THTextEditorToken> allTokens = tokenizeTherionText(source);
+      final List<int> boundaries = <int>[
+        0,
+        for (int offset = 0; offset < source.length; offset++)
+          if (source[offset] == '\n') offset + 1,
+      ];
+
+      expect(boundaries.last, source.length);
+
+      for (final int start in boundaries) {
+        for (final int end in boundaries) {
+          if (start > end) {
+            continue;
+          }
+
+          expect(
+            tokenizeTherionText(source, start: start, end: end),
+            allTokens.where(
+              (THTextEditorToken token) =>
+                  (token.start >= start) && (token.end <= end),
+            ),
+            reason: '$start to $end',
+          );
+        }
+      }
+
+      /// To the end of a text whose last line has no line ending.
+      const String unterminated = 'survey one\ninput "a.th"';
+
+      expect(
+        tokenizeTherionText(unterminated, start: 11),
+        tokenizeTherionText(unterminated)
+            .where((THTextEditorToken token) => token.start >= 11),
+      );
+    });
   });
 
   group('thTextEditorOverlayWindow', () {

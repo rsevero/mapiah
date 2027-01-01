@@ -282,9 +282,15 @@ abstract class THTextEditorControllerBase
       .map(THTextEditorDiagnostic.fromProjectParseError)
       .toList();
 
+  /// Only the lines asked for are tokenized: the tokens of a whole large
+  /// file took a large part of each key.
   @override
-  @computed
-  List<THTextEditorToken> get tokens => tokenizeTherionText(content);
+  List<THTextEditorToken> Function(int start, int end) get tokensIn {
+    final String text = content;
+
+    return (int start, int end) =>
+        tokenizeTherionText(text, start: start, end: end);
+  }
 
   @computed
   List<THTextEditorFoldRegion> get foldRegions => buildFoldRegions(content);

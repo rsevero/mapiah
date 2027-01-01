@@ -38,6 +38,7 @@ import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_marks_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_measures.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
@@ -219,12 +220,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// Delays the overview ruler's diff of a large file until typing pauses.
   Timer? _overviewRulerDiffTimer;
 
-  /// The overview ruler's line positions, with the text, field width and
-  /// line height they were measured for.
-  THTextEditorSampledLineGeometry? _rulerGeometry;
-  String? _rulerGeometryText;
-  double? _rulerGeometryWidth;
-  double? _rulerGeometryLineHeight;
+  /// The line positions of the overview ruler, the overlay and the gutter,
+  /// with the field, the text, the start of its lines and the field's width
+  /// they were measured for.
+  THTextEditorLineMeasures? _lineMeasures;
+  RenderEditable? _lineMeasuresField;
+  String _lineMeasuresText = '';
+  List<int> _lineMeasuresLineStarts = const <int>[0];
+  double? _lineMeasuresWidth;
 
   /// The lines the syntax overlay lays out and the gutter numbers: the
   /// visible ones and a margin around them. Laying out every line of a large
@@ -1324,6 +1327,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _measuredFontSize = fontSize;
     _measuredFontFamily = fontFamily;
     _overlayWindowText = null;
+    _lineMeasures = null;
     painter.dispose();
   }
 
@@ -1398,7 +1402,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _isSyncingReplaceFromController = false;
         }
 
-        final List<THTextEditorToken> tokens = _buffer.tokens;
+        final List<THTextEditorToken> Function(int start, int end) tokensIn =
+            _buffer.tokensIn;
         final List<THTextEditorDiagnostic> diagnostics = _buffer.diagnostics;
         final List<THTextEditorDiagnostic> linelessDiagnostics =
             thTextEditorLinelessDiagnostics(diagnostics);
@@ -1491,7 +1496,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                                 physics: const NeverScrollableScrollPhysics(),
                                 child: _buildWindowedOverlay(
                                   content: content,
-                                  tokens: tokens,
+                                  tokensIn: tokensIn,
                                   diagnostics: diagnostics,
                                   findMatches: findMatches,
                                   activeMatchIndex: activeMatchIndex,
@@ -2538,8 +2543,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       end = math.min(lineCount, lastVisible + 1 + margin);
     }
 
-    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
-    final double? width = _mainRenderEditable(text)?.size.width;
+    final THTextEditorLineMeasures? geometry = _measuredLines();
+
+    if (geometry == null) {
+      return;
+    }
+
+    final double? width = _lineMeasuresWidth;
     final bool isKnown =
         _isOverlayWindowMeasured &&
         (first == _overlayWindow.firstLine) &&
@@ -2548,12 +2558,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         (width == _overlayWindowWidth);
     final THTextEditorLineWindow window = isKnown
         ? _overlayWindow
-        : THTextEditorLineWindow.measure(
-            geometry,
-            firstLine: first,
-            endLine: end,
-            rowHeight: _lineHeight,
-          );
+        : geometry.window(firstLine: first, endLine: end);
 
     _overlayWindowText = text;
     _overlayWindowWidth = width;
@@ -2632,7 +2637,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// line.
   Widget _buildWindowedOverlay({
     required String content,
-    required List<THTextEditorToken> tokens,
+    required List<THTextEditorToken> Function(int start, int end) tokensIn,
     required List<THTextEditorDiagnostic> diagnostics,
     required List<TextRange> findMatches,
     required int? activeMatchIndex,
@@ -2660,7 +2665,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     ) = thTextEditorOverlayWindow(
       startOffset: startOffset,
       endOffset: endOffset,
-      tokens: tokens,
+      tokens: tokensIn(startOffset, endOffset),
       findMatches: findMatches,
       activeMatchIndex: activeMatchIndex,
     );
@@ -2690,36 +2695,55 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// The overview ruler's line positions: a few lines of the field's
   /// layout, measured again only when the text, the field's width or the
   /// line height change, so scrolling and repainting cost nothing.
-  THTextEditorOverviewRulerGeometry _overviewRulerGeometry() {
+  THTextEditorOverviewRulerGeometry _overviewRulerGeometry() =>
+      _measuredLines()?.samples() ?? _fieldLineGeometry();
+
+  /// The line positions in the main field's layout, or null before it has
+  /// one. When only the text changed, those of the lines still there are kept.
+  THTextEditorLineMeasures? _measuredLines() {
     final THTextEditorOverviewRulerGeometry exact = _fieldLineGeometry();
 
     if (exact is! THTextEditorFieldLineGeometry) {
-      return exact;
+      return null;
     }
 
     final String text = _textEditingController.text;
-    final double width = exact.renderEditable.size.width;
-    final THTextEditorSampledLineGeometry? cached = _rulerGeometry;
+    final RenderEditable field = exact.renderEditable;
+    final double width = field.size.width;
+    final THTextEditorLineMeasures? previous = _lineMeasures;
+    final bool isSameLayout =
+        (previous != null) &&
+        identical(field, _lineMeasuresField) &&
+        (width == _lineMeasuresWidth) &&
+        (_lineHeight == previous.rowHeight);
 
-    if ((cached != null) &&
-        identical(text, _rulerGeometryText) &&
-        (width == _rulerGeometryWidth) &&
-        (_lineHeight == _rulerGeometryLineHeight)) {
-      return cached;
+    if (isSameLayout && identical(text, _lineMeasuresText)) {
+      return previous;
     }
 
-    final THTextEditorSampledLineGeometry measured =
-        THTextEditorSampledLineGeometry.measure(
-          exact,
-          lineCount: _lineStartsOf(text).length,
-        );
+    final THTextEditorLineMeasures measures = isSameLayout
+        ? previous.afterEdit(
+            THTextEditorLineEdit.between(
+              oldText: _lineMeasuresText,
+              oldLineStarts: _lineMeasuresLineStarts,
+              newText: text,
+              newLineStarts: exact.lineStarts,
+            ),
+            newExact: exact,
+          )
+        : THTextEditorLineMeasures(
+            exact: exact,
+            lineCount: exact.lineStarts.length,
+            rowHeight: _lineHeight,
+          );
 
-    _rulerGeometry = measured;
-    _rulerGeometryText = text;
-    _rulerGeometryWidth = width;
-    _rulerGeometryLineHeight = _lineHeight;
+    _lineMeasures = measures;
+    _lineMeasuresField = field;
+    _lineMeasuresText = text;
+    _lineMeasuresLineStarts = exact.lineStarts;
+    _lineMeasuresWidth = width;
 
-    return measured;
+    return measures;
   }
 
   /// The main field's line positions, measured line by line in its layout
