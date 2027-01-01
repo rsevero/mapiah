@@ -47,7 +47,7 @@ Release maintainers regenerate them before tagging by running `dart --packages=s
 |---|---|
 | Linux | AppImage, deb, rpm or tar.xz, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) or, on Arch Linux, the [AUR](auxiliary/install_instructions/installation.md#option-4-install-from-the-aur-arch-linux). On 64-bit ARM: deb, rpm, tar.xz or Flatpak |
 | macOS 12 (Monterey) or later | Universal DMG for Apple silicon and Intel Macs, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
-| Windows | Installer, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
+| Windows | Installer, for Intel and AMD or for 64-bit ARM, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 
 The [installation instructions](auxiliary/install_instructions/installation.md) explain each step, including how to install Therion, the security warnings of macOS and Windows, and the experimental Mapiah Multiwindow.
 

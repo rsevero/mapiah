@@ -8,6 +8,10 @@ name: Mapiah Windows release
 # build's own: a failure in its steps publishes Mapiah's installer without
 # the Multiwindow one (see packaging/README.md).
 #
+# The installers for 64-bit ARM are built and checked in a job of their own, on
+# an ARM runner. A failure there doesn't hold back those for Intel and AMD. They
+# are published after those, so failing tests stop them too.
+#
 # Started by hand with test_only (the default), it publishes nothing: both
 # installers are uploaded as a workflow artifact instead of a GitHub release,
 # and the run fails when one of them is missing. Such a run can start from any
@@ -248,3 +252,152 @@ jobs:
           fi
 
           scripts/publish_release_files.sh "$TAG" "${INSTALLERS[@]}"
+
+  # The installers for 64-bit ARM, regular and Multiwindow. Flutter builds only
+  # for the architecture of the computer it runs on. The whole test suite runs
+  # only in the job above.
+  arm64:
+    name: Build the installers for ARM
+    runs-on: windows-11-arm
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Flutter publishes no Windows SDK archive for ARM, and the one for Intel
+      # and AMD, which flutter-action would use, builds Mapiah for them. A
+      # clone gets the Dart SDK and the engine for ARM by itself.
+      # FLUTTER_HOST_ARCH asks for them even from a program that runs emulated.
+      # scripts/update_flutter_and_mapiah_version.dart updates the version.
+      - name: Set up Flutter on ARM
+        shell: pwsh
+        env:
+          flutter: 3.50.4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdk = Join-Path $env:RUNNER_TEMP 'flutter'
+          git clone --quiet --depth 1 --branch $env:flutter https://github.com/flutter/flutter.git $sdk
+          if ($LASTEXITCODE -ne 0) { throw 'Could not clone Flutter.' }
+          Join-Path $sdk 'bin' >> $env:GITHUB_PATH
+          'FLUTTER_HOST_ARCH=arm64' >> $env:GITHUB_ENV
+
+      - name: Show Flutter version
+        run: |
+          flutter --version
+          dart --version
+
+      # See the same step in the job above.
+      - name: Write build information
+        shell: bash
+        run: |
+          set -e
+          dart scripts/write_build_info.dart "$GITHUB_WORKSPACE/build_info.json"
+          echo "MAPIAH_BUILD_INFO_FILE=$GITHUB_WORKSPACE/build_info.json" >> "$GITHUB_ENV"
+
+      - name: Get dependencies
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: Run Multiwindow build tests
+        id: multiwindow_tests
+        continue-on-error: true
+        shell: bash
+        run: scripts/test_multiwindow.sh
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows release
+        run: flutter build windows --release --dart-define=isWindowsInstaller=true
+
+      # Before the Multiwindow build, which deletes Mapiah's: see the job above.
+      - name: Create Inno Setup installer
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
+
+      - name: Build Windows release of the Multiwindow build
+        id: multiwindow_build
+        if: steps.multiwindow_tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build windows --release --flavor multiwindow --dart-define=isWindowsInstaller=true
+
+      - name: Create Inno Setup installer of the Multiwindow build
+        id: multiwindow_installer
+        if: steps.multiwindow_build.outcome == 'success'
+        continue-on-error: true
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 /DMultiWindow "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\multiwindow\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
+
+      - name: Check the installer
+        shell: pwsh
+        run: packaging/windows/check_arm64_installer.ps1 -Title 'Mapiah' -Prefix 'Mapiah'
+
+      - name: Check the installer of the Multiwindow build
+        id: multiwindow_check
+        if: steps.multiwindow_installer.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: packaging/windows/check_arm64_installer.ps1 -Title 'Mapiah Multiwindow' -Prefix 'Mapiah-multiwindow'
+
+      # An installer that failed its check isn't published.
+      - name: Remove the Multiwindow installer that failed
+        if: steps.multiwindow_check.outcome != 'success'
+        shell: bash
+        run: |
+          rm -f build/windows-installer/Mapiah-multiwindow-*
+          echo "::warning::There is no Multiwindow installer for ARM: one of its steps failed."
+
+      - name: Upload installers artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapiah-windows-arm64-installers
+          path: build/windows-installer/Mapiah-*-windows-arm64.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check that both installers were built (test only)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_only && steps.multiwindow_check.outcome != 'success'
+        shell: bash
+        run: |
+          echo "::error::The Multiwindow installer for ARM wasn't built, or failed its check."
+          exit 1
+
+  arm64-publish:
+    name: Publish the installers for ARM
+    runs-on: ubuntu-24.04
+    # After the job with the tests: failing tests stop these installers too.
+    needs: [main, arm64]
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download the installers
+        uses: actions/download-artifact@v8
+        with:
+          name: mapiah-windows-arm64-installers
+          path: installers
+
+      # Their names have the version in pubspec.yaml. Mapiah's check for new
+      # versions looks for them: see mpMapiahReleaseAsset* in
+      # lib/src/constants/mp_constants.dart.
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
+        shell: bash
+        run: |
+          if [[ ! -f "installers/Mapiah-$TAG-windows-arm64.exe" ]]; then
+            echo "::error::There is no installer of $TAG for ARM."
+            ls -l installers
+            exit 1
+          fi
+          scripts/publish_release_files.sh "$TAG" installers/*.exe

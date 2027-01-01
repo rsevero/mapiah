@@ -1346,6 +1346,8 @@ const String mpMapiahReleaseAssetRpmArm64Suffix = '-linux-aarch64.rpm';
 const String mpMapiahReleaseAssetRpmSuffix = '-linux-x86_64.rpm';
 const String mpMapiahReleaseAssetTarballArm64Suffix = '-linux-aarch64.tar.xz';
 const String mpMapiahReleaseAssetTarballSuffix = '-linux-x86_64.tar.xz';
+const String mpMapiahReleaseAssetWindowsInstallerArm64Suffix =
+    '-windows-arm64.exe';
 const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';

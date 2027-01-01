@@ -3,8 +3,19 @@
    ; its own name, and so its own AppId, folder and Start menu group, so it installs
    ; next to Mapiah, and no file associations, which stay Mapiah's. Without them,
    ; this builds Mapiah's installer.
+   ;
+   ; ISCC /DArm64 builds the installer of the build for 64-bit ARM, regular or
+   ; Multiwindow. It has the same AppId as the one for Intel and AMD, which also
+   ; runs on Windows 11 on ARM, so each of them replaces the other.
+   #ifdef Arm64
+     #define Arch "arm64"
+     #define AllowedArchitectures "arm64"
+   #else
+     #define Arch "x64"
+     #define AllowedArchitectures "x64compatible"
+   #endif
    #ifndef BuildDir
-     #define BuildDir "C:\mapiah\build\windows\x64\runner\Release"
+     #define BuildDir "C:\mapiah\build\windows\" + Arch + "\runner\Release"
    #endif
    #ifdef MultiWindow
      #define AppTitle "Mapiah Multiwindow"
@@ -22,12 +33,12 @@
    AppPublisherURL=https://mapiah.org
    ; Mapiah is a 64-bit program. Until 1.7.0 its installer was a 32-bit one, which
    ; put it in "Program Files (x86)": see [Code].
-   ArchitecturesAllowed=x64compatible
-   ArchitecturesInstallIn64BitMode=x64compatible
+   ArchitecturesAllowed={#AllowedArchitectures}
+   ArchitecturesInstallIn64BitMode={#AllowedArchitectures}
    DefaultDirName={code:DefaultFolder}
    DefaultGroupName={#AppTitle}
    OutputDir=C:\mapiah\build\windows-installer
-   OutputBaseFilename={#OutputPrefix}-v{#AppVersion}-windows-x64
+   OutputBaseFilename={#OutputPrefix}-v{#AppVersion}-windows-{#Arch}
    Compression=lzma
    SolidCompression=yes
    ; Relative to this file's folder: packaging\windows\ here, build\windows-installer\

@@ -207,15 +207,30 @@ To try it before a release, give the script a deb, such as one of a _Test only_ 
 
 ## Mapiah Windows test build
 
-Builds both Windows installers without publishing anything.
+Builds the Windows installers, for Intel and AMD and for 64-bit ARM, without publishing anything.
 
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Windows release → Run workflow** on that branch, with _Test only_ ticked (the default).
-3. Download the run's artifact, `mapiah-windows-installers`: Mapiah's installer and the experimental Multiwindow build's (`Mapiah-multiwindow-…`). GitHub keeps it for 14 days. The files are named after the version in `pubspec.yaml`, not after _Simulated tag for testing_.
+3. Download the run's artifacts, `mapiah-windows-installers`, for Intel and AMD, and `mapiah-windows-arm64-installers`, for 64-bit ARM. Each has Mapiah's installer and the experimental Multiwindow build's (`Mapiah-multiwindow-…`). GitHub keeps them for 14 days. The files are named after the version in `pubspec.yaml`, not after _Simulated tag for testing_.
 
 The run fails when the tests fail or an installer is missing.
 
 With _Test only_ unticked, the run publishes like a release: it uploads the installers to the GitHub release of the simulated tag, creating the release and the tag when they don't exist. The simulated tag must then be `v` and the version in `pubspec.yaml`, or the installers aren't found.
+
+### The installers for ARM
+
+Flutter builds only for the architecture of the computer it runs on, so those for 64-bit ARM are made in a job of their own, on an ARM runner of GitHub. The job installs each one, checks that all its programs and libraries are for ARM, starts Mapiah and uninstalls it, with `packaging/windows/check_arm64_installer.ps1`. The whole test suite runs only on Intel and AMD; the tests of the Multiwindow build run on both.
+
+They are published after those for Intel and AMD, so failing tests stop them too. A failure in the ARM job doesn't hold back the others: the release then goes out without the installers for ARM. After fixing the cause, run the failed jobs again.
+
+To make one by hand, on a Windows computer with ARM and Inno Setup:
+
+```
+flutter build windows --release --dart-define=isWindowsInstaller=true
+ISCC /DArm64 "/DBuildDir=<repository>\build\windows\arm64\runner\Release" "/O<output folder>" packaging\windows\mapiah.iss
+```
+
+For Mapiah Multiwindow, build with `--flavor multiwindow`, and give ISCC `/DMultiWindow` too and the folder `build\windows\arm64\multiwindow\runner\Release`.
 
 ## Mapiah builds of any commit
 
@@ -225,7 +240,7 @@ Three workflows build the app of a chosen commit, without packaging an installer
 |---|---|---|---|
 | **Mapiah Linux build** (`build-linux.yml`) | `ubuntu-22.04` | `mapiah-linux-x64-<commit>` | `mapiah-linux-x64-<commit>.tar.gz`: the release bundle. Extract it and run `./mapiah` in its folder. |
 | **Mapiah macOS build** (`build-macos.yml`) | `macos-15-intel` | `mapiah-macos-universal-<commit>` | `mapiah-macos-universal-<commit>.zip`: the universal `Mapiah.app`, only ad-hoc signed. After unzipping, run `xattr -dr com.apple.quarantine Mapiah.app` before opening it. |
-| **Mapiah Windows build** (`build-windows.yml`) | `windows-latest` | `mapiah-windows-x64-<commit>` | The release folder. Unzip it anywhere and run `mapiah.exe`. |
+| **Mapiah Windows build** (`build-windows.yml`) | `windows-latest`, or `windows-11-arm` for _arm64_ | `mapiah-windows-x64-<commit>` or `mapiah-windows-arm64-<commit>` | The release folder. Unzip it anywhere and run `mapiah.exe`. Pick the computers it is for in the _architecture_ option. |
 
 1. Push the commit to build (any branch).
 2. In GitHub, **Actions → Mapiah <platform> build → Run workflow**. In _Commit SHA, branch or tag to build_, give a commit SHA (full or abbreviated), a branch name or a tag. Left empty, it builds the latest commit on `main`. Leave _Use workflow from_ on `main`: the workflow checks out the commit you give, whatever branch it is on. Tick _Run the tests before building_ to run the test suite first (off by default); failing tests then stop the build, and the run keeps a `<platform>-build-test-failures` artifact with the results and the images of failed goldens.

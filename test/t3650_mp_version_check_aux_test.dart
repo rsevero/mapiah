@@ -142,13 +142,24 @@ void main() {
         'Mapiah-1.7.0-linux-aarch64.AppImage',
       );
 
+      expect(
+        assetName(MPBuildPackage.windowsInstaller, isArm64: true),
+        'Mapiah-v1.7.0-windows-arm64.exe',
+      );
+      expect(
+        assetName(
+          MPBuildPackage.windowsInstaller,
+          isMultiWindow: true,
+          isArm64: true,
+        ),
+        'Mapiah-multiwindow-v1.7.0-windows-arm64.exe',
+      );
+
       /// One file for both architectures.
-      for (final MPBuildPackage package in <MPBuildPackage>[
-        MPBuildPackage.macOSDmg,
-        MPBuildPackage.windowsInstaller,
-      ]) {
-        expect(assetName(package, isArm64: true), assetName(package));
-      }
+      expect(
+        assetName(MPBuildPackage.macOSDmg, isArm64: true),
+        assetName(MPBuildPackage.macOSDmg),
+      );
     });
 
     test('is null for the Flatpak and the AUR package, not on the release '
@@ -156,6 +167,29 @@ void main() {
       expect(assetName(MPBuildPackage.flatpak), isNull);
       expect(assetName(MPBuildPackage.aur), isNull);
     });
+  });
+
+  test('the Windows installers have the names Mapiah looks for', () {
+    final String script = File('packaging/windows/mapiah.iss')
+        .readAsStringSync();
+
+    expect(
+      script,
+      contains(
+        'OutputBaseFilename={#OutputPrefix}-v{#AppVersion}-windows-{#Arch}',
+      ),
+    );
+
+    for (final String suffix in <String>[
+      mpMapiahReleaseAssetWindowsInstallerSuffix,
+      mpMapiahReleaseAssetWindowsInstallerArm64Suffix,
+    ]) {
+      final String arch = suffix
+          .replaceFirst('-windows-', '')
+          .replaceFirst('.exe', '');
+
+      expect(script, contains('#define Arch "$arch"'));
+    }
   });
 
   /// t4180 checks their names, on Linux, by running the script.
