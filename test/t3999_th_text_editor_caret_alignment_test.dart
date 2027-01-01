@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -123,10 +124,17 @@ void main() {
           overlay.getOffsetForCaret(position, Rect.zero),
         );
 
+        /// On macOS, Flutter draws the caret a little to the left of its
+        /// place, as the system does, but never before the start of the text.
+        final double expected = math.max(
+          glyph.dx + editable.cursorOffset.dx,
+          overlay.localToGlobal(Offset.zero).dx,
+        );
+
         expect(
-          (caret.dx - glyph.dx).abs(),
+          (caret.dx - expected).abs(),
           lessThan(1.0),
-          reason: 'offset $offset: caret ${caret.dx}, text ${glyph.dx}',
+          reason: 'offset $offset: caret ${caret.dx}, expected $expected',
         );
       }
     }, skip: (fontFamily != null) && !hasRoboto);

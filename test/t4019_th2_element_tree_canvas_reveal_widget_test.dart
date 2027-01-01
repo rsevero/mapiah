@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -13,6 +12,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -196,9 +196,9 @@ void main() {
 
     // `far` is off screen; adding it with Ctrl moves the view to show the
     // selection.
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(elementRow(path, 'far'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(
@@ -212,9 +212,9 @@ void main() {
     final double afterAddY = controller.canvasCenterY;
     final double afterAddScale = controller.canvasScale;
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.tap(elementRow(path, 'far'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
 
     expect(

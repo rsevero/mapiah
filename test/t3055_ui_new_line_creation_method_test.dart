@@ -16,6 +16,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -387,13 +388,13 @@ void main() {
           (firstBezierSegment.controlPoint2.coordinates - sharedEndPoint)
               .distance;
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await tester.sendEventToBinding(
         mouse.move(secondDragPoint, buttons: kPrimaryButton),
       );
       await tester.pump();
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await tester.sendEventToBinding(mouse.up());
       await tester.pumpAndSettle();
@@ -460,13 +461,13 @@ void main() {
           (initialBezierSegment.controlPoint2.coordinates - sharedEndPoint)
               .distance;
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await tester.sendEventToBinding(
         mouse.move(ctrlDragPoint, buttons: kPrimaryButton),
       );
       await tester.pump();
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await tester.sendEventToBinding(mouse.up());
       await tester.pumpAndSettle();

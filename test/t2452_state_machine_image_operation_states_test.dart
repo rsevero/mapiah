@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,7 @@ import 'package:mapiah/src/painters/mp_image_operation_overlay_painter.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -438,9 +440,9 @@ void main() {
       final double originalXX = image.xx.value;
       final double originalYY = image.yy.value;
 
-      MPInteractionAux.debugPressedKeysOverride = {
-        LogicalKeyboardKey.controlLeft,
-      };
+      MPInteractionAux.debugPressedKeysOverride = MPShortcutTestAux.modifiersOf(
+        MPShortcut.mirrorVertically,
+      );
 
       try {
         controller.stateController.onKeyDownEvent(
@@ -808,7 +810,7 @@ void main() {
       final double originalYY = image.yy.value;
 
       MPInteractionAux.debugPressedKeysOverride = {
-        LogicalKeyboardKey.controlLeft,
+        MPShortcutTestAux.mainModifier,
       };
 
       try {

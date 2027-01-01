@@ -13,6 +13,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -104,9 +105,9 @@ void main() {
     controller.th2FileFocusNode.requestFocus();
     await tester.pump();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pump();
     // Bring forward moves toward the start: Therion draws it on top.
     expect(movableOrder(), <String>['p1', 'p3', 'l1']);
@@ -174,9 +175,9 @@ void main() {
       final int first = controller.th2File.mpIDByTHID('s1')!;
       final int second = controller.th2File.mpIDByTHID('s2')!;
       final int activeBefore = controller.activeScrapID;
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.tap(row('s2'));
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       expect(
         controller.selectionController.selectedScrapMPIDs,
@@ -184,9 +185,9 @@ void main() {
       );
       controller.th2FileFocusNode.requestFocus();
       await tester.pump();
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       final List<int> scraps = controller.th2File.childrenMPIDs
           .where((int id) => controller.th2File.elementByMPID(id) is THScrap)

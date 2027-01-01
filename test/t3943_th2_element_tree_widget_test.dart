@@ -30,6 +30,7 @@ import 'package:mapiah/src/widgets/th2_element_type_icon_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auxiliary/th2_unreadable_file_test_aux.dart';
+import 'mp_shortcut_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -1217,9 +1218,9 @@ void main() {
       final int p3 = controller.th2File.mpIDByTHID('p3')!;
       await tester.tap(elementRow(path, 'p1'));
       await tester.pump();
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.tap(elementRow(path, 'p3'));
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
@@ -1233,9 +1234,9 @@ void main() {
         controller.selectionController.mpSelectedElementsLogical.keys,
         containsAll(<int>[p1, l1, p3]),
       );
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.tap(elementRow(path, 'p1'));
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
@@ -1306,9 +1307,9 @@ void main() {
       final TH2FileEditController controller = controllerOf(path)!;
       final int p2 = controller.th2File.mpIDByTHID('p2')!;
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
       await tester.tap(elementRow(path, 'p2'));
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
       await tester.pump();
       await settleTH2Tree(
         tester,

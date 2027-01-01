@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -66,15 +67,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.byTooltip('Mirror image horizontally (Alt+M)'),
+        find.byTooltip(
+          MPShortcut.mirrorHorizontally.tooltip('Mirror image horizontally'),
+        ),
         findsOneWidget,
       );
       expect(
-        find.byTooltip('Mirror image vertically (Ctrl+M)'),
+        find.byTooltip(
+          MPShortcut.mirrorVertically.tooltip('Mirror image vertically'),
+        ),
         findsOneWidget,
       );
 
-      await tester.tap(find.byTooltip('Mirror image horizontally (Alt+M)'));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.mirrorHorizontally.tooltip('Mirror image horizontally'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final MPImageInsertConfig flippedHorizontally =
@@ -91,7 +100,11 @@ void main() {
         closeTo(originalBoundingBox.center.dy, 0.0001),
       );
 
-      await tester.tap(find.byTooltip('Mirror image vertically (Ctrl+M)'));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.mirrorVertically.tooltip('Mirror image vertically'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final MPImageInsertConfig flippedBothAxes =

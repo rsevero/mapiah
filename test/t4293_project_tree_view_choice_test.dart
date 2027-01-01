@@ -103,7 +103,9 @@ void main() {
     await pumpApp(tester);
     expect(folderRows, findsNothing);
     expect(
-      find.byTooltip('Show project tree by folder (Ctrl+Shift+B)'),
+      find.byTooltip(
+        MPShortcut.toggleProjectTreeView.tooltip('Show project tree by folder'),
+      ),
       findsOneWidget,
     );
 
@@ -111,7 +113,11 @@ void main() {
     await tester.pump();
     expect(folderRows, findsOneWidget);
     expect(
-      find.byTooltip('Show project tree by project structure (Ctrl+Shift+B)'),
+      find.byTooltip(
+        MPShortcut.toggleProjectTreeView.tooltip(
+          'Show project tree by project structure',
+        ),
+      ),
       findsOneWidget,
     );
 
@@ -242,7 +248,10 @@ void main() {
     final String label = MPShortcut.toggleProjectTreeView.label;
 
     expect(
-      MPShortcut.values.where((MPShortcut other) => other.label == label),
+      /// Some commands have no keys on macOS.
+      MPShortcut.values.where(
+        (MPShortcut other) => other.keys.isNotEmpty && (other.label == label),
+      ),
       hasLength(1),
     );
   });

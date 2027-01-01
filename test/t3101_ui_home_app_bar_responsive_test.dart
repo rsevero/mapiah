@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/main.dart';
@@ -104,7 +105,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Save as (Ctrl+Shift+S)'), findsOneWidget);
+    expect(find.text(MPShortcut.saveAs.tooltip('Save as')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

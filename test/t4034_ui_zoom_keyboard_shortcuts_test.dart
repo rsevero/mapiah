@@ -137,10 +137,12 @@ void main() {
       });
     }
 
-    final Map<String, LogicalKeyboardKey> blockingModifiers = {
+    /// Null is the one that isn't the main modifier, which depends on the
+    /// platform, known only once a test runs.
+    final Map<String, LogicalKeyboardKey?> blockingModifiers = {
       'Alt': LogicalKeyboardKey.altLeft,
       'Right Alt': LogicalKeyboardKey.altRight,
-      'Meta': LogicalKeyboardKey.metaLeft,
+      'The other modifier': null,
     };
 
     final Map<String, (LogicalKeyboardKey, String)> zoomKeys = {
@@ -150,7 +152,7 @@ void main() {
       '_': (LogicalKeyboardKey.minus, '_'),
     };
 
-    for (final MapEntry<String, LogicalKeyboardKey> modifierEntry
+    for (final MapEntry<String, LogicalKeyboardKey?> modifierEntry
         in blockingModifiers.entries) {
       for (final MapEntry<String, (LogicalKeyboardKey, String)> keyEntry
           in zoomKeys.entries) {
@@ -163,7 +165,7 @@ void main() {
           await pressKey(
             tester,
             keyEntry.value.$1,
-            modifier: modifierEntry.value,
+            modifier: modifierEntry.value ?? MPShortcutTestAux.otherModifier,
             character: keyEntry.value.$2,
           );
 

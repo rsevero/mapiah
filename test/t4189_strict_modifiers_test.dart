@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -256,9 +257,13 @@ void main() {
   ) async {
     final TH2FileEditController controller = await openFile(tester);
 
+    /// On macOS, Option is AltGr, and Control never types.
+    final bool isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
+
     for (final (Set<LogicalKeyboardKey> keys, bool isUsed)
         in <(Set<LogicalKeyboardKey>, bool)>[
           (<LogicalKeyboardKey>{LogicalKeyboardKey.altGraph}, true),
+          (<LogicalKeyboardKey>{LogicalKeyboardKey.altLeft}, isMacOS),
 
           /// Windows reports AltGr as Ctrl and the right Alt.
           (
@@ -266,7 +271,7 @@ void main() {
               LogicalKeyboardKey.controlLeft,
               LogicalKeyboardKey.altRight,
             },
-            true,
+            !isMacOS,
           ),
           (
             <LogicalKeyboardKey>{
@@ -291,7 +296,7 @@ void main() {
     }
     MPInteractionAux.debugPressedKeysOverride = null;
     await tester.pumpAndSettle();
-  });
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('text editor: Tab and Esc do nothing with Ctrl or Alt', (
     WidgetTester tester,
@@ -339,9 +344,7 @@ void main() {
       const ValueKey('THTextEditorWidget|FindField'),
     );
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await MPShortcutTestAux.press(tester, MPShortcut.find);
     await tester.pumpAndSettle();
     expect(findField, findsOneWidget);
     await tester.tap(
