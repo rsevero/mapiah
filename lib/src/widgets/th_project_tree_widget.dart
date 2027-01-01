@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_folder_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_flatten_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -25,6 +26,7 @@ import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
+import 'package:mapiah/src/widgets/th_project_folder_row_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_recent_projects_widget.dart';
 import 'package:mapiah/src/widgets/th_project_unincluded_rows_widget.dart';
@@ -232,6 +234,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         isDirty: _isDirtyNode(nodeRow.node, dirtyFilePaths),
         dragController: _dragController,
       ),
+      THProjectFolderRow folderRow => THProjectFolderRowWidget(row: folderRow),
       TH2ElementTreeRow _ => TH2ElementTreeRowWidget(
         row: row,
         dragController: _dragController,
@@ -283,27 +286,42 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
     final THProjectTreeUIController uiController =
         mpLocator.thProjectTreeUIController;
     final MPGeneralController general = mpLocator.mpGeneralController;
+
+    bool isExpanded(THProjectNode node) => uiController.isExpanded(node.id);
+
+    TH2ElementRowsResult th2ElementRowsFor(
+      TH2FileNode node,
+      int depth, {
+      required bool filterActive,
+    }) => TH2ElementTreeAux.rowsForFile(
+      th2FilePath: node.absolutePath,
+      controller: general.getTH2FileEditControllerIfExists(node.absolutePath),
+      fileDepth: depth,
+      filterActive: filterActive,
+      matchesFilterText: uiController.matchesFilterText,
+      isScrapCollapsed: uiController.isTH2ScrapCollapsed,
+      onNeedsLoad: pathsNeedingLoad.add,
+    );
+
     final List<THProjectTreeVisibleRow> rows = root == null
         ? <THProjectTreeVisibleRow>[]
+        : uiController.isByFolder
+        ? flattenProjectFolders(
+            folders: uiController.projectFolders,
+            isFolderExpanded: (THProjectFolder folder) =>
+                uiController.isExpanded(projectFolderRowId(folder.path)),
+            isExpanded: isExpanded,
+            matchesFilter: uiController.matchesFilter,
+            matchesFilterText: uiController.matchesFilterText,
+            filterActive: filterActive,
+            th2ElementRowsFor: th2ElementRowsFor,
+          )
         : flattenVisibleNodes(
             root: root,
-            isExpanded: (THProjectNode node) =>
-                uiController.isExpanded(node.id),
+            isExpanded: isExpanded,
             matchesFilter: uiController.matchesFilter,
             filterActive: filterActive,
-            th2ElementRowsFor:
-                (TH2FileNode node, int depth, {required bool filterActive}) {
-                  return TH2ElementTreeAux.rowsForFile(
-                    th2FilePath: node.absolutePath,
-                    controller: mpLocator.mpGeneralController
-                        .getTH2FileEditControllerIfExists(node.absolutePath),
-                    fileDepth: depth,
-                    filterActive: filterActive,
-                    matchesFilterText: uiController.matchesFilterText,
-                    isScrapCollapsed: uiController.isTH2ScrapCollapsed,
-                    onNeedsLoad: pathsNeedingLoad.add,
-                  );
-                },
+            th2ElementRowsFor: th2ElementRowsFor,
           );
     final Set<String> unincludedPaths = (root == null)
         ? const <String>{}

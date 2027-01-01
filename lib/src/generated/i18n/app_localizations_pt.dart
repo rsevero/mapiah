@@ -2880,6 +2880,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectTreeOpenFolder => 'Abrir pasta';
+
+  @override
   String get projectTreeOpenProjectButton => 'Abrir projeto/arquivo';
 
   @override

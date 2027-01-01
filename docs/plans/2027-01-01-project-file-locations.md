@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 3 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 4 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -113,3 +113,13 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - On Linux the choices are in the state file, not in the one of the settings, as the recent projects are.
 - The tests of steps 1 and 2 were renumbered, as `main` got a `t4285` and a `t4286` of its own.
 - Tests: `t4290`, `t4220`.
+
+**Step 4:**
+- `THProjectTreeUIController._rowIdsAbove` says what is above a row in the way the tree is shown now. Expanding the rows above a file, and the two checks for loading a `.th2` file, use it.
+- `expandedNodeIds` stays the one of the tree by project structure. By folder there are `expandedNodeIdsByFolder` and `collapsedFolderIds`, as folders start expanded.
+- A `.th2` file expanded in either way stays loaded without a tab.
+- After changing the way, the selected row is revealed in the new one.
+- The filter ignores the names of the top folders, since every file is in them.
+- Names that differ only in case are the same folder on Windows and macOS.
+- Only tests can show the tree by folder so far: nothing in the app changes it until step 5.
+- Tests: `t4291`, `t4292`.

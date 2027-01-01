@@ -4975,6 +4975,10 @@ abstract class THProjectControllerBase with Store {
   THProjectFileNode? nodeByCanonicalPath(String canonicalPath) =>
       _nodesByCanonicalPath[canonicalPath];
 
+  /// The node whose row in the project tree is [id], or null when it is of
+  /// another kind, such as a folder's.
+  THProjectNode? nodeById(String id) => _nodesById[id];
+
   /// Canonical paths of the project's files in the order the project tree
   /// shows them with every row expanded: a depth-first walk from the root,
   /// ignoring collapsed rows and the tree's filter. A file the project

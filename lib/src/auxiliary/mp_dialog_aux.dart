@@ -1582,13 +1582,21 @@ class MPDialogAux {
   /// `docs/plans/2027-01-01-project-file-locations.md`, decision 4.
   static Future<void> openContainingFolder(String path) async {
     if (!await MPFileManagerAux.instance.openContainingFolder(path)) {
-      showMessage(
-        mpLocator.appLocalizations.projectTreeOpenContainingFolderFailed(
-          p.dirname(path),
-        ),
-      );
+      _showFolderNotOpened(p.dirname(path));
     }
   }
+
+  /// Opens [folder] in the system's file manager, or says that it couldn't
+  /// be opened.
+  static Future<void> openFolder(String folder) async {
+    if (!await MPFileManagerAux.instance.openFolder(folder)) {
+      _showFolderNotOpened(folder);
+    }
+  }
+
+  static void _showFolderNotOpened(String folder) => showMessage(
+    mpLocator.appLocalizations.projectTreeOpenContainingFolderFailed(folder),
+  );
 
   static void showSnackBar(String message) {
     final BuildContext? context =

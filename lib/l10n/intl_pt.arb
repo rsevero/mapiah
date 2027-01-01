@@ -839,6 +839,7 @@
   "projectTreeNewTHFile": "Arquivo .th…",
   "projectTreeOpenContainingFolder": "Abrir a pasta do arquivo",
   "projectTreeOpenContainingFolderFailed": "Não foi possível abrir a pasta: {folder}",
+  "projectTreeOpenFolder": "Abrir pasta",
   "projectTreeOpenProjectButton": "Abrir projeto/arquivo",
   "projectTreeRecentProjectNotFound": "Não encontrado",
   "projectTreeRecentProjectsCaption": "Projetos/arquivos recentes",

@@ -55,8 +55,9 @@ class MPFileManagerAux {
   }
 
   /// Whether the folder of the file [path] exists.
-  bool canOpenContainingFolder(String path) =>
-      Directory(p.dirname(path)).existsSync();
+  bool canOpenContainingFolder(String path) => canOpenFolder(p.dirname(path));
+
+  bool canOpenFolder(String folder) => Directory(folder).existsSync();
 
   /// Opens the folder of the file [path], with the file selected where the
   /// file manager can do it. A missing file's folder is just opened. Gives
@@ -66,7 +67,7 @@ class MPFileManagerAux {
       return true;
     }
 
-    return _openFolder(p.dirname(path));
+    return openFolder(p.dirname(path));
   }
 
   Future<bool> _selectFile(String path) async {
@@ -116,7 +117,8 @@ class MPFileManagerAux {
     "''",
   ];
 
-  Future<bool> _openFolder(String folder) async {
+  /// Opens [folder]. Gives whether something could open it.
+  Future<bool> openFolder(String folder) async {
     try {
       return await openUrl(Uri.directory(folder));
     } on Object catch (error, stackTrace) {

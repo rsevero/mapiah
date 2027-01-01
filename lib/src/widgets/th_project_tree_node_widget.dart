@@ -1199,7 +1199,11 @@ class THProjectTreeNodeWidget extends StatelessWidget {
   /// A `.th2` file row always has a chevron: expanding it is what loads the
   /// file's elements.
   Widget _buildExpandControl(BuildContext context, bool isExpanded) {
-    if (node.children.isEmpty && (node is! TH2FileNode)) {
+    final bool hasRowsBelow = mpLocator.thProjectTreeUIController
+        .childrenShownBelow(node)
+        .isNotEmpty;
+
+    if (!hasRowsBelow && (node is! TH2FileNode)) {
       return const SizedBox(width: mpSmallIconSize);
     }
 

@@ -39,6 +39,27 @@ class MPFileLocationAux {
     ),
   ];
 
+  /// _Copy path_ and _Open folder_, for the folder [path] of the row
+  /// [rowId].
+  static List<Widget> folderMenuItems({
+    required String rowId,
+    required String path,
+    required AppLocalizations appLocalizations,
+  }) => <Widget>[
+    _copyPathMenuItem(
+      rowId: rowId,
+      paths: <String>[path],
+      appLocalizations: appLocalizations,
+    ),
+    MenuItemButton(
+      key: ValueKey('MPFileLocationOpenFolder|$rowId'),
+      onPressed: MPFileManagerAux.instance.canOpenFolder(path)
+          ? () => unawaited(MPDialogAux.openFolder(path))
+          : null,
+      child: Text(appLocalizations.projectTreeOpenFolder),
+    ),
+  ];
+
   /// _Copy path_, for the files [paths]. With several, it says how many and
   /// copies one per line.
   static Widget _copyPathMenuItem({

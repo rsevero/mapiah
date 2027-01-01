@@ -2904,6 +2904,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectTreeOpenFolder => 'Open folder';
+
+  @override
   String get projectTreeOpenProjectButton => 'Ouvrir un projet/fichier';
 
   @override

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_project_folder_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 
 export 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
@@ -28,19 +30,24 @@ typedef TH2ElementRowsCallback = TH2ElementRowsResult Function(
 /// that have a matching descendant, auto-expanding ancestors without changing
 /// the caller's expansion set. [th2ElementRowsFor], when given, supplies the
 /// element and status rows of `.th2` files; it is called at most once per
-/// file per flattening.
+/// file per flattening. [childrenOf] gives the nodes to show below another
+/// one, and [rootDepth] is the depth of [root]'s row.
 List<THProjectTreeVisibleRow> flattenVisibleNodes({
   required THProjectNode root,
   required bool Function(THProjectNode node) isExpanded,
   required bool Function(THProjectNode node) matchesFilter,
   bool filterActive = false,
   TH2ElementRowsCallback? th2ElementRowsFor,
+  List<THProjectNode> Function(THProjectNode node) childrenOf = _allChildrenOf,
+  int rootDepth = 0,
 }) {
   if (!filterActive) {
     return _flattenWithoutFilter(
       root: root,
       isExpanded: isExpanded,
       th2ElementRowsFor: th2ElementRowsFor,
+      childrenOf: childrenOf,
+      rootDepth: rootDepth,
     );
   }
 
@@ -62,6 +69,8 @@ List<THProjectTreeVisibleRow> flattenVisibleNodes({
     root,
     matchesFilter,
     th2ResultFor,
+    childrenOf,
+    rootDepth,
   );
   final List<THProjectTreeVisibleRow> visibleRows = <THProjectTreeVisibleRow>[];
 
@@ -80,12 +89,12 @@ List<THProjectTreeVisibleRow> flattenVisibleNodes({
       return;
     }
 
-    for (final THProjectNode child in node.children) {
+    for (final THProjectNode child in childrenOf(node)) {
       visit(child, depth + 1);
     }
   }
 
-  visit(root, 0);
+  visit(root, rootDepth);
 
   return visibleRows;
 }
@@ -94,6 +103,8 @@ List<THProjectTreeVisibleRow> _flattenWithoutFilter({
   required THProjectNode root,
   required bool Function(THProjectNode node) isExpanded,
   TH2ElementRowsCallback? th2ElementRowsFor,
+  required List<THProjectNode> Function(THProjectNode node) childrenOf,
+  required int rootDepth,
 }) {
   final List<THProjectTreeVisibleRow> visibleRows = <THProjectTreeVisibleRow>[];
 
@@ -112,12 +123,12 @@ List<THProjectTreeVisibleRow> _flattenWithoutFilter({
       return;
     }
 
-    for (final THProjectNode child in node.children) {
+    for (final THProjectNode child in childrenOf(node)) {
       visit(child, depth + 1);
     }
   }
 
-  visit(root, 0);
+  visit(root, rootDepth);
 
   return visibleRows;
 }
@@ -126,6 +137,8 @@ Map<THProjectNode, bool> _collectSubtreeMatches(
   THProjectNode root,
   bool Function(THProjectNode node) matchesFilter,
   TH2ElementRowsResult? Function(TH2FileNode node, int depth) th2ResultFor,
+  List<THProjectNode> Function(THProjectNode node) childrenOf,
+  int rootDepth,
 ) {
   final Map<THProjectNode, bool> result = <THProjectNode, bool>{};
 
@@ -137,7 +150,7 @@ Map<THProjectNode, bool> _collectSubtreeMatches(
       hasMatch = true;
     }
 
-    for (final THProjectNode child in node.children) {
+    for (final THProjectNode child in childrenOf(node)) {
       if (visit(child, depth + 1)) {
         hasMatch = true;
       }
@@ -148,7 +161,92 @@ Map<THProjectNode, bool> _collectSubtreeMatches(
     return hasMatch;
   }
 
-  visit(root, 0);
+  visit(root, rootDepth);
 
   return result;
+}
+
+List<THProjectNode> _allChildrenOf(THProjectNode node) => node.children;
+
+/// What a row shows below it in the project tree by folder: what is written
+/// in its file. The files it reads are in their own folders.
+List<THProjectNode> childrenInsideFile(THProjectNode node) => node.children
+    .where((THProjectNode child) => child is! THProjectFileNode)
+    .toList();
+
+/// Flattens the project's [folders] into the visible rows of the project
+/// tree by folder. See `docs/plans/2027-01-01-project-file-locations.md`,
+/// decisions 5 to 11.
+///
+/// The other parameters are those of [flattenVisibleNodes]. With an active
+/// filter, a folder whose label matches [matchesFilterText] shows all its
+/// files, except the top ones, in which every file is.
+List<THProjectTreeVisibleRow> flattenProjectFolders({
+  required List<THProjectFolder> folders,
+  required bool Function(THProjectFolder folder) isFolderExpanded,
+  required bool Function(THProjectNode node) isExpanded,
+  required bool Function(THProjectNode node) matchesFilter,
+  required bool Function(String text) matchesFilterText,
+  bool filterActive = false,
+  TH2ElementRowsCallback? th2ElementRowsFor,
+}) {
+  List<THProjectTreeVisibleRow> rowsOfFile(
+    THProjectFileNode file,
+    int depth, {
+    required bool isInMatchingFolder,
+  }) {
+    final List<THProjectTreeVisibleRow> rows = flattenVisibleNodes(
+      root: file,
+      isExpanded: isExpanded,
+      matchesFilter: matchesFilter,
+      filterActive: filterActive,
+      th2ElementRowsFor: th2ElementRowsFor,
+      childrenOf: childrenInsideFile,
+      rootDepth: depth,
+    );
+
+    return (rows.isEmpty && isInMatchingFolder)
+        ? <THProjectTreeVisibleRow>[
+            THProjectTreeNodeRow(node: file, depth: depth),
+          ]
+        : rows;
+  }
+
+  List<THProjectTreeVisibleRow> rowsOfFolder(
+    THProjectFolder folder,
+    int depth, {
+    required bool isInMatchingFolder,
+  }) {
+    final bool isMatching =
+        filterActive &&
+        (isInMatchingFolder ||
+            ((depth > 0) && matchesFilterText(folder.label)));
+    final bool showsContents = filterActive || isFolderExpanded(folder);
+    final List<THProjectTreeVisibleRow> contents = <THProjectTreeVisibleRow>[
+      if (showsContents) ...<THProjectTreeVisibleRow>[
+        for (final THProjectFolder child in folder.folders)
+          ...rowsOfFolder(child, depth + 1, isInMatchingFolder: isMatching),
+        for (final THProjectFileNode file in folder.files)
+          ...rowsOfFile(file, depth + 1, isInMatchingFolder: isMatching),
+      ],
+    ];
+
+    if (filterActive && contents.isEmpty) {
+      return const <THProjectTreeVisibleRow>[];
+    }
+
+    return <THProjectTreeVisibleRow>[
+      THProjectFolderRow(
+        folder: folder,
+        depth: depth,
+        isExpanded: showsContents,
+      ),
+      ...contents,
+    ];
+  }
+
+  return <THProjectTreeVisibleRow>[
+    for (final THProjectFolder folder in folders)
+      ...rowsOfFolder(folder, 0, isInMatchingFolder: false),
+  ];
 }

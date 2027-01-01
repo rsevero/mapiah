@@ -23,7 +23,7 @@
   * Project tree: the dot of a file with unsaved changes has a tooltip, _Unsaved changes_, so it isn't mistaken for the red dot of a file with problems. The help explains both dots. In English and Portuguese. [with CaverBruce, #93]
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
 * Infrastructure maintenance:
-  * Preparation for showing the project tree by folder, which can't be chosen yet: the setting for the default way, and the choice remembered for each project. Added `t4290`. [#97]
+  * Preparation for showing the project tree by folder, which can't be chosen yet: the setting for the default way, the choice remembered for each project, and the rows of the folders. Added `t4290`, `t4291` and `t4292`. [#97]
   * The tests run as Linux by default, on every computer, instead of as Android, Flutter's default, whose widgets have other sizes, keys and menus (`test/flutter_test_config.dart`). `coding-guidelines.md` says how to test what depends on the platform. Added `t4287`.
   * `MAPIAH_TEST_PLATFORM=windows` runs the tests as Windows instead of as Linux, and the workflows that run the tests on Windows do so. All the tests now pass as both.
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.

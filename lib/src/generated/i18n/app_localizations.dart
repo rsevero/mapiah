@@ -4765,6 +4765,12 @@ abstract class AppLocalizations {
   /// **'The folder couldn\'t be opened: {folder}'**
   String projectTreeOpenContainingFolderFailed(String folder);
 
+  /// Entry of the right-click menu of the folders of the project tree that opens the folder in the system's file manager. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get projectTreeOpenFolder;
+
   /// Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:

@@ -4239,6 +4239,11 @@
       }
     }
   },
+  "projectTreeOpenFolder": "Open folder",
+  "@projectTreeOpenFolder": {
+    "description": "Entry of the right-click menu of the folders of the project tree that opens the folder in the system's file manager. Used on: MPFileLocationAux",
+    "type": "text"
+  },
   "projectTreeOpenProjectButton": "Open project/file",
   "@projectTreeOpenProjectButton": {
     "description": "Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
