@@ -902,7 +902,7 @@ const double mpTabCloseIconSize = 14.0;
 const double mpTabFileKindIconSize = 16.0;
 const double mpTabFileKindIconSpacing = 6.0;
 const double mpTabLabelMaxWidth = 160.0;
-const double mpFilePropertiesEncodingDropdownWidth = 200.0;
+const double mpFilePropertiesEncodingDropdownMinWidth = 200.0;
 
 const int mpETRSMin = 28;
 const int mpETRSMax = 37;
@@ -2005,6 +2005,10 @@ const Color mpIDEBridgeOverlayWarningColor = Color(0xFFF0A000);
 const Color mpIDEBridgeOverlayInfoColor = Color(0xFF20A0C0);
 const Color mpIDEBridgeOverlayEquatedColor = Color(0xFF9040C0);
 const double mpIDEBridgeStatusIconSize = 14.0;
+
+/// What the IDE link indicator of the status bar takes without its text.
+const double mpIDEBridgeStatusMinWidth =
+    mpButtonMargin + mpIDEBridgeStatusIconSize + (mpButtonMargin / 2);
 
 /// Starts the title of a window with unsaved changes, on Linux and Windows.
 const String mpUnsavedTitleMark = '\u2022 ';

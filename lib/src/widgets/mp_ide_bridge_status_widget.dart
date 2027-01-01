@@ -14,6 +14,10 @@ class MPIDEBridgeStatusWidget extends StatelessWidget {
 
   const MPIDEBridgeStatusWidget({super.key, required this.textStyle});
 
+  /// Whether the indicator takes any room now.
+  static bool get isShown =>
+      MPLocator().mpIDEBridgeControllerIfCreated?.isEnabled ?? false;
+
   @override
   Widget build(BuildContext context) {
     final MPIDEBridgeController? bridge =
@@ -47,11 +51,13 @@ class MPIDEBridgeStatusWidget extends StatelessWidget {
                 color: textStyle.color,
               ),
               const SizedBox(width: mpButtonMargin / 2),
-              Text(
-                text,
-                style: textStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Flexible(
+                child: Text(
+                  text,
+                  style: textStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
