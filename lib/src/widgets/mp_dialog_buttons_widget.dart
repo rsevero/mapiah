@@ -227,33 +227,34 @@ class _MPDialogButtonsWidgetState extends State<MPDialogButtonsWidget> {
       for (final MPDialogButton button in widget.buttons)
         if (button.role == MPDialogButtonRole.apart) _buildButton(button),
     ];
-    final Widget atTheRight = Align(
-      alignment: Alignment.centerRight,
-      heightFactor: 1,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        runSpacing: mpButtonSpace,
-        children: <Widget>[
-          /// The space goes in the buttons, as a [Wrap] leaves its `spacing`
-          /// out of its width, which some windows take theirs from.
-          for (final (int index, MPDialogButton button)
-              in MPDialogButtonsWidget.ordered(widget.buttons).indexed)
-            Padding(
-              padding: EdgeInsets.only(left: (index == 0) ? 0 : mpButtonSpace),
-              child: _buildButton(button),
-            ),
-        ],
-      ),
+    final Widget others = Wrap(
+      alignment: WrapAlignment.end,
+      runSpacing: mpButtonSpace,
+      children: <Widget>[
+        /// The space goes in the buttons, as a [Wrap] leaves its `spacing`
+        /// out of its width, which some windows take theirs from.
+        for (final (int index, MPDialogButton button)
+            in MPDialogButtonsWidget.ordered(widget.buttons).indexed)
+          Padding(
+            padding: EdgeInsets.only(left: (index == 0) ? 0 : mpButtonSpace),
+            child: _buildButton(button),
+          ),
+      ],
     );
 
     return apart.isEmpty
-        ? atTheRight
-        : Row(
-            children: <Widget>[
-              ...apart,
-              const SizedBox(width: mpButtonSpace),
-              Expanded(child: atTheRight),
-            ],
+        ? Align(
+            alignment: Alignment.centerRight,
+            heightFactor: 1,
+            child: others,
+          )
+        /// On lines of their own where they don't all fit on one.
+        : OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            spacing: mpButtonSpace,
+            overflowSpacing: mpButtonSpace,
+            overflowAlignment: OverflowBarAlignment.end,
+            children: <Widget>[...apart, others],
           );
   }
 }

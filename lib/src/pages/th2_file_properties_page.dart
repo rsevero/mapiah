@@ -65,28 +65,35 @@ class _TH2FilePropertiesPageState extends State<TH2FilePropertiesPage> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8.0),
-              SizedBox(
-                width: mpFilePropertiesEncodingDropdownWidth,
-                child: DropdownButtonFormField<String>(
-                  initialValue: _selectedEncoding,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+
+              /// Wider with a large text, as the end of an encoding's name tells
+              /// it from the others.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: mpFilePropertiesEncodingDropdownMinWidth,
+                ),
+                child: IntrinsicWidth(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _selectedEncoding,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                    ),
+                    items: availableEncodings
+                        .map(
+                          (String enc) => DropdownMenuItem<String>(
+                            value: enc,
+                            child: Text(enc),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (String? value) {
+                      if (value != null) {
+                        setState(() {
+                          _selectedEncoding = value;
+                        });
+                      }
+                    },
                   ),
-                  items: availableEncodings
-                      .map(
-                        (String enc) => DropdownMenuItem<String>(
-                          value: enc,
-                          child: Text(enc),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (String? value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedEncoding = value;
-                      });
-                    }
-                  },
                 ),
               ),
               const SizedBox(height: 8.0),

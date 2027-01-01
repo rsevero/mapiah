@@ -721,38 +721,45 @@ class _MPSearchSelectDialogWidgetState
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
             width: 160,
             child: Text(MPTextToUser.getCommandOptionType(optionType)),
           ),
-          SegmentedButton<MPOptionSearchState>(
-            segments: [
-              ButtonSegment<MPOptionSearchState>(
-                value: MPOptionSearchState.undefined,
-                label: Text(
-                  _appLocalizations.th2FileEditPageSearchSelectOptionUndefined,
+
+          /// Smaller where even a line of its own is too narrow for it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SegmentedButton<MPOptionSearchState>(
+              segments: [
+                ButtonSegment<MPOptionSearchState>(
+                  value: MPOptionSearchState.undefined,
+                  label: Text(
+                    _appLocalizations
+                        .th2FileEditPageSearchSelectOptionUndefined,
+                  ),
                 ),
-              ),
-              ButtonSegment<MPOptionSearchState>(
-                value: MPOptionSearchState.set,
-                label: Text(
-                  _appLocalizations.th2FileEditPageSearchSelectOptionSet,
+                ButtonSegment<MPOptionSearchState>(
+                  value: MPOptionSearchState.set,
+                  label: Text(
+                    _appLocalizations.th2FileEditPageSearchSelectOptionSet,
+                  ),
                 ),
-              ),
-              ButtonSegment<MPOptionSearchState>(
-                value: MPOptionSearchState.unset,
-                label: Text(
-                  _appLocalizations.th2FileEditPageSearchSelectOptionUnset,
+                ButtonSegment<MPOptionSearchState>(
+                  value: MPOptionSearchState.unset,
+                  label: Text(
+                    _appLocalizations.th2FileEditPageSearchSelectOptionUnset,
+                  ),
                 ),
-              ),
-            ],
-            selected: {currentState},
-            onSelectionChanged: (Set<MPOptionSearchState> newSelection) {
-              stateMap[optionType] = newSelection.first;
-              _onCriteriaChanged();
-            },
+              ],
+              selected: {currentState},
+              onSelectionChanged: (Set<MPOptionSearchState> newSelection) {
+                stateMap[optionType] = newSelection.first;
+                _onCriteriaChanged();
+              },
+            ),
           ),
         ],
       ),
