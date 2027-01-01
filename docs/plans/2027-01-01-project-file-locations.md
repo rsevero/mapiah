@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. All the steps done. Still to do: the [tests by hand](2027-01-01-project-file-locations-manual-tests.md) of each system. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. All the steps done, and all the [tests by hand](2027-01-01-project-file-locations-manual-tests.md) passed on Linux, macOS and Windows. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -81,7 +81,7 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 ## Risks
 - **Something that still follows `node.parent`** would expand the wrong rows by folder. Before step 4, search `lib/` for every use of `parent` and of the expanded rows.
 - **Narrow tree:** the header gets a sixth button, and the tree can be only 180 pixels wide. Check in step 5 that it fits, with the title shortened.
-- **`explorer /select` and commas:** Windows may cut a path at a comma. If the test by hand shows it, call the system's own function (`SHOpenFolderAndSelectItems`) from the runner.
+- **`explorer /select` and commas:** Windows could cut a path at a comma. It doesn't: the test by hand passed, so the system's own function (`SHOpenFolderAndSelectItems`) isn't needed.
 
 ## Answers of the user (2027-01-01)
 1. **Ctrl+Shift+B** is the shortcut (decision 14).
@@ -98,7 +98,7 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 
 **Step 2:**
 - `MPFileManagerAux` runs the commands of decision 4. `MPFileLocationAux.menuItems` gives both entries, and replaces `copyPathMenuItem`.
-- On Windows, `/select,` and the path are two arguments, so that Dart quotes only the path. Whether `explorer` takes a path with a comma is still to be seen in the test by hand.
+- On Windows, `/select,` and the path are two arguments, so that Dart quotes only the path. `explorer` takes a path with a comma: the test by hand passed.
 - `gdbus` waits up to 10 seconds, as the file manager may have to start first.
 - With several files not included selected, _Open containing folder_ opens only the folder of the row clicked.
 - The manifest of the Flatpak of Mapiah Multiwindow is made from the one of Mapiah, so it gets the permission too.
