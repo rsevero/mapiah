@@ -15,7 +15,12 @@
   * The help of the drawing editor starts with the usual sequence of a drawing: image, scrap, points, lines and areas. In English and Portuguese. [suggested by CaverBruce, #95]
   * The _Draw_ menu of macOS and the help list _Add freehand line_ before _Add line_, as the buttons do. [#95]
   * The rows of a `lookup` that start with a range, such as `[400 420]`, or with a quoted value are no longer shown as syntax errors, in configuration files and in `.th` files. Added `t4284`. [reported by CaverBruce, #94]
+  * Project tree: the scrollbar no longer covers the dots, badges and buttons at the end of the rows, which couldn't be hovered or clicked there. [with CaverBruce, #93]
+  * Project tree: the dot of a file with unsaved changes has a tooltip, _Unsaved changes_, so it isn't mistaken for the red dot of a file with problems. The help explains both dots. In English and Portuguese. [with CaverBruce, #93]
+  * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
 * Infrastructure maintenance:
+  * The tests run as Linux by default, on every computer, instead of as Android, Flutter's default, whose widgets have other sizes, keys and menus (`test/flutter_test_config.dart`). `coding-guidelines.md` says how to test what depends on the platform. Added `t4287`.
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.
   * The _Mapiah Linux_ workflow updates the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, at each release. It makes each one in a container of Arch Linux, installs, starts and uninstalls it, and pushes it to the AUR once the deb is published. _Test only_ runs do all but the push. The SSH key is in a GitHub environment that only release tags can use. See `packaging/README.md`. Added `t4283`.
   * `AGENTS.md`: the commits of the work on an issue always mention it, branches are brought up to date with a rebase when possible, and everything enters `main` with a merge commit. `scripts/task_finish.sh` now merges the task's branch with a merge commit, which mentions the issues of its commits, instead of fast-forwarding `main`.
+  * `flutter analyze` no longer checks the test shards that `scripts/test_fast.sh` generates. Those left by an earlier run made it fail after a test file was renamed or removed.
