@@ -12,7 +12,11 @@
    * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
    * On Linux, Mapiah Multiwindow has a Flutter version of its own, `MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`, which the script doesn't change: it stays at 3.50.1 until a stable Flutter fixes the black windows with NVIDIA's driver ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)). Its jobs may fail without holding back Mapiah: the run is then marked as failed, and the Flatpak repository goes without Mapiah Multiwindow until the next release.
    * Obs: This also regenerates the English, French and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include the three PDFs in the release commit.
-6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
+6. Check the title and the description that the GitHub release will have (see step 8). This only shows them, and fails if the date, the name or the highlights of the release are missing in its changelog file:
+   ```bash
+   dart --packages=scripts/no_packages.json scripts/publish_release_notes.dart --print
+   ```
+   Then commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
    git status
@@ -31,9 +35,9 @@
    git tag -a "$TAG" -m "$TAG"
    git push origin "$TAG"
    ```
-8.  After the new release has been created in GitHub:
-   1. update the release title to include the version number and the name of the release;
-   2. update the release description with the release's version, name, URL and highlights, and a link to its changelog file, which has the full details. Don't copy the other sections of the changelog. The description is:
+8. Check the title and the description of the release on GitHub. The _Mapiah Linux_ workflow writes them from `changelog/CHANGELOG-X.Y.Z.md`, with `scripts/publish_release_notes.dart`, once it has published the AppImage. Until then, the release has a provisional title and description.
+   * The title is `Mapiah vX.Y.Z - The Name release`.
+   * The description is the top of the changelog file, up to the end of the highlights, and a link to the whole file, as it is in the release's tag:
       ```markdown
       ## X.Y.Z - YYYY-MM-DD - The [Name](URL) release
 
@@ -42,14 +46,14 @@
       * Highlights:
         * ...
 
-      [Full changelog of X.Y.Z](https://github.com/rsevero/mapiah/blob/vX.Y.Z/changelog/CHANGELOG-X.Y.Z.md)
+      The full changelog for version [X.Y.Z](https://github.com/rsevero/mapiah/blob/vX.Y.Z/changelog/CHANGELOG-X.Y.Z.md).
       ```
-      The heading, the sentence and the highlights are copied from `changelog/CHANGELOG-X.Y.Z.md`. The link uses the release's tag, not `main`, so it always shows the file as released.
-   3. say in the release description which file to pick: each platform has Mapiah's file and the experimental Mapiah Multiwindow one (`Mapiah-multiwindow-…`), which installs next to Mapiah, opens file tabs in windows of their own and may still have rough edges. If a Multiwindow file is missing (see step 5), say so. Next to the Linux files, say that several windows need Wayland, as nothing else tells users before they install it:
-
-      ```markdown
-      On Linux, Mapiah Multiwindow needs a Wayland session to open several windows. Under X11 it runs with a single window, like the regular Mapiah.
+   * If the job _Write the title and the description of the release_ failed or was skipped, run it again, or write them from your computer, with `gh` logged in, once the release exists. Without a tag, the script uses the version in `pubspec.yaml`:
+      ```bash
+      dart --packages=scripts/no_packages.json scripts/publish_release_notes.dart vX.Y.Z
       ```
+   * To correct the description, change the changelog file and run the same command. It replaces the whole title and description, including anything written by hand on GitHub.
+   * If a Multiwindow file is missing (see step 5), say so by hand at the end of the description.
 9. Check that the AUR has the new version of [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin) and [`mapiah-multiwindow-bin`](https://aur.archlinux.org/packages/mapiah-multiwindow-bin): the _Mapiah Linux_ workflow publishes them after the debs. If a job of theirs failed, run it again or publish the package by hand (see [below](#the-aur-package)). Until then, Mapiah installed from the AUR doesn't tell about the new version.
 
 ## Mapiah flatpak test release

@@ -278,7 +278,7 @@ From 1.7.0 on, each release has its own changelog file, `changelog/CHANGELOG-X.Y
 * When the unreleased version changes, rename its file with `git mv` and update its heading and its link.
 * Releases up to 1.6.0 stay as they are: those from 1.0.0 to 1.6.0 in `CHANGELOG-1.0-1.6.md`, and older ones in `CHANGELOG-0.2.md`, `CHANGELOG-0.3.md` and `CHANGELOG-0.4.md`, all in `changelog/` and listed under _Earlier releases_, always the last section of `CHANGELOG.md`.
 
-The GitHub release page doesn't repeat the full changelog: it has the release's version, name, URL and highlights, and a link to its changelog file (step 8 of the release steps in `packaging/README.md`).
+The GitHub release page doesn't repeat the full changelog: it has the release's version, name, URL and highlights, and a link to its changelog file. The _Mapiah Linux_ workflow writes them from the changelog file, with `scripts/publish_release_notes.dart` (step 8 of the release steps in `packaging/README.md`).
 
 Every release, from 1.1.0 on, splits its entries into these 3 sections, in this order:
 * `New features`: new things and visible behavior changes and improvements for users, such as new tools, commands, settings, symbols or supported Therion syntax.

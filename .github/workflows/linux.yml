@@ -9,6 +9,10 @@ name: Mapiah Linux
 # jobs doesn't hold back Mapiah: the run is marked as failed, but Mapiah's
 # packages are published (see packaging/README.md).
 #
+# On a release tag, once the AppImage is published, a job writes the title and
+# the description of the GitHub release from the changelog, with
+# scripts/publish_release_notes.dart.
+#
 # The deb, the rpm and the tar.xz are published only once all passed the check of
 # packaging/linux/native/check_package.sh on every distribution of its job.
 # Those of Mapiah Multiwindow are also checked together with Mapiah's, so they
@@ -145,6 +149,27 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       shell: bash
       run: scripts/publish_release_files.sh "$TAG" "$APPIMAGE" Mapiah-User-Guide-en.pdf Mapiah-Guide_utilisateur-fr.pdf Mapiah-Guia_do_usuario-pt.pdf
+
+  release-notes:
+    name: Write the title and the description of the release
+    runs-on: ubuntu-24.04
+    # The AppImage's job makes sure the release exists. Another job may have
+    # created it, always with a provisional title and description.
+    needs: appimage
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Set up Dart
+      uses: dart-lang/setup-dart@v1
+
+    - name: Write them from the changelog
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: dart --packages=scripts/no_packages.json scripts/publish_release_notes.dart "$GITHUB_REF_NAME"
 
   appimage-multiwindow:
     name: Build and Publish AppImage of Mapiah Multiwindow
