@@ -17,8 +17,8 @@ export 'package:mapiah/src/constants/mp_int_limits_native.dart'
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Metamorfose Ambulante';
-const String mpReleaseURL = 'https://www.youtube.com/watch?v=CmB4sfoZkwo';
+const String mpReleaseName = 'Workaholic';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Workaholic';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -108,6 +108,15 @@ const bool mpDebugAlwaysShowVersions = bool.fromEnvironment(
 // Debug constant to override the current version used when comparing to the
 // newest version available. If empty, the actual current version is used.
 const String mpDebugNewVersionInterfaceCurrentVersion = '';
+
+// When true, debug builds also record and send telemetry, which they otherwise
+// never do. Needed to try the telemetry in a debug build: combine it with
+// debugTelemetryLogOnly=true to send nothing to the production server.
+// Set with `--dart-define=debugTelemetryInDebugBuilds=true`.
+const bool mpDebugTelemetryInDebugBuilds = bool.fromEnvironment(
+  'debugTelemetryInDebugBuilds',
+  defaultValue: false,
+);
 
 // When true, telemetry HTTP calls (submit, opt-in, opt-out) are replaced by
 // console log output. No network traffic is produced. Useful for verifying the

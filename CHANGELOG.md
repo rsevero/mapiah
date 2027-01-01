@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 2.1.0 - not yet released
+## 2.1.1 - not yet released
+
+[Full changelog of 2.1.1](changelog/CHANGELOG-2.1.1.md)
+
+## 2.1.0 - 2027-01-01 - The [Workaholic](https://en.wikipedia.org/wiki/Workaholic) release
 
 [Full changelog of 2.1.0](changelog/CHANGELOG-2.1.0.md)
 

@@ -2,8 +2,18 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 2.1.0 - not yet released
+## 2.1.0 - 2027-01-01 - The [Workaholic](https://en.wikipedia.org/wiki/Workaholic) release
 
+_Released on New Year's Day, one day after 2.0.0. Some people make resolutions; others make releases._
+
+* Highlights:
+  * The project tree can show the files by folder, as they are on disk. The new button at the top of the tree, or Ctrl+Shift+B (⇧⌘B on macOS), changes the view.
+  * Finding a project's files on disk is easier: right-click a file in the project tree, or its tab, to copy its path or open its folder.
+  * Mapiah now runs on 64-bit ARM computers with Linux, such as the Raspberry Pi 5, or Windows, such as those with a Snapdragon processor.
+  * On Linux, a new `.tar.xz` download runs without installing anything.
+  * The help of the drawing editor now follows the order of the work, from the image to the areas, and explains better how to draw.
+  * Configuration files and `.th` files no longer show errors in correct `lookup` rows that start with a range or a quoted value.
+  * The scrollbar of the project tree no longer covers its buttons, and the text editor shows the whole last line of a file.
 * New features:
   * The project tree shows where the files are: resting the pointer on the name of a file shows its full path, as its tab already did. _Copy path_, in the right-click menu of the files of the tree and of the tabs, copies it. Added `t4288`. [suggested by CaverBruce, #97]
   * _Open containing folder_, in the same menus, opens the folder of the file in the system's file manager, with the file selected where the file manager can do it. Added `t4289`. [suggested by CaverBruce, #97]
@@ -28,9 +38,8 @@
   * Project tree: the dot of a file with unsaved changes has a tooltip, _Unsaved changes_, so it isn't mistaken for the red dot of a file with problems. The help explains both dots. In English and Portuguese. [with CaverBruce, #93]
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
   * Zoom loupe: on macOS, the loupe no longer jumps ahead of the pointer when it starts to be dragged by its grip.
-  * In Mapiah Multiwindow, the _Sketch_ option now fits its small window, on macOS: the button that removes a sketch, the coordinates and the buttons that add a sketch go to another line when they lack room. The button that removes a sketch was out of the window, which didn't scroll sideways. A long message below a coordinate and a long file name in the list of the loaded images take more lines there instead of being cut. In the drawing area, nothing changes. Added tests to `t4115` and `t3955`.
-  * In Mapiah Multiwindow on macOS, the other options too wide for this small window, such as _Dimensions_, _Projection_ and the scale of a scrap with its eight values, now scroll sideways, with a bar that always shows. A part of their fields was out of the window. The title and its close button stay in view. In the drawing area, nothing changes. Added `t4297` and tests to `t4115`.
 * Infrastructure maintenance:
+  * Debug builds no longer record or send telemetry, so the work of Mapiah's developers isn't counted as use. `--dart-define=debugTelemetryInDebugBuilds=true` turns it on, to try the telemetry. Updated `t3690`.
   * `openapi/telemetry.yaml` has the `tar.xz` build type and the new optional `arch` field, which the telemetry server now accepts.
   * The _Mapiah Linux_ workflow writes the title and the description of the GitHub release from the top of its changelog file, with the new `scripts/publish_release_notes.dart`. Before, they were written by hand. A release can go without a name or a URL. See `packaging/README.md`. Added `t4296`, and a test to `t3770`. `t3654` no longer needs them.
   * The _Mapiah Linux_ workflow makes the `.tar.xz` from the same build as the deb and the rpm, and starts it on each distribution before publishing it. Added tests to `t4180`.
