@@ -19,12 +19,12 @@ Each test is done once per system.
 | Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected | [x] | [ ] | [ ] |
 | The same from the tab of the file | [x] | [ ] | [ ] |
 | The same for a file not included in the project | [x] | [ ] | [ ] |
-| For a missing file whose folder exists, the folder opens with nothing selected | [ ] | [ ] | [ ] |
-| For a missing file whose folder doesn't exist, the entry is disabled | [ ] | [ ] | [ ] |
+| For a missing file whose folder exists, the folder opens with nothing selected | [x] | [ ] | [ ] |
+| For a missing file whose folder doesn't exist, the entry is disabled | [x] | [ ] | [ ] |
 
 ### Linux only
-- [ ] The first test in the AppImage.
-- [ ] The first test in the Flatpak.
+- [x] The first test in the AppImage.
+- [x] The first test in the Flatpak.
 
 ### Windows only
 - [ ] The first test with a folder that has a comma and no spaces, such as `a,b`. File Explorer may cut the path at the comma: see _Risks_ in the plan.
