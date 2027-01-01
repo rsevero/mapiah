@@ -81,8 +81,8 @@ String releaseChangelogPath(String tag) =>
 
 /// The title and the description of the GitHub release of [tag], from
 /// [changelog], the contents of its changelog file. Throws a
-/// [FormatException] when the release isn't ready in it: without its date,
-/// its name or its highlights.
+/// [FormatException] when the release isn't ready in it: without its date or
+/// its highlights. The release's name and URL are optional.
 ({String title, String body}) releaseNotes(String changelog, String tag) {
   final String version = _tagVersion(tag);
   final String fileName = releaseChangelogPath(tag);
@@ -94,16 +94,18 @@ String releaseChangelogPath(String tag) =>
       ? null
       : RegExp(
           '^## ${RegExp.escape(version)} - '
-          r'\d{4}-\d{2}-\d{2} - (The \[([^\]]+)\]\(.+\) release)\s*$',
+          r'\d{4}-\d{2}-\d{2}(?: - (?:The \[([^\]]+)\])?.*)?\s*$',
         ).firstMatch(lines[headingIndex]);
 
   if (heading == null) {
     throw FormatException(
       '$fileName: the heading must be '
-      '"## $version - YYYY-MM-DD - The [Name](URL) release".',
+      '"## $version - YYYY-MM-DD", alone or followed by '
+      '" - The [Name](URL) release" or " - The [Name] release".',
     );
   }
 
+  final String? name = heading.group(1);
   final int highlightsIndex = lines.indexWhere(
     (String line) => line.startsWith('* '),
     headingIndex,
@@ -137,7 +139,7 @@ String releaseChangelogPath(String tag) =>
       .replaceAll('](../', ']($repositoryUrl/blob/$tag/');
 
   return (
-    title: 'Mapiah $tag - The ${heading.group(2)} release',
+    title: (name == null) ? 'Mapiah $tag' : 'Mapiah $tag - The $name release',
     body:
         '$top\n\n'
         'The full changelog for version '

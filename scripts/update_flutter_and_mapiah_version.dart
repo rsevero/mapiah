@@ -262,7 +262,7 @@ Future<bool> updateFlatpakManifest(String version) async {
 /// `YYYY-MM-DD`, or null when it has none, as a version not yet released.
 String? changelogReleaseDate(String changelog, String version) {
   return RegExp(
-    '^## ${RegExp.escape(version)} - ([0-9]{4}-[0-9]{2}-[0-9]{2}) ',
+    '^## ${RegExp.escape(version)} - ([0-9]{4}-[0-9]{2}-[0-9]{2})(?=\\s|\$)',
     multiLine: true,
   ).firstMatch(changelog)?.group(1);
 }

@@ -233,19 +233,27 @@ void main() {
     );
   });
 
+  // The name and the URL of a release are optional, and this test runs when
+  // each release is built, so it follows the ones of the current release.
   testWidgets('About dialog shows the release name as the link to its URL', (
     WidgetTester tester,
   ) async {
     await openAboutDialog(tester);
 
-    final MPURLTextWidget link = tester.widget<MPURLTextWidget>(
-      find.widgetWithText(MPURLTextWidget, mpReleaseName),
-    );
+    final Finder nameLink = find.widgetWithText(MPURLTextWidget, mpReleaseName);
 
-    expect(link.url, mpReleaseURL);
-    expect(find.text('The '), findsOneWidget);
-    expect(find.text(' release'), findsOneWidget);
-    expect(find.textContaining(mpReleaseURL), findsNothing);
+    if (mpReleaseName.isEmpty) {
+      expect(find.text('The '), findsNothing);
+      expect(find.text(' release'), findsNothing);
+    } else if (mpReleaseURL.isEmpty) {
+      expect(nameLink, findsNothing);
+      expect(find.text('The $mpReleaseName release'), findsOneWidget);
+    } else {
+      expect(tester.widget<MPURLTextWidget>(nameLink).url, mpReleaseURL);
+      expect(find.text('The '), findsOneWidget);
+      expect(find.text(' release'), findsOneWidget);
+      expect(find.textContaining(mpReleaseURL), findsNothing);
+    }
   });
 
   test('without both versions there is no line for them', () {

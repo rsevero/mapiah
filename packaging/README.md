@@ -4,7 +4,7 @@
 
 1. Update Mapiah version in `pubspec.yaml`.
 2. Set the date of this release to today in its heading, in both `changelog/CHANGELOG-X.Y.Z.md` (the changelog file of this release) and `CHANGELOG.md` (the index of the releases), and create the `Highlights` section in `changelog/CHANGELOG-X.Y.Z.md`, at its top, above `New features`, `Fixes` and `Infrastructure maintenance` (see the "Changelog" section of `AGENTS.md`), with the most important changes of the release. The highlights are for all users and are also shown on the GitHub release page: keep them succinct and easy to read, as the "Changelog" section of `AGENTS.md` says. While doing it, check the version: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules, from the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release. This work should not be done on a worktree. Do it on main.
-3. Suggest at least 3 options or name/URLs for this release. The chosen one goes in the release's heading, in both `changelog/CHANGELOG-X.Y.Z.md` and `CHANGELOG.md`: the script of step 5 reads it from `CHANGELOG.md`. This work should also me made on main, not on a worktree.
+3. Suggest at least 3 options or name/URLs for this release. The chosen one goes in the release's heading, in both `changelog/CHANGELOG-X.Y.Z.md` and `CHANGELOG.md`: the script of step 5 reads it from `CHANGELOG.md`. Both are optional: the heading ends with ` - The [Name] release` without a URL, and with the date without a name. This work should also me made on main, not on a worktree.
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
@@ -12,7 +12,7 @@
    * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
    * On Linux, Mapiah Multiwindow has a Flutter version of its own, `MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`, which the script doesn't change: it stays at 3.50.1 until a stable Flutter fixes the black windows with NVIDIA's driver ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)). Its jobs may fail without holding back Mapiah: the run is then marked as failed, and the Flatpak repository goes without Mapiah Multiwindow until the next release.
    * Obs: This also regenerates the English, French and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include the three PDFs in the release commit.
-6. Check the title and the description that the GitHub release will have (see step 8). This only shows them, and fails if the date, the name or the highlights of the release are missing in its changelog file:
+6. Check the title and the description that the GitHub release will have (see step 8). This only shows them, and fails if the date or the highlights of the release are missing in its changelog file:
    ```bash
    dart --packages=scripts/no_packages.json scripts/publish_release_notes.dart --print
    ```
@@ -36,7 +36,7 @@
    git push origin "$TAG"
    ```
 8. Check the title and the description of the release on GitHub. The _Mapiah Linux_ workflow writes them from `changelog/CHANGELOG-X.Y.Z.md`, with `scripts/publish_release_notes.dart`, once it has published the AppImage. Until then, the release has a provisional title and description.
-   * The title is `Mapiah vX.Y.Z - The Name release`.
+   * The title is `Mapiah vX.Y.Z - The Name release`, or `Mapiah vX.Y.Z` for a release without a name.
    * The description is the top of the changelog file, up to the end of the highlights, and a link to the whole file, as it is in the release's tag:
       ```markdown
       ## X.Y.Z - YYYY-MM-DD - The [Name](URL) release

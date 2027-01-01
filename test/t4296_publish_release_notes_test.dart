@@ -52,13 +52,30 @@ void main() {
       );
     });
 
+    test('accepts a release without a URL or without a name', () {
+      for (final (String heading, String title) in <(String, String)>[
+        (
+          '## 3.1.0 - 2027-02-03 - The [Name] release',
+          'Mapiah v3.1.0 - The Name release',
+        ),
+        ('## 3.1.0 - 2027-02-03', 'Mapiah v3.1.0'),
+      ]) {
+        final ({String title, String body}) notes = releaseNotes(
+          '$header$heading\n\n* Highlights:\n  * One.\n',
+          'v3.1.0',
+        );
+
+        expect(notes.title, title);
+        expect(notes.body, '$heading\n\n* Highlights:\n  * One.\n\n$link');
+      }
+    });
+
     test('refuses a release that is not ready', () {
       const String highlights = '* Highlights:\n  * One.\n';
 
       for (final String changelog in <String>[
         '',
         '## 3.1.0 - not yet released\n\n$highlights',
-        '## 3.1.0 - 2027-02-03\n\n$highlights',
         '${heading.replaceFirst('3.1.0', '3.0.0')}\n\n$highlights',
         '$heading\n\n* New features:\n  * One.\n',
         '$heading\n\n* Highlights:\n* Fixes:\n  * One.\n',

@@ -273,7 +273,7 @@ The user's Stop hook (`~/.claude/hooks/stop-beep.sh`) beeps whenever a turn ends
 From 1.7.0 on, each release has its own changelog file, `changelog/CHANGELOG-X.Y.Z.md`. All the changelog files are in the `changelog/` folder; only the index, `CHANGELOG.md`, is at the repository's root:
 * Every new entry goes in the unreleased version's file, never in `CHANGELOG.md`.
 * `CHANGELOG.md` is the index of the releases, newest first: for each one, its heading and a link to its file, with no entries. Keep it: _About Mapiah_ links to it, and `scripts/update_flutter_and_mapiah_version.dart` reads the release's name and URL from its first heading.
-* A release's heading is the same line in both files: `## X.Y.Z - not yet released`, and `## X.Y.Z - YYYY-MM-DD - The [Name](URL) release` once released. Change it in both at the same time.
+* A release's heading is the same line in both files: `## X.Y.Z - not yet released`, and `## X.Y.Z - YYYY-MM-DD - The [Name](URL) release` once released. The name and the URL are optional: `## X.Y.Z - YYYY-MM-DD - The [Name] release` without a URL, and `## X.Y.Z - YYYY-MM-DD` without a name. Change it in both at the same time.
 * The first entry after a release creates the next version's file, with the license lines and `# Changelog` title of the previous one, and adds the version to the top of `CHANGELOG.md`.
 * When the unreleased version changes, rename its file with `git mv` and update its heading and its link.
 * Releases up to 1.6.0 stay as they are: those from 1.0.0 to 1.6.0 in `CHANGELOG-1.0-1.6.md`, and older ones in `CHANGELOG-0.2.md`, `CHANGELOG-0.3.md` and `CHANGELOG-0.4.md`, all in `changelog/` and listed under _Earlier releases_, always the last section of `CHANGELOG.md`.
