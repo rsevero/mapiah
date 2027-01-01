@@ -238,6 +238,41 @@ class GrammarUtils {
     return text.substring(0, end);
   }
 
+  static final RegExp _lookupStartRegExp = commandRegExp('lookup');
+
+  static final RegExp _lookupEndRegExp = commandRegExp('endlookup');
+
+  /// Whether the line after the command [line] is inside a
+  /// `lookup ... endlookup`, given whether [line] itself is, as
+  /// [isInsideLookup] says.
+  static bool isInsideLookupAfter(String line, {required bool isInsideLookup}) {
+    return isInsideLookup
+        ? !_lookupEndRegExp.hasMatch(line)
+        : _lookupStartRegExp.hasMatch(line);
+  }
+
+  /// A row of a `lookup`: a value or a range of values, a color and a label,
+  /// as `[400 420] [43 60 90] [Flooded]`. Unlike a command, its first word
+  /// can be quoted or bracketed. Gives the same map as the fallback command
+  /// of the grammars, with the first word as written.
+  static Parser lookupRow() {
+    return (thWhitespaceOptional() &
+            rawArgumentWord() &
+            thWhitespaceOptional() &
+            rawArguments() &
+            trailingComment() &
+            endOfInput())
+        .map((dynamic value) {
+          final List<dynamic> list = value as List<dynamic>;
+
+          return <String, dynamic>{
+            'type': 'general',
+            'keyword': list[1] as String,
+            'rawArguments': list[3] as String,
+          };
+        });
+  }
+
   /// Any string parser matching quoted, bracketed, or unquoted strings. As
   /// in Therion, a quoted or bracketed one can be followed by the next word
   /// without whitespace: follow it with [thWhitespaceOptional].
