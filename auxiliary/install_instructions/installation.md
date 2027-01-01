@@ -245,6 +245,8 @@ To find out which kind your computer is, open **Settings → System → About** 
 
 On ARM computers with Windows 11, the file for Intel and AMD also works, but more slowly. If you have it installed, the installer for ARM replaces it and keeps your settings.
 
+Mapiah for ARM needs the Microsoft Visual C++ runtime. If your computer doesn't have it, the installer downloads it from Microsoft, so it needs an internet connection. Without one, install [the runtime](https://aka.ms/vc14/vc_redist.arm64.exe) yourself.
+
 Microsoft Defender sometimes flags unknown programs as malware, for example as [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519) or [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430).
 
 If you want to be extra sure, check Mapiah's installer with an online virus scanner before running it.

@@ -92,15 +92,6 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
-# The Visual C++ runtime, which mapiah.exe and the plugins need. On Intel and
-# AMD most computers have it from other programs, but on ARM few have the one
-# for ARM, and without it Mapiah doesn't start.
-if(FLUTTER_TARGET_PLATFORM STREQUAL "windows-arm64")
-  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${INSTALL_BUNDLE_LIB_DIR}")
-  set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT Runtime)
-  include(InstallRequiredSystemLibraries)
-endif()
-
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

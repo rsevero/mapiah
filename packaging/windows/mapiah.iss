@@ -6,10 +6,15 @@
    ;
    ; ISCC /DArm64 builds the installer of the build for 64-bit ARM, regular or
    ; Multiwindow. It has the same AppId as the one for Intel and AMD, which also
-   ; runs on Windows 11 on ARM, so each of them replaces the other.
+   ; runs on Windows 11 on ARM, so each of them replaces the other. It also needs
+   ; /DRuntimeMinor=<number>, the minor version of the Visual C++ tools that built
+   ; Mapiah, such as 44 for 14.44: see [Code].
    #ifdef Arm64
      #define Arch "arm64"
      #define AllowedArchitectures "arm64"
+     #ifndef RuntimeMinor
+       #error Give the minor version of the Visual C++ tools with /DRuntimeMinor
+     #endif
    #else
      #define Arch "x64"
      #define AllowedArchitectures "x64compatible"
@@ -152,3 +157,87 @@
          'installation, remove it in the Windows settings, in the list of installed apps.',
          mbError, MB_OK, IDOK);
    end;
+
+   #ifdef Arm64
+   { Mapiah needs the Visual C++ runtime, which isn't part of Windows. The GPL
+     doesn't allow Mapiah to bring its DLLs
+     (https://www.gnu.org/licenses/gpl-faq.html#WindowsRuntimeAndGPL), so Setup
+     gets Microsoft's installer of it from Microsoft, only when it is missing or
+     older than the tools that built Mapiah. Uninstalling Mapiah leaves it, as
+     other programs may use it. }
+   const
+     RuntimeKey = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\arm64';
+     RuntimeURL = 'https://aka.ms/vc14/vc_redist.arm64.exe';
+     RuntimeFile = 'vc_redist.arm64.exe';
+     RuntimeNewerInstalled = 1638;
+     RuntimeNeedsRestart = 3010;
+
+   var
+     RuntimePage: TDownloadWizardPage;
+
+   function IsRuntimeInstalled: Boolean;
+   var
+     Installed, Major, Minor: Cardinal;
+   begin
+     Result :=
+       RegQueryDWordValue(HKLM64, RuntimeKey, 'Installed', Installed) and (Installed = 1) and
+       RegQueryDWordValue(HKLM64, RuntimeKey, 'Major', Major) and (Major = 14) and
+       RegQueryDWordValue(HKLM64, RuntimeKey, 'Minor', Minor) and (Minor >= {#RuntimeMinor});
+   end;
+
+   procedure InitializeWizard;
+   begin
+     RuntimePage := CreateDownloadPage('Microsoft Visual C++ runtime',
+       'Downloading from Microsoft the runtime that {#AppTitle} needs.', nil);
+   end;
+
+   function InstallRuntime(var NeedsRestart: Boolean): Boolean;
+   var
+     ExitCode: Integer;
+   begin
+     Result := False;
+     RuntimePage.Clear;
+     RuntimePage.Add(RuntimeURL, RuntimeFile, '');
+     RuntimePage.Show;
+
+     try
+       try
+         RuntimePage.Download;
+       except
+         Log('The Visual C++ runtime was not downloaded: ' + GetExceptionMessage);
+         Exit;
+       end;
+     finally
+       RuntimePage.Hide;
+     end;
+
+     if not Exec(ExpandConstant('{tmp}\') + RuntimeFile, '/install /quiet /norestart', '',
+                 SW_HIDE, ewWaitUntilTerminated, ExitCode) then
+     begin
+       Log('The installer of the Visual C++ runtime did not start: ' + SysErrorMessage(ExitCode));
+       Exit;
+     end;
+
+     Log('The installer of the Visual C++ runtime ended with the code ' + IntToStr(ExitCode));
+
+     if ExitCode = RuntimeNeedsRestart then
+       NeedsRestart := True;
+
+     Result := (ExitCode = 0) or (ExitCode = RuntimeNewerInstalled) or
+               (ExitCode = RuntimeNeedsRestart);
+   end;
+
+   { Without the runtime, as on a computer without internet, Mapiah is installed
+     anyway: the user can install the runtime later. }
+   function PrepareToInstall(var NeedsRestart: Boolean): String;
+   begin
+     Result := '';
+
+     if IsRuntimeInstalled then
+       Log('The Visual C++ runtime is already installed')
+     else if not InstallRuntime(NeedsRestart) then
+       SuppressibleMsgBox('The Microsoft Visual C++ runtime could not be installed, and ' +
+         '{#AppTitle} does not start without it. After this installation, download it from ' +
+         RuntimeURL + ' and install it.', mbError, MB_OK, IDOK);
+   end;
+   #endif

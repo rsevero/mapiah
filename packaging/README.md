@@ -225,7 +225,9 @@ With _Test only_ unticked, the run publishes like a release: it uploads the inst
 
 ### The installers for ARM
 
-Flutter builds only for the architecture of the computer it runs on, so those for 64-bit ARM are made in a job of their own, on an ARM runner of GitHub. The job installs each one, checks that all its programs and libraries are for ARM, starts Mapiah and uninstalls it, with `packaging/windows/check_arm64_installer.ps1`. The whole test suite runs only on Intel and AMD; the tests of the Multiwindow build run on both.
+Flutter builds only for the architecture of the computer it runs on, so those for 64-bit ARM are made in a job of their own, on an ARM runner of GitHub. The job installs each one, checks that all its programs and libraries are for ARM, starts Mapiah and uninstalls it, with `packaging/windows/check_arm64_installer.ps1`. It also checks that the installer gets the Visual C++ runtime when it is missing. The whole test suite runs only on Intel and AMD; the tests of the Multiwindow build run on both.
+
+Mapiah needs the Microsoft Visual C++ runtime. The [GPL](https://www.gnu.org/licenses/gpl-faq.html#WindowsRuntimeAndGPL) doesn't allow Mapiah to bring its DLLs, so the installer for ARM downloads Microsoft's own installer of it, from Microsoft, when it is missing or too old. Never add those DLLs to an installer.
 
 They are published after those for Intel and AMD, so failing tests stop them too. A failure in the ARM job doesn't hold back the others: the release then goes out without the installers for ARM. After fixing the cause, run the failed jobs again.
 
@@ -233,8 +235,10 @@ To make one by hand, on a Windows computer with ARM and Inno Setup:
 
 ```
 flutter build windows --release --dart-define=isWindowsInstaller=true
-ISCC /DArm64 "/DBuildDir=<repository>\build\windows\arm64\runner\Release" "/O<output folder>" packaging\windows\mapiah.iss
+ISCC /DArm64 /DRuntimeMinor=<number> "/DBuildDir=<repository>\build\windows\arm64\runner\Release" "/O<output folder>" packaging\windows\mapiah.iss
 ```
+
+`<number>` is the minor version of the Visual C++ tools that built Mapiah, such as 44 for 14.44.
 
 For Mapiah Multiwindow, build with `--flavor multiwindow`, and give ISCC `/DMultiWindow` too and the folder `build\windows\arm64\multiwindow\runner\Release`.
 
