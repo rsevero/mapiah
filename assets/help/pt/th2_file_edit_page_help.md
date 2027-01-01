@@ -12,6 +12,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 
 ## Índice
 - [Índice](#índice)
+- [Sequência do desenho](#sequência-do-desenho)
 - [Barra superior](#barra-superior)
 - [Abas de arquivo](#abas-de-arquivo)
   - [Abas em janelas próprias](#abas-em-janelas-próprias)
@@ -105,6 +106,24 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
   - [Corrigir o arquivo em outro programa](#corrigir-o-arquivo-em-outro-programa)
   - [Arquivos com problemas e o Therion](#arquivos-com-problemas-e-o-therion)
   - [Arquivos com avisos](#arquivos-com-avisos)
+
+## Sequência do desenho
+
+Um desenho normalmente é feito nesta ordem:
+
+1. Adicione uma [imagem](#imagens) para desenhar sobre ela (I).
+2. Adicione um [croqui](#croquis) (K).
+3. Desenhe os [pontos](#desenhando-pontos) (P), começando pelas [bases](#bases).
+4. Desenhe as [linhas](#desenhando-linhas), à mão livre (F) ou ponto a ponto (L).
+5. Desenhe as [áreas](#desenhando-áreas) (A).
+
+A imagem é opcional.
+
+Pontos, linhas e áreas ficam sempre dentro de um croqui. Se o arquivo não tem nenhum, o Mapiah pede para você criar um quando você começa a desenhar. Se ele já tem um, pule o passo 2.
+
+As áreas vêm por último porque as linhas são as bordas delas.
+
+Você pode voltar a qualquer passo a qualquer momento.
 
 ## Barra superior
 
@@ -206,8 +225,8 @@ Durante a edição de uma linha, a edição continua se só essa linha foi alter
 * ![Botão editar linha](assets/help/images/buttonLineEdit.png "Editar linha") _Editar linha_ (N): edita os pontos de uma linha (veja [Edição de linha](#edição-de-linha)).
 * ![Botão adicionar elemento](assets/help/images/buttonAddElement.png "Adicionar elemento") _Criar elemento_: deixe o ponteiro sobre ele para ver os botões abaixo.
   * ![Botão adicionar ponto](assets/help/images/buttonAddPoint.png "Adicionar ponto") _Criar ponto_ (P): veja [Desenhando pontos](#desenhando-pontos).
-  * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha") _Criar linha_ (L): veja [Desenhando linhas](#desenhando-linhas).
   * ![Botão adicionar linha à mão livre](assets/help/images/buttonAddFreehandLine.png "Adicionar linha à mão livre") _Criar linha à mão livre_ (F): veja [Linhas à mão livre](#linhas-à-mão-livre).
+  * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha") _Criar linha_ (L): veja [Desenhando linhas](#desenhando-linhas).
   * ![Botão adicionar área](assets/help/images/buttonAddArea.png "Adicionar área") _Criar área_ (A): veja [Desenhando áreas](#desenhando-áreas).
   * _Adicionar imagem_ (I) e _Adicionar croqui_ (K).
 * ![Botão opções de zoom](assets/help/images/buttonZoomOptions.png "Opções de zoom") _Opções de zoom_: deixe o ponteiro sobre ele para ver os botões de zoom (veja [Zoom e pan](#zoom-e-pan)).

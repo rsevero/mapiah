@@ -12,6 +12,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 
 ## Index
 - [Index](#index)
+- [Drawing sequence](#drawing-sequence)
 - [Top bar](#top-bar)
 - [File tabs](#file-tabs)
   - [Tabs in windows of their own](#tabs-in-windows-of-their-own)
@@ -105,6 +106,24 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
   - [Fix the file in another program](#fix-the-file-in-another-program)
   - [Broken files and Therion](#broken-files-and-therion)
   - [Files with warnings](#files-with-warnings)
+
+## Drawing sequence
+
+A drawing is usually made in this order:
+
+1. Add an [image](#images) to draw over (I).
+2. Add a [scrap](#scraps) (K).
+3. Draw the [points](#drawing-points) (P), starting with the [stations](#stations).
+4. Draw the [lines](#drawing-lines), freehand (F) or point by point (L).
+5. Draw the [areas](#drawing-areas) (A).
+
+The image is optional.
+
+Points, lines and areas are always inside a scrap. If the file has none, Mapiah asks you to create one when you start to draw. If it already has one, skip step 2.
+
+Areas come last because lines are their borders.
+
+You can go back to any step at any time.
 
 ## Top bar
 
@@ -206,8 +225,8 @@ While you edit a line, you go on editing it if only that line changed. The line 
 * ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit") _Edit line_ (N): edits the points of a line (see [Line edit](#line-edit)).
 * ![Add element button](assets/help/images/buttonAddElement.png "Add element") _Add element_: rest the pointer on it to see the buttons below.
   * ![Add point button](assets/help/images/buttonAddPoint.png "Add point") _Add point_ (P): see [Drawing points](#drawing-points).
-  * ![Add line button](assets/help/images/buttonAddLine.png "Add line") _Add line_ (L): see [Drawing lines](#drawing-lines).
   * ![Add freehand line button](assets/help/images/buttonAddFreehandLine.png "Add freehand line") _Add freehand line_ (F): see [Freehand lines](#freehand-lines).
+  * ![Add line button](assets/help/images/buttonAddLine.png "Add line") _Add line_ (L): see [Drawing lines](#drawing-lines).
   * ![Add area button](assets/help/images/buttonAddArea.png "Add area") _Add area_ (A): see [Drawing areas](#drawing-areas).
   * _Add image_ (I) and _Add scrap_ (K).
 * ![Zoom options button](assets/help/images/buttonZoomOptions.png "Zoom options") _Zoom options_: rest the pointer on it to see the zoom buttons (see [Zoom and panning](#zoom-and-panning)).
