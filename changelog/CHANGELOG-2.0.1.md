@@ -17,6 +17,7 @@
   * The rows of a `lookup` that start with a range, such as `[400 420]`, or with a quoted value are no longer shown as syntax errors, in configuration files and in `.th` files. Added `t4284`. [reported by CaverBruce, #94]
   * Project tree: the scrollbar no longer covers the dots, badges and buttons at the end of the rows, which couldn't be hovered or clicked there. [with CaverBruce, #93]
   * Project tree: the dot of a file with unsaved changes has a tooltip, _Unsaved changes_, so it isn't mistaken for the red dot of a file with problems. The help explains both dots. In English and Portuguese. [with CaverBruce, #93]
+  * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
 * Infrastructure maintenance:
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.
   * The _Mapiah Linux_ workflow updates the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, at each release. It makes each one in a container of Arch Linux, installs, starts and uninstalls it, and pushes it to the AUR once the deb is published. _Test only_ runs do all but the push. The SSH key is in a GitHub environment that only release tags can use. See `packaging/README.md`. Added `t4283`.

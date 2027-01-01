@@ -1627,9 +1627,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       maxLines: null,
       expands: true,
       textAlignVertical: TextAlignVertical.top,
+
+      /// With the compact density of desktop platforms, a field that expands
+      /// lays its text out taller than itself, which hides the end of the last
+      /// line.
       decoration: InputDecoration.collapsed(
         hintText: appLocalizations.textEditorEmptyHint,
-      ),
+      ).copyWith(visualDensity: VisualDensity.standard),
       style: _thTextEditorTextStyle.copyWith(color: Colors.transparent),
       cursorColor: Theme.of(context).colorScheme.primary,
     );
