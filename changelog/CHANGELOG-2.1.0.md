@@ -29,6 +29,7 @@
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
   * Zoom loupe: on macOS, the loupe no longer jumps ahead of the pointer when it starts to be dragged by its grip.
 * Infrastructure maintenance:
+  * Debug builds no longer record or send telemetry, so the work of Mapiah's developers isn't counted as use. `--dart-define=debugTelemetryInDebugBuilds=true` turns it on, to try the telemetry. Updated `t3690`.
   * `openapi/telemetry.yaml` has the `tar.xz` build type and the new optional `arch` field, which the telemetry server now accepts.
   * The _Mapiah Linux_ workflow writes the title and the description of the GitHub release from the top of its changelog file, with the new `scripts/publish_release_notes.dart`. Before, they were written by hand. A release can go without a name or a URL. See `packaging/README.md`. Added `t4296`, and a test to `t3770`. `t3654` no longer needs them.
   * The _Mapiah Linux_ workflow makes the `.tar.xz` from the same build as the deb and the rpm, and starts it on each distribution before publishing it. Added tests to `t4180`.

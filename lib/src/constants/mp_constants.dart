@@ -109,6 +109,15 @@ const bool mpDebugAlwaysShowVersions = bool.fromEnvironment(
 // newest version available. If empty, the actual current version is used.
 const String mpDebugNewVersionInterfaceCurrentVersion = '';
 
+// When true, debug builds also record and send telemetry, which they otherwise
+// never do. Needed to try the telemetry in a debug build: combine it with
+// debugTelemetryLogOnly=true to send nothing to the production server.
+// Set with `--dart-define=debugTelemetryInDebugBuilds=true`.
+const bool mpDebugTelemetryInDebugBuilds = bool.fromEnvironment(
+  'debugTelemetryInDebugBuilds',
+  defaultValue: false,
+);
+
 // When true, telemetry HTTP calls (submit, opt-in, opt-out) are replaced by
 // console log output. No network traffic is produced. Useful for verifying the
 // full telemetry pipeline without touching the production server.
