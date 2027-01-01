@@ -188,7 +188,7 @@ Several agents may work on different issues at the same time. Each one works in 
 **The main checkout** (`/home/rodrigo/devel/mapiah`) belongs to the user:
 * It always stays on `main`. Never run `git switch`/`git checkout <branch>` there.
 * Never edit, stage, commit, stash, reset or clean files there. Uncommitted changes in it are the user's or another agent's work in progress.
-* The only git command an agent runs there is the final `git merge --no-ff` of "Finishing".
+* The only git command an agent runs there is the final `git merge` of "Finishing".
 * Read-only tasks (questions, reviews, analysis) can run from it, without a worktree.
 * Exception: when the user explicitly says to work directly in the main checkout (typically for a trivial change while no other agent is working), edit, stage and commit there on `main`, without a branch or worktree. The user decides this, since an agent can't reliably tell whether other agents are working. The permission covers only that task.
 
@@ -215,7 +215,10 @@ To create one, run `scripts/task_start.sh <branch>` from the main checkout. It d
 
 **Rebase or merge:**
 * To bring `main`, or another branch, into a branch, prefer `git rebase`. Use `git merge` there only when a rebase would do harm, such as on a branch with the commits of a contributor's pull request, whose original commit ids must be kept.
-* To bring a branch into `main`, always use a merge commit: `git merge --no-ff` for a task's branch, `gh pr merge --merge` for a pull request. Never rebase, squash or fast-forward into `main`.
+* To bring a branch into `main`, what to use depends on who wrote its commits:
+  * **Only the user's own commits**, including those an agent made for the user: whenever possible, rebase the branch on `main` and fast-forward `main` to it, without a merge commit: `git merge --ff-only` for a task's branch, `gh pr merge --rebase` for the user's own pull request. Use a merge commit only when the branch can't be rebased.
+  * **Any commit of another contributor**, such as a pull request, or a task's branch with a pull request's commits and our fixes: always use a merge commit, to keep the contributor's original commits and their ids: `git merge --no-ff` for a task's branch, `gh pr merge --merge` for a pull request. Never rebase these branches.
+  * Never squash into `main`.
 
 **Finishing (ccm)**, after the commit:
 
@@ -227,7 +230,11 @@ Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on a
    * Anything else: stop and ask.
 2. Run `flutter analyze` and `flutter test` in the worktree again if the rebase brought in new commits, unless the branch's changes are doc-only, or the new commits' changes are (see "For every prompt"): either way, the code they check is the code already checked.
    * A conflict in doc-only files, such as `changelog/CHANGELOG-X.Y.Z.md` or `TODO.md`, is not by itself a reason to run them again: resolving it changes nothing they read. Run them only when this step asks for it anyway.
-3. Merge: first check that the branch still contains all of `main`, with `git -C <worktree> merge-base --is-ancestor main HEAD`. If it doesn't, `main` moved (another agent merged first): go back to step 1. Then run `git -C /home/rodrigo/devel/mapiah merge --no-ff <branch>`, with the `Refs #<issue>` lines of the branch's commits in the merge's message. If it fails because of the user's uncommitted changes in the main checkout, stop and ask. Never use `--force` or `reset` to get past it.
+3. Merge: first check that the branch still contains all of `main`, with `git -C <worktree> merge-base --is-ancestor main HEAD`. If it doesn't, `main` moved (another agent merged first): go back to step 1. Then run, in the main checkout (see "Rebase or merge"):
+   * When all the branch's commits are the user's own: `git -C /home/rodrigo/devel/mapiah merge --ff-only <branch>`.
+   * When it has commits of another contributor: `git -C /home/rodrigo/devel/mapiah merge --no-ff <branch>`, with the `Refs #<issue>` lines of the branch's commits in the merge's message.
+
+   The script tells them apart by comparing the author's email of each commit with git's `user.email`, and never rebases a branch with commits of others. If the merge fails because of the user's uncommitted changes in the main checkout, stop and ask. Never use `--force` or `reset` to get past it.
 4. Clean up: `git worktree remove ../mapiah-worktrees/<branch>`, then `git branch -d <branch>`. If either refuses (uncommitted or unmerged work), stop and ask. Never use `--force` or `-D`.
 * Never push unless asked.
 * Push over HTTPS: `GIT_TERMINAL_PROMPT=0 git push https://github.com/rsevero/mapiah.git main`, then `git fetch origin` to update `origin/main`. git uses the `gh` login as its credential helper for github.com, so this needs no prompt. Don't run `git push origin`: the push URL of `origin` is SSH, whose key needs a passphrase an agent can't type.

@@ -2,8 +2,10 @@
 # Finishes a task after its commit: rebases its branch on main, runs
 # flutter analyze and flutter test again when the rebase brought in new
 # commits (unless the branch's changes or the new commits' changes are
-# doc-only), merges it into main with a merge commit and removes the
-# worktree and branch.
+# doc-only), brings it into main and removes the worktree and branch.
+# main is fast-forwarded to a branch with only the user's own commits. A
+# branch with commits of another contributor is never rebased, and enters main
+# with a merge commit, which keeps the ids of those commits.
 # See AGENTS.md, "Parallel Work", "Finishing (ccm)".
 #
 # Stops on any rebase conflict, leaving the rebase in progress. Resolve it
@@ -220,6 +222,16 @@ is_doc_only_range() {
   return 0
 }
 
+# The authors of the branch's commits that are not the user's own.
+USER_EMAIL="$(git -C "${WORKTREE}" config user.email)"
+OTHER_AUTHORS="$(git -C "${WORKTREE}" log --no-merges --format=%ae main..HEAD |
+  { grep -vixF -e "${USER_EMAIL}" || true; } | sort -u)"
+
+if [[ "${BASE}" != "${MAIN_TIP}" ]] && [[ -n "${OTHER_AUTHORS}" ]]; then
+  echo "${BRANCH} has commits of other contributors, so it can't be rebased. Run 'git merge main' in ${WORKTREE} and run this script again (see AGENTS.md, \"Rebase or merge\")." >&2
+  exit 1
+fi
+
 if [[ "${BASE}" != "${MAIN_TIP}" ]]; then
   if is_doc_only_range "${BASE}" "${MAIN_TIP}"; then
     echo "== The new commits on main are doc-only: flutter analyze and flutter test are not needed for them =="
@@ -256,7 +268,8 @@ if ! git -C "${WORKTREE}" merge-base --is-ancestor main HEAD; then
   exit 1
 fi
 
-# The issues that the branch's commits mention, as "Refs #<issue>" lines.
+# The issues that the branch's commits mention, as "Refs #<issue>" lines, for
+# the merge commit.
 ISSUE_REFS="$(git -C "${WORKTREE}" log --format=%B main..HEAD |
   { grep -E '^(Refs|Fixes|Closes) #[0-9]+' || true; } |
   { grep -oE '#[0-9]+' || true; } | sort -u | sed 's/^/Refs /')"
@@ -265,7 +278,13 @@ if [[ -n "${ISSUE_REFS}" ]]; then
   MERGE_MESSAGE+=(-m "${ISSUE_REFS}")
 fi
 
-if ! git -C "${MAIN_CHECKOUT}" merge --no-ff "${MERGE_MESSAGE[@]}" "${BRANCH}"; then
+if [[ -n "${OTHER_AUTHORS}" ]]; then
+  MERGE_OPTIONS=(--no-ff "${MERGE_MESSAGE[@]}")
+else
+  MERGE_OPTIONS=(--ff-only)
+fi
+
+if ! git -C "${MAIN_CHECKOUT}" merge "${MERGE_OPTIONS[@]}" "${BRANCH}"; then
   echo "Merge failed. If the main checkout has uncommitted changes in the way, ask the user." >&2
   exit 1
 fi

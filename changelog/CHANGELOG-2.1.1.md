@@ -18,3 +18,4 @@
   * Added `benchmark/text_editor_typing_benchmark.dart`, which measures the work of each key typed in a large `.th` file, and apart that of Flutter's text field alone.
   * Regenerated `mp_workspace_window_controller.g.dart`, which lacked `toggleProjectTreeView`, so this method didn't run as a single MobX action.
   * Added `docs/studies/2027-01-01-text-layout-in-blocks.md`, about a prototype that lays out the text of the editor in blocks: its gain in very large files, its limits and why it isn't implemented for now.
+  * `AGENTS.md` and `scripts/task_finish.sh`: a branch with only the user's own commits is now rebased and `main` fast-forwarded to it, without a merge commit. A branch with commits of another contributor is never rebased and still enters `main` with a merge commit, which keeps the original commits.
