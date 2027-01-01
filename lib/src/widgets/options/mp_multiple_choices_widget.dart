@@ -77,7 +77,7 @@ class _MPMultipleChoicesWidgetState extends State<MPMultipleChoicesWidget>
                     contentPadding: EdgeInsets.zero,
                     title: Row(
                       children: [
-                        Text(label),
+                        Flexible(child: Text(label)),
                         if (value == widget.optionInfo.defaultChoice)
                           Padding(
                             padding: const EdgeInsets.only(left: mpButtonSpace),

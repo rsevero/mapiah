@@ -27,7 +27,8 @@
             "program": "lib/main.dart",
             "args": [
                 "--dart-define=debugTelemetryLogOnly=true",
-                "--dart-define=debugTelemetryAlwaysShowConsent=true"
+                "--dart-define=debugTelemetryAlwaysShowConsent=true",
+                "--dart-define=debugTelemetryInDebugBuilds=true"
             ]
         },
         {
@@ -37,7 +38,8 @@
             "program": "lib/main.dart",
             "args": [
                 "--dart-define=debugTelemetryLogOnly=true",
-                "--dart-define=debugTelemetryVerbose=true"
+                "--dart-define=debugTelemetryVerbose=true",
+                "--dart-define=debugTelemetryInDebugBuilds=true"
             ]
         },
         {
@@ -46,7 +48,8 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define=debugTelemetryVerbose=true"
+                "--dart-define=debugTelemetryVerbose=true",
+                "--dart-define=debugTelemetryInDebugBuilds=true"
             ]
         },
         {

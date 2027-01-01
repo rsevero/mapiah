@@ -17,8 +17,8 @@ export 'package:mapiah/src/constants/mp_int_limits_native.dart'
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Metamorfose Ambulante';
-const String mpReleaseURL = 'https://www.youtube.com/watch?v=CmB4sfoZkwo';
+const String mpReleaseName = 'Workaholic';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Workaholic';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -108,6 +108,15 @@ const bool mpDebugAlwaysShowVersions = bool.fromEnvironment(
 // Debug constant to override the current version used when comparing to the
 // newest version available. If empty, the actual current version is used.
 const String mpDebugNewVersionInterfaceCurrentVersion = '';
+
+// When true, debug builds also record and send telemetry, which they otherwise
+// never do. Needed to try the telemetry in a debug build: combine it with
+// debugTelemetryLogOnly=true to send nothing to the production server.
+// Set with `--dart-define=debugTelemetryInDebugBuilds=true`.
+const bool mpDebugTelemetryInDebugBuilds = bool.fromEnvironment(
+  'debugTelemetryInDebugBuilds',
+  defaultValue: false,
+);
 
 // When true, telemetry HTTP calls (submit, opt-in, opt-out) are replaced by
 // console log output. No network traffic is produced. Useful for verifying the
@@ -780,6 +789,21 @@ const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
 
+/// The parts of [mpOverlayWindowPadding] around a title that stays in view and
+/// around what scrolls below it.
+const EdgeInsets mpOverlayWindowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+  0,
+);
+const EdgeInsets mpOverlayWindowBelowTitlePadding = EdgeInsets.fromLTRB(
+  mpOverlayWindowPadding,
+  0,
+  mpOverlayWindowPadding,
+  mpOverlayWindowPadding,
+);
+
 /// The icons of the pop out, put back and close buttons in an overlay
 /// window's title (detachable tabs phase 3A, step 7D).
 const double mpOverlayWindowTitleButtonIconSize = 18;
@@ -861,6 +885,14 @@ const double mpIntSpinBoxButtonIconSize = 22;
 /// The height of the text editor font list on the settings page.
 const double mpSettingsTextEditorFontMenuHeight = 320;
 const double mpSketchFilenameFieldWidth = 520;
+
+/// What a menu needs beside the text of its items, with its margins in the
+/// window.
+const double mpSketchImageMenuItemMargin = 64;
+
+/// The lines that the message below a field can take where a panel makes the
+/// field narrower than the message.
+const int mpTextFieldErrorMaxLines = 2;
 const int mpDefaultMinDigitsForTextFields = 6;
 const int mpDefaultMinCharsForTextFields = 10;
 const int mpDefaultMaxCharsForTextFields = 20;

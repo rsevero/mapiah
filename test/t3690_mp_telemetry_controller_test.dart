@@ -3,8 +3,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,6 +35,13 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
     locator.mpSettingsController.reset();
     locator.mpTelemetryController.consentState = null;
+
+    /// The tests run as a debug build, which has no telemetry.
+    locator.mpTelemetryController.isEnabledInThisBuild = true;
+  });
+
+  tearDown(() {
+    locator.mpTelemetryController.isEnabledInThisBuild = false;
   });
 
   // ---------------------------------------------------------------------------
@@ -46,6 +56,113 @@ void main() {
 
     return '$year-$month-$day';
   }
+
+  // ---------------------------------------------------------------------------
+  // Debug builds
+  // ---------------------------------------------------------------------------
+
+  group('MPTelemetryController — debug builds', () {
+    setUp(() {
+      locator.mpTelemetryController.isEnabledInThisBuild = false;
+    });
+
+    test('have no telemetry by default', () {
+      expect(MPTelemetryController().isEnabledInThisBuild, isFalse);
+    });
+
+    test(
+      'record nothing and leave alone the data of an installed Mapiah',
+      () async {
+        final List<String> pending = <String>['{"date":"1999-12-31"}'];
+
+        locator.mpSettingsController.setBool(
+          MPSettingID.Main_TelemetryConsent,
+          true,
+        );
+        locator.mpSettingsController.setString(
+          MPSettingID.Internal_TelemetryCurrentDate,
+          '2000-01-01',
+        );
+        locator.mpSettingsController.setInt(
+          MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount,
+          3,
+        );
+        locator.mpSettingsController.setStringList(
+          MPSettingID.Internal_TelemetryPendingRecords,
+          pending,
+        );
+
+        await locator.mpTelemetryController.initialize();
+        locator.mpTelemetryController.recordTH2Opened('file.th2');
+        locator.mpTelemetryController.recordTH2Closed('file.th2');
+        locator.mpTelemetryController.recordTherionStarted('run.thconfig');
+        locator.mpTelemetryController.recordTherionStopped();
+
+        expect(locator.mpTelemetryController.consentState, isTrue);
+        expect(
+          locator.mpSettingsController.getStringWithDefault(
+            MPSettingID.Internal_TelemetryCurrentDate,
+          ),
+          '2000-01-01',
+        );
+        expect(
+          locator.mpSettingsController.getIntWithDefault(
+            MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount,
+          ),
+          3,
+        );
+        expect(
+          locator.mpSettingsController.getIntWithDefault(
+            MPSettingID.Internal_TelemetryCurrentDayTherionRunCount,
+          ),
+          0,
+        );
+        expect(
+          locator.mpSettingsController.getStringListWithDefault(
+            MPSettingID.Internal_TelemetryPendingRecords,
+          ),
+          pending,
+        );
+      },
+    );
+
+    test(
+      'tell the server nothing when the choice changes, but save it',
+      () async {
+        final List<Uri> requests = <Uri>[];
+
+        await http.runWithClient(
+          () async {
+            for (final bool consent in <bool>[true, false]) {
+              await locator.mpTelemetryController.setConsent(consent);
+              await pumpEventQueue();
+
+              expect(
+                locator.mpSettingsController.getBoolIfSet(
+                  MPSettingID.Main_TelemetryConsent,
+                ),
+                consent,
+              );
+            }
+
+            expect(requests, isEmpty);
+
+            /// The same does tell the server in the other builds.
+            locator.mpTelemetryController.isEnabledInThisBuild = true;
+            await locator.mpTelemetryController.setConsent(false);
+            await pumpEventQueue();
+          },
+          () => MockClient((http.Request request) async {
+            requests.add(request.url);
+
+            return http.Response('{}', 200);
+          }),
+        );
+
+        expect(requests, <Uri>[Uri.parse(mpTelemetryOptOutEndpoint)]);
+      },
+    );
+  });
 
   // ---------------------------------------------------------------------------
   // Consent gating

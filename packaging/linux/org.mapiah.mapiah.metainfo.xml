@@ -71,19 +71,17 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="2.0.0" date="2026-12-31">
-      <url type="details">https://github.com/rsevero/mapiah/releases/tag/v2.0.0</url>
+    <release version="2.1.0" date="2027-01-01">
+      <url type="details">https://github.com/rsevero/mapiah/releases/tag/v2.1.0</url>
       <description>
         <ul>
-          <li>Some keys and mouse gestures changed, to work as in the other programs of your system: for example, Ctrl+click (⌘+click on macOS) now adds to the selection, instead of Shift+click. Keyboard Shortcuts (Ctrl+K, or ⌘K) shows the current keys.</li>
-          <li>Undo goes much further: it still works after you save, also undoes edits made in the text of a drawing, and can undo a change to the whole project in all its files at once.</li>
-          <li>Big drawings are much faster to zoom, select and edit, and moving the mouse over a drawing no longer keeps the processor busy.</li>
-          <li>New Rename scrap… and Rename file… also change every line of the project that names the scrap or reads the file.</li>
-          <li>On macOS, Mapiah has its own menu bar, with its commands and their keys.</li>
-          <li>On Linux, Mapiah can also be installed from deb and rpm packages, and from the AUR on Arch Linux.</li>
-          <li>Shift+C turns the Close option of the selected lines on or off, and turning it on now really closes the line, adding a line segment if needed. Shift+S turns all snapping on or off.</li>
-          <li>The help is easier to read, and Ctrl+F, or ⌘F on macOS, searches in its pages.</li>
-          <li>Mapiah 1.7.0 and earlier can't open drawings with scraps created or renamed in this version. If you share files with someone who uses them, either ask them to upgrade Mapiah (recommended) or turn off the new Write the scrap ID on endscrap setting first.</li>
+          <li>The project tree can show the files by folder, as they are on disk. The new button at the top of the tree, or Ctrl+Shift+B (⇧⌘B on macOS), changes the view.</li>
+          <li>Finding a project's files on disk is easier: right-click a file in the project tree, or its tab, to copy its path or open its folder.</li>
+          <li>Mapiah now runs on 64-bit ARM computers with Linux, such as the Raspberry Pi 5, or Windows, such as those with a Snapdragon processor.</li>
+          <li>On Linux, a new .tar.xz download runs without installing anything.</li>
+          <li>The help of the drawing editor now follows the order of the work, from the image to the areas, and explains better how to draw.</li>
+          <li>Configuration files and .th files no longer show errors in correct lookup rows that start with a range or a quoted value.</li>
+          <li>The scrollbar of the project tree no longer covers its buttons, and the text editor shows the whole last line of a file.</li>
         </ul>
       </description>
     </release>

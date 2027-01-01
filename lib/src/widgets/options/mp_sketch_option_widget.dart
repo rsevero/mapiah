@@ -3,6 +3,7 @@
 import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:collection/collection.dart';
@@ -373,6 +374,7 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
           ? appLocalizations.mpSketchCoordinateInvalid
           : null,
       onChanged: (value) => _updateIsValid(),
+      fitsPanelWidth: true,
     );
   }
 
@@ -383,8 +385,9 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        OverflowBar(
+          spacing: mpButtonSpace,
+          overflowSpacing: mpButtonSpace,
           children: [
             SizedBox(
               width: mpSketchFilenameFieldWidth,
@@ -403,7 +406,6 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
                 },
               ),
             ),
-            const SizedBox(width: mpButtonSpace),
             ElevatedButton(
               key: ValueKey('MPSketchOptionWidget|Remove|$index'),
               onPressed: () => _removeSketch(sketch),
@@ -412,18 +414,20 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
           ],
         ),
         const SizedBox(height: mpButtonSpace),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          runSpacing: mpButtonSpace,
           children: [
-            _buildCoordinateTextField(
-              key: ValueKey('MPSketchOptionWidget|X|$index'),
-              labelText: appLocalizations.mpSketchXLabel,
-              controller: sketch.xController,
-              focusNode: sketch.xFocusNode,
+            /// The space goes with the field, as a [Wrap] leaves its `spacing`
+            /// out of its width, which the window takes its own from.
+            Padding(
+              padding: const EdgeInsets.only(right: mpButtonSpace),
+              child: _buildCoordinateTextField(
+                key: ValueKey('MPSketchOptionWidget|X|$index'),
+                labelText: appLocalizations.mpSketchXLabel,
+                controller: sketch.xController,
+                focusNode: sketch.xFocusNode,
+              ),
             ),
-            const SizedBox(width: mpButtonSpace),
             _buildCoordinateTextField(
               key: ValueKey('MPSketchOptionWidget|Y|$index'),
               labelText: appLocalizations.mpSketchYLabel,
@@ -445,45 +449,53 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
     );
   }
 
-  Widget _buildAddButtons() {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget _buildAddButtons(BuildContext context) {
+    return Wrap(
+      runSpacing: mpButtonSpace,
       children: [
-        if (_rasterImages.isNotEmpty) ...[
-          MenuAnchor(
-            menuChildren: _rasterImages
-                .map(
-                  (MPRuntimeImageInsertConfigMixin image) => MenuItemButton(
-                    onPressed: () => _addSketchFromLoadedImage(image.mpID),
-                    child: Text(image.filename),
-                  ),
-                )
-                .toList(),
-            builder:
-                (
-                  BuildContext context,
-                  MenuController controller,
-                  Widget? child,
-                ) {
-                  return ElevatedButton(
-                    key: const ValueKey('MPSketchOptionWidget|AddLoadedImage'),
-                    onPressed: () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-                    child: Text(
-                      appLocalizations.mpSketchAddLoadedImageButtonLabel,
-                    ),
-                  );
-                },
+        if (_rasterImages.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(right: mpButtonSpace),
+            child: _buildAddLoadedImageButton(context),
           ),
-          const SizedBox(width: mpButtonSpace),
-        ],
         ElevatedButton(
           key: const ValueKey('MPSketchOptionWidget|AddFromFile'),
           onPressed: _addSketchFromFile,
           child: Text(appLocalizations.mpSketchAddFromFileButtonLabel),
         ),
       ],
+    );
+  }
+
+  Widget _buildAddLoadedImageButton(BuildContext context) {
+    /// The end of a file name tells the images of a folder apart: a name wider
+    /// than the window takes more lines instead of being cut.
+    final double maxTextWidth = math.max(
+      0,
+      MediaQuery.sizeOf(context).width - mpSketchImageMenuItemMargin,
+    );
+
+    return MenuAnchor(
+      menuChildren: _rasterImages
+          .map(
+            (MPRuntimeImageInsertConfigMixin image) => MenuItemButton(
+              onPressed: () => _addSketchFromLoadedImage(image.mpID),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxTextWidth),
+                child: Text(image.filename),
+              ),
+            ),
+          )
+          .toList(),
+      builder:
+          (BuildContext context, MenuController controller, Widget? child) {
+            return ElevatedButton(
+              key: const ValueKey('MPSketchOptionWidget|AddLoadedImage'),
+              onPressed: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
+              child: Text(appLocalizations.mpSketchAddLoadedImageButtonLabel),
+            );
+          },
     );
   }
 
@@ -495,6 +507,7 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
       outerAnchorPosition: widget.outerAnchorPosition,
       innerAnchorType: widget.innerAnchorType,
       th2FileEditController: widget.th2FileEditController,
+      fitsPanelWidth: true,
       children: [
         const SizedBox(height: mpButtonSpace),
         MPOverlayWindowBlockWidget(
@@ -535,7 +548,7 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
                 _buildSketchEntry(context, index),
                 const Divider(height: mpButtonSpace * 3),
               ],
-              _buildAddButtons(),
+              _buildAddButtons(context),
             ],
           ],
         ),
