@@ -23,12 +23,21 @@ abstract class MPTelemetryControllerBase with Store {
   @observable
   bool? consentState;
 
+  /// Whether this build records and sends telemetry. Debug builds don't, so the
+  /// work of Mapiah's developers isn't counted as use. They only save the
+  /// user's choice, and leave alone the data of an installed Mapiah, which
+  /// shares its settings with them.
+  @visibleForTesting
+  bool isEnabledInThisBuild = !kDebugMode || mpDebugTelemetryInDebugBuilds;
+
   // In-memory state — not persisted.
   Timer? _retryTimer;
   int _openTH2Count = 0;
   DateTime? _th2SessionStartedAt;
   DateTime? _therionStartedAt;
   bool _isSending = false;
+
+  bool get _isActive => isEnabledInThisBuild && (consentState == true);
 
   Future<void> initialize() async {
     final MPLocator locator = MPLocator();
@@ -42,7 +51,7 @@ abstract class MPTelemetryControllerBase with Store {
       locator.mpLog.d('[Telemetry] initialize: consentState=$consentState');
     }
 
-    if (consent == true) {
+    if (_isActive) {
       await _tryRolloverAndSend();
       _startRetryTimerIfNeeded();
     }
@@ -65,8 +74,11 @@ abstract class MPTelemetryControllerBase with Store {
     if (!value) {
       _cancelRetryTimer();
       _clearLocalData();
-      unawaited(_sendOptOut());
-    } else {
+
+      if (isEnabledInThisBuild) {
+        unawaited(_sendOptOut());
+      }
+    } else if (isEnabledInThisBuild) {
       unawaited(_sendOptIn());
       await _tryRolloverAndSend();
       _startRetryTimerIfNeeded();
@@ -74,7 +86,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   void recordTH2Opened(String filePath) {
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
@@ -116,7 +128,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   void recordTH2Closed(String filePath) {
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
@@ -160,7 +172,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   void recordTHConfigOpened(String thConfigPath) {
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
@@ -182,7 +194,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   void recordTherionStarted(String thConfigPath) {
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
@@ -210,7 +222,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   void recordTherionStopped() {
-    if ((consentState != true) || (_therionStartedAt == null)) {
+    if (!_isActive || (_therionStartedAt == null)) {
       return;
     }
 
@@ -242,7 +254,7 @@ abstract class MPTelemetryControllerBase with Store {
   }
 
   Future<void> _tryRolloverAndSend() async {
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
@@ -273,7 +285,7 @@ abstract class MPTelemetryControllerBase with Store {
     await _queueRecord(endedDay, locator);
     await _sendPendingRecords(locator);
 
-    if (consentState == true) {
+    if (_isActive) {
       _startRetryTimerIfNeeded();
     }
   }
@@ -372,7 +384,7 @@ abstract class MPTelemetryControllerBase with Store {
 
     /// The user may have turned telemetry off meanwhile, which deletes all the
     /// data.
-    if (consentState != true) {
+    if (!_isActive) {
       return;
     }
 
