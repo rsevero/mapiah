@@ -37,10 +37,10 @@ The shortcut is Ctrl+Shift+B, or ⇧⌘B on macOS.
 
 | Test | Linux | macOS | Windows |
 |---|---|---|---|
-| The button at the top of the project tree changes from one way to the other, and the selected row stays in sight | [ ] | [ ] | [ ] |
-| The shortcut does the same | [ ] | [ ] | [ ] |
-| Right-click a folder and choose _Open folder_: the file manager opens that folder | [ ] | [ ] | [ ] |
-| After closing and opening Mapiah, the project is shown the way last chosen | [ ] | [ ] | [ ] |
+| The button at the top of the project tree changes from one way to the other, and the selected row stays in sight | [x] | [ ] | [ ] |
+| The shortcut does the same | [x] | [ ] | [ ] |
+| Right-click a folder and choose _Open folder_: the file manager opens that folder | [x] | [ ] | [ ] |
+| After closing and opening Mapiah, the project is shown the way last chosen | [x] | [ ] | [ ] |
 
 ### On any one system
 - [ ] In the light and dark themes, the icons of the folder rows are easy to see.
