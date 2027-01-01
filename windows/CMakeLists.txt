@@ -53,6 +53,11 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 add_subdirectory("runner")
 
 
+# Only the Android plugins use the jni plugin, but Flutter adds it to every
+# build. Where it finds Java, as on GitHub's machines, it makes dartjni.dll,
+# which needs Java to run. Without Java it makes nothing: tell it there is none.
+set(CMAKE_DISABLE_FIND_PACKAGE_JNI TRUE)
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

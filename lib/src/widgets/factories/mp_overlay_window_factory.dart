@@ -46,6 +46,7 @@ import 'package:mapiah/src/widgets/options/mp_station_names_option_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_stations_option_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_subtype_option_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_text_type_option_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -179,7 +180,10 @@ class MPOverlayWindowFactory {
         );
     }
 
-    return OverlayEntry(builder: (context) => overlayWindowWidget);
+    return OverlayEntry(
+      builder: (context) =>
+          MPOverlayWindowTypeScope(type: type, child: overlayWindowWidget),
+    );
   }
 
   static OverlayEntry createOptionChoices({
@@ -421,7 +425,12 @@ class MPOverlayWindowFactory {
       }
     }
 
-    return OverlayEntry(builder: (context) => overlayWindowWidget);
+    return OverlayEntry(
+      builder: (context) => MPOverlayWindowTypeScope(
+        type: MPWindowType.optionChoices,
+        child: overlayWindowWidget,
+      ),
+    );
   }
 
   static OverlayEntry createPLATypeOptions({
@@ -446,13 +455,16 @@ class MPOverlayWindowFactory {
     );
 
     return OverlayEntry(
-      builder: (context) => MPPLATypeOptionsOverlayWindowWidget(
-        th2FileEditController: th2FileEditController,
-        key: ValueKey("MPPLATypeOptionsWidget|$thFileMPID"),
-        elementType: elementType,
-        selectedPLAType: selectedPLAType,
-        outerAnchorPosition: outerAnchorPosition,
-        innerAnchorType: MPWidgetPositionType.centerLeft,
+      builder: (context) => MPOverlayWindowTypeScope(
+        type: MPWindowType.plaTypes,
+        child: MPPLATypeOptionsOverlayWindowWidget(
+          th2FileEditController: th2FileEditController,
+          key: ValueKey("MPPLATypeOptionsWidget|$thFileMPID"),
+          elementType: elementType,
+          selectedPLAType: selectedPLAType,
+          outerAnchorPosition: outerAnchorPosition,
+          innerAnchorType: MPWidgetPositionType.centerLeft,
+        ),
       ),
     );
   }

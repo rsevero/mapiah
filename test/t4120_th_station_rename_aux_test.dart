@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 
 const String _path = '/p/cave.th';
@@ -14,19 +15,12 @@ THStationRenamePlan plan(
   String fullName,
   String newName, {
   Set<String> existing = const <String>{},
-  List<TH2StationReference> th2 = const <TH2StationReference>[],
+  List<TH2NameReference> th2 = const <TH2NameReference>[],
 }) {
-  final THStationReferences references = THStationReferences(
-    th: THStationReferencesAux.find(
-      fullName: fullName,
-      files: <THStationReferenceFile>[
-        THStationReferenceFile(
-          filePath: _path,
-          content: content,
-          namespace: const <String>[],
-        ),
-      ],
-    ),
+  final THNameReferences references = THNameReferences(
+    th: THStationReferencesAux(fullName: fullName).find(<THNameReferenceFile>[
+      THNameReferenceFile(filePath: _path, content: content),
+    ]),
     th2: th2,
   );
 
@@ -144,14 +138,17 @@ void main() {
       content,
       '2@cave.main',
       'p20',
-      th2: const <TH2StationReference>[
-        TH2StationReference(
+      th2: const <TH2NameReference>[
+        TH2NameReference(
           filePath: '/p/cave.th2',
           elementMPID: 7,
           optionType: THCommandOptionType.stations,
           index: 1,
+          elementType: THElementType.scrap,
           word: '"2"',
-          prefix: 'p',
+          start: 1,
+          end: 2,
+          affixes: (prefix: 'p', suffix: ''),
         ),
       ],
     );
@@ -164,13 +161,16 @@ void main() {
         content,
         '2@cave.main',
         'q20',
-        th2: const <TH2StationReference>[
-          TH2StationReference(
+        th2: const <TH2NameReference>[
+          TH2NameReference(
             filePath: '/p/cave.th2',
             elementMPID: 7,
             optionType: THCommandOptionType.station,
+            elementType: THElementType.point,
             word: '2',
-            prefix: 'p',
+            start: 0,
+            end: 1,
+            affixes: (prefix: 'p', suffix: ''),
           ),
         ],
       ).problemFilePath,

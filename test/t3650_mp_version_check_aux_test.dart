@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -80,6 +83,8 @@ void main() {
         assetName(MPBuildPackage.appImage),
         'Mapiah-1.7.0-linux-x86_64.AppImage',
       );
+      expect(assetName(MPBuildPackage.deb), 'Mapiah-1.7.0-linux-amd64.deb');
+      expect(assetName(MPBuildPackage.rpm), 'Mapiah-1.7.0-linux-x86_64.rpm');
       expect(
         assetName(MPBuildPackage.macOSDmg),
         'Mapiah-v1.7.0-macOS-universal.dmg',
@@ -105,9 +110,219 @@ void main() {
       );
     });
 
-    test('is null for the Flatpak, not on the release page', () {
+    test('is null for the Flatpak and the AUR package, not on the release '
+        'page', () {
       expect(assetName(MPBuildPackage.flatpak), isNull);
+      expect(assetName(MPBuildPackage.aur), isNull);
     });
+  });
+
+  test('the deb and the rpm have the names and the package file Mapiah '
+      'looks for', () {
+    final String script = File('packaging/linux/native/build_packages.sh')
+        .readAsStringSync();
+
+    for (final (String suffix, String marker) in <(String, String)>[
+      (mpMapiahReleaseAssetDebSuffix, mpLinuxPackageMarkerDeb),
+      (mpMapiahReleaseAssetRpmSuffix, mpLinuxPackageMarkerRpm),
+    ]) {
+      expect(script, contains('\$FILE_PREFIX\$MAPIAH_VERSION$suffix'));
+      expect(script, contains("printf '$marker\\n' > bundle/data/package"));
+    }
+  });
+
+  test('the AUR packages have the names, the package file and the debs Mapiah '
+      'looks for', () {
+    final String recipe = File('packaging/linux/aur/PKGBUILD.in')
+        .readAsStringSync();
+    final String script = File('packaging/linux/aur/make_aur_package.sh')
+        .readAsStringSync();
+
+    expect(recipe, contains('pkgname=@NAME@-bin\n'));
+
+    for (final (bool isMultiWindow, String filePrefix) in <(bool, String)>[
+      (false, mpMapiahReleaseAssetPrefix),
+      (
+        true,
+        '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix',
+      ),
+    ]) {
+      final String name = aurPackageName(isMultiWindow: isMultiWindow);
+
+      expect(script, contains('NAME=${name.replaceFirst('-bin', '')}\n'));
+      expect(script, contains('FILE_PREFIX=$filePrefix\n'));
+    }
+
+    expect(
+      recipe,
+      contains(
+        "printf '$mpLinuxPackageMarkerAur\\n' > "
+        '"\$pkgdir/usr/lib/@NAME@/data/package"',
+      ),
+    );
+    expect(
+      recipe,
+      contains(
+        '/v\$pkgver/@FILE_PREFIX@\$pkgver'
+        '$mpMapiahReleaseAssetDebSuffix"',
+      ),
+    );
+  });
+
+  group('newVersionPageURL', () {
+    String pageURL(MPBuildPackage? package, {bool isMultiWindow = false}) =>
+        newVersionPageURL(
+          package: package,
+          tagName: 'v2.0.1',
+          isMultiWindow: isMultiWindow,
+        );
+
+    test('is the AUR page of its own package for the AUR packages', () {
+      expect(
+        pageURL(MPBuildPackage.aur),
+        'https://aur.archlinux.org/packages/mapiah-bin',
+      );
+      expect(
+        pageURL(MPBuildPackage.aur, isMultiWindow: true),
+        'https://aur.archlinux.org/packages/mapiah-multiwindow-bin',
+      );
+    });
+
+    test('is the GitHub release page for any other build', () {
+      for (final MPBuildPackage? package in <MPBuildPackage?>[
+        null,
+        ...MPBuildPackage.values,
+      ]) {
+        if (package == MPBuildPackage.aur) {
+          continue;
+        }
+
+        expect(
+          pageURL(package),
+          'https://github.com/rsevero/mapiah/releases/tag/v2.0.1',
+          reason: '$package',
+        );
+      }
+    });
+  });
+
+  group('isAurPackageUpToDate', () {
+    bool isUpToDate(
+      List<Map<String, Object>> packages, {
+      int statusCode = 200,
+      String packageName = mpMapiahAurPackageName,
+    }) => isAurPackageUpToDate(
+      packageName: packageName,
+      statusCode: statusCode,
+      body: jsonEncode(<String, Object>{'results': packages}),
+      version: '1.8.0',
+    );
+
+    Map<String, Object> package(String version, {String? name}) =>
+        <String, Object>{
+          'Name': name ?? mpMapiahAurPackageName,
+          'Version': version,
+        };
+
+    test('is true when the AUR has the version or a later one', () {
+      expect(isUpToDate(<Map<String, Object>>[package('1.8.0-1')]), isTrue);
+      expect(isUpToDate(<Map<String, Object>>[package('1.8.0-3')]), isTrue);
+      expect(isUpToDate(<Map<String, Object>>[package('1.10.0-1')]), isTrue);
+    });
+
+    test('each app looks for its own package', () {
+      final List<Map<String, Object>> packages = <Map<String, Object>>[
+        package('1.8.0-1'),
+        package('1.7.0-1', name: mpMapiahMultiWindowAurPackageName),
+      ];
+
+      expect(isUpToDate(packages), isTrue);
+      expect(
+        isUpToDate(packages, packageName: mpMapiahMultiWindowAurPackageName),
+        isFalse,
+      );
+    });
+
+    test('is false when the AUR still has an earlier version', () {
+      expect(isUpToDate(<Map<String, Object>>[package('1.7.9-2')]), isFalse);
+    });
+
+    test('is false when the answer has no version of the package', () {
+      expect(isUpToDate(<Map<String, Object>>[]), isFalse);
+      expect(
+        isUpToDate(<Map<String, Object>>[package('1.8.0-1', name: 'mapiah')]),
+        isFalse,
+      );
+      expect(isUpToDate(<Map<String, Object>>[package('')]), isFalse);
+      expect(
+        isUpToDate(<Map<String, Object>>[package('1.8.0-1')], statusCode: 503),
+        isFalse,
+      );
+      expect(
+        isAurPackageUpToDate(
+          packageName: mpMapiahAurPackageName,
+          statusCode: 200,
+          body: '[]',
+          version: '1.8.0',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  test('each app has its own version file in the Flatpak repository', () {
+    final String workflow = File('.github/workflows/linux.yml')
+        .readAsStringSync();
+
+    for (final (bool isMultiWindow, String name) in <(bool, String)>[
+      (false, 'mapiah_version.json'),
+      (true, 'mapiah_multiwindow_version.json'),
+    ]) {
+      expect(
+        flatpakVersionMarkerURL(isMultiWindow: isMultiWindow),
+        'https://flatpak.mapiah.org/$name',
+      );
+      expect(workflow, contains('write_version_marker $name\n'));
+    }
+  });
+
+  /// Without it, a build doesn't know which file to wait for, and tells about
+  /// a new version before it can be downloaded.
+  test('every release build is told which package it is', () {
+    for (final (String path, String build, String define)
+        in <(String, String, String)>[
+          ('.github/workflows/linux.yml', 'linux', 'isAppImage'),
+          ('.github/workflows/windows.yml', 'windows', 'isWindowsInstaller'),
+          ('.github/workflows/macos.yml', 'macos', 'isMacOSDmg'),
+          ('codemagic.yaml', 'macos', 'isMacOSDmg'),
+        ]) {
+      final String workflow = File(path).readAsStringSync();
+
+      for (final String flavor in <String>['', ' --flavor multiwindow']) {
+        expect(
+          workflow,
+          contains(
+            'flutter build $build --release$flavor --dart-define=$define=true',
+          ),
+          reason: path,
+        );
+      }
+    }
+  });
+
+  /// On Windows, the Multiwindow build deletes the regular one.
+  test('the Windows installer is made before the Multiwindow build', () {
+    final String workflow = File('.github/workflows/windows.yml')
+        .readAsStringSync();
+    final int installer = workflow.indexOf(
+      '- name: Create Inno Setup installer\n',
+    );
+
+    expect(installer, isNonNegative);
+    expect(
+      workflow.indexOf('flutter build windows --release --flavor multiwindow'),
+      greaterThan(installer),
+    );
   });
 
   group('isReleaseAssetAvailable', () {

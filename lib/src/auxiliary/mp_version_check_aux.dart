@@ -50,6 +50,8 @@ class MPNewVersionInfo {
   final String currentVersion;
   final String latestVersion;
   final String tagName;
+
+  /// Where the user gets the newer version: see [newVersionPageURL].
   final String releaseUrl;
   final int newerVersionCount;
   final int? commitsBehind;
@@ -122,6 +124,23 @@ Future<bool> claimUpdateCheckFailureReport({
     now: now,
     pauseInSeconds: mpSecondsPauseBetweenUpdateCheckFailureReports,
     ignorePause: ignorePause,
+  );
+}
+
+/// Returns whether the Multiwindow build, running as a single window, should
+/// say so in a dialog now, instead of in a notice at the bottom. The dialog is
+/// allowed when none was shown in the last
+/// [mpSecondsPauseBetweenSingleWindowDialogs], and its time is then saved.
+Future<bool> claimSingleWindowDialog({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+}) {
+  return _claimReport(
+    prefs: prefs,
+    settingID: MPSettingID.Internal_LastSingleWindowDialogMS,
+    now: now,
+    pauseInSeconds: mpSecondsPauseBetweenSingleWindowDialogs,
+    ignorePause: false,
   );
 }
 
@@ -407,7 +426,8 @@ MPInstalledVersionAgeInfo? summarizeInstalledVersionAge({
 
 /// The name of the asset of [package] on the GitHub release page of the
 /// release [tagName], whose version is [version], or null when [package]
-/// isn't published there, as the Flatpak, published in its own repository.
+/// isn't published there, as the Flatpak, published in its own repository, and
+/// the AUR package, published in the AUR.
 /// [isMultiWindow] names the file of the Multiwindow build, which has an
 /// AppImage, a DMG and a Windows installer of its own.
 String? releaseAssetNameForPackage({
@@ -423,11 +443,13 @@ String? releaseAssetNameForPackage({
   return switch (package) {
     MPBuildPackage.appImage =>
       '$prefix$version$mpMapiahReleaseAssetAppImageSuffix',
+    MPBuildPackage.deb => '$prefix$version$mpMapiahReleaseAssetDebSuffix',
     MPBuildPackage.macOSDmg =>
       '$prefix$tagName$mpMapiahReleaseAssetMacOSDmgSuffix',
+    MPBuildPackage.rpm => '$prefix$version$mpMapiahReleaseAssetRpmSuffix',
     MPBuildPackage.windowsInstaller =>
       '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
-    MPBuildPackage.flatpak => null,
+    MPBuildPackage.aur || MPBuildPackage.flatpak => null,
   };
 }
 
@@ -511,8 +533,14 @@ bool isReleaseAvailableForWeb({
       mpSecondsMinimumReleaseAgeForWeb;
 }
 
+/// The address of the file naming the version the Flatpak repository serves
+/// of Mapiah or, when [isMultiWindow], of the Multiwindow build.
+String flatpakVersionMarkerURL({required bool isMultiWindow}) => isMultiWindow
+    ? mpMapiahMultiWindowFlatpakVersionMarkerURL
+    : mpMapiahFlatpakVersionMarkerURL;
+
 /// Whether the answer, with [statusCode] and [body], of the Flatpak
-/// repository's version marker ([mpMapiahFlatpakVersionMarkerURL]) shows that
+/// repository's version marker ([flatpakVersionMarkerURL]) shows that
 /// the repository already serves [version] or a later one. A marker not found
 /// or naming an earlier version, and any answer that can't be understood,
 /// mean it isn't available, as in [isReleaseAssetAvailable].
@@ -530,8 +558,75 @@ bool isFlatpakRepositoryUpToDate({
     return false;
   }
 
-  final _MPSemanticVersion? servedVersion = _MPSemanticVersion.tryParse(
-    input: marker[mpMapiahFlatpakVersionMarkerVersionField]?.toString() ?? '',
+  return _isVersionServed(
+    servedVersion:
+        marker[mpMapiahFlatpakVersionMarkerVersionField]?.toString() ?? '',
+    version: version,
+  );
+}
+
+/// The name of the AUR package of Mapiah or, when [isMultiWindow], of the
+/// Multiwindow build.
+String aurPackageName({required bool isMultiWindow}) =>
+    isMultiWindow ? mpMapiahMultiWindowAurPackageName : mpMapiahAurPackageName;
+
+/// The page where a user of [package] gets the release [tagName]: the AUR page
+/// of its package for the AUR package, of the Multiwindow build when
+/// [isMultiWindow], and the GitHub release page for any other, or for a build
+/// of no package.
+String newVersionPageURL({
+  required MPBuildPackage? package,
+  required String tagName,
+  required bool isMultiWindow,
+}) => (package == MPBuildPackage.aur)
+    ? '$mpAurPackagePageURLPrefix${aurPackageName(isMultiWindow: isMultiWindow)}'
+    : '$mpMapiahGithubReleasesURL$tagName';
+
+/// Whether the answer of the AUR about [packageName]
+/// ([mpAurPackageInfoURLPrefix]), with [statusCode] and [body], shows that the
+/// AUR already has [version] or a later one. A package not found or with an
+/// earlier version, and any answer that can't be understood, mean it isn't
+/// available, as in [isReleaseAssetAvailable].
+bool isAurPackageUpToDate({
+  required String packageName,
+  required int statusCode,
+  required String body,
+  required String version,
+}) {
+  final Object? packages = _decodeJSONObjectAnswer(
+    statusCode: statusCode,
+    body: body,
+  )?['results'];
+
+  if (packages is! List<dynamic>) {
+    return false;
+  }
+
+  for (final dynamic package in packages) {
+    if ((package is! Map<String, dynamic>) ||
+        (package['Name'] != packageName)) {
+      continue;
+    }
+
+    return _isVersionServed(
+      servedVersion: (package['Version']?.toString() ?? '')
+          .split(mpAurPackageReleaseSeparator)
+          .first,
+      version: version,
+    );
+  }
+
+  return false;
+}
+
+/// Whether [servedVersion] is [version] or a later one. False when either
+/// isn't a stable version.
+bool _isVersionServed({
+  required String servedVersion,
+  required String version,
+}) {
+  final _MPSemanticVersion? parsedServedVersion = _MPSemanticVersion.tryParse(
+    input: servedVersion,
     pattern: mpMapiahStableReleaseTagPattern,
   );
   final _MPSemanticVersion? wantedVersion = _MPSemanticVersion.tryParse(
@@ -539,11 +634,11 @@ bool isFlatpakRepositoryUpToDate({
     pattern: mpMapiahStableReleaseTagPattern,
   );
 
-  if ((servedVersion == null) || (wantedVersion == null)) {
+  if ((parsedServedVersion == null) || (wantedVersion == null)) {
     return false;
   }
 
-  return servedVersion.compareTo(wantedVersion) >= 0;
+  return parsedServedVersion.compareTo(wantedVersion) >= 0;
 }
 
 /// The JSON object of a successful HTTP answer with [statusCode] and [body],

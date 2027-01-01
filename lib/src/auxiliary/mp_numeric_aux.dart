@@ -639,12 +639,35 @@ class MPNumericAux {
     required double toleranceSquared,
     int numOfSegmentsToCreate = 10,
   }) {
-    List<Offset> pointsOnCurve = [];
+    return isPointNearPolyline(
+      point: point,
+      pointsOnCurve: bezierCurvePoints(
+        controlPoints: controlPoints,
+        numOfSegmentsToCreate: numOfSegmentsToCreate,
+      ),
+      toleranceSquared: toleranceSquared,
+    );
+  }
 
-    for (int i = 0; i <= numOfSegmentsToCreate; i++) {
-      pointsOnCurve.add(deCasteljau(controlPoints, i / numOfSegmentsToCreate));
-    }
+  /// The ends of the [numOfSegmentsToCreate] straight segments that stand for
+  /// the Bézier curve of [controlPoints].
+  static List<Offset> bezierCurvePoints({
+    required List<Offset> controlPoints,
+    required int numOfSegmentsToCreate,
+  }) {
+    return <Offset>[
+      for (int i = 0; i <= numOfSegmentsToCreate; i++)
+        deCasteljau(controlPoints, i / numOfSegmentsToCreate),
+    ];
+  }
 
+  /// Whether [point] is near one of the straight segments that join
+  /// [pointsOnCurve], in order.
+  static bool isPointNearPolyline({
+    required Offset point,
+    required List<Offset> pointsOnCurve,
+    required double toleranceSquared,
+  }) {
     for (int i = 0; i < pointsOnCurve.length - 1; i++) {
       if (isPointNearLineSegment(
         point: point,

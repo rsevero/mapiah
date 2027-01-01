@@ -156,6 +156,46 @@ abstract final class MPLabelPainter {
     canvas.restore();
   }
 
+  /// The canvas area of [labelPaint] anchored at [anchor], with its text laid
+  /// out as it is drawn, however long it is.
+  static Rect bounds({
+    required MPLabelPaint labelPaint,
+    required Offset anchor,
+    required MPSymbolUnit symbolUnit,
+  }) {
+    final double fontSize = _resolveFontSize(labelPaint.size, symbolUnit);
+    final Rect box = switch (labelPaint.data.mode) {
+      MPLabelMode.plain => _plainBox(labelPaint, fontSize),
+      MPLabelMode.passageHeightUnsigned => _circleBox(
+        labelPaint,
+        fontSize,
+        labelPaint.data.plusText ?? '',
+      ),
+      MPLabelMode.passageHeightPos => _halfCapsuleBox(
+        labelPaint,
+        fontSize,
+        labelPaint.data.plusText ?? '',
+      ),
+      MPLabelMode.passageHeightNeg => _halfCapsuleBox(
+        labelPaint,
+        fontSize,
+        labelPaint.data.minusText ?? '',
+      ),
+      MPLabelMode.passageHeightPosNeg => _passageHeightPosNegBox(
+        labelPaint,
+        fontSize,
+      ),
+    };
+
+    /// The box is drawn upright, on a canvas whose Y axis points up.
+    return Rect.fromLTRB(
+      anchor.dx + box.left,
+      anchor.dy - box.bottom,
+      anchor.dx + box.right,
+      anchor.dy - box.top,
+    ).inflate(fontSize);
+  }
+
   static double _resolveFontSize(THLabelSize size, MPSymbolUnit symbolUnit) {
     final double fontSize = symbolUnit.pointCanvasValue * size.multiplier;
     final double minFontSize =

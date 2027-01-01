@@ -83,6 +83,24 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
     });
   }
 
+  late final _$_savedContentAtom = Atom(
+    name: 'TH2TextEditControllerBase._savedContent',
+    context: context,
+  );
+
+  @override
+  String get _savedContent {
+    _$_savedContentAtom.reportRead();
+    return super._savedContent;
+  }
+
+  @override
+  set _savedContent(String value) {
+    _$_savedContentAtom.reportWrite(value, super._savedContent, () {
+      super._savedContent = value;
+    });
+  }
+
   late final _$_isOpenAtom = Atom(
     name: 'TH2TextEditControllerBase._isOpen',
     context: context,
@@ -297,6 +315,32 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
         .startAction(name: 'TH2TextEditControllerBase.endSession');
     try {
       return super.endSession();
+    } finally {
+      _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  bool stepIntoTextEdit(
+    List<MPTextUndoStep> textSteps, {
+    required bool redo,
+    int count = 1,
+  }) {
+    final _$actionInfo = _$TH2TextEditControllerBaseActionController
+        .startAction(name: 'TH2TextEditControllerBase.stepIntoTextEdit');
+    try {
+      return super.stepIntoTextEdit(textSteps, redo: redo, count: count);
+    } finally {
+      _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void redoUndoneText(List<MPTextUndoStep> steps, {int count = 1}) {
+    final _$actionInfo = _$TH2TextEditControllerBaseActionController
+        .startAction(name: 'TH2TextEditControllerBase.redoUndoneText');
+    try {
+      return super.redoUndoneText(steps, count: count);
     } finally {
       _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
     }

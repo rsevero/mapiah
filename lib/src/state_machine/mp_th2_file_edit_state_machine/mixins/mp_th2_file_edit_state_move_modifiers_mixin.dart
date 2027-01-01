@@ -4,7 +4,7 @@ part of '../mp_th2_file_edit_state.dart';
 
 mixin MPTH2FileEditStateMoveModifiersMixin on MPTH2FileEditState {
   bool get isMoveAxisConstraintEnabled {
-    return MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
+    return MPInteractionAux.isMainModifierPressed();
   }
 
   bool get isMoveSnappingDisabled {
@@ -52,10 +52,7 @@ mixin MPTH2FileEditStateMoveModifiersMixin on MPTH2FileEditState {
     required LogicalKeyboardKey logicalKey,
     required void Function(Offset deltaOnCanvas) onMove,
   }) {
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
-
-    if (isCtrlPressed || isMetaPressed) {
+    if (MPInteractionAux.isCtrlOrMetaPressed()) {
       return false;
     }
 

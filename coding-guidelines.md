@@ -22,7 +22,7 @@ All code (app, scripts, tests) must follow these rules.
 
 8. **Run `flutter analyze`** — After generating or modifying code.
 
-9. **Update the changelog** — For every commit, add entry at end of appropriate section of the unreleased version's file, `CHANGELOG/CHANGELOG-X.Y.Z.md` (see "Changelog" in `AGENTS.md`).
+9. **Update the changelog** — For every commit, add entry at end of appropriate section of the unreleased version's file, `changelog/CHANGELOG-X.Y.Z.md` (see "Changelog" in `AGENTS.md`).
 
 10. **Commit signature** — Include `Signed-off-by: Name <email>` (last line) and `Co-Authored-By: AI_MODEL <email>`, the only line that names the AI agent.
 

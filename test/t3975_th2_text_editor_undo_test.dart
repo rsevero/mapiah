@@ -12,13 +12,16 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'auxiliary/th2_text_edit_fake_owner.dart';
 import 'th_test_aux.dart';
 
 /// Longer than Flutter's native undo grouping and initial recording window.
 /// Immediate first edits, made before the initial snapshot is recorded, are
 /// the parent plan's Phase 7 TODO and are not checked here.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 const Duration _idle = Duration(
   milliseconds: mpTH2TextValidationIdleMilliseconds,
@@ -112,14 +115,8 @@ void main() {
     await tester.pump(_historyWindow);
   }
 
-  Future<bool> ctrlZ(
-    WidgetTester tester, {
-    bool shift = false,
-    bool meta = false,
-  }) async {
-    final LogicalKeyboardKey modifier = meta
-        ? LogicalKeyboardKey.metaLeft
-        : LogicalKeyboardKey.controlLeft;
+  Future<bool> ctrlZ(WidgetTester tester, {bool shift = false}) async {
+    final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
     await tester.sendKeyDownEvent(modifier);
     if (shift) {
@@ -254,9 +251,9 @@ void main() {
       expect(controller.hasTextEdits, isTrue);
       expect(controller.isDirty, isFalse);
 
-      /// Exhausted text history never reaches the canvas.
+      /// With no text step left, undo goes to the drawing's history.
       await ctrlZ(tester);
-      expect(owner.canvasHistoryRequests, isEmpty);
+      expect(owner.canvasHistoryRequests, <bool>[false]);
 
       /// Redo walks forward again.
       await ctrlZ(tester, shift: true);
@@ -304,9 +301,9 @@ void main() {
       await focusField(tester, controller);
 
       expect(await ctrlZ(tester), isTrue);
-      expect(await ctrlZ(tester, meta: true), isTrue);
+      expect(await ctrlZ(tester), isTrue);
       expect(await ctrlZ(tester, shift: true), isTrue);
-      expect(await ctrlZ(tester, shift: true, meta: true), isTrue);
+      expect(await ctrlZ(tester, shift: true), isTrue);
       expect(owner.canvasHistoryRequests, <bool>[false, false, true, true]);
       expect(controller.content, 'scrap s\n');
 
@@ -314,15 +311,15 @@ void main() {
       await type(tester, value('scrap sxy\n', 9));
       expect(await ctrlZ(tester), isTrue);
       expect(controller.content, 'scrap sx\n');
-      expect(await ctrlZ(tester, meta: true), isTrue);
+      expect(await ctrlZ(tester), isTrue);
       expect(controller.content, 'scrap s\n');
       expect(await ctrlZ(tester, shift: true), isTrue);
       expect(controller.content, 'scrap sx\n');
-      expect(await ctrlZ(tester, shift: true, meta: true), isTrue);
+      expect(await ctrlZ(tester, shift: true), isTrue);
       expect(controller.content, 'scrap sxy\n');
       expect(owner.canvasHistoryRequests, hasLength(4));
       await tester.pump(_idle);
-    });
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('dispatched standard intents reach the TH2 handler once', (
       WidgetTester tester,
@@ -554,7 +551,9 @@ void main() {
       expect(controller.content, text);
       await ctrlZ(tester);
       expect(controller.content, text);
-      expect(owner.canvasHistoryRequests, <bool>[false]);
+
+      /// With no text step left, undo goes to the drawing's history.
+      expect(owner.canvasHistoryRequests, <bool>[false, false]);
       await tester.pump(_idle);
     });
 

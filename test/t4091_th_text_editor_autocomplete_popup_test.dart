@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
@@ -19,7 +20,9 @@ import 'package:path/path.dart' as p;
 import 'th_test_aux.dart';
 
 /// Longer than Flutter's native undo grouping and initial recording window.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 const ValueKey<String> _textFieldKey = ValueKey<String>(
   'THTextEditorWidget|TextField',
@@ -405,6 +408,21 @@ void main() {
       expect(_item('centreline'), findsOneWidget);
       expect(fieldText(tester), '');
     });
+
+    testWidgets('on macOS Option+Esc opens the list and Ctrl+Space does not', (
+      WidgetTester tester,
+    ) async {
+      await pumpEditor(tester);
+      await pressCtrlSpace(tester);
+      expect(find.byKey(_popupKey), findsNothing);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(_popupKey), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('no list in the find field', (WidgetTester tester) async {
       final THTextEditorController controller = await pumpEditor(tester);

@@ -193,6 +193,48 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     });
   }
 
+  late final _$_renamePositionsRevisionAtom = Atom(
+    name: 'THProjectControllerBase._renamePositionsRevision',
+    context: context,
+  );
+
+  @override
+  int get _renamePositionsRevision {
+    _$_renamePositionsRevisionAtom.reportRead();
+    return super._renamePositionsRevision;
+  }
+
+  @override
+  set _renamePositionsRevision(int value) {
+    _$_renamePositionsRevisionAtom.reportWrite(
+      value,
+      super._renamePositionsRevision,
+      () {
+        super._renamePositionsRevision = value;
+      },
+    );
+  }
+
+  late final _$_fileMoveCountAtom = Atom(
+    name: 'THProjectControllerBase._fileMoveCount',
+    context: context,
+  );
+
+  int get fileMoveCount {
+    _$_fileMoveCountAtom.reportRead();
+    return super._fileMoveCount;
+  }
+
+  @override
+  int get _fileMoveCount => fileMoveCount;
+
+  @override
+  set _fileMoveCount(int value) {
+    _$_fileMoveCountAtom.reportWrite(value, super._fileMoveCount, () {
+      super._fileMoveCount = value;
+    });
+  }
+
   late final _$openProjectAsyncAction = AsyncAction(
     'THProjectControllerBase.openProject',
     context: context,
@@ -261,20 +303,20 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$revertTextProjectFileAsyncAction = AsyncAction(
-    'THProjectControllerBase.revertTextProjectFile',
+  late final _$_revertTextProjectFileAsyncAction = AsyncAction(
+    'THProjectControllerBase._revertTextProjectFile',
     context: context,
   );
 
   @override
-  Future<THTextFileRevertResult> revertTextProjectFile({
+  Future<THTextFileRevertResult> _revertTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$revertTextProjectFileAsyncAction.run(
-      () => super.revertTextProjectFile(
+    return _$_revertTextProjectFileAsyncAction.run(
+      () => super._revertTextProjectFile(
         canonicalPath: canonicalPath,
         requestedRevision: requestedRevision,
         expectedProjectEpoch: expectedProjectEpoch,
@@ -283,20 +325,20 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$saveTextProjectFileAsyncAction = AsyncAction(
-    'THProjectControllerBase.saveTextProjectFile',
+  late final _$_saveTextProjectFileAsyncAction = AsyncAction(
+    'THProjectControllerBase._saveTextProjectFile',
     context: context,
   );
 
   @override
-  Future<THTextFileSaveResult> saveTextProjectFile({
+  Future<THTextFileSaveResult> _saveTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$saveTextProjectFileAsyncAction.run(
-      () => super.saveTextProjectFile(
+    return _$_saveTextProjectFileAsyncAction.run(
+      () => super._saveTextProjectFile(
         canonicalPath: canonicalPath,
         requestedRevision: requestedRevision,
         expectedProjectEpoch: expectedProjectEpoch,
@@ -305,21 +347,21 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     );
   }
 
-  late final _$saveTextProjectFileAsAsyncAction = AsyncAction(
-    'THProjectControllerBase.saveTextProjectFileAs',
+  late final _$_saveTextProjectFileAsAsyncAction = AsyncAction(
+    'THProjectControllerBase._saveTextProjectFileAs',
     context: context,
   );
 
   @override
-  Future<THTextFileSaveAsResult> saveTextProjectFileAs({
+  Future<THTextFileSaveAsResult> _saveTextProjectFileAs({
     required String oldCanonicalPath,
     required String newCanonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) {
-    return _$saveTextProjectFileAsAsyncAction.run(
-      () => super.saveTextProjectFileAs(
+    return _$_saveTextProjectFileAsAsyncAction.run(
+      () => super._saveTextProjectFileAs(
         oldCanonicalPath: oldCanonicalPath,
         newCanonicalPath: newCanonicalPath,
         requestedRevision: requestedRevision,
@@ -406,6 +448,102 @@ mixin _$THProjectController on THProjectControllerBase, Store {
         undoGroupID: undoGroupID,
         selectionBefore: selectionBefore,
         selectionAfter: selectionAfter,
+      );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _keepRenamePosition(MPProjectUndoGroup group, String path) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._keepRenamePosition',
+    );
+    try {
+      return super._keepRenamePosition(group, path);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void passOverFileRenames(String filePath) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.passOverFileRenames',
+    );
+    try {
+      return super.passOverFileRenames(filePath);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  Map<String, MPTextUndoResult> _applyFileRenameUndo(
+    MPProjectUndoGroup group, {
+    required ({String newPath, String oldPath}) rename,
+    required _THFileRenameOutcome outcome,
+    required bool redo,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._applyFileRenameUndo',
+    );
+    try {
+      return super._applyFileRenameUndo(
+        group,
+        rename: rename,
+        outcome: outcome,
+        redo: redo,
+      );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void splitUndoGroup(MPProjectUndoGroup group) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.splitUndoGroup',
+    );
+    try {
+      return super.splitUndoGroup(group);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _applyFileRename({
+    required String path,
+    required THFileRenamePlan plan,
+    required _THFileRenameOutcome outcome,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._applyFileRename',
+    );
+    try {
+      return super._applyFileRename(path: path, plan: plan, outcome: outcome);
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void applyFileMove({
+    required String oldPath,
+    required String newPath,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.applyFileMove',
+    );
+    try {
+      return super.applyFileMove(
+        oldPath: oldPath,
+        newPath: newPath,
+        result: result,
+        overrides: overrides,
       );
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);

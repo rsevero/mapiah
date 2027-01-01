@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/constants/mp_paints.dart';
 import 'package:mapiah/src/controllers/auxiliary/mp_label_paint.dart';
@@ -17,6 +20,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
 import 'package:mapiah/src/painters/types/mp_point_shape_type.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_block_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +72,60 @@ class MPInteractionAux {
         pressed.contains(LogicalKeyboardKey.metaRight);
   }
 
+  /// Whether the system's main modifier is held, alone: Command on macOS, Ctrl
+  /// on the others. The other one of the two never takes its place, as each
+  /// system keeps it for itself, and with both held this is false.
+  ///
+  /// A command that asks for no modifier checks [isCtrlOrMetaPressed] instead,
+  /// so that a key of the system, such as Super+A, isn't taken for a plain A.
+  static bool isMainModifierPressed() {
+    return MPShortcutAux.isMetaMainModifier
+        ? (isMetaPressed() && !isCtrlPressed())
+        : (isCtrlPressed() && !isMetaPressed());
+  }
+
+  /// Whether the main modifier is held, without Shift nor Alt.
+  static bool isOnlyMainModifierPressed() {
+    return isMainModifierPressed() && !isShiftPressed() && !isAltPressed();
+  }
+
+  /// Whether a click adds to the selection or takes out of it, and a selection
+  /// window adds to it: with the main modifier, also with Shift, but not with
+  /// Alt.
+  static bool isSelectionToggleModifierPressed() {
+    return isMainModifierPressed() && !isAltPressed();
+  }
+
+  /// Whether Ctrl or Meta (Command, Super or the Windows key) is held.
+  static bool isCtrlOrMetaPressed() {
+    return isCtrlPressed() || isMetaPressed();
+  }
+
+  /// Whether any modifier is held: a key that asks for none, such as Esc or
+  /// Delete, does nothing with one.
+  static bool isAnyModifierPressed() {
+    return isCtrlOrMetaPressed() || isAltPressed() || isShiftPressed();
+  }
+
+  /// Whether a held modifier makes a key a shortcut instead of typing its
+  /// character. Shift doesn't, nor does AltGr (Option on macOS), as some
+  /// keyboard layouts need them, for example to type a `/`. Windows reports
+  /// AltGr as Ctrl and the right Alt together.
+  static bool isNonTypingModifierPressed() {
+    if (MPShortcutAux.isMetaMainModifier) {
+      return isCtrlOrMetaPressed();
+    }
+
+    final Set<LogicalKeyboardKey> pressed = _logicalKeysPressed();
+    final bool isAltGrPressed =
+        pressed.contains(LogicalKeyboardKey.altGraph) ||
+        pressed.contains(LogicalKeyboardKey.altRight);
+
+    return isAltGrPressed
+        ? isMetaPressed()
+        : (isCtrlOrMetaPressed() || isAltPressed());
+  }
+
   static bool isShiftPressed() {
     final Set<LogicalKeyboardKey> pressed = _logicalKeysPressed();
 
@@ -106,12 +164,20 @@ class MPInteractionAux {
     );
   }
 
+  /// The rect of [widgetContext]'s widget, relative to [ancestorGlobalKey]'s
+  /// widget or, without it, to its window. A widget in a popped-out overlay
+  /// window (phase 3A, step 7C) is in a native window of its own, not under
+  /// the ancestor: its rect is relative to that window, where its
+  /// second-level windows open (step 7C2).
   static Rect? getWidgetRectFromContext({
     required BuildContext widgetContext,
     GlobalKey? ancestorGlobalKey,
   }) {
-    final RenderObject? ancestor = ancestorGlobalKey?.currentContext
-        ?.findRenderObject();
+    final bool isInPanel =
+        MPPoppedOutOverlayWindowScope.typeOf(widgetContext) != null;
+    final RenderObject? ancestor = isInPanel
+        ? null
+        : ancestorGlobalKey?.currentContext?.findRenderObject();
 
     final RenderBox renderBox = widgetContext.findRenderObject() as RenderBox;
     final Offset position = renderBox.localToGlobal(
@@ -237,6 +303,12 @@ class MPInteractionAux {
           anchor: position,
           symbolUnit: symbolUnit,
         );
+        _drawHighlightBorders(
+          canvas: canvas,
+          position: position,
+          pointPaint: pointPaint,
+          drawMethod: _drawCirclePoint,
+        );
         canvas.drawCircle(
           position,
           labelPaint.anchorRadius,
@@ -294,23 +366,12 @@ class MPInteractionAux {
     required MPTherionPointSymbol therionSymbol,
     required MPSymbolUnit symbolUnit,
   }) {
-    if (pointPaint.highlightBorders.isNotEmpty) {
-      int highlightBorderCount = pointPaint.highlightBorders.length;
-
-      for (final Paint highlightBorder
-          in pointPaint.highlightBorders.reversed) {
-        _drawCirclePoint(
-          canvas,
-          position,
-          pointPaint.radius,
-          highlightBorder
-            ..strokeWidth =
-                highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
-        );
-
-        highlightBorderCount--;
-      }
-    }
+    _drawHighlightBorders(
+      canvas: canvas,
+      position: position,
+      pointPaint: pointPaint,
+      drawMethod: _drawCirclePoint,
+    );
 
     final MPTherionSymbolPaint symbolPaint =
         mpTherionSymbolPaints[therionSymbol]!;
@@ -545,29 +606,75 @@ class MPInteractionAux {
     canvas.drawCircle(position, radius, paint);
   }
 
+  /// How far strokes reach from the path they are drawn along, with each of
+  /// [highlightBorders] as wide as it is drawn: wider than the ones inside it.
+  static double strokesReach({
+    required Iterable<Paint?> strokes,
+    required List<Paint> highlightBorders,
+  }) {
+    double widest = 0;
+
+    for (final Paint? stroke in strokes) {
+      widest = math.max(widest, stroke?.strokeWidth ?? 0);
+    }
+    for (final Paint highlightBorder in highlightBorders) {
+      widest = math.max(
+        widest,
+        highlightBorder.strokeWidth * ((highlightBorders.length * 2) + 1),
+      );
+    }
+
+    /// The tip of a sharp corner is the farthest a stroke reaches.
+    return widest * mpDefaultStrokeMiterLimit / 2;
+  }
+
+  /// How far the shape of [pointPaint] reaches from its point, or the circle
+  /// drawn around a Therion symbol or under a label.
+  static double pointShapeReach(THPointPaint pointPaint) =>
+      (pointPaint.radius * mpPointShapeReachInRadii) +
+      strokesReach(
+        strokes: <Paint?>[pointPaint.border, pointPaint.fill],
+        highlightBorders: pointPaint.highlightBorders,
+      );
+
+  /// Draws each of the point's highlight borders wider than the ones inside
+  /// it. The widened paints are copies: a painter paints again on each new
+  /// recording of the canvas, and widening its own paints would make the
+  /// borders grow.
+  static void _drawHighlightBorders({
+    required Canvas canvas,
+    required Offset position,
+    required THPointPaint pointPaint,
+    required void Function(Canvas, Offset, double, Paint) drawMethod,
+  }) {
+    int highlightBorderCount = pointPaint.highlightBorders.length;
+
+    for (final Paint highlightBorder in pointPaint.highlightBorders.reversed) {
+      drawMethod(
+        canvas,
+        position,
+        pointPaint.radius,
+        Paint.from(highlightBorder)
+          ..strokeWidth =
+              highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
+      );
+
+      highlightBorderCount--;
+    }
+  }
+
   static void _drawPoint({
     required Canvas canvas,
     required Offset position,
     required THPointPaint pointPaint,
     required void Function(Canvas, Offset, double, Paint) customDrawMethod,
   }) {
-    if (pointPaint.highlightBorders.isNotEmpty) {
-      int highlightBorderCount = pointPaint.highlightBorders.length;
-
-      for (final Paint highlightBorder
-          in pointPaint.highlightBorders.reversed) {
-        customDrawMethod(
-          canvas,
-          position,
-          pointPaint.radius,
-          highlightBorder
-            ..strokeWidth =
-                highlightBorder.strokeWidth * ((highlightBorderCount * 2) + 1),
-        );
-
-        highlightBorderCount--;
-      }
-    }
+    _drawHighlightBorders(
+      canvas: canvas,
+      position: position,
+      pointPaint: pointPaint,
+      drawMethod: customDrawMethod,
+    );
 
     if (pointPaint.fill != null) {
       customDrawMethod(canvas, position, pointPaint.radius, pointPaint.fill!);

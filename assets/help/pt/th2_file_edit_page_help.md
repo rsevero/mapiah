@@ -1,52 +1,92 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Aqui é onde toda a edição de arquivos TH2 é feita.
+É aqui que você edita os seus desenhos, os arquivos `.th2`.
 
-_Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nas menções de atalhos abaixo usa-se "Ctrl" por brevidade._
+<!-- keys-note -->
+
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
+
+<!-- /keys-note -->
+
+No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o Mapiah. Para selecionar várias linhas, use Command+clique.
 
 ## Índice
 - [Índice](#índice)
 - [Barra superior](#barra-superior)
 - [Abas de arquivo](#abas-de-arquivo)
+  - [Abas em janelas próprias](#abas-em-janelas-próprias)
 - [Editor de texto do projeto](#editor-de-texto-do-projeto)
+  - [Desfazer e reverter](#desfazer-e-reverter)
+  - [Localizar e substituir](#localizar-e-substituir)
+  - [Autocompletar](#autocompletar)
+  - [Comentar linhas](#comentar-linhas)
+  - [Problemas no texto](#problemas-no-texto)
+  - [Régua de visão geral](#régua-de-visão-geral)
 - [Ordem de desenho e árvore de elementos](#ordem-de-desenho-e-árvore-de-elementos)
+  - [O que as linhas da árvore mostram](#o-que-as-linhas-da-árvore-mostram)
+  - [Selecionar elementos na árvore](#selecionar-elementos-na-árvore)
+  - [Como a ordem funciona](#como-a-ordem-funciona)
+  - [Mudar a ordem](#mudar-a-ordem)
 - [Arquivos com problemas](#arquivos-com-problemas)
+  - [Encontrar os erros](#encontrar-os-erros)
+  - [Corrigir o arquivo no Mapiah](#corrigir-o-arquivo-no-mapiah)
+  - [Corrigir o arquivo em outro programa](#corrigir-o-arquivo-em-outro-programa)
+  - [Arquivos com problemas e o Therion](#arquivos-com-problemas-e-o-therion)
+  - [Arquivos com avisos](#arquivos-com-avisos)
 - [Modo texto](#modo-texto)
+  - [Se o texto tem problemas](#se-o-texto-tem-problemas)
+  - [Marcadores](#marcadores)
+  - [Cursor e seleção](#cursor-e-seleção)
+  - [Desfazer e salvar](#desfazer-e-salvar)
+  - [Localizar, comentar e outras ferramentas](#localizar-comentar-e-outras-ferramentas)
+  - [Autocompletar no modo texto](#autocompletar-no-modo-texto)
+  - [A árvore do projeto no modo texto](#a-árvore-do-projeto-no-modo-texto)
+  - [Detalhes](#detalhes)
+- [Janela de edição](#janela-de-edição)
+  - [Canto superior direito](#canto-superior-direito)
+  - [Canto inferior direito](#canto-inferior-direito)
+  - [Edição de linha](#edição-de-linha)
+  - [Lupa](#lupa)
+- [Desenhando linhas](#desenhando-linhas)
+  - [Como arrastar faz uma curva](#como-arrastar-faz-uma-curva)
+  - [Conexão de mapa](#conexão-de-mapa)
+- [Selecionando elementos](#selecionando-elementos)
+  - [Áreas e as suas linhas de borda](#áreas-e-as-suas-linhas-de-borda)
+- [Operações com elementos](#operações-com-elementos)
+  - [Copiar e colar](#copiar-e-colar)
+  - [Recortar](#recortar)
+  - [Duplicar](#duplicar)
+  - [Criar IDs](#criar-ids)
+- [Opções do elemento](#opções-do-elemento)
+  - [Fechar uma linha](#fechar-uma-linha)
+  - [Esboços de um croqui](#esboços-de-um-croqui)
+  - [Opções em uma janela própria](#opções-em-uma-janela-própria)
+- [Opções padrão](#opções-padrão)
+- [Salvar](#salvar)
+  - [Formato original do arquivo](#formato-original-do-arquivo)
+  - [Linhas inúteis](#linhas-inúteis)
 - [Imagens](#imagens)
+  - [A lista de imagens](#a-lista-de-imagens)
+  - [Visibilidade da imagem](#visibilidade-da-imagem)
+  - [Visibilidade da grade](#visibilidade-da-grade)
+  - [Contornos das passagens](#contornos-das-passagens)
   - [Modo de transformação da imagem](#modo-de-transformação-da-imagem)
   - [Movimento da imagem](#movimento-da-imagem)
   - [Redimensionamento da imagem](#redimensionamento-da-imagem)
   - [Rotação da imagem](#rotação-da-imagem)
-  - [Visibilidade da imagem](#visibilidade-da-imagem)
-  - [Visibilidade da grade](#visibilidade-da-grade)
   - [Reordenação de imagens](#reordenação-de-imagens)
+  - [Arquivos SVG](#arquivos-svg)
 - [Modificadores de arrasto](#modificadores-de-arrasto)
-  - [Elementos selecionados](#elementos-selecionados)
-  - [Pontos finais/controle em edição de linha](#pontos-finaiscontrole-em-edição-de-linha)
+  - [Mover com o mouse](#mover-com-o-mouse)
+  - [Mover com o teclado](#mover-com-o-teclado)
+  - [Redimensionar, rotacionar e espelhar elementos](#redimensionar-rotacionar-e-espelhar-elementos)
 - [Croquis](#croquis)
   - [Visibilidade do croqui](#visibilidade-do-croqui)
   - [Reordenação de croquis](#reordenação-de-croquis)
-- [Desenhando linhas](#desenhando-linhas)
-  - [Conexão de mapa](#conexão-de-mapa)
-- [Janela de edição](#janela-de-edição)
-  - [Canto superior direito](#canto-superior-direito)
-  - [Canto inferior direito](#canto-inferior-direito)
-  - [Lupa](#lupa)
-- [Opções do elemento](#opções-do-elemento)
-- [Opções padrão](#opções-padrão)
-- [Salvar](#salvar)
-  - [Formato original do arquivo](#formato-original-do-arquivo)
-- [Selecionando elementos](#selecionando-elementos)
-- [Operações com elementos](#operações-com-elementos)
-  - [Copiar e colar](#copiar-e-colar)
-  - [Duplicar](#duplicar)
-  - [Recortar](#recortar)
-  - [Criar IDs](#criar-ids)
 - [Simplificar linhas](#simplificar-linhas)
   - [Métodos de simplificação](#métodos-de-simplificação)
-  - [Segmentos de linha em curva Bézier](#segmentos-de-linha-em-curva-bézier)
-  - [Segmentos de linha mistos](#segmentos-de-linha-mistos)
-  - [Segmentos de linha reta](#segmentos-de-linha-reta)
+  - [Simplificar com uma prévia](#simplificar-com-uma-prévia)
+  - [Como as linhas são simplificadas](#como-as-linhas-são-simplificadas)
 - [Converter segmentos de linha](#converter-segmentos-de-linha)
 - [Dividir linha nos pontos selecionados](#dividir-linha-nos-pontos-selecionados)
 - [Dividir linhas em cruzamentos](#dividir-linhas-em-cruzamentos)
@@ -55,614 +95,1181 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Mesclar áreas](#mesclar-áreas)
 - [Esconder elementos](#esconder-elementos)
 - [Pesquisar e selecionar](#pesquisar-e-selecionar)
+  - [Critérios](#critérios)
 - [Ajuste](#ajuste)
 - [Zoom e pan](#zoom-e-pan)
+  - [Digitar o zoom](#digitar-o-zoom)
+  - [Ir para a outra ponta de uma linha](#ir-para-a-outra-ponta-de-uma-linha)
+  - [Usar um trackpad](#usar-um-trackpad)
 
 ## Barra superior
-* À direita:
-  * ![Ícone salvar](assets/help/images/iconSave.png "Salvar")  _Salvar_: salva as alterações no mesmo arquivo. Só fica habilitado se houver alterações a serem salvas. (Ctrl+S)
-  * ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como")  _Salvar como_: salva as alterações em um novo arquivo. (Shift+Ctrl+S)
-  * _Executar Therion_: quando nenhum projeto está carregado, abre um projeto e o executa; caso contrário, executa novamente o projeto carregado.
-  * ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_: executa o Therion com o projeto atualmente aberto.
-  * ![Ícone ajuda](assets/help/images/iconHelp.png "Ajuda") _Ajuda_: mostra esta caixa de diálogo.
+
+* ![Ícone salvar](assets/help/images/iconSave.png "Salvar") _Salvar_ (Ctrl+S): salva o arquivo da aba ativa. Só fica habilitado quando há alterações a salvar.
+* ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como") _Salvar como_ (Ctrl+Shift+S): salva o arquivo ativo com outro nome.
+* _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas. Só aparece enquanto há algum.
+* ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_ (T): executa o Therion no projeto aberto. Fica desabilitado sem um projeto que tenha arquivo de configuração, e enquanto a aba ativa for um arquivo fora do projeto.
+* ![Ícone configurações](assets/help/images/iconSettings.png "Configurações") _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
+* ![Ícone atalhos de teclado](assets/help/images/iconKeyboardShortcuts.png "Atalhos de teclado") _Atalhos de teclado_ (Ctrl+K): mostra os atalhos do editor de desenho ou, quando não há nenhum arquivo aberto, os da página principal.
+* ![Ícone ajuda](assets/help/images/iconHelp.png "Ajuda") _Ajuda_ (F1): mostra esta página ou, quando não há nenhum arquivo aberto, a ajuda da página principal.
+* ![Ícone sobre](assets/help/images/iconAbout.png "Sobre o Mapiah") _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
+
+Numa janela estreita, tudo isso fica no menu _Mais ações_.
+
+Para mostrar o Mapiah em tela cheia, pressione F11<!-- macos: ⌃⌘F -->. Pressione de novo para voltar.
+
+Para localizar um texto nesta página, ou em qualquer outra página de ajuda, pressione Ctrl+F.
+
+Para abrir um projeto ou um arquivo, pressione Ctrl+O. Sem projeto aberto, você também pode usar os botões da árvore do projeto.
 
 ## Abas de arquivo
 
-Quando múltiplos arquivos estão abertos, cada arquivo aparece como uma aba no topo do editor. O nome do arquivo é exibido na aba juntamente com um botão **X** para fechar esse arquivo.
+Cada arquivo aberto tem uma aba no topo da janela. A ativa fica destacada.
 
-**Recursos das abas:**
-* **Alternar entre arquivos**: Clique em qualquer aba para alternar para esse arquivo
-* **Fechar um arquivo**: Clique no botão **X** na aba para fechar esse arquivo. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Salvar_ as salva (um arquivo novo recebe o diálogo _Salvar como_) e fecha a aba, _Não salvar_ fecha a aba e as descarta, e _Cancelar_ mantém a aba aberta. Se o salvamento falhar, ou o diálogo _Salvar como_ for cancelado, a aba continua aberta
-* **Rolar as abas**: Se você tiver muitos arquivos abertos, use o mouse para clicar e arrastar horizontalmente nas abas para rolá-las
-* **Seleção múltipla**: Use o botão _Abrir arquivo_ na barra superior para selecionar e abrir múltiplos arquivos de uma vez
+* **Mudar para um arquivo**: clique na aba dele, ou pressione Ctrl+Tab<!-- macos: ⌃Tab --> para a próxima e Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab --> para a anterior. Cada arquivo mantém o seu estado, então você pode ir de um a outro sem perder o seu trabalho.
+* **Fechar um arquivo**: clique no **X** da aba dele, ou pressione Ctrl+W para a ativa.
+* **Mudar a codificação de um arquivo `.th2`**: clique no botão _Propriedades do arquivo_ da aba dele.
+* **Rolar as abas**: arraste-as para os lados, quando não cabem todas.
+* **Ver o caminho completo de um arquivo**: deixe o ponteiro sobre o nome dele.
 
-A aba do arquivo atualmente ativo é destacada, facilitando ver qual arquivo você está editando. Todos os arquivos abertos mantêm seu estado de edição, para que você possa alternar entre eles sem perder seu trabalho.
+O ícone antes do nome mostra o tipo do arquivo, como na árvore do projeto:
+
+* um lápis: um arquivo `.th2`, um desenho;
+* uma folha de texto: um arquivo `.th`;
+* uma engrenagem: um arquivo de configuração, como o `thconfig`.
+
+Quando você fecha um arquivo com alterações não salvas, o Mapiah pergunta antes:
+
+* _Salvar_ salva as alterações e fecha a aba. Para um arquivo novo, você escolhe o nome.
+* _Não salvar_ descarta as alterações e fecha a aba.
+* _Cancelar_ mantém a aba aberta.
+
+Se o arquivo não puder ser salvo, ou se você cancelar a escolha do nome, a aba continua aberta.
+
+### Abas em janelas próprias
+
+Isto só existe no Mapiah Multiwindow, um build experimental instalado ao lado do Mapiah normal.
+
+Para mover uma aba para uma nova janela, clique nela com o botão direito e escolha _Mover para nova janela_, ou arraste-a para fora da janela.
+
+O mesmo menu move uma aba entre janelas já abertas:
+
+* _Mover para a janela principal_ a leva de volta para a janela principal.
+* _Mover para a janela ▸_ lista as outras janelas.
+
+Fechar uma janela secundária fecha as suas abas. O Mapiah pergunta antes sobre os arquivos com alterações não salvas. Fechar a janela principal encerra o Mapiah.
+
+No Linux, isto precisa de uma sessão Wayland. No X11, o Mapiah Multiwindow funciona com uma só janela.
 
 ## Editor de texto do projeto
 
-Arquivos `thconfig` e `.th` do projeto são abertos em abas de texto. O realce de sintaxe e o recolhimento facilitam a leitura. Durante a edição, a análise é atrasada por alguns instantes e a árvore do projeto é atualizada depois dessa pausa. A aba fica marcada como alterada enquanto o seu texto difere do arquivo no disco. _Ctrl+Z_ desfaz e _Ctrl+Shift+Z_ refaz edições de texto, como no desenho, selecionando o que mudou; os botões _Desfazer_ e _Refazer_ da barra do editor também, habilitados quando há algo para desfazer ou refazer. O botão _Reverter_, antes deles, descarta de uma vez todas as alterações não salvas. Cada arquivo guarda o seu próprio histórico enquanto o projeto está aberto, mesmo depois de a aba fechar ou de o arquivo ser salvo: digitar sem pausa é um passo, e cada comando é um passo próprio, como _Alternar comentário_, uma palavra do autocompletar, _Substituir_, _Reverter_, ou uma mudança que um comando do projeto fez no arquivo, como _Fixar base…_, _Renomear base…_ ou _Renomear topografia…_, mesmo quando o arquivo não tinha aba aberta. Desfazer até o texto salvo deixa a aba sem alterações de novo. Fechar ou atualizar o projeto apaga os históricos. _Ctrl+F_, ou o botão da lupa na barra do editor, localiza no arquivo ativo, quando você faz uma pausa ao digitar no campo de localizar, ou na hora com _Enter_; _Alternar substituição_, no início da barra de localizar, mostra o campo de substituir, com _Substituir_ e _Substituir todas_. _Ctrl+Shift+F_, ou o botão da lupa no topo da árvore do projeto, pesquisa em todos os arquivos do projeto, e o _Alternar substituição_ dela oferece _Substituir todas_ em todos eles.
+Os arquivos de configuração e `.th` abrem em abas de texto. O editor colore os comandos do Therion, e pode recolher blocos para facilitar a leitura do arquivo.
 
-_Autocompletar_: enquanto você digita, uma lista ao lado do cursor oferece as palavras que cabem ali: os comandos do bloco em que o cursor está, com o `end…` que o fecha primeiro, as opções de um comando depois de `-`, os valores que uma opção aceita e os valores de argumentos como os estilos e leituras de `data`, `units`, `flags` ou os tipos e formatos de `export`. Também oferece nomes: depois de `input` e `source`, os arquivos e pastas ao lado do arquivo, primeiro os arquivos `.th`, `.th2` e `thconfig` (digite uma pasta, como `caves/`, para listá-la); depois de `select` e `unselect`, as topografias, mapas e croquis do projeto por seus nomes completos, como `first.main` ou `s1@first.main`; depois de `equate` as bases e depois de `join` os croquis, linhas e pontos, como nomeados a partir da topografia em que o cursor está, como `3@deep` (só linhas e pontos com ID, já que um `join` não pode citar os outros; depois de um croqui só croquis, e depois de uma linha ou ponto só linhas e pontos; cada linha é seguida do seu primeiro ponto, `:0`, do último, `:end`, na ordem do arquivo, e das suas marcas, que `:` depois do nome dela oferece de novo); dentro de um bloco `map`, os mapas e croquis; dentro de um `centreline`, depois de `fix`, `station`, `extend` e `mark`, as bases das suas linhas de dados e do projeto; e depois de `-layout`, os layouts. Os nomes são os do projeto como o Mapiah o leu por último, e os arquivos aparecem um instante depois de a lista pedi-los. Só são oferecidas as palavras que começam com o que você digitou. _Enter_, _Tab_ ou um clique insere a palavra destacada; _Seta para cima_ e _Seta para baixo_ movem o destaque, e _Page Up_ e _Page Down_ o movem uma página. _Shift+Enter_ fecha a lista e quebra a linha. _Esc_ fecha a lista; um segundo _Esc_ fecha a barra de localizar. Mover o cursor para outro lugar, rolar o texto ou digitar um espaço também a fecham. _Ctrl+Espaço_ abre a lista quando você quiser, mesmo antes de digitar algo. Depois de um comando ou opção cuja próxima palavra tem sugestões, como `data` ou `-format`, a lista abre de novo para essa palavra. A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço_, ou nunca. Uma palavra que abre um bloco, como `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` ou `code`, também ganha o `end…` que o fecha, abaixo de uma linha vazia, com o cursor ficando depois da palavra, a não ser que o bloco já esteja fechado mais abaixo; `source` não ganha, pois quase sempre só nomeia um arquivo. A configuração _Autocompletar acrescenta fins de bloco_ desliga isso. Um _Ctrl+Z_ desfaz uma palavra inserida, com o seu `end…`. Arquivos `.th2` no modo texto também têm autocompletar (veja [Modo texto](#modo-texto)).
+Quando você para de digitar, o Mapiah lê o texto de novo e atualiza a árvore do projeto. O arquivo tem alterações não salvas enquanto o texto dele difere do que está no disco.
 
-_Alternar comentário_, no menu do botão direito do texto, ou _Ctrl+/_, comenta ou descomenta as linhas que o cursor ou a seleção tocam, as linhas inteiras mesmo quando só parte de uma está selecionada. Uma linha está comentada quando seu primeiro caractere é `#`. Se todas essas linhas estiverem comentadas, cada uma perde seu primeiro `#`; senão, cada uma recebe um `#` no início, e uma linha já comentada recebe um segundo. Linhas vazias, ou só com espaços ou tabulações, nunca são alteradas e não contam. Uma seleção que termina no início de uma linha não inclui essa linha. Um `#` depois de espaços, como em `  # nota`, não deixa a linha comentada. O item não é oferecido quando o texto não pode ser editado ou todas essas linhas estão vazias. Um _Ctrl+Z_ desfaz a alteração.
+### Desfazer e reverter
 
-Diagnósticos do analisador são produzidos ao carregar ou analisar novamente a fonte e aparecem no editor e na árvore do projeto. Diagnósticos do compilador são produzidos ao executar o Therion. Os dois tipos podem coexistir. No editor de texto, uma linha com diagnósticos tem um ponto na margem dos números de linha; passar o mouse sobre o ponto ou o número da linha mostra as mensagens da linha. Um diagnóstico com arquivo e linha conhecidos pode ser selecionado para navegar até esse local; sem uma linha de origem, ele permanece na saída da execução e não pode direcionar para uma linha da árvore.
+* _Ctrl+Z_ desfaz e _Ctrl+Shift+Z_ refaz. O texto que mudou fica selecionado. Os botões _Desfazer_ e _Refazer_ da barra de ferramentas do editor fazem o mesmo.
+* O botão _Reverter alterações não salvas_ descarta todas as alterações não salvas de uma vez.
 
-A faixa estreita na borda direita do texto, a _régua de visão geral_, representa o arquivo inteiro, por mais longo que seja, da primeira linha, no alto, à última, embaixo. Traços coloridos nela mostram onde estão as coisas: roxo para as linhas alteradas desde que o arquivo foi salvo pela última vez (uma linha roxa fina onde linhas foram removidas), cinza para as linhas selecionadas, verde-azulado para as ocorrências encontradas enquanto a barra de localizar está aberta (um verde-azulado mais escuro para a atual) e as cores dos pontos da margem para as linhas com diagnósticos. Onde as marcas se sobrepõem, os diagnósticos ficam por cima, depois a seleção, depois as ocorrências e depois as alterações. Um retângulo sombreado mostra a parte do arquivo que está na tela. Clique ou arraste na régua para rolar o texto até ali.
+Desfazer até o texto salvo deixa o arquivo sem alterações não salvas.
+
+O que você digita sem pausa é desfeito em um só passo. Cada comando também é um passo, como _Alternar comentário_, uma palavra inserida pelo autocompletar ou uma substituição. O mesmo vale para uma alteração que um comando do projeto faz no arquivo, como _Fixar base…_, mesmo que o arquivo não estivesse aberto numa aba.
+
+Quando um comando do projeto alterou vários arquivos, como _Renomear base…_, o Mapiah pergunta se deve desfazê-lo em todos ou só neste. A ajuda da página principal o descreve, em _Desfazer um comando do projeto_.
+
+Cada arquivo guarda o seu histórico de desfazer enquanto o projeto está aberto, mesmo depois que você salva o arquivo ou fecha a aba dele. Fechar ou atualizar o projeto o apaga.
+
+### Localizar e substituir
+
+**No arquivo ativo**, pressione _Ctrl+F_ ou clique na lupa da barra de ferramentas do editor. O Mapiah procura quando você para de digitar, ou na hora quando você pressiona _Enter_.
+
+**Em todos os arquivos do projeto**, pressione _Ctrl+Shift+F_ ou clique na lupa no topo da árvore do projeto. Os arquivos `.th2` não são pesquisados. Esc volta para a árvore do projeto.
+
+Para substituir, clique em _Alternar substituição_ no início da barra de localizar. No arquivo ativo, você pode usar _Substituir_ ou _Substituir todas_. Em todos os arquivos, só _Substituir todas_.
+
+### Autocompletar
+
+Enquanto você digita, uma lista ao lado do cursor oferece as palavras que cabem ali. Só são oferecidas as palavras que começam com o que você digitou.
+
+* _Enter_, _Tab_ ou um clique insere a palavra destacada.
+* _Seta para cima_ e _Seta para baixo_ movem o destaque, e _Page Up_ e _Page Down_ o movem uma página.
+* _Esc_ fecha a lista. Um segundo _Esc_ fecha a barra de localizar.
+* _Shift+Enter_ fecha a lista e quebra a linha.
+* _Ctrl+Espaço<!-- macos: ⌥Esc -->_ abre a lista a qualquer momento, mesmo antes de você digitar algo.
+* _Ctrl+Z_ desfaz uma palavra inserida em um só passo.
+
+Digitar um espaço, rolar o texto ou mover o cursor para outro lugar também fecha a lista. Depois de um comando ou opção cuja próxima palavra tem sugestões, como `data` ou `-format`, ela abre de novo para essa palavra.
+
+A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço<!-- macos: ⌥Esc -->_, ou nunca.
+
+O autocompletar também funciona em arquivos `.th2` no modo texto (veja [Modo texto](#modo-texto)).
+
+#### Comandos, opções e valores
+
+A lista oferece:
+
+* os comandos do bloco em que o cursor está, primeiro o `end…` que fecha o bloco;
+* as opções de um comando, depois de `-`;
+* os valores que uma opção aceita;
+* os valores de argumentos, como os estilos e leituras de `data`, `units`, `flags`, ou os tipos e formatos de `export`.
+
+#### Nomes do projeto
+
+A lista também oferece nomes, como o Mapiah os leu por último no projeto:
+
+* **Depois de `input` e `source`**: os arquivos e pastas ao lado do arquivo, primeiro os arquivos `.th`, `.th2` e `thconfig`. Digite uma pasta, como `caves/`, para listar o que há nela. Os arquivos podem demorar um instante para aparecer.
+* **Depois de `select` e `unselect`**: topografias, mapas e croquis, pelo nome completo, como `first.main` ou `s1@first.main`.
+* **Depois de `equate`**: bases, nomeadas a partir da topografia em que o cursor está, como `3@deep`.
+* **Depois de `join`**: croquis, linhas e pontos, nomeados da mesma forma.
+* **Depois de `fix`, `station`, `extend` e `mark`, dentro de um `centreline`**: as bases das suas linhas de dados e do projeto.
+* **Dentro de um bloco `map`**: mapas e croquis.
+* **Depois de `-layout`**: layouts.
+
+Para `join`, a lista segue o que o Therion aceita:
+
+* Só são oferecidos linhas e pontos com ID, já que um `join` não pode citar os outros.
+* Depois de um croqui, só são oferecidos croquis. Depois de uma linha ou de um ponto, só linhas e pontos.
+* Cada linha é seguida do seu primeiro ponto (`:0`), do último (`:end`) e das suas marcas. Primeiro e último seguem a ordem do arquivo. Digite `:` depois do nome da linha para listá-los de novo.
+
+#### Fins de bloco
+
+Inserir uma palavra que abre um bloco também acrescenta o `end…` que o fecha, abaixo de uma linha vazia. O cursor fica depois da palavra. Isso vale para palavras como `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` e `code`.
+
+Nenhum `end…` é acrescentado quando o bloco já está fechado mais abaixo. `source` também não ganha um, pois quase sempre só nomeia um arquivo.
+
+_Ctrl+Z_ remove a palavra e o seu `end…` juntos. Para desligar os fins de bloco, use a configuração _Autocompletar acrescenta fins de bloco_.
+
+### Comentar linhas
+
+Pressione _Ctrl+/_, ou escolha _Alternar comentário_ no menu do botão direito do texto, para comentar ou descomentar as linhas selecionadas. Sem seleção, o comando age sobre a linha do cursor.
+
+* Se todas as linhas estão comentadas, cada uma perde o seu primeiro `#`.
+* Senão, cada uma recebe um `#` no início. Uma linha que já estava comentada recebe um segundo.
+
+Um _Ctrl+Z_ desfaz a alteração.
+
+Alguns detalhes:
+
+* A linha inteira é comentada, mesmo que só parte dela esteja selecionada.
+* Uma seleção que termina no início de uma linha não inclui essa linha.
+* Linhas vazias, ou só com espaços ou tabulações, ficam como estão.
+* Só conta um `#` bem no início da linha. Uma linha como `  # nota` não é tratada como comentada.
+
+O comando não é oferecido quando o texto não pode ser editado, ou quando todas as linhas estão vazias.
+
+### Problemas no texto
+
+Um ponto na margem, ao lado do número da linha, marca uma linha com um problema. Deixe o ponteiro sobre o ponto ou o número para ler as mensagens.
+
+Os problemas vêm de dois lugares:
+
+* **O Mapiah** os encontra quando lê o arquivo, e de novo enquanto você edita.
+* **O Therion** os relata quando é executado.
+
+Os dois tipos também aparecem na árvore do projeto. Para ir a um problema, clique nele: o arquivo abre na linha dele. Alguns problemas relatados pelo Therion não têm arquivo ou linha. Eles só ficam na saída da execução.
+
+### Régua de visão geral
+
+A faixa estreita na borda direita do texto representa o arquivo inteiro, da primeira linha, no alto, à última, embaixo. Clique ou arraste nela para rolar o texto até ali. O retângulo sombreado é a parte que você vê na tela.
+
+Traços coloridos mostram onde estão as coisas:
+
+* à esquerda, as alterações desde que o arquivo foi salvo pela última vez: **verde** para linhas adicionadas, **azul** para linhas modificadas e um traço fino **vermelho** onde linhas foram removidas;
+* no meio, **laranja** para as ocorrências, enquanto a barra de localizar está aberta, e **cinza** para as linhas selecionadas. A ocorrência atual é mais escura;
+* à direita, as linhas com problemas, na cor dos seus pontos da margem: **vermelho** para erros, **âmbar** para avisos e **azul** para informações.
+
+As mesmas cores marcam as próprias linhas, em uma faixa entre os números das linhas e o texto. Ali, os problemas têm só o seu ponto. Onde as marcas se sobrepõem nessa faixa, a seleção fica por cima, depois as ocorrências e as alterações.
 
 ## Ordem de desenho e árvore de elementos
 
-Cada linha de arquivo `.th2` na árvore do projeto tem uma seta. Expandi-la carrega o arquivo e mostra seus croquis e, abaixo de cada croqui, seus pontos, linhas e áreas. Comentários, linhas vazias, configurações, imagens e pontos de linha não aparecem na árvore; eles permanecem onde estão no arquivo.
+A árvore do projeto também mostra o que há dentro de cada arquivo `.th2`: os seus croquis e, em cada croqui, os seus pontos, linhas e áreas. Você pode usá-la para selecionar elementos e para escolher o que é desenhado em cima do quê.
 
-* **Carregamento sem abrir aba**: expandir um arquivo faz sua leitura em segundo plano. A árvore mostra _Carregando…_ até terminar. Nenhuma aba é aberta e nada é alterado. Só os arquivos expandidos são lidos; arquivos nunca são lidos apenas para responder a uma pesquisa.
-* **Ordem de desenho**: as linhas seguem a ordem do arquivo, que é a ordem usada pelo XTherion. Como no Therion, a primeira linha é desenhada por último, em cima das linhas abaixo dela, e a última fica embaixo de todas. Como no XTherion, pontos, linhas e áreas recém-desenhados, colados ou duplicados vão logo acima do elemento selecionado ou, quando nada está selecionado, do último elemento desenhado ou colado, então cada um fica em cima do anterior. Para escolher onde os novos elementos vão, selecione o elemento que deve ficar logo abaixo deles antes de escolher uma ferramenta de desenho; com vários elementos selecionados, eles vão acima do que vem primeiro no arquivo. Se esse elemento foi excluído, eles vão para onde ele estava. Logo depois de abrir um arquivo ou ativar um croqui, eles vão para o início do croqui, ficando em cima. Dentro de um croqui, o Therion primeiro agrupa os símbolos pelas opções `-place` (`bottom`, `default`, `top`) e `-clip`, e usa a ordem do arquivo dentro de cada grupo. Entre croquis, o Therion só usa a ordem do arquivo com `scrap-sort off` no thconfig; por padrão, ele empilha os croquis pela altura média de suas bases, com o mais alto em cima. O desenho do Mapiah sempre usa a ordem do arquivo. No desenho do Mapiah, os elementos selecionados são pintados temporariamente acima dos demais.
-* **Áreas**: o preenchimento de uma área é pintado junto com sua linha de borda, então mudar apenas a ordem da linha da área pode não ter efeito visível no desenho. Mova a linha da linha de borda para mudar a posição do preenchimento na pilha.
-* **Rótulos**: cada linha mostra o tipo de elemento, seu tipo (e subtipo, se houver), depois, em itálico, o nome da base ou o texto de um ponto `label` ou `remark`, e por fim seu id Therion, se houver, exatamente como está no arquivo. Passe o mouse sobre um `label` ou `remark` de várias linhas para ver todas elas.
-* **Ícones de tipo**: o ícone de cada linha de ponto, linha ou área é uma pequena prévia de seu tipo e subtipo, desenhada como o desenho a mostra com a configuração _Método de visualização_ atual, sobre a cor de fundo do desenho. Linhas e áreas aparecem em uma pequena moldura sobre uma forma de exemplo fixa; a prévia de uma área mostra apenas seu próprio preenchimento e contorno, não os símbolos de suas linhas de borda. Os ícones dependem só do tipo e do subtipo: o zoom, a configuração de tamanho dos símbolos, a escala do croqui, outras opções e a forma do elemento não os alteram. Um ponto `label` mostra seu marcador de ponto, não seu texto.
-* **Croquis**: os croquis começam recolhidos, então expandir um arquivo mostra apenas seus croquis. Clique na seta de um croqui para recolhê-lo ou expandi-lo; recolher um croqui oculta suas linhas. Um croqui recolhido mostra um ícone de seleção quando um de seus elementos está selecionado.
-* **Seleção**: clicar em um ponto, linha ou área o seleciona, como a ferramenta Selecionar seguida de um clique no elemento. Clicar na linha de qualquer ponto, linha, área ou croqui também abre a aba do arquivo, se ele ainda não tiver uma, para que o arquivo seja desenhado, e passa a aba para a frente. Clicar com o botão direito em uma linha não abre a aba. Clicar em um croqui o torna o croqui ativo. Em seguida, o canvas se move para mostrar a seleção, ou o croqui inteiro: ele desloca a visualização apenas o necessário e só afasta o zoom quando a seleção não cabe no zoom atual. Nunca aproxima o zoom.
-* **Selecionar várias linhas**: Ctrl+clique em um ponto, linha ou área alterna sua seleção no croqui ativo. Shift+clique estende a seleção desde a última linha de elemento clicada. Ctrl+clique em croquis seleciona vários croquis para reordenação sem mudar o croqui ativo; um clique comum só o torna ativo. A seleção não abrange croquis diferentes.
-* **Clique duplo**: um clique duplo em um elemento também aproxima a visualização da seleção.
-* **A seleção acompanha o desenho**: as linhas dos elementos selecionados no desenho ficam destacadas, assim como a linha do croqui ativo. Quando a seleção muda, ou outra aba fica ativa, a árvore expande, se necessário, as linhas do croqui e do arquivo dos elementos selecionados, sem nunca recolher nenhuma linha, e rola apenas o necessário para mostrar a primeira linha selecionada. Uma linha oculta pelo filtro de busca continua oculta. Se a árvore estiver escondida, ela rola quando voltar a ser mostrada.
-* **Arrastar**: arraste linhas selecionadas para movê-las juntas na ordem do arquivo. Na linha de um ponto, linha ou área, a metade superior coloca antes e a inferior depois. Na linha de um croqui, pontos, linhas e áreas vão para o início ou fim desse croqui; croquis vão antes ou depois do croqui inteiro. As metades superior e inferior da linha do arquivo significam o início e o fim da lista de croquis. Um croqui recolhido se expande após uma breve pausa. A árvore rola ao arrastar perto de sua borda. Arrastar fica indisponível durante a pesquisa.
-* **Movimentos recusados**: uma seleção mista de croquis e elementos de desenho e uma mudança entre arquivos são recusadas. Mover uma área para outro croqui leva junto suas linhas de borda; um movimento que deixaria uma linha de borda em um croqui diferente de alguma área que a usa é recusado. A prévia do arraste mostra por que uma soltura é recusada, e destinos indisponíveis de Mover para o croqui mostram o motivo abaixo do nome.
-* **Menu de ordem**: clique com o botão direito na linha de um elemento para Avançar, Recuar, Trazer para a frente ou Enviar para trás. Pontos, linhas e áreas também oferecem Mover para o croqui. O clique direito seleciona um elemento de desenho ainda não selecionado; em uma linha selecionada, mantém a seleção. Essas ações movem elementos inteiros entre seus irmãos, incluindo o conteúdo interno de uma linha ou área.
-* **Criar IDs**: os menus de contexto das linhas de arquivo, croqui e elemento dão ids a pontos, linhas e áreas que não têm um (veja [Criar IDs](#criar-ids)).
-* **Atalhos de ordem**: Ctrl+] avança a seleção, Ctrl+[ a recua, Ctrl+Shift+] a traz para a frente e Ctrl+Shift+[ a envia para trás (Cmd em vez de Ctrl no macOS). Eles agem na aba de desenho ativa sobre os elementos de desenho selecionados, ou sobre os croquis selecionados na árvore, e precisam que o foco do teclado esteja nessa aba. São ignorados enquanto Alt está pressionado.
-* **Desfazer**: cada edição pela árvore abre a aba do arquivo se necessário e pode ser desfeita com Ctrl+Z. As edições pela árvore ficam desabilitadas no modo texto (veja [Modo texto](#modo-texto)).
-* **Filtro**: o campo _Filtrar árvore_ da árvore do projeto também encontra os rótulos completos dos croquis e elementos de arquivos já carregados e válidos, incluindo nomes de bases e textos de `label` e `remark`. As linhas encontradas aparecem junto com seu croqui e arquivo.
-* **Fechar uma aba**: fechar a aba de um arquivo cuja linha na árvore está expandida mantém seus elementos na árvore, a menos que o arquivo tivesse alterações não salvas e você tenha escolhido _Não salvar_.
+Clique na seta de um arquivo para expandi-lo. Isso não abre nenhuma aba e não altera nada. O Mapiah só lê os arquivos que você expande ou abre, e mostra _Carregando…_ enquanto isso.
+
+Comentários, linhas vazias, configurações, imagens e pontos de linha não aparecem na árvore. Eles ficam onde estão no arquivo.
+
+### O que as linhas da árvore mostram
+
+Cada linha da árvore mostra, nesta ordem:
+
+* um ícone, com uma pequena prévia do tipo;
+* se é ponto, linha ou área, o seu tipo e o seu subtipo;
+* em itálico, o nome de uma base, ou o texto de um `label` ou `remark`. Deixe o ponteiro sobre ele para ver um texto de várias linhas;
+* o ID, se houver.
+
+A prévia segue a configuração _Método de visualização_. Ela só depende do tipo e do subtipo, não da forma, das opções, do zoom ou do tamanho dos símbolos. Linhas e áreas são desenhadas sobre uma forma de exemplo. A prévia de uma área não mostra os símbolos das suas linhas de borda, e um `label` mostra o seu marcador de ponto, não o seu texto.
+
+Os croquis começam recolhidos. Um croqui recolhido mostra um ícone de seleção quando um dos seus elementos está selecionado. Para expandir ou recolher croquis com o teclado:
+
+* _Shift+K_: o croqui ativo;
+* _Alt+Shift+K_: todos os croquis do arquivo ativo.
+
+Esses atalhos não fazem nada enquanto a árvore está filtrada.
+
+O campo _Filtrar árvore_ também encontra croquis e elementos, por qualquer texto das suas linhas. Ele só procura em arquivos já carregados e sem problemas.
+
+Fechar a aba de um arquivo expandido mantém os elementos dele na árvore, a não ser que você tenha escolhido _Não salvar_ para as alterações dele.
+
+### Selecionar elementos na árvore
+
+* **Clique em um ponto, linha ou área** para selecioná-lo.
+* **Clique em um croqui** para torná-lo o ativo.
+* **Clique duas vezes em um elemento** para também aproximar o zoom até ele.
+* **Ctrl+clique em elementos** para acrescentá-los à seleção, ou tirá-los dela.
+* **Shift+clique** para selecionar do último elemento clicado até este.
+* **Ctrl+clique em croquis** para selecionar vários, para reordená-los. O croqui ativo não muda.
+
+Uma seleção não pode ter elementos de croquis diferentes.
+
+Clicar em uma linha da árvore abre a aba do arquivo dela, se preciso. Clicar com o botão direito não abre.
+
+A área de desenho se move para mostrar a seleção, ou o croqui inteiro. Ela se desloca só o necessário, e só afasta o zoom se a seleção não couber. Só um clique duplo aproxima o zoom.
+
+**A árvore acompanha a área de desenho**: as linhas dos elementos selecionados e do croqui ativo ficam destacadas. A árvore se expande e rola para mostrar a primeira, e nunca recolhe nada. Uma linha escondida pelo filtro continua escondida.
+
+Para manter recolhidos os croquis recolhidos, desligue a configuração _Expandir na árvore do projeto os croquis dos elementos selecionados_.
+
+### Como a ordem funciona
+
+Como no Therion, **a primeira linha da árvore é desenhada em cima de todas as outras**, e a última fica embaixo. As linhas estão na ordem do arquivo, como no XTherion.
+
+**Novos elementos** ficam logo acima do elemento selecionado. Sem nada selecionado, ficam acima do último elemento desenhado ou colado, então cada um fica em cima do anterior.
+
+Para escolher onde os novos elementos ficam, selecione o elemento que deve ficar abaixo deles, e depois a ferramenta de desenho. Alguns casos especiais:
+
+* Com vários elementos selecionados, eles ficam acima do primeiro deles no arquivo.
+* Se o elemento foi apagado, eles ficam onde ele estava.
+* Logo depois que você abre um arquivo ou ativa um croqui, eles ficam em cima de tudo no croqui.
+
+**Áreas**: o preenchimento de uma área é desenhado junto com a sua linha de borda. Para mudar onde o preenchimento fica, mova a linha de borda na árvore. Mover só a área pode não mudar nada na área de desenho.
+
+**No mapa, o Therion pode usar outra ordem:**
+
+* Dentro de um croqui, ele primeiro agrupa os símbolos pelas opções `-place` (`bottom`, `default`, `top`) e `-clip`. A ordem do arquivo vale dentro de cada grupo.
+* Entre croquis, ele só usa a ordem do arquivo com `scrap-sort off` no arquivo de configuração. Por padrão, ele usa a altura média das bases deles, com o mais alto em cima.
+
+A área de desenho sempre usa a ordem do arquivo. A única exceção é a seleção, que é desenhada acima do resto enquanto está selecionada.
+
+### Mudar a ordem
+
+Você pode mudar a ordem de três maneiras:
+
+* **Arraste** as linhas selecionadas para o novo lugar.
+* **Clique com o botão direito** em um elemento e escolha _Avançar_, _Recuar_, _Trazer para a frente_ ou _Enviar para trás_. Pontos, linhas e áreas também têm _Mover para o croqui_.
+* **Use o teclado**: Ctrl+] avança, Ctrl+[ recua, Ctrl+Shift+] traz para a frente e Ctrl+Shift+[ envia para trás.
+
+Page Up faz o mesmo que Ctrl+], e Page Down o mesmo que Ctrl+[, também com Shift. Elas são mais fáceis em teclados que precisam de AltGr para digitar os colchetes, como o francês. Em um teclado sem essas teclas, como o de um MacBook, use Fn com as setas para cima e para baixo.
+
+Ctrl+Z desfaz a mudança. Se o arquivo não tem aba, uma é aberta. A ordem não pode ser mudada no modo texto (veja [Modo texto](#modo-texto)).
+
+**Ao arrastar:**
+
+* Sobre um elemento, a metade de cima da linha da árvore significa antes dele, e a de baixo, depois.
+* Sobre um croqui, os elementos vão para o início ou o fim dele. Os croquis vão para antes ou depois dele.
+* Sobre um arquivo, as metades significam o início e o fim da lista de croquis dele.
+* Um croqui recolhido se expande se você esperar sobre ele. A árvore rola quando você chega perto da borda dela.
+* Não é possível arrastar enquanto a árvore está filtrada.
+
+**Movimentos que não são possíveis:**
+
+* croquis e elementos juntos;
+* de um arquivo para outro;
+* um movimento que deixaria uma área e uma das suas linhas de borda em croquis diferentes. Uma área leva junto as suas linhas de borda.
+
+As linhas arrastadas mostram por que um movimento não é possível, e os croquis desabilitados em _Mover para o croqui_ também.
+
+**Com o teclado**, os atalhos agem sobre os elementos selecionados na área de desenho, ou sobre os croquis selecionados na árvore. A área de desenho precisa estar com o foco.
+
+Os menus do botão direito de arquivos, croquis e elementos também podem criar IDs (veja [Criar IDs](#criar-ids)).
 
 ## Arquivos com problemas
 
-Quando um arquivo `.th2` tem qualquer problema de leitura ou de estrutura, o Mapiah o marca como um arquivo com problemas. Suas linhas de elementos e o editor de desenho ficam indisponíveis. Corrija-o com _Editar como texto_ (ou F2) na sua página, ou em outro editor de texto e recarregue-o.
+Um arquivo `.th2` está com problemas quando tem erros que impedem o Mapiah de mostrá-lo na área de desenho. Os elementos dele também não aparecem na árvore, até que você o corrija.
 
-Exemplos de problemas:
-* Um ponto, linha ou área fora de um croqui.
-* Um croqui dentro de outro croqui.
-* Um `endscrap` sem um croqui aberto, ou um `endline`, `endarea` ou `endscrap` faltando.
-* Uma borda de área que não aponta para uma linha válida.
-* Um comando malformado, um comando desconhecido ou uma opção desconhecida.
+Exemplos de erros:
 
-Tipos desconhecidos de ponto, linha ou área, sozinhos, continuam aceitos; opções desconhecidas são erros.
+* um ponto, linha ou área fora de um croqui;
+* um croqui dentro de outro croqui;
+* um `endscrap` sem um croqui aberto, ou um `endline`, `endarea` ou `endscrap` faltando;
+* uma borda de área que não indica uma linha válida;
+* um ID repetido: dois elementos ou croquis do arquivo com o mesmo;
+* um comando malformado, um comando desconhecido ou uma opção desconhecida.
 
-* **Na árvore do projeto**: a linha do arquivo mostra um indicador com o número de problemas. Passe o mouse sobre ele para ver o número da linha e a categoria dos primeiros problemas. Expandir a linha mostra uma única linha explicando que o arquivo deve ser corrigido com _Editar como texto_, ou fora do Mapiah e recarregado.
-* **Em uma aba**: abrir um arquivo com problemas, pelo projeto ou avulso, mostra uma página no lugar do desenho. Ela explica a situação, mostra o caminho do arquivo com um botão _Copiar caminho_ e lista cada problema com o número da linha, sua categoria e a linha do arquivo. _Detalhes_ revela a mensagem original do interpretador, útil ao relatar um problema.
-* **Editar como texto**: mostra o texto do arquivo como ele está no disco, com os problemas marcados nas suas linhas e o cursor no primeiro deles. Um arquivo que não pode ser lido como texto, ou que não é válido na sua codificação, não pode ser aberto assim; a mensagem diz o que corrigir. Veja [Modo texto](#modo-texto) para saber como funciona a edição do texto.
-* **Aplicar a correção**: quando o texto não tem mais problemas, aplicá-lo (saindo do modo texto ou salvando) torna o canvas disponível. Essa primeira aplicação não é um passo de desfazer: desfazer não traz de volta o arquivo com problemas. A correção fica não salva até você salvar; fechar ou recarregar a aba pergunta antes se você quer salvá-la, como acontece com as edições no canvas.
-* **Sair do modo texto**: com um texto que corrige o arquivo, sair mostra o canvas; com um texto editado que ainda tem problemas, mostra o aviso de que o texto não pode ser aplicado; com o texto com problemas sem alterações, volta à página do arquivo com problemas. Enquanto o arquivo tem problemas, o botão da visão de texto diz _Sair do modo texto_.
-* **Recarregar**: depois de corrigir o arquivo fora do Mapiah, use o botão _Recarregar_ dessa página, ou clique com o botão direito na linha do arquivo ou na sua linha de explicação na árvore e escolha _Recarregar_. Recarregar traz de volta o arquivo como ele está no disco. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes, como ao fechar sua aba: _Salvar_ as salva e depois recarrega, _Não salvar_ as descarta e recarrega, e _Cancelar_ não recarrega. A mesma opção da árvore vale para um arquivo cujo carregamento falhou inesperadamente.
-* **Executar o Therion**: ao executar o projeto carregado, a caixa de diálogo _Executar Therion_ avisa sobre os arquivos carregados do projeto que estão com problemas no disco, pois o Therion pode falhar por causa deles. A execução começa mesmo assim. Uma correção aplicada no modo texto mas ainda não salva continua contando como problema, pois o Therion lê o arquivo do disco; o aviso a marca com "(correção não salva)". O aviso só cobre arquivos carregados: depois de salvar uma correção com _Salvar como_ com um novo nome, o arquivo original, ainda com problemas no disco, pode fazer a execução falhar sem aviso.
+Um tipo desconhecido de ponto, linha ou área não é um erro.
 
-Algumas linhas não são problema para o Mapiah, mas o Therion as lê de outro modo e em geral acusa um erro nelas: um comentário que o Therion lê em outro lugar que o Mapiah, como em `point 1 2 station#x` (sem comentário para o Therion, pois um `#` dentro de uma palavra faz parte dela) ou `-text #b` (um comentário para o Therion, então `-text` fica sem valor), e um espaço não separável, ou outro espaço não ASCII, dentro de uma palavra, como em `point 1 2 station -id p1` com um espaço não separável depois de `-id` (uma só palavra para o Therion, que só conta como espaço em branco os caracteres até o espaço), e aspas duplas no nome de uma base ou na referência a um croqui, como em `-name "c""d"`, que o Therion rejeita, e um comando ou nome de opção fora de minúsculas, como em `POINT 1 2 station`, `-Text` ou `Smooth off` dentro de uma linha, que o Therion só conhece em minúsculas, assim como os valores de opções como `-align`, `-clip` ou `smooth`, como em `-align TOP`. Elas não deixam o arquivo com problemas; o Mapiah avisa sobre elas:
+### Encontrar os erros
 
-* **Na árvore do projeto**: a linha do arquivo mostra um indicador de aviso com o número dessas linhas. Passe o mouse sobre ele para ver as primeiras, cada uma com o que o Therion lê de outro modo. O indicador é atualizado a cada edição, desfazer e refazer.
-* **No modo texto**: essas linhas têm marcadores de aviso, desde que o modo texto abre e enquanto você edita. Com a configuração _Abrir arquivos com avisos no modo texto_ ativada, um arquivo com avisos já abre no modo texto.
+* **Na árvore do projeto**, um indicador no arquivo mostra o número de erros. Deixe o ponteiro sobre ele para ver os primeiros.
+* **Numa aba**, uma página lista todos os erros, com o número e o texto de cada linha. _Detalhes_ mostra a mensagem original, útil quando você relata um problema. _Copiar caminho_ copia o caminho do arquivo.
+
+### Corrigir o arquivo no Mapiah
+
+1. Abra o arquivo.
+2. Clique em _Editar como texto_, ou pressione F2. O cursor vai para o primeiro erro.
+3. Corrija as linhas marcadas.
+4. Salve o arquivo.
+
+A área de desenho fica disponível assim que o texto não tem mais erros e é aplicado, o que acontece quando você salva ou sai do modo texto. Depois disso, desfazer não traz de volta o arquivo com problemas.
+
+Se você sair do modo texto sem salvar, a correção é uma alteração não salva.
+
+Se você sair do modo texto (com _Sair do modo texto_ ou F2) quando ainda há erros, o que acontece depende do texto:
+
+* Se você o alterou, o Mapiah diz que ele não pode ser aplicado, e deixa você continuar editando ou descartar as alterações.
+* Se não o alterou, a página com os erros volta.
+
+Um arquivo que não pode ser lido como texto, ou que não é válido na sua codificação, não pode ser aberto assim. Uma mensagem diz o que corrigir.
+
+### Corrigir o arquivo em outro programa
+
+1. Corrija o arquivo no outro programa e salve-o.
+2. No Mapiah, clique em _Recarregar_ na página do arquivo, ou clique com o botão direito na linha dele na árvore do projeto e escolha _Recarregar_.
+
+Se o arquivo tiver alterações não salvas no Mapiah, ele pergunta antes. _Salvar_ as salva e recarrega, _Não salvar_ as descarta e recarrega, e _Cancelar_ não recarrega.
+
+_Recarregar_ também aparece na árvore do projeto para um arquivo que não pôde ser carregado por outro motivo.
+
+### Arquivos com problemas e o Therion
+
+O Therion pode falhar por causa de um arquivo com problemas. O diálogo _Executar Therion_ avisa sobre os arquivos com problemas do projeto, mas a execução começa mesmo assim.
+
+O Therion lê os arquivos do disco, então uma correção ainda não salva não conta. O aviso a marca com "(correção não salva)".
+
+O aviso é só sobre arquivos que o Mapiah carregou. Se você salvar uma correção com um novo nome com _Salvar como_, o arquivo original continua com problemas, e o Mapiah pode não avisar sobre ele.
+
+### Arquivos com avisos
+
+Algumas linhas estão certas para o Mapiah, mas o Therion as lê de outro modo e em geral acusa um erro. Elas não deixam o arquivo com problemas. O Mapiah avisa sobre elas:
+
+* **Na árvore do projeto**, um indicador de aviso mostra o número dessas linhas. Deixe o ponteiro sobre ele para ver as primeiras.
+* **No modo texto**, cada linha tem um marcador de aviso.
+
+Os avisos são atualizados enquanto você edita. Para abrir arquivos com avisos direto no modo texto, ligue a configuração _Abrir arquivos com avisos no modo texto_.
+
+Estas linhas recebem um aviso:
+
+* **Um `#` dentro de uma palavra**, como em `point 1 2 station#x`. Para o Therion, ele não começa um comentário.
+* **Um `#` onde deveria estar um valor**, como em `-text #b`. Para o Therion, ele começa um comentário, então `-text` fica sem valor.
+* **Um espaço não separável**, ou outro espaço especial, entre duas palavras. O Therion as lê como uma só palavra.
+* **Aspas duplas no nome de uma base ou de um croqui**, como em `-name "c""d"`. O Therion as recusa.
+* **Um ID no `endscrap` que não é o do seu croqui**, ou que tem outros caracteres além de letras sem acentos, dígitos, `_`, `/` e `-`, como em `endscrap x.s`. O Therion o recusa, mesmo quando `scrap x.s` está certo. O ID pode ser omitido: `endscrap`.
+* **Um comando ou uma opção que não está em minúsculas**, como em `POINT 1 2 station`, `-Text` ou `Smooth off`. O mesmo vale para os valores de opções como `-align`, `-clip` ou `smooth`, como em `-align TOP`.
 
 ## Modo texto
 
-Uma aba `.th2` pode mostrar seu arquivo como código-fonte do Therion e ser editada como texto.
+Você pode editar um arquivo `.th2` como texto, na própria aba dele.
 
-* **Alternar**: o botão _Texto_ no canto superior direito, ou F2, mostra o arquivo como texto; o botão _Canvas_ da visão de texto, ou F2, volta ao canvas. Os botões do canvas, os chips de últimos usados e a barra de status ficam ocultos no modo texto. Ao mudar para uma aba que está no modo texto, o foco vai para o texto. Se uma imagem estiver sendo inserida, a troca espera ela terminar. Um arquivo com um retorno de carro sem avanço de linha não pode ser aberto no modo texto: normalize seus fins de linha em outro editor e recarregue-o.
-* **Seleção**: entrar no modo texto coloca o cursor no primeiro elemento selecionado, na ordem do arquivo; sem nada selecionado, na linha `scrap` do croqui ativo, para que sair sem mover o cursor mantenha esse croqui ativo. Sair dele seleciona o elemento da linha do cursor: um ponto, linha ou área é selecionado; um ponto de linha abre a edição de linha com esse ponto selecionado; uma linha de croqui torna esse croqui ativo; uma linha do nível do arquivo limpa a seleção. O canvas se move para mostrar a seleção: desloca a visualização apenas o necessário e só afasta o zoom quando a seleção não cabe.
-* **Aplicar**: sair do modo texto ou salvar com o texto alterado verifica o texto e, se ele não tiver problemas, o aplica ao desenho como um único passo de desfazer. Se tiver problemas, nada é aplicado, as linhas com problema são marcadas e um aviso oferece _Continuar editando_ e _Descartar alterações do texto_. Caracteres que a codificação do arquivo não comporta, texto que o Mapiah não consegue ler e IDs duplicados também são problemas. _Descartar alterações do texto_, no aviso ou na barra de ferramentas do texto, descarta as edições do texto e volta ao canvas com o arquivo inalterado.
-* **Marcadores**: durante a edição, marcadores informativos mostram as linhas que o salvamento vai reescrever ou remover (pontos de linha duplicados, linhas com menos de dois pontos, áreas sem borda), as configurações que vão subir para a seção de configurações (o marcador diz para qual linha) e as linhas ou fins de linha que serão adicionados. Marcadores de aviso mostram as linhas que o Therion lê de outro modo que o Mapiah (veja [Arquivos com problemas](#arquivos-com-problemas)). Nenhum deles impede a aplicação do texto.
-* **Desfazer**: antes da sua primeira edição do texto, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem edições do canvas, e o texto acompanha. A partir da primeira edição do texto, eles atuam só no texto, como nas abas de texto: digitar sem pausa é um passo, cada comando é um passo próprio, e o que mudou fica selecionado. As edições do canvas ficam inacessíveis até você sair do modo texto, e o histórico do texto recomeça cada vez que você entra nele. Digitar nunca apaga o histórico do canvas. Cada aplicação é um passo de desfazer do canvas.
-* **Salvar**: _Salvar_ verifica e aplica o texto antes; um texto com problemas nunca é gravado. Depois de salvar, o texto mostra exatamente o que foi gravado e seu histórico de desfazer recomeça. _Salvar como_ verifica o texto antes de a janela de arquivos abrir e o aplica depois que um nome é escolhido; cancelar não muda nada, e o texto não pode ser editado enquanto a janela está aberta. Se o editor de texto não puder ser reaberto depois de salvar, ou depois de desfazer ou refazer edições do canvas, o Mapiah volta ao canvas com uma mensagem; nada é perdido e F2 abre o texto novamente.
-* **Seção de configurações**: comentários e linhas vazias entre as configurações no início do arquivo são mantidos. Configurações encontradas mais adiante no arquivo sobem para a seção de configurações, antes das suas linhas vazias finais. Salvar normalmente a partir do canvas segue a mesma regra (veja [Formato original do arquivo](#formato-original-do-arquivo)).
-* **A árvore do projeto**: um clique ou clique com o botão direito em uma linha move o cursor do texto para aquele elemento ou croqui, acompanhando-o nas suas edições, e não muda a seleção do canvas nem o croqui ativo. Arrastar e soltar, ordem de desenho, _Mover para o croqui_, _Recortar_, _Duplicar_, _Apagar_, _Adicionar croqui_, _Opções…_ e as _Propriedades_ da aba ficam desabilitados; volte ao canvas para usá-los. A codificação é alterada na linha `encoding`. _Copiar_ também é oferecido nas linhas de pontos, linhas e áreas, e copia código TH2 que pode ser colado no texto. Os IDs são copiados como estão, então colar no mesmo arquivo gera IDs duplicados que precisam ser corrigidos. A visibilidade dos croquis funciona como no canvas. Enquanto o Mapiah aplica ou salva o texto, cliques na árvore são ignorados.
-* **Localizar**: Ctrl+F localiza e substitui no texto, como nas abas `thconfig` e `.th`. A pesquisa em vários arquivos não inclui arquivos `.th2`.
-* **Autocompletar**: funciona como nas abas `thconfig` e `.th` (veja [Editor de texto do projeto](#editor-de-texto-do-projeto)). Oferece `scrap`, `join` e `encoding` fora de um croqui; `point`, `line`, `area` e `join` dentro de um croqui; os tipos de ponto, linha e área e, depois de `tipo:`, seus subtipos, como `wall:blocks`; depois de `-`, as opções que o tipo daquele elemento aceita, exceto as que já estão na linha; os valores de opções como `-visibility`, `-align`, `-place`, `-outline`, `-subtype` ou `-projection`; em um bloco `line`, as opções de ponto de linha do seu tipo, como `smooth`, `l-size` ou `altitude`, com seus valores; e o `end…` do bloco em que o cursor está. `scrap`, `line` e `area` também ganham o seu `end…`, como nas outras abas. Dentro de um bloco `area`, oferece os IDs das linhas do croqui que a área ainda não lista. Depois de `-name` em um ponto `station` e de `-from` em um ponto `extra`, oferece as bases do projeto, e depois de `-scrap` em um ponto `section`, seus croquis, como nomeados a partir da topografia que lê o arquivo. Depois de `join`, oferece o mesmo que em uma aba `.th`, incluindo os objetos do texto em edição, mesmo os ainda não aplicados ao desenho. Coordenadas não são oferecidas. Nada é oferecido enquanto o Mapiah aplica ou salva o texto.
-* **Alternar comentário**: _Alternar comentário_, no menu do botão direito, e Ctrl+/ funcionam como nas abas `thconfig` e `.th` (veja [Editor de texto do projeto](#editor-de-texto-do-projeto)). Linhas `##XTHERION##` não têm tratamento especial: descomentar uma a transforma em `#XTHERION##…`, que o XTherion não lê mais.
-* **Régua de visão geral**: funciona como nas abas `thconfig` e `.th` (veja [Editor de texto do projeto](#editor-de-texto-do-projeto)). As linhas alteradas são as que diferem do texto como estava quando o modo texto foi aberto ou o arquivo foi salvo pela última vez.
+1. Clique em _Texto_ no canto superior direito da área de desenho, ou pressione F2.
+2. Edite o texto.
+3. Clique em _Área de desenho_, ou pressione F2, para voltar ao desenho.
 
-## Imagens
-A janela de imagens é aberta com o botão ![Botão imagens](assets/help/images/buttonImages.png "Imagens") (Alt+I) no canto inferior direito. Ela lista todas as imagens (fundos de topografia XVI, imagens raster e imagens SVG exclusivas do Mapiah) inseridas no arquivo atual.
+Voltar aplica as suas alterações ao desenho. Salvar no modo texto também as aplica.
 
-Imagens SVG são sempre armazenadas como inserções de imagem exclusivas do Mapiah. Para importar um SVG, o arquivo precisa definir um `viewBox` ou valores numéricos de `width` e `height`. Se nenhum deles estiver disponível, o Mapiah mostra um erro de importação e não insere a imagem.
+Os botões da área de desenho e a barra de status ficam ocultos no modo texto.
 
-Um botão _alternar todas_ aparece acima da lista quando há imagens presentes. Seu tooltip e ícone refletem o que o botão fará:
-* _Ocultar todas as imagens_ (ícone de olho fechado): exibido quando todas as imagens estão visíveis; clicar oculta todas as imagens.
-* _Mostrar todas as imagens_ (ícone de olho): exibido quando alguma imagem está oculta; clicar torna todas as imagens visíveis.
+### Se o texto tem problemas
 
-Cada linha de imagem contém:
-* Uma caixa de seleção de visibilidade para mostrar ou ocultar a imagem no canvas
-* Uma caixa de seleção de visibilidade da grade (somente imagens XVI) para mostrar ou ocultar a grade da topografia independentemente da imagem
-* O nome do arquivo da imagem
-* Um botão de edição para entrar no modo de transformação da imagem no canvas
-* Um botão de redefinição para restaurar o deslocamento, a escala e a rotação da imagem aos valores padrão
-* Um botão de exclusão para remover a imagem
-* Um identificador de arrasto (⣿) para reordenar as imagens
+Um texto com problemas nunca é aplicado nem salvo. As linhas são marcadas, e o Mapiah deixa você escolher:
 
-### Visibilidade da imagem
-Clicar na caixa de seleção de visibilidade alterna se a imagem é exibida no canvas. Imagens ocultas ainda são armazenadas no arquivo.
+* _Continuar editando_, para corrigi-las;
+* _Descartar alterações do texto_, para voltar à área de desenho com o arquivo como estava. Esse botão também fica na barra de ferramentas do texto.
 
-### Modo de transformação da imagem
-Clique no botão de editar de uma linha de imagem para entrar no modo de transformação dessa imagem. A imagem passa a ser destacada no canvas com pequenas alças pretas nos cantos e no meio de cada lado. Clicar novamente na imagem já selecionada enquanto esse modo está ativo alterna para o modo de rotação da imagem, onde as alças dos cantos passam a ser alças curvas de rotação e um marcador de pivô é exibido.
+Além dos erros de [arquivos com problemas](#arquivos-com-problemas), também são problemas: um caractere que a codificação do arquivo não tem e um texto que o Mapiah não consegue ler.
 
-Enquanto o modo de transformação da imagem estiver ativo:
-* Arraste a própria imagem para movê-la
-* Arraste qualquer alça preta para redimensioná-la
-* Clique na imagem selecionada para alternar entre o modo mover/redimensionar e o modo de rotação
-* Pressione _Alt+M_ para espelhar a imagem horizontalmente
-* Pressione _Ctrl+M_ para espelhar a imagem verticalmente
-* Use os dois botões de espelhamento mostrados no lado esquerdo do canvas para executar as mesmas ações com o mouse
-* Pressione _Esc_ para sair do modo de transformação da imagem
+### Marcadores
 
-Clique no botão de redefinição em uma linha de imagem para voltar `xx`, `yy` e o ângulo de rotação para `0`, `xScale` e `yScale` para `1`, e a visibilidade da imagem e da grade XVI para o estado padrão visível. A redefinição mantém o XVI root inalterado.
+Outros marcadores aparecem enquanto você edita. Eles não impedem que o texto seja aplicado.
 
-### Movimento da imagem
-No modo de transformação da imagem, arraste o corpo da imagem para mover a imagem selecionada.
+**Marcadores informativos** mostram o que salvar vai mudar:
 
-Movimentação pelo teclado:
-* Pressione uma tecla de _Seta_ para mover a imagem selecionada pelo fator de ajuste configurado (`TH2Edit_NudgeFactor`), medido em pixels do canvas
-* Pressione _Shift+Seta_ para mover por dez vezes o fator de ajuste
-* Pressione _Alt+Seta_ para mover por 1 pixel de tela
-* Pressione _Alt+Shift+Seta_ para mover por 10 pixels de tela
+* linhas que serão reescritas;
+* linhas inúteis que serão apagadas, a não ser que a configuração _Manter linhas inúteis_ esteja ligada;
+* configurações que vão subir para o início do arquivo, e para qual linha;
+* linhas ou fins de linha que serão adicionados.
 
-Os seguintes modificadores podem ser combinados durante o movimento:
-* Mantenha _Alt_ pressionado e arraste em qualquer lugar do canvas para mover a imagem selecionada sem precisar começar sobre o corpo da imagem
-* Mantenha _Ctrl_ pressionado enquanto arrasta para restringir o movimento à direção horizontal ou vertical dominante
-* Mantenha _Shift_ pressionado enquanto arrasta para desativar temporariamente o ajuste
+**Marcadores de aviso** mostram as linhas que o Therion lê de outro modo (veja [Arquivos com avisos](#arquivos-com-avisos)).
 
-### Redimensionamento da imagem
-No modo de transformação da imagem, arraste qualquer alça preta para redimensionar a imagem selecionada.
+### Cursor e seleção
 
-Você também pode espelhar a imagem instantaneamente sem arrastar:
-* Pressione _Alt+M_ para negar `xScale`
-* Pressione _Ctrl+M_ para negar `yScale`
-* As ações de espelhamento podem ser desfeitas com _Ctrl+Z_
+O cursor começa no primeiro elemento selecionado ou, sem nada selecionado, no croqui ativo. O texto rola para mostrar essa linha, com até 5 linhas antes e depois dela.
 
-Modificadores de redimensionamento:
-* Mantenha _Ctrl_ pressionado ao arrastar uma alça para preservar a proporção da imagem
-* Mantenha _Shift_ pressionado ao arrastar uma alça para redimensionar de forma simétrica em torno do centro da imagem
-* Mantenha _Alt_ pressionado ao arrastar uma alça para fazer um redimensionamento mais fino e lento
+Quando você volta à área de desenho, a linha do cursor diz o que fica selecionado:
 
-### Rotação da imagem
-Enquanto o modo de transformação da imagem estiver ativo, clique na imagem selecionada para entrar no modo de rotação. As alças dos cantos mudam para alças curvas de rotação e um marcador de pivô aparece.
+* um ponto, linha ou área: esse elemento;
+* um ponto de linha: esse ponto, com a linha aberta para edição;
+* um croqui: nada, mas o croqui se torna o ativo;
+* uma linha fora dos croquis: nada.
 
-No modo de rotação:
-* Arraste uma alça curva de canto para rotacionar a imagem
-* Arraste o marcador de pivô para alterar o centro de rotação
-* Mantenha _Ctrl_ pressionado ao rotacionar para ajustar o ângulo ao valor configurado
-* Mantenha _Shift_ pressionado ao rotacionar para manter o canto oposto fixo
+A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a seleção não couber.
 
-Para imagens XVI com `xviRoot`, o marcador de pivô é mostrado, mas não pode ser movido.
+### Desfazer e salvar
 
-### Visibilidade da grade
-Para imagens de fundo XVI, uma segunda caixa de seleção controla se a grade da topografia é exibida. Ocultar a grade mantém as visadas, as bases e as linhas de esboço visíveis, removendo apenas as linhas da grade do canvas. O estado da visibilidade da grade é salvo com a sessão.
+* **No modo texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições do texto uma por vez, como no [editor de texto do projeto](#desfazer-e-reverter).
+* **Quando não há mais edições para desfazer**, Ctrl+Z continua nas alterações feitas antes delas na área de desenho, e o texto acompanha.
+* **De volta à área de desenho**, eles também passam pelas suas edições do texto uma por vez.
 
-### Reordenação de imagens
-Clique e arraste o identificador de arrasto (⣿) de qualquer linha de imagem para alterar sua posição na lista. A ordem das imagens nesta lista determina a ordem de renderização no canvas: imagens listadas antes são desenhadas abaixo das imagens listadas depois. A reordenação pode ser desfeita com _Ctrl+Z_.
+Os botões _Desfazer_ e _Refazer_ da barra de ferramentas do editor de texto fazem o mesmo.
 
-Durante o arrasto:
-* A linha arrastada desaparece da lista e uma prévia semitransparente dela segue o cursor.
-* Uma barra colorida aparece acima da linha onde a imagem arrastada será inserida ao soltar o botão do mouse.
+Na área de desenho, um passo pode levar a um texto com erros, como uma linha que você não tinha terminado de digitar. O Mapiah mostra então o texto em vez do desenho, na linha que mudou e com os erros marcados. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.
 
-## Modificadores de arrasto
-O Mapiah usa os mesmos modificadores de movimento para imagens de fundo, elementos selecionados e pontos finais/controle selecionados no modo de edição de linha. Esses modificadores podem ser combinados.
+Se você digitar nesse texto, fica no modo texto até sair dele.
 
-### Elementos selecionados
-Quando um ou mais elementos estão selecionados no modo de seleção:
-* Pressione uma tecla de _Seta_ para mover os elementos selecionados pelo fator de ajuste configurado (`TH2Edit_NudgeFactor`), medido em pixels do canvas
-* Pressione _Shift+Seta_ para mover por dez vezes o fator de ajuste
-* Pressione _Alt+Seta_ para mover por 1 pixel de tela
-* Pressione _Alt+Shift+Seta_ para mover por 10 pixels de tela
-* Arraste os elementos selecionados para movê-los normalmente
-* Mantenha _Alt_ pressionado e arraste em qualquer lugar do canvas para mover a seleção atual sem alterar a seleção
-* Mantenha _Ctrl_ pressionado enquanto arrasta para restringir o movimento à direção horizontal ou vertical dominante
-* Mantenha _Shift_ pressionado enquanto arrasta para desativar temporariamente o ajuste
+Se você desfizer algumas edições e depois digitar, as edições desfeitas são descartadas, como no editor de texto do projeto. Se você também tiver desfeito alterações feitas na área de desenho, nada é descartado.
 
-Se a configuração `TH2Edit_EnableElementTransforms` estiver ativada, a seleção atual também passa a suportar redimensionamento, rotação e espelhamento:
-* Arraste qualquer alça da seleção para redimensionar os elementos selecionados
-* Mantenha _Ctrl_ pressionado enquanto arrasta uma alça da seleção para preservar a proporção atual
-* Mantenha _Shift_ pressionado enquanto arrasta uma alça da seleção para redimensionar de forma simétrica em torno do centro da seleção
-* Mantenha _Alt_ pressionado enquanto arrasta uma alça da seleção para um redimensionamento mais fino e lento
-* Clique nos elementos selecionados para alternar do modo normal de seleção para o modo de rotação de elementos
-* No modo de rotação de elementos, arraste uma alça de canto da seleção para rotacionar a seleção
-* Mantenha _Ctrl_ pressionado enquanto rotaciona para ajustar o ângulo ao valor configurado
-* Mantenha _Shift_ pressionado enquanto rotaciona para manter o canto oposto fixo
-* Pressione _Alt+M_ para espelhar a seleção horizontalmente
-* Pressione _Ctrl+M_ para espelhar a seleção verticalmente
+O histórico de desfazer é mantido quando você salva, e quando você sai do modo texto e entra nele de novo.
 
-### Pontos finais/controle em edição de linha
-Quando um ou mais pontos finais/controle estão selecionados no modo de edição de linha:
-* Pressione uma tecla de _Seta_ para mover o ponto ou os pontos selecionados pelo fator de ajuste configurado (`TH2Edit_NudgeFactor`), medido em pixels do canvas
-* Pressione _Shift+Seta_ para mover por dez vezes o fator de ajuste
-* Pressione _Alt+Seta_ para mover por 1 pixel de tela
-* Pressione _Alt+Shift+Seta_ para mover por 10 pixels de tela
-* Arraste o ponto ou os pontos selecionados para movê-los normalmente
-* Mantenha _Alt_ pressionado e arraste em qualquer lugar do canvas para mover a seleção atual de pontos sem alterar a seleção
-* Mantenha _Ctrl_ pressionado enquanto arrasta para restringir o movimento à direção horizontal ou vertical dominante
-* Mantenha _Shift_ pressionado enquanto arrasta para desativar temporariamente o ajuste
+_Salvar como_ verifica o texto antes de pedir o nome. Se você cancelar, nada muda.
 
-## Croquis
-A barra lateral do projeto lista os croquis de cada arquivo `.th2` na ordem do arquivo: como no Therion, a primeira linha é desenhada por último, em cima dos croquis abaixo dela. A antiga caixa de diálogo mostrava a ordem inversa. Abra a linha do arquivo pela seta para ver seus croquis. Abas de arquivos fora do projeto aparecem em **Arquivos abertos fora do projeto**, mesmo quando nenhum projeto está aberto.
+Depois de salvar, desfazer ou refazer, o Mapiah pode não conseguir abrir o texto de novo. Ele então volta à área de desenho e mostra uma mensagem. Nada é perdido: pressione F2 para abrir o texto.
 
-Clique na linha de um croqui para ativá-lo. Você também pode usar _Alt+clique_ em um croqui inativo no canvas ou pressionar _Alt+K_ para alternar entre croquis. Clique com o botão direito na linha do croqui para **Copiar**, **Recortar**, **Duplicar**, **Apagar**, **Ocultar/Mostrar**, **Opções…** e ações de ordem de desenho. Quando a linha pertence à seleção de croquis, o menu atua em todos os croquis selecionados; use _Ctrl+clique_ para selecionar vários. Copiar coloca os croquis na área de transferência para _Ctrl+V_; Recortar, Duplicar e Apagar são operações que podem ser desfeitas.
+### Localizar, comentar e outras ferramentas
 
-### Visibilidade do croqui
-Clique no ícone de olho na linha de um croqui para mostrá-lo ou ocultá-lo sem abrir sua aba. O texto de um croqui oculto fica esmaecido, mas seus elementos continuam na árvore. O ícone não aparece quando há apenas um croqui. O último croqui visível não pode ser ocultado. O croqui ativo também não pode ser ocultado: seu ícone de olho fica desabilitado até outro croqui se tornar ativo. Ativar um croqui oculto o mostra. No modo texto, clicar na linha de um croqui só move o cursor do texto; não ativa o croqui.
+Estas funcionam como no [editor de texto do projeto](#editor-de-texto-do-projeto):
 
-Clique com o botão direito na linha de um arquivo para **Ocultar todos exceto o ativo** ou **Mostrar todos os croquis**, e também para **Adicionar croqui**. A ação de visibilidade não abre uma aba.
+* **Localizar** (Ctrl+F) e **substituir** (Ctrl+H<!-- macos: ⌥⌘F -->). F3<!-- macos: ⌘G --> vai para a próxima ocorrência, e Shift+F3<!-- macos: ⇧⌘G --> para a anterior. A pesquisa em todos os arquivos não inclui os arquivos `.th2`.
+* **Alternar comentário** (Ctrl+/). Descomentar uma linha `##XTHERION##` deixa `#XTHERION##`, que o XTherion não lê mais.
+* **Régua de visão geral**. As linhas alteradas são as que diferem do arquivo como foi salvo pela última vez. Elas incluem as alterações feitas na área de desenho e por comandos como _Renomear base…_. Em um desenho nunca salvo, são as alteradas desde que você entrou no modo texto.
 
-### Reordenação de croquis
-Arraste a linha de um croqui, use o menu de ordem de desenho ou seus atalhos para movê-lo na pilha. As alterações podem ser desfeitas com _Ctrl+Z_. Um croqui novo, colado ou duplicado vai logo depois do croqui ativo. Veja **Ordem de desenho e árvore de elementos** para saber como o Therion empilha os croquis.
+### Autocompletar no modo texto
 
-## Desenhando linhas
-Ao desenhar linhas, cada novo segmento é inicialmente criado como um segmento de linha reta. Para convertê-lo em um segmento de curva Bézier, não solte o botão do mouse e arraste. A posição do mouse será tratada como a posição do único ponto de controle de uma curva Bézier quadrática.
+Funciona como no editor de texto do projeto (veja [Autocompletar](#autocompletar)), e oferece o que cabe em um arquivo `.th2`:
 
-O comportamento exato desse arrasto depende da opção de configuração "Método de criação de nova linha". "Quadrático do Mapiah" mantém o comportamento atual descrito abaixo e também permite manter _Shift_ pressionado durante o arrasto para restringir o ponto de controle ao múltiplo mais próximo do ângulo preferencial configurado em relação ao nó compartilhado. "Cúbico suave do xTherion" usa a posição arrastada como o futuro ponto de controle do próximo segmento, espelha o outro ponto de controle do segmento atual em torno do ponto final compartilhado e permite manter _Ctrl_ pressionado durante o arrasto para fixar a distância do ponto de controle espelhado. Ao definir esse ponto de controle no modo "Cúbico suave do xTherion", você também pode manter _Shift_ pressionado durante o arrasto para restringi-lo ao múltiplo mais próximo do ângulo preferencial configurado em relação ao nó compartilhado. Essa restrição por _Shift_ também pode ser combinada com _Alt_ no modo "Cúbico suave do xTherion".
+* **Fora de um croqui**: `scrap`, `join` e `encoding`.
+* **Dentro de um croqui**: `point`, `line`, `area` e `join`.
+* **Tipos**: os tipos de pontos, linhas e áreas. Depois de `tipo:`, os subtipos deles, como em `wall:blocks`.
+* **Opções**: depois de `-`, as opções para aquele tipo que ainda não estão na linha, e depois os valores delas.
+* **Em um bloco `line`**: as opções de ponto de linha para aquele tipo, como `smooth`, `l-size` ou `altitude`, e os valores delas.
+* **Em um bloco `area`**: os IDs das linhas do croqui que a área ainda não tem.
+* **Bases**: depois de `-name` em um ponto `station`, e depois de `-from` em um ponto `extra`.
+* **Croquis**: depois de `-scrap` em um ponto `section`.
+* **Depois de `join`**: o mesmo que em um arquivo `.th`, inclusive os elementos do texto que você está editando.
 
-Ao desenhar com "Quadrático do Mapiah" ou "Cúbico suave do xTherion", você também pode manter _Shift_ pressionado ao definir um nó para restringi-lo ao múltiplo mais próximo do ângulo preferencial configurado em relação ao nó anterior.
+`scrap`, `line` e `area` também ganham o `end…` que os fecha.
 
-Ao desenhar com "Cúbico suave do xTherion", você também pode transformar o nó compartilhado em um ponto de canto separando os dois pontos de controle. Comece arrastando normalmente para definir o ponto de controle do segmento atual no nó final compartilhado. Depois, sem soltar o botão do mouse, mantenha _Alt_ pressionado e continue arrastando para redefinir apenas o futuro ponto de controle do próximo segmento. Isso mantém fixa a alça do segmento atual enquanto altera a próxima de forma independente.
+As bases e os croquis são nomeados a partir da topografia que lê o arquivo. Coordenadas não são oferecidas.
 
-Ao desenhar com "Quadrático do Mapiah" ou "Cúbico suave do xTherion", você pode pressionar _Backspace_ ou _Delete_ para remover o último nó criado. Se esse era o único segmento concluído até então, o Mapiah volta ao nó inicial original para que você possa continuar desenhando a partir dele.
+### A árvore do projeto no modo texto
 
-Ao desenhar com "Quadrático do Mapiah" ou "Cúbico suave do xTherion", você pode pressionar _Esc_ para excluir todo o caminho inacabado e iniciar um novo.
+* **Clique em uma linha da árvore** para mover o cursor até aquele elemento ou croqui. A seleção da área de desenho e o croqui ativo não mudam.
+* _Copiar_, no menu do botão direito de um elemento, copia o texto dele, para você colar. O ID também é copiado. Se você colar no mesmo arquivo, mude o ID, já que ele não pode se repetir.
+* **A visibilidade dos croquis** pode ser alterada, como na área de desenho.
 
-Ao desenhar com "Quadrático do Mapiah" ou "Cúbico suave do xTherion", você pode pressionar _Shift+L_ para converter o último segmento (inacabado) de uma curva Bézier para uma linha reta, ou _Shift+U_ para convertê-lo de uma linha reta para uma curva Bézier. Ao converter para curva Bézier, os pontos de controle são posicionados em um terço e dois terços da corda do segmento.
+Estes ficam desabilitados: arrastar, mudar a ordem, _Mover para o croqui_, _Recortar_, _Duplicar_, _Apagar_, _Adicionar croqui_, _Opções…_ e o botão _Propriedades do arquivo_ da aba. Volte à área de desenho para usá-los.
 
-Ao desenhar uma linha, você também pode mover pelo teclado o último nó criado:
-* Pressione uma tecla _Seta_ para movê-lo pelo fator de ajuste configurado (`TH2Edit_NudgeFactor`), medido em pixels do canvas
-* Pressione _Shift+Seta_ para mover por dez vezes o fator de ajuste
-* Pressione _Alt+Seta_ para mover por 1 pixel de tela
-* Pressione _Alt+Shift+Seta_ para mover por 10 pixels de tela
+Para mudar a codificação, edite a linha `encoding`.
 
-Curvas Bézier no Therion (e no Mapiah) são curvas cúbicas, isto é, têm 2 pontos de controle para cada segmento. Apenas durante a criação do segmento, o Mapiah finge que a curva Bézier sendo criada é uma Bézier quadrática (com apenas um ponto de controle) para dar flexibilidade ao usuário na criação do segmento.
+### Detalhes
 
-Observe que, apesar de o Mapiah simular a existência de apenas um ponto de controle, uma curva Bézier cúbica real é criada com dois pontos de controle, como esperado.
-
-### Conexão de mapa
-Para os pontos do tipo Corte selecionados, ao pressionar Ctrl+Alt+X, o Mapiah procura por uma opção "Croqui" que termine com "-xs-BASE", onde BASE será tratada como a base onde o corte foi criado. Ele procura por um tipo de ponto base com sua opção "Nome" definida como BASE. Se ambos forem encontrados, uma linha do tipo "conexão de mapa" é criada entre o ponto do corte e o ponto da base.
+* **Configurações do arquivo**: configurações encontradas mais abaixo sobem para junto das que estão no início do arquivo. Os comentários e linhas vazias entre estas são mantidos. Isso também acontece quando você salva pela área de desenho (veja [Formato original do arquivo](#formato-original-do-arquivo)).
+* **Fins de linha**: um arquivo que tem um retorno de carro sem avanço de linha não pode ser aberto no modo texto. Corrija os fins de linha dele em outro editor e recarregue-o.
+* **Imagens**: se uma imagem está sendo inserida, o Mapiah espera por ela antes de entrar no modo texto.
+* Enquanto o Mapiah aplica ou salva o texto, os cliques na árvore do projeto são ignorados e o autocompletar não oferece nada.
 
 ## Janela de edição
 
+A área de desenho mostra o desenho. Os botões dela ficam nos cantos superior direito e inferior direito. Também aparecem botões para a seleção ou a ferramenta atual, como _Simplificar linhas_ quando uma linha está selecionada.
+
 ### Canto superior direito
-Os botões ficam em duas linhas. Primeira linha:
-* _Pesquisar_: abre a caixa de diálogo de pesquisa e seleção. (Ver [Pesquisar e selecionar](#pesquisar-e-selecionar))
-* ![Botão apagar](assets/help/images/buttonDelete.png "Apagar")  _Apagar_: apaga os elementos atualmente selecionados. Só fica habilitado se houver pelo menos um elemento selecionado. (Delete/Backspace)
-* ![Botão desfazer](assets/help/images/buttonUndo.png "Desfazer")  _Desfazer_: desfaz a última operação de edição executada. Só fica habilitado se houver pelo menos uma operação a desfazer. (Ctrl+Z)
-* ![Botão refazer](assets/help/images/buttonRedo.png "Refazer")  _Refazer_: refaz a última operação desfeita. Só fica habilitado se houver pelo menos uma operação a refazer. (Ctrl+Shift+Z)
 
-Segunda linha, com os auxílios de visualização e edição:
-* _Texto_: mostra o arquivo como texto (veja [Modo texto](#modo-texto)). (F2)
-* _Lupa_: liga e desliga a lupa. (Ver [Lupa](#lupa)) (Ctrl+Alt+Z)
-* _Marcas de direção_: liga e desliga as marcas de direção nas linhas não selecionadas, como a configuração _Mostrar marcas de direção em linhas não selecionadas_. Aparece pressionado enquanto elas estão ligadas. (Ctrl+Alt+R)
-* ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos")  _Ajustar a pontos_: alterna a janela _Alvos de ajuste_, onde são apresentadas as opções de ajuste.
-* _Opções padrão_: abre a janela de opções padrão, onde é possível configurar valores padrão de opções para novos pontos, linhas e áreas. (O sem elementos selecionados)
+A primeira fileira tem as ações sobre o desenho:
 
-Caso existam operações na pilha de refazer e uma nova operação de edição seja executada, a pilha de refazer é migrada para a pilha de desfazer, mantendo os "refazer" acessíveis.
+* ![Botão pesquisar](assets/help/images/buttonSearch.png "Pesquisar") _Pesquisar e selecionar_: encontra elementos pelas suas características (veja [Pesquisar e selecionar](#pesquisar-e-selecionar)).
+* ![Botão apagar](assets/help/images/buttonDelete.png "Apagar") _Apagar_ (Del ou Backspace): apaga os elementos selecionados.
+* ![Botão desfazer](assets/help/images/buttonUndo.png "Desfazer") _Desfazer_ (Ctrl+Z): desfaz a última alteração.
+* ![Botão refazer](assets/help/images/buttonRedo.png "Refazer") _Refazer_ (Ctrl+Shift+Z): refaz a última alteração desfeita.
+
+A segunda fileira tem a visualização e os auxílios de edição:
+
+* _Texto_ (F2): mostra o arquivo como texto (veja [Modo texto](#modo-texto)).
+* ![Botão lupa](assets/help/images/buttonLoupe.png "Lupa") _Alternar lupa_ (Z): mostra ou oculta a lupa (veja [Lupa](#lupa)).
+* _Alternar marcas de direção em linhas não selecionadas_ (D): mostra ou oculta as marcas de direção das linhas que não estão selecionadas. É o mesmo que a configuração _Mostrar marcas de direção em linhas não selecionadas_.
+* ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos") _Ajustar a pontos_: abre as opções de ajuste (veja [Ajuste](#ajuste)).
+* _Opções padrão_ (O, sem nada selecionado): define as opções que os novos elementos recebem (veja [Opções padrão](#opções-padrão)).
+
+**Desfazer nunca perde alterações.** Se você desfaz algumas alterações e depois faz uma nova, as desfeitas não são perdidas: continue pressionando Ctrl+Z para voltar também por elas.
+
+**Desfazer e refazer selecionam o que alteraram**, inclusive os elementos que trazem de volta. Se estiver em outro croqui, ele passa a ser o ativo. Elementos ocultos não são selecionados.
+
+Durante a edição de uma linha, a edição continua se só essa linha foi alterada. Os pontos de linha que mudaram ficam selecionados.
+
+**As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
+
+**Comandos do projeto podem ser desfeitos em todos os arquivos deles.** Quando Ctrl+Z chega a um que alterou vários arquivos, como _Renomear base…_, o Mapiah pergunta se deve desfazê-lo em todos ou só neste.
+
+**Salvar mantém o histórico de desfazer.** Você pode desfazer alterações feitas antes de salvar. O arquivo fica então com alterações não salvas, até você refazê-las ou salvá-lo de novo.
+
+**Recarregar o arquivo ou fechar a aba dele limpa o histórico de desfazer.** Em um projeto, fechar a aba mantém o histórico se o arquivo não tem alterações não salvas e a linha dele na árvore do projeto está expandida.
 
 ### Canto inferior direito
-* ![Botão imagens](assets/help/images/buttonImages.png "Imagens")  _Imagens_: abre a janela de imagens (overlay). Mostra todas as imagens inseridas no arquivo atual. Cada linha de imagem possui uma caixa de seleção de visibilidade, uma caixa de seleção de visibilidade da grade (somente imagens XVI), um botão de exclusão e um identificador de arrasto para reordenação. Também apresenta um botão "Adicionar imagem (I)". (Alt+I)
-* ![Botão selecionar elemento](assets/help/images/buttonSelectElement.png "Selecionar elemento")  _Selecionar elemento_: permite selecionar elementos no arquivo TH2. (C)
-* ![Botão editar linha](assets/help/images/buttonLineEdit.png "Editar linha")  _Editar linha_: permite editar linhas individuais no arquivo TH2. (N)
-  * Um clique duplo em uma linha ou em um de seus segmentos de linha visíveis, usando a ferramenta _Selecionar elemento_, também entra no modo _Editar linha_ para aquela linha.
-  * Pressione _Esc_ para desselecionar os pontos de linha selecionados; sem pontos de linha selecionados, _Esc_ sai do modo _Editar linha_, e a linha continua selecionada.
-  * Arraste um segmento de linha de curva Bézier por um ponto da própria curva para curvá-lo: os pontos finais ficam no lugar e o ponto agarrado acompanha o cursor. Junções suaves continuam suaves. Depois, os pontos finais do segmento ficam selecionados. Mantenha _Ctrl_ pressionado durante o arrasto para restringir o movimento à direção horizontal ou vertical dominante, ou _Shift_ para desativar o ajuste temporariamente. Arrastar um segmento de linha reta continua desenhando uma janela de seleção.
-* ![Botão adicionar elemento](assets/help/images/buttonAddElement.png "Adicionar elemento")  _Adicionar elemento_: permite adicionar novos elementos ao arquivo TH2. Ao passar o mouse, os botões abaixo são mostrados:
-  * ![Botão adicionar ponto](assets/help/images/buttonAddPoint.png "Adicionar ponto")  _Adicionar ponto_: adiciona um novo ponto ao arquivo TH2. (P)
-  * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha")  _Adicionar linha_: adiciona uma nova linha ao arquivo TH2. (L)
-  * ![Botão adicionar linha à mão livre](assets/help/images/buttonAddFreehandLine.png "Adicionar linha à mão livre")  _Adicionar linha à mão livre_: desenha uma nova linha arrastando o ponteiro; o traço é simplificado e armazenado como uma série de segmentos retos. (F)
-  * ![Botão adicionar área](assets/help/images/buttonAddArea.png "Adicionar área")  _Adicionar área_: adiciona uma nova área ao arquivo TH2. (A)
-* ![Botão opções de zoom](assets/help/images/buttonZoomOptions.png "Opções de zoom")  _Opções de zoom_: apresenta as opções de zoom. Ao passar o mouse, os botões abaixo são mostrados:
-  * ![Botão zoom in](assets/help/images/buttonZoomIn.png "Aproximar")  _Aproximar_: dá zoom in na visualização do arquivo TH2. (= ou +)
-  * ![Botão zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1")  _Zoom 1:1_: ajusta a visualização para mostrar os elementos no tamanho original, isto é, cada ponto TH2 corresponde a um pixel de tela. (1)
-  * ![Botão zoom na seleção](assets/help/images/buttonZoomSelection.png "Zoom na seleção")  _Zoom na seleção_: ajusta a visualização para mostrar os elementos atualmente selecionados. (2)
-  * ![Botão zoom no croqui](assets/help/images/buttonZoomScrap.png "Zoom no croqui")  _Zoom no croqui_: ajusta a visualização para mostrar o croqui atualmente selecionado. (3)
-  * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo")  _Zoom no arquivo_: ajusta a visualização para mostrar todos os elementos do arquivo. (4)
-  * ![Botão zoom na janela de seleção](assets/help/images/buttonZoomSelectionWindow.png "Zoom na janela de seleção")  _Zoom na janela de seleção_: ajusta a visualização para mostrar a área selecionada pelo usuário com um arrasto do mouse. (5)
-  * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar")  _Afastar_: dá zoom out na visualização do arquivo TH2. (- ou _)
+
+* ![Botão imagens](assets/help/images/buttonImages.png "Imagens") _Alterar imagem_ (Alt+I): abre a lista de imagens (veja [Imagens](#imagens)).
+* ![Botão selecionar elemento](assets/help/images/buttonSelectElement.png "Selecionar elemento") _Selecionar_ (C): seleciona elementos (veja [Selecionando elementos](#selecionando-elementos)).
+* ![Botão editar linha](assets/help/images/buttonLineEdit.png "Editar linha") _Editar linha_ (N): edita os pontos de uma linha (veja [Edição de linha](#edição-de-linha)).
+* ![Botão adicionar elemento](assets/help/images/buttonAddElement.png "Adicionar elemento") _Criar elemento_: deixe o ponteiro sobre ele para ver os botões abaixo.
+  * ![Botão adicionar ponto](assets/help/images/buttonAddPoint.png "Adicionar ponto") _Criar ponto_ (P).
+  * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha") _Criar linha_ (L): veja [Desenhando linhas](#desenhando-linhas).
+  * ![Botão adicionar linha à mão livre](assets/help/images/buttonAddFreehandLine.png "Adicionar linha à mão livre") _Criar linha à mão livre_ (F): arraste o ponteiro para desenhar. A linha é simplificada e feita de segmentos de linha retos.
+  * ![Botão adicionar área](assets/help/images/buttonAddArea.png "Adicionar área") _Criar área_ (A): clique nas linhas que são a borda da área, e pressione Enter para terminar.
+  * _Adicionar imagem_ (I) e _Adicionar croqui_ (K).
+* ![Botão opções de zoom](assets/help/images/buttonZoomOptions.png "Opções de zoom") _Opções de zoom_: deixe o ponteiro sobre ele para ver os botões de zoom (veja [Zoom e pan](#zoom-e-pan)).
+
+Os últimos tipos que você usou também têm botões próprios. Clique em um para criar um elemento daquele tipo. Para ocultar esses botões, desligue a configuração _Mostrar botões dos últimos tipos PLA usados_.
+
+### Edição de linha
+
+Na edição de linha, você altera os pontos e a forma de uma linha.
+
+**Para entrar nela**, clique duas vezes em uma linha com a ferramenta _Selecionar_, ou selecione uma linha e pressione N.
+
+**Para sair dela**, pressione Esc. Se há pontos de linha selecionados, o primeiro Esc só os desseleciona. A linha continua selecionada.
+
+**Para selecionar um ponto de linha ou um ponto de controle**, clique nele. O ponteiro, que é uma cruz, vira uma mão apontando sobre um deles.
+
+**Para acrescentar um ponto de linha à seleção, ou tirá-lo dela**, use Ctrl+clique nele. Use Ctrl+clique em um segmento de linha para fazer o mesmo com os pontos das duas pontas dele. Para acrescentar vários pontos de uma vez, segure Ctrl enquanto desenha uma janela de seleção.
+
+**Para curvar uma curva Bézier**, arraste-a por um ponto da própria curva:
+
+* O ponto que você agarrou acompanha o ponteiro, e as pontas do segmento de linha ficam no lugar.
+* Pontos de linha suaves continuam suaves.
+* Ao terminar, as pontas do segmento de linha ficam selecionadas.
+* Segure Ctrl para mover só na horizontal ou na vertical, ou Shift para desligar o ajuste por um momento.
+
+Arrastar um segmento de linha reto não o curva: desenha uma janela de seleção.
+
+**Para alterar o `l-size` ou a `orientation` de um ponto de linha slope**, arraste a seta vermelha dele. O ponto não precisa estar selecionado antes. A seta aparece quando o ponto tem pelo menos uma das duas opções, e fica amarela sob o ponteiro.
+
+* O comprimento da seta é o `l-size`, na escala do desenho: a ponta dela é onde terminam os traços do declive. Sem `l-size`, a seta tem sempre o mesmo comprimento na tela.
+* A direção da seta é a `orientation`. Sem ela, a seta é perpendicular à linha.
+* Arrastar altera só as opções que o ponto já tem. Segure Alt para definir também o `l-size`, ou Ctrl para definir também a `orientation`.
+* Todos os pontos da linha que têm uma dessas opções mostram suas setas. Clicar em uma seta ou arrastá-la seleciona o ponto dela, e só ele.
+* Enquanto a janela de opção do `l-size` ou da `orientation` está aberta, só a seta do ponto selecionado pode ser arrastada.
+
+Para dar a um ponto sua primeira seta, defina `l-size` ou `orientation` nas opções dele (O).
 
 ### Lupa
-Enquanto o mouse está sobre a área de desenho, uma lupa é exibida no canto inferior esquerdo, acima da barra de escala. Ela mostra o desenho ampliado em torno do cursor do mouse e acompanha o cursor enquanto ele se move pelo canvas.
 
-Arraste a aba na sua borda superior para movê-la para qualquer lugar sobre a área de desenho. A posição da lupa é lembrada a partir daí. Um clique duplo na aba a devolve ao canto. Cliques e arrastos sobre a lupa agem no desenho embaixo dela.
+A lupa mostra o desenho ampliado em volta do ponteiro, enquanto ele está sobre a área de desenho. No início ela fica no canto inferior esquerdo, acima da barra de escala.
 
-**Ctrl+Alt+Z**, ou o botão _Lupa_ no canto superior direito, a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
+* **Mover a lupa**: arraste a aba na borda superior dela. O Mapiah lembra o lugar.
+* **Devolver a lupa ao canto**: clique duas vezes na aba dela.
+* **Ligar ou desligar**: pressione Z, ou clique no botão dela no canto superior direito.
 
-## Opções do elemento
-Clicar com o botão direito em um elemento selecionado apresenta uma janela (overlay) com as opções disponíveis para os elementos selecionados. A janela de opções do elemento também pode ser aberta usando o atalho de teclado 'O' quando houver pelo menos um elemento selecionado.
-As opções disponíveis dependem do tipo de elemento selecionado.
+Cliques e arrastos sobre a lupa agem no desenho embaixo dela.
 
-Duas opções também têm seus próprios botões, mostrados com os outros botões dos elementos selecionados e na edição de linha:
-* _Alternar opção de borda_: liga e desliga a opção `border` nas linhas de declive selecionadas. Linhas selecionadas de outros tipos ficam como estão. (B)
-* _Alternar opção de visibilidade_: desliga e liga a opção `visibility` nos elementos selecionados. (V)
+Duas configurações também a controlam: _Mostrar lupa_ e _Ampliação da lupa_.
 
-Para editar as opções de um croqui, clique com o botão direito na sua linha na barra lateral do projeto e escolha **Opções…**.
+## Desenhando linhas
 
-A opção _Esboço_ do croqui define as imagens de fundo que o Therion desenha sob o croqui quando o layout tem `sketches on`. Após escolher _Definido_, todos os esboços do croqui são listados com seu nome de arquivo e as coordenadas do seu canto inferior esquerdo, que podem ser editados diretamente; use _Remover esboço_ para excluir um deles. _Adicionar imagem carregada_ adiciona um esboço a partir de uma imagem já carregada no arquivo, preenchendo seu nome de arquivo e as coordenadas do seu canto inferior esquerdo. _Adicionar de arquivo…_ adiciona um esboço a partir de um arquivo de imagem no disco; como essa imagem não está posicionada no canvas, digite as coordenadas do seu canto inferior esquerdo. Os arquivos escolhidos são armazenados com caminho relativo ao arquivo TH2. O Therion não redimensiona nem rotaciona esboços, então um aviso é apresentado quando a imagem carregada está redimensionada ou rotacionada no Mapiah.
+1. Pressione L, ou clique em _Criar linha_.
+2. Clique onde a linha começa, e depois onde fica cada um dos próximos pontos de linha.
+3. Pressione Enter para terminar a linha.
 
-## Opções padrão
+Cada clique cria um segmento de linha reto. **Para fazer uma curva**, não solte o botão do mouse depois de pressioná-lo: arraste, e o segmento de linha se curva.
 
-Opções padrão são valores de opção que são automaticamente aplicados a novos pontos, linhas ou áreas do tipo correspondente. São definidas uma vez e reutilizadas em todas as criações subsequentes de elementos até serem alteradas ou removidas.
+**Enquanto desenha**, você pode usar estas teclas:
 
-Abra a janela de opções padrão:
-* Pressionando 'O' sem nenhum elemento selecionado, ou
-* Clicando no botão _Opções padrão_ (ícone de ajuste) no canto superior direito.
+* **Shift**, ao colocar um ponto de linha: mantém a direção a partir do ponto de linha anterior em um múltiplo do ângulo preferencial.
+* **Backspace ou Del**: remove o último ponto de linha. Se a linha só tinha um segmento de linha, você continua a partir do ponto inicial dela.
+* **Esc**: apaga toda a linha inacabada, para você começar outra.
+* **Shift+L**: torna reto o último segmento de linha.
+* **Shift+U**: torna curvo o último segmento de linha, com os pontos de controle a um terço e a dois terços do caminho.
+* **Setas**: movem o último ponto de linha (veja [Mover com o teclado](#mover-com-o-teclado)).
 
-A janela contém três abas: **Pontos**, **Linhas** e **Áreas**. Selecione a aba da categoria do elemento para a qual deseja configurar os padrões.
+O ângulo preferencial é definido na configuração _Ângulo preferencial_.
 
-Dentro de cada aba, as opções disponíveis funcionam de forma idêntica ao editor de opções do elemento. Definir uma opção a armazena como padrão para a categoria selecionada. Remover uma opção a exclui dos padrões.
+### Como arrastar faz uma curva
 
-Apenas opções aplicáveis ao tipo específico do elemento recém-criado são aplicadas. Por exemplo, se uma opção "clip" padrão for definida para linhas, ela só será aplicada ao criar tipos de linha que suportam a opção "clip".
+As curvas do Therion, e do Mapiah, são curvas Bézier cúbicas: cada segmento de linha tem dois pontos de controle. A configuração _Método de criação de nova linha_ escolhe como o arrasto os posiciona.
 
-O botão **Redefinir** no topo da janela limpa todos os padrões da aba atualmente exibida. O botão fica desabilitado quando nenhum padrão está definido para aquela categoria.
+**Quadrático do Mapiah**: o ponteiro é um único ponto de controle, como em uma curva quadrática. O Mapiah o transforma nos dois pontos de controle de uma curva cúbica.
 
-## Salvar
+* Segure Shift para manter o ponto de controle em um múltiplo do ângulo preferencial, medido a partir do ponto de linha.
 
-### Formato original do arquivo
-O Mapiah preserva o máximo possível a formatação original do arquivo ao salvar. No entanto, algumas mudanças são feitas durante o parsing e aparecem na versão salva mesmo que o usuário não tenha editado nada:
-* Pontos consecutivos de linha com pontos finais idênticos são mesclados em um único ponto de linha.
-* Linhas com zero ou um ponto de linha são removidas.
-* Referências inexistentes de borda de área são removidas, isto é, a área menciona um ID de borda, mas não há uma linha com o mesmo ID no arquivo.
-* Áreas sem referências de borda são removidas.
-* Opções de linha definidas na área [LINE DATA] são movidas para a definição da linha. Não confundir com opções de ponto de linha, que são definidas na área [LINE DATA] e são preservadas lá.
-* Opções de subtipo definidas antes do primeiro ponto de linha ou no primeiro ponto são transformadas em subtipo da linha.
-* A seção de configurações vai da linha `encoding` até o primeiro elemento que não é uma configuração, um comentário ou uma linha vazia. Comentários e linhas vazias entre as configurações são mantidos. Configurações encontradas mais adiante no arquivo sobem para a seção de configurações, antes das suas linhas vazias finais; nada mais é movido.
+**Cúbico suave do xTherion**: o ponteiro é o primeiro ponto de controle do próximo segmento de linha. O segundo ponto de controle do segmento atual o espelha do outro lado do ponto de linha, então a linha fica suave ali.
+
+* Segure Shift para manter o ponto de controle em um múltiplo do ângulo preferencial, medido a partir do ponto de linha.
+* Segure Ctrl para manter o ponto de controle espelhado à mesma distância do ponto de linha.
+* Segure Alt para fazer um canto. O segmento de linha atual fica como está, e você só altera o próximo. Comece a arrastar sem Alt, e pressione-o antes de soltar o botão do mouse.
+* Shift e Alt podem ser usados juntos.
+
+### Conexão de mapa
+
+Uma conexão de mapa é uma linha que liga um corte à sua base. O Mapiah pode desenhá-la para você, para cortes com os nomes que o TopoDroid dá.
+
+1. Selecione um ou mais pontos do tipo _Corte_.
+2. Pressione M, ou clique em _Criar linhas de conexão de mapa_.
+
+A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, como em `caverna-xs-12`. O croqui ativo precisa ter um ponto `station` com esse nome. Se os dois existem, o Mapiah desenha uma linha do tipo _Conexão de mapa_ entre os dois pontos.
 
 ## Selecionando elementos
-Para selecionar um elemento, clique nele com a ferramenta _Selecionar elemento_ ativa. Para selecionar vários elementos, mantenha a tecla _Shift_ pressionada enquanto clica neles. Para desselecionar um elemento, mantenha a tecla _Shift_ pressionada enquanto clica nele. Para selecionar todos os elementos, use a opção _Selecionar tudo_ na ferramenta _Selecionar elemento_ ou use o atalho de teclado _Ctrl+A_.
 
-Também é possível selecionar elementos arrastando uma janela de seleção com o mouse. Para fazer isso, clique e segure o botão esquerdo do mouse em uma área vazia do canvas e arraste o mouse. Todos os elementos que estão total ou parcialmente dentro da janela de seleção serão selecionados. Para adicionar elementos à seleção, mantenha a tecla _Shift_ pressionada enquanto arrasta a janela de seleção.
+Com a ferramenta _Selecionar_ (C):
 
-Ao clicar em uma linha que define a borda de uma área, o comportamento depende das teclas modificadoras pressionadas:
+* **Selecionar um elemento**: clique nele. O que estava selecionado antes é desselecionado.
+* **Acrescentar um elemento à seleção, ou tirá-lo dela**: use Ctrl+clique nele.
+* **Selecionar tudo**: pressione Ctrl+A.
+* **Desselecionar tudo**: pressione Esc, ou clique em uma parte vazia da área de desenho.
+* **Selecionar vários de uma vez**: arraste a partir de uma parte vazia da área de desenho para desenhar uma janela de seleção. Segure Ctrl para acrescentar à seleção.
 
-1. **Sem modificador (ou modificadores diferentes de Ctrl+Shift)**: tanto a área quanto a linha são candidatas à seleção. Se exatamente uma delas já estiver selecionada, a outra é adicionada; caso contrário, a caixa de diálogo "Vários elementos clicados" é exibida para que você escolha qual(is) elemento(s) adicionar à seleção.
-2. **Ctrl+clique (sem Alt nem Shift)**: apenas linhas de borda são adicionadas à seleção diretamente, sem exibir a caixa de diálogo. Se a área tiver mais de uma linha de borda, o primeiro clique seleciona todas as linhas de borda dessa área. Cliques adicionais com Ctrl, enquanto você mantiver Ctrl pressionado, percorrem as linhas de borda da mesma área na ordem em que aparecem nos `THAreaBorderTHIDs` da área e depois voltam a selecionar todas as linhas de borda.
-3. **Ctrl+Alt+clique (sem Shift)**: apenas a área é adicionada à seleção diretamente, sem exibir a caixa de diálogo.
+A janela de seleção seleciona os pontos e as linhas que estão inteiramente dentro dela. Ela não seleciona áreas.
+
+O ponteiro vira uma mão apontando onde um clique seleciona um elemento: sobre um ponto ou uma linha, ou sobre a linha de borda de uma área.
+
+Se há mais de um elemento onde você clica, o diálogo _Vários elementos clicados_ deixa você escolher um deles ou todos. Depois o ponteiro volta para onde você clicou, sobre o que você escolheu, e você já pode arrastar. No Linux com Wayland, isso depende do ambiente gráfico.
+
+### Áreas e as suas linhas de borda
+
+Clique na linha de borda de uma área para selecionar a área, a linha ou as duas. As teclas que você segura decidem:
+
+* **Nenhuma tecla**: o diálogo _Vários elementos clicados_ deixa você escolher.
+* **Ctrl**: o mesmo, mas a sua escolha é acrescentada à seleção ou tirada dela.
+* **Shift**: seleciona a área, sem diálogo. Clique de novo para selecionar as linhas de borda dela.
+* **Ctrl+Shift**: o mesmo que Shift, mas os outros elementos selecionados continuam selecionados.
+
+Continue segurando Shift e clique de novo para percorrer as escolhas:
+
+1. A área.
+2. Todas as linhas de borda dela.
+3. Se há várias, cada linha de borda, na ordem que elas têm na área.
+
+Depois recomeça pela área. Se você clica onde linhas de borda de várias áreas se encontram, as escolhas de cada área vêm uma depois da outra.
 
 ## Operações com elementos
 
+Estas agem sobre os elementos selecionados. Ctrl+Z desfaz cada uma em um só passo.
+
 ### Copiar e colar
-Elementos selecionados podem ser copiados para uma área de transferência (clipboard) e colados no arquivo atual ou em outro arquivo aberto.
 
-**Para copiar elementos selecionados:**
-- Pressione _Ctrl+C_
-- Pelo menos um elemento deve estar selecionado
+1. Selecione os elementos e pressione Ctrl+C.
+2. Para colá-los em outro arquivo, vá para a aba dele.
+3. Pressione Ctrl+V.
 
-**Para colar elementos copiados:**
-- Pressione _Ctrl+V_
-- Os elementos colados aparecem no croqui atual
-- Todos os elementos filhos (segmentos de linha, bordas de área, etc.) são automaticamente incluídos na colagem
-- As referências de THID são automaticamente resolvidas para evitar conflitos: se o THID de um elemento colado já existe no arquivo de destino, um novo THID exclusivo é automaticamente gerado
-- Os elementos colados se tornam a nova seleção, deixando-os prontos para edição ou movimento adicional
-- A operação de colagem pode ser desfeita com _Ctrl+Z_
+Os elementos vão para o croqui ativo e se tornam a seleção. Tudo o que eles têm vai junto, como os pontos de linha. Uma área leva junto as suas linhas de borda.
 
-**Colagem entre arquivos:**
-Quando você tem múltiplos arquivos abertos em abas, você pode copiar elementos de um arquivo e colá-los em outro arquivo. Simplesmente alterne para a aba do arquivo de destino e pressione _Ctrl+V_.
-
-### Duplicar
-Elementos selecionados podem ser rapidamente duplicados no mesmo lugar.
-
-**Para duplicar elementos selecionados:**
-- Pressione _Ctrl+D_
-- Todos os elementos selecionados e seus filhos são duplicados
-- Os elementos duplicados aparecem na mesma posição que os originais
-- A operação de duplicação cria novos IDs exclusivos para todos os elementos duplicados
-- Os elementos duplicados se tornam a nova seleção
-- A operação de duplicação pode ser desfeita com _Ctrl+Z_
+Se um ID já existe no arquivo, o elemento colado ganha um novo. As referências a ele, como as das bordas de área, acompanham o novo ID.
 
 ### Recortar
-Elementos selecionados podem ser recortados (copiados para a área de transferência e imediatamente removidos do arquivo).
 
-**Para recortar elementos selecionados:**
-- Pressione _Ctrl+X_
-- Pelo menos um elemento deve estar selecionado
-- Os elementos são copiados para a área de transferência e então removidos do arquivo
-- O conteúdo da área de transferência pode ser colado com _Ctrl+V_ no mesmo arquivo ou em outro arquivo aberto
-- A operação de recortar pode ser desfeita com _Ctrl+Z_, que restaura os elementos nas suas posições originais
+Pressione Ctrl+X para copiar os elementos selecionados e removê-los do arquivo. Depois você pode colá-los no mesmo arquivo ou em outro.
+
+### Duplicar
+
+Pressione Ctrl+D para duplicar os elementos selecionados. As cópias ficam no mesmo lugar que os originais e se tornam a seleção. Elas têm IDs próprios.
 
 ### Criar IDs
-Dá um id do Therion (`-id`) a cada ponto, linha e área que ainda não tem um, para que outros comandos do Therion (bordas de área, `join`, conexões de mapa) possam se referir a eles. Elementos que já têm id o mantêm.
 
-**Onde encontrar** (clique com o botão direito na árvore do projeto):
-- Na linha de um arquivo `.th2`: _Criar IDs para todos os elementos_, para todos os croquis do arquivo, inclusive os ocultos
-- Na linha de um croqui: _Criar IDs para os elementos_, para os croquis selecionados, ou só para o croqui clicado se ele não estiver selecionado
-- Na linha de um ponto, linha ou área: _Criar IDs_, para os elementos selecionados, ou só para o elemento clicado se ele não estiver selecionado
+Os comandos do Therion, como `join` e as bordas de área, se referem aos elementos pelos IDs deles. Este comando dá um ID (a opção `-id`) a cada ponto, linha e área que não tem um. Os IDs que já existem não mudam.
 
-**Os ids:**
-- São `<id do croqui>-point<n>`, `<id do croqui>-line<n>` ou `<id do croqui>-area<n>`, por exemplo `caverna-scrap1-line3`
-- Cada tipo é numerado separadamente, na ordem do arquivo, pulando ids que já existem no arquivo
-- O id do croqui no início os mantém únicos entre os arquivos de uma topografia: o Therion resolve ids por topografia, e os ids de croquis já precisam ser únicos nele
+Clique com o botão direito em uma linha da árvore do projeto e escolha:
 
-**Observações:**
-- Uma mensagem informa quantos ids foram criados
-- É um único passo, desfeito com _Ctrl+Z_
-- A opção fica desabilitada quando todos os elementos do seu escopo já têm id, no modo texto e para arquivos com problemas
+* em um arquivo `.th2`, _Criar IDs para todos os elementos_: para todos os croquis dele, mesmo os ocultos;
+* em um croqui, _Criar IDs para os elementos_: para os croquis selecionados;
+* em um ponto, linha ou área, _Criar IDs_: para os elementos selecionados.
+
+Se o croqui ou elemento em que você clica não está selecionado, o comando só age sobre ele.
+
+Uma mensagem diz quantos IDs foram criados. O comando fica desabilitado quando nada precisa de um ID, no modo texto e para arquivos com problemas.
+
+**Os novos IDs** têm o ID do croqui, o tipo do elemento e um número, como em `caverna-scrap1-line3`. Pontos, linhas e áreas são numerados separadamente, na ordem do arquivo. Números já usados são pulados.
+
+Eles começam com o ID do croqui para serem únicos em toda a topografia, como o Therion exige.
+
+## Opções do elemento
+
+Clique com o botão direito em um elemento selecionado, ou pressione O, para abrir as opções dos elementos selecionados. As opções dependem dos tipos dos elementos.
+
+Em um número com decimais, digite vírgula ou ponto. O Mapiah muda a vírgula para ponto, de que o Therion precisa.
+
+Duas opções também têm botões e atalhos próprios:
+
+* _Alternar opção de borda nas linhas de declive selecionadas_ (Ctrl+B): liga ou desliga `border`. Linhas de outros tipos não mudam.
+* _Alternar opção de visibilidade nos elementos selecionados_ (V): desliga ou liga `visibility`.
+
+Para editar as opções de um croqui, clique com o botão direito na linha dele na árvore do projeto e escolha _Opções…_.
+
+Em um projeto, _Renomear croqui…_, na mesma janela, muda o ID do croqui e todas as referências a ele.
+
+### Fechar uma linha
+
+Mude a opção _Fechar_ de uma linha para _Ligado_ para fechar a linha. Se o início e o fim dela não estão no mesmo lugar, o Mapiah acrescenta um segmento de linha que os une:
+
+* um reto, se o primeiro e o último segmentos da linha são retos;
+* uma curva Bézier nos outros casos.
+
+A curva se une de forma suave a uma curva Bézier, e em ângulo a um segmento reto.
+
+Para alternar _Fechar_ entre _Ligado_ e _Desligado_ sem abrir as opções, selecione as linhas e pressione Shift+C. Se a opção não está _Ligado_ em todas, ela passa a _Ligado_ em todas.
+
+Ctrl+Z desfaz a opção e o novo segmento de linha juntos.
+
+Se _Fechar_ está _Ligado_ nas [opções padrão](#opções-padrão), cada nova linha é fechada do mesmo modo quando você termina de desenhá-la.
+
+Mudar a opção depois para _Desligado_ ou _Automático_, ou removê-la, não remove o segmento de linha.
+
+### Esboços de um croqui
+
+A opção _Esboço_ de um croqui define as imagens que o Therion desenha embaixo dele. Elas são desenhadas quando o layout tem `sketches on`.
+
+Escolha _Definido_ para ver os esboços do croqui. Para cada um, você pode editar o nome do arquivo e as coordenadas do seu canto inferior esquerdo.
+
+* _Adicionar imagem carregada_ adiciona uma imagem que já está no desenho, e preenche o nome do arquivo e as coordenadas dela.
+* _Adicionar de arquivo…_ adiciona uma imagem do disco. Digite as coordenadas dela, já que ela não tem lugar na área de desenho.
+* _Remover esboço_ remove um esboço.
+
+O caminho da imagem é salvo em relação ao arquivo `.th2`.
+
+O Therion não redimensiona nem rotaciona esboços. O Mapiah avisa se a imagem está redimensionada ou rotacionada na área de desenho.
+
+### Opções em uma janela própria
+
+No build Mapiah Multiwindow, estas janelas sempre abrem em uma janela própria, fora da área de desenho:
+
+* as opções de elementos, croquis e segmentos de linha, e as opções padrão;
+* os tipos de ponto, linha e área, e os tipos de segmento de linha;
+* as imagens e os alvos de ajuste;
+* as listas _Vários elementos clicados_ e _Vários pontos clicados_, exibidas quando um clique atinge mais de um.
+
+O diálogo _Simplificar linhas interativamente_ também: veja [Simplificar com uma prévia](#simplificar-com-uma-prévia).
+
+Você pode mover essa janela para qualquer lugar, inclusive para outro monitor. Arraste o seu título para movê-la e as suas bordas para redimensioná-la.
+
+Ela abre onde abriria na área de desenho. No Linux, o ambiente gráfico escolhe o lugar.
+
+_Fechar_, Esc ou Ctrl+W a fecha. Ela também fecha sozinha, como quando você clica na área de desenho.
+
+As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Del e Backspace não.
+
+As escolhas de uma opção e os tipos abertos a partir dela abrem ao lado da linha clicada.
+
+O build normal e o Linux X11 mantêm todas as janelas de opções na área de desenho.
+
+## Opções padrão
+
+As opções padrão são dadas a cada novo ponto, linha ou área. Elas evitam que você defina a mesma opção várias vezes.
+
+1. Pressione O sem nada selecionado, ou clique em _Opções padrão_ no canto superior direito.
+2. Escolha a aba _Pontos_, _Linhas_ ou _Áreas_.
+3. Defina as opções, como você faz para um elemento.
+
+Elas são usadas até que você as altere. Para remover uma, deixe-a como não definida. Para remover todas as da aba atual, clique em _Redefinir_.
+
+Um novo elemento só recebe as opções que o tipo dele aceita. Por exemplo, um `clip` padrão para linhas só é usado nos tipos de linha que têm essa opção.
+
+## Salvar
+
+Pressione Ctrl+S para salvar o arquivo, ou Ctrl+Shift+S para salvá-lo com outro nome.
+
+### Formato original do arquivo
+
+O Mapiah mantém o texto original do arquivo o máximo possível. As linhas que você não alterou são salvas como estavam.
+
+Mesmo assim, algumas coisas são corrigidas quando o arquivo é lido, e as correções são salvas com ele:
+
+* **Bordas de área que não existem** são removidas: aquelas cujo ID nenhuma linha do arquivo tem.
+* **Opções da linha entre os pontos de linha** vão para a primeira linha do comando `line`. As opções dos pontos de linha ficam onde estão.
+* **Um subtipo definido antes do primeiro ponto de linha, ou nele**, se torna o subtipo da linha.
+* **Configurações encontradas mais abaixo** sobem para junto das que estão no início do arquivo.
+
+As configurações do início vão da linha `encoding` até o primeiro elemento que não é uma configuração, um comentário ou uma linha vazia. Comentários e linhas vazias entre configurações são mantidos. As configurações que sobem ficam antes das últimas linhas vazias dessa parte. Nada mais é movido.
+
+### Linhas inúteis
+
+Linhas inúteis são partes do arquivo que não acrescentam nada ao desenho:
+
+* linhas com menos de dois pontos de linha;
+* áreas sem borda;
+* pontos de linha repetidos: pontos de linha seguidos no mesmo lugar.
+
+O Mapiah as apaga quando lê o arquivo. Para mantê-las, ligue a configuração _Manter linhas inúteis_ antes de abrir o arquivo.
+
+Quando são mantidas, o texto delas fica no arquivo, no mesmo lugar:
+
+* **Linhas e áreas** não aparecem na área de desenho e não podem ser selecionadas nela. Para vê-las ou mudá-las, use o [modo texto](#modo-texto). Os IDs delas não podem ser dados a outros elementos.
+* **Pontos de linha repetidos** geralmente aparecem como um só ponto. Se você mover ou apagar esse ponto, os pontos repetidos dele são apagados do arquivo.
+
+## Imagens
+
+Você pode colocar imagens embaixo do desenho, para desenhar sobre elas:
+
+* **XVI**: topografias exportadas pelo Therion e por outros programas, com visadas, bases e uma grade;
+* **imagens raster**, como croquis digitalizados;
+* **imagens SVG**. Estas só aparecem no Mapiah, já que o XTherion não as tem.
+
+Para adicionar uma, pressione I, ou clique em _Adicionar imagem_ na lista de imagens. O Mapiah então muda o zoom para mostrar o desenho inteiro, com a nova imagem.
+
+### A lista de imagens
+
+Pressione Alt+I, ou clique em _Alterar imagem_ no canto inferior direito. Cada imagem tem:
+
+* uma caixa de seleção para mostrá-la ou ocultá-la;
+* uma caixa de seleção para mostrar ou ocultar a grade dela, só para imagens XVI;
+* o nome do arquivo;
+* um botão _Editar imagem_, para movê-la, redimensioná-la ou rotacioná-la na área de desenho;
+* um botão _Redefinir transformação da imagem_;
+* um botão _Remover imagem_;
+* uma alça (⣿), para mudar o lugar dela na lista.
+
+Acima da lista, dois botões agem sobre todas as imagens: um as mostra ou oculta (Ctrl+I), o outro mostra ou oculta as grades delas (Ctrl+G<!-- macos: ⌥⌘G -->). Se alguma está oculta, o botão mostra todas.
+
+### Visibilidade da imagem
+
+Uma imagem oculta não é desenhada, mas continua no arquivo.
+
+### Visibilidade da grade
+
+Ocultar a grade de uma imagem XVI mantém na área de desenho as visadas, as bases, os contornos das passagens e as linhas do esboço dela. Essa escolha não é salva: a grade aparece de novo quando você reabre o arquivo.
+
+### Contornos das passagens
+
+As imagens XVI mostram o contorno da passagem em volta de cada visada que tem dimensões para a esquerda, para a direita, para cima e para baixo. Os contornos são cinza-claros e ficam sob as visadas.
+
+### Modo de transformação da imagem
+
+1. Clique no botão _Editar imagem_ da imagem.
+2. Mova, redimensione, rotacione ou espelhe a imagem, como descrito abaixo.
+3. Pressione Esc para terminar.
+
+A imagem tem pequenas alças pretas nos cantos e no meio de cada lado. Clique na imagem para alternar entre redimensionar e rotacionar.
+
+Para desfazer tudo o que foi feito na imagem, clique em _Redefinir transformação da imagem_. Ela volta ao tamanho e ao ângulo originais, às coordenadas 0, 0 e a ficar visível, com a sua grade. A raiz XVI não muda.
+
+### Movimento da imagem
+
+Arraste a imagem, ou use as setas. As teclas que você pode segurar estão descritas em [Modificadores de arrasto](#modificadores-de-arrasto). Com Alt, você pode começar a arrastar em qualquer lugar da área de desenho.
+
+### Redimensionamento da imagem
+
+Arraste uma alça preta. Enquanto arrasta, você pode segurar:
+
+* **Shift**, para manter as proporções;
+* **Alt**, para redimensionar a partir do centro para os dois lados;
+* **Ctrl**, para um controle mais fino.
+
+No Linux, alguns ambientes usam Alt+arrastar para mover janelas. Se é o caso do seu, escolha outra tecla para isso nas configurações do sistema.
+
+**Para espelhar a imagem**, pressione Alt+M (na horizontal) ou Ctrl+M<!-- macos: ⇧⌘M --> (na vertical), ou use os dois botões à esquerda da área de desenho.
+
+### Rotação da imagem
+
+1. Clique na imagem no modo de transformação. As alças dos cantos ficam curvas, e um marcador de pivô aparece.
+2. Arraste uma alça curva para rotacionar a imagem.
+
+A imagem gira em torno do pivô. Arraste o marcador para mudá-lo. Em imagens XVI com uma raiz XVI, o pivô não pode ser movido.
+
+Enquanto rotaciona, você pode segurar:
+
+* **Ctrl**, para rotacionar em passos do ângulo preferencial;
+* **Shift**, para manter o canto oposto no lugar.
+
+### Reordenação de imagens
+
+Arraste a alça (⣿) de uma imagem para o novo lugar dela na lista. Uma barra colorida mostra para onde ela vai. Ctrl+Z desfaz a mudança.
+
+As imagens no alto da lista são desenhadas embaixo das outras. É o contrário da árvore do projeto.
+
+### Arquivos SVG
+
+Um arquivo SVG precisa ter um `viewBox`, ou `width` e `height` em números. Sem eles, o Mapiah mostra um erro e não adiciona a imagem.
+
+## Modificadores de arrasto
+
+As mesmas teclas funcionam quando você move imagens, elementos selecionados e pontos selecionados de uma linha. Você pode combiná-las.
+
+### Mover com o mouse
+
+Arraste o que está selecionado. O ponteiro vira uma mão aberta onde você pode começar a arrastar: sobre um ponto ou uma linha selecionados, ou sobre a linha de borda de uma área selecionada. No Windows, ele vira quatro setas.
+
+Enquanto arrasta, você pode segurar:
+
+* **Alt**, para começar a arrastar em qualquer lugar da área de desenho. A seleção não muda;
+* **Ctrl**, para mover só na horizontal ou na vertical;
+* **Shift**, para desligar o ajuste por um momento.
+
+### Mover com o teclado
+
+* **Seta**: move pela configuração _Fator de ajuste_, em unidades do desenho.
+* **Shift+Seta**: move dez vezes mais.
+* **Alt+Seta**: move 1 pixel de tela.
+* **Alt+Shift+Seta**: move 10 pixels de tela.
+
+Essas teclas também movem o último ponto de linha de uma linha que você está desenhando.
+
+### Redimensionar, rotacionar e espelhar elementos
+
+Isto precisa da configuração _Ativar transformações de elementos_. A seleção então tem alças.
+
+**Para redimensionar**, arraste uma alça. Enquanto arrasta, você pode segurar:
+
+* **Shift**, para manter as proporções;
+* **Alt**, para redimensionar a partir do centro para os dois lados;
+* **Ctrl**, para um controle mais fino.
+
+No Linux, alguns ambientes usam Alt+arrastar para mover janelas. Se é o caso do seu, escolha outra tecla para isso nas configurações do sistema.
+
+**Para rotacionar**, clique nos elementos selecionados, e depois arraste uma alça de um canto. Enquanto arrasta, você pode segurar:
+
+* **Ctrl**, para rotacionar em passos do ângulo preferencial;
+* **Shift**, para manter o canto oposto no lugar.
+
+**Para espelhar**, pressione Alt+M (na horizontal) ou Ctrl+M<!-- macos: ⇧⌘M --> (na vertical). Enquanto você rotaciona, use H e V.
+
+## Croquis
+
+Os croquis de cada arquivo `.th2` estão listados na árvore do projeto. Clique na seta de um arquivo para vê-los. Como no Therion, o croqui no alto é desenhado em cima dos outros.
+
+Arquivos abertos que não estão no projeto são listados em _Arquivos abertos fora do projeto_, mesmo sem projeto aberto.
+
+**Para tornar um croqui o ativo**, faça uma destas coisas:
+
+* clique na linha dele na árvore do projeto;
+* use Alt+clique nele na área de desenho;
+* pressione Alt+K para ir ao próximo.
+
+**Para adicionar um croqui**, pressione K, ou clique com o botão direito na linha do arquivo e escolha _Adicionar croqui_.
+
+**Para outras ações**, clique com o botão direito na linha de um croqui. Você pode copiá-lo, recortá-lo, duplicá-lo, apagá-lo, ocultá-lo ou mostrá-lo, abrir as opções dele, mudar o lugar dele e, em um projeto, renomeá-lo. Se vários croquis estão selecionados, a ação vale para todos eles. Ctrl+clique seleciona vários.
+
+Croquis copiados e recortados são colados com Ctrl+V. Ctrl+Z desfaz essas alterações.
+
+### Visibilidade do croqui
+
+Clique no ícone de olho na linha de um croqui para mostrá-lo ou ocultá-lo. Isso não abre a aba do arquivo. A linha de um croqui oculto fica esmaecida, mas os elementos dele continuam na árvore.
+
+* O croqui ativo não pode ser ocultado. Ative outro antes.
+* Ativar um croqui oculto o mostra. No modo texto, clicar na linha dele só move o cursor.
+* Não há ícone de olho em um arquivo com um só croqui.
+
+Para agir sobre todos os croquis de uma vez, clique com o botão direito na linha do arquivo e escolha _Ocultar todos exceto o ativo_ ou _Mostrar todos os croquis_.
+
+### Reordenação de croquis
+
+Arraste a linha do croqui, ou use o menu do botão direito dela ou os atalhos (veja [Mudar a ordem](#mudar-a-ordem)).
+
+Um croqui novo, colado ou duplicado vai logo depois do ativo. Para saber como o Therion ordena os croquis no mapa, veja [Como a ordem funciona](#como-a-ordem-funciona).
 
 ## Simplificar linhas
-Curvas Bézier e segmentos de linha reta são simplificados de forma diferente. Para simplificar linhas, selecione-as primeiro. É possível ter outros tipos de elementos selecionados (pontos ou áreas) durante a simplificação; eles não serão alterados pelo processo.
+
+Simplificar remove os pontos de linha de que uma linha não precisa, mantendo quase a mesma forma.
+
+1. Selecione as linhas. Pontos e áreas que também estejam selecionados não mudam.
+2. Pressione Ctrl+L.
+3. Pressione de novo para simplificar mais.
 
 ### Métodos de simplificação
-Há três métodos de simplificação de linha disponíveis:
-* __Manter tipos originais (Ctrl+L)__: cada segmento de linha é simplificado usando o algoritmo de simplificação do seu próprio tipo.
-* __Forçar Bézier (Ctrl+Alt+L)__: todos os segmentos de linha são, se necessário, primeiro convertidos para curvas Bézier e então simplificados usando o algoritmo de simplificação de Bézier.
-* __Forçar reta (Ctrl+Shift+L)__: todos os segmentos de linha são, se necessário, primeiro convertidos para retas e então simplificados usando o algoritmo de simplificação de reta.
 
-O __diálogo de simplificação interativa de linhas (Ctrl+Alt+Shift+L)__ expõe esses mesmos parâmetros com uma visualização imediata. Use-o para alternar entre os três métodos e ajustar a intensidade da simplificação antes de confirmar o resultado final. Fechar o diálogo, salvá-lo ou clicar fora dele mantém a visualização atual como uma única ação desfazível. Cancelar restaura as linhas selecionadas originais sem criar uma entrada de desfazer.
+* **Simplificar linhas** (Ctrl+L): cada segmento de linha mantém o seu tipo, reto ou curva Bézier.
+* **Simplificar linhas forçando Bézier** (B): antes, tudo vira curva Bézier.
+* **Simplificar linhas forçando reto** (Shift+B): antes, tudo vira segmento de linha reto.
 
-### Segmentos de linha em curva Bézier
-Cada pressionamento de _Ctrl+[Alt]+L_ executa uma rodada de simplificação. O Mapiah usa um algoritmo iterativo para simplificar segmentos em curva Bézier. Ele opera no espaço do canvas. A tolerância inicial (epsilon) equivale a 1,5 pixels de tela. Esse valor é convertido para coordenadas do canvas. Em cada execução subsequente, a tolerância é aumentada pelo mesmo valor inicial.
+### Simplificar com uma prévia
 
-### Segmentos de linha mistos
-Quando uma linha contém tanto segmentos em curva Bézier quanto segmentos retos, o Mapiah trata cada parte separadamente. Cada parte contendo apenas segmentos Bézier é simplificada usando o algoritmo de simplificação de Bézier. Cada parte contendo apenas segmentos retos é simplificada usando o algoritmo de simplificação de reta.
+_Simplificar linhas interativamente_ (Ctrl+Shift+I) mostra o resultado enquanto você escolhe o método e a intensidade.
 
-### Segmentos de linha reta
-Cada pressionamento de _Ctrl+[Shift]+L_ executa uma rodada de simplificação. O Mapiah usa uma versão iterativa (não recursiva) do [algoritmo de Ramer–Douglas–Peucker](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm) para simplificar segmentos de linha reta. Ele opera no espaço do canvas. A tolerância inicial (epsilon) equivale a 1,5 pixels de tela. Esse valor é convertido para coordenadas do canvas. Em cada execução subsequente, a tolerância é aumentada pelo mesmo valor inicial.
+* **Para ficar com o resultado**, clique em _Salvar_ ou _Fechar_, ou clique fora do diálogo. Ctrl+Z o desfaz em um só passo.
+* **Para desistir dele**, clique em _Cancelar_ ou pressione Esc. As linhas ficam como estavam.
+
+No build Mapiah Multiwindow, ele abre em uma [janela própria](#opções-em-uma-janela-própria), que você pode mover para outro monitor. Enquanto ela está aberta, você pode aplicar zoom e deslocar o desenho com o mouse, o trackpad e as teclas de zoom, para ver o resultado de perto. O zoom não muda o resultado: a tolerância continua a do zoom com que a janela foi aberta.
+
+Todo o resto na janela do desenho espera até você fechá-la. Um clique ali a fecha e fica com o resultado.
+
+### Como as linhas são simplificadas
+
+* **Tolerância**: quanto a linha pode se afastar da forma original. Começa em 1 pixel de tela, e cresce o mesmo tanto cada vez que você repete o comando. Como ela é medida na tela, afastar o zoom simplifica mais.
+* **Segmentos de linha retos** usam o [algoritmo de Ramer–Douglas–Peucker](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm).
+* **Curvas Bézier** usam um algoritmo próprio.
+* **Linhas mistas** são tratadas em partes: cada sequência de segmentos de linha do mesmo tipo é simplificada por si.
 
 ## Converter segmentos de linha
 
-O Mapiah pode converter segmentos de linha entre os tipos reta e Bézier sem alterar a seleção da linha.
+Você pode transformar segmentos de linha retos em curvas Bézier, e o contrário:
 
-**Atalhos e botões:**
-- Pressione `J` ou clique no botão **Converter segmentos de linha para Bézier** para converter para Bézier.
-- Pressione `Shift+J` ou clique no botão **Converter segmentos de linha para reta** para converter para reta.
+* **J**, ou _Converter segmentos de linha para Bézier_;
+* **Shift+J**, ou _Converter segmentos de linha para reta_.
 
-**Quando está disponível:**
-- No modo de edição de linha (_N_), a ação fica habilitada quando pelo menos um ponto selecionado não é o ponto inicial da linha.
-- No modo de seleção (_C_), a ação fica habilitada quando pelo menos uma linha está selecionada.
+O que é convertido depende de onde você está:
 
-**Como funciona:**
-- No modo de edição de linha, apenas os segmentos selecionados que não são o segmento inicial são convertidos.
-- No modo de seleção, todas as linhas selecionadas são processadas e cada segmento não inicial é convertido para o tipo solicitado.
-- Segmentos que já estão no tipo solicitado permanecem inalterados.
-- Linhas mistas podem ser convertidas em qualquer direção.
-- A operação pode ser desfeita com _Ctrl+Z_.
+* **Com linhas selecionadas**: todos os segmentos de linha delas.
+* **Na [edição de linha](#edição-de-linha)**: os segmentos de linha que terminam nos pontos de linha selecionados. O primeiro ponto de uma linha não tem nenhum, então selecionar só ele não basta.
+
+Segmentos de linha que já têm aquele tipo não mudam. A seleção continua a mesma, e Ctrl+Z desfaz a conversão.
 
 ## Dividir linha nos pontos selecionados
 
-No modo de edição de linha (_N_), selecione um ou mais pontos internos da linha e pressione _Ctrl+P_ para dividir a linha em múltiplas linhas nesses pontos.
+1. Na [edição de linha](#edição-de-linha), selecione um ou mais pontos de linha, mas não as extremidades da linha.
+2. Pressione Ctrl+P.
 
-**Como funciona:**
-- A primeira nova linha contém todos os segmentos desde o início da linha original até o primeiro ponto selecionado (inclusive).
-- Cada linha subsequente começa com um novo segmento reto cujo ponto final é uma cópia da posição do último ponto de divisão selecionado, seguido pelos segmentos originais até o próximo ponto selecionado (ou o fim da linha).
-- Após a divisão, todas as novas linhas criadas ficam selecionadas.
-- A operação pode ser desfeita com _Ctrl+Z_.
+A linha é dividida em cada um desses pontos, e as novas linhas ficam selecionadas. Ctrl+Z desfaz a divisão.
 
-**IDs:** Se a linha original possuía a opção `-id` (por exemplo, `parede1`), cada nova linha recebe um ID derivado: `parede1-1`, `parede1-2`, e assim por diante.
+Se a linha tinha um ID, como em `parede1`, as novas linhas são `parede1-1`, `parede1-2` e assim por diante.
 
-**Limitação:** Linhas que fazem parte da borda de uma área não podem ser divididas. Uma mensagem é exibida caso isso seja tentado.
+Uma linha que é borda de uma área não pode ser dividida. O Mapiah mostra uma mensagem.
 
 ## Dividir linhas em cruzamentos
 
-Pressione `Ctrl+Shift+X` para dividir as linhas selecionadas em cada interseção com outras linhas selecionadas no mesmo croqui.
+1. Selecione duas ou mais linhas do mesmo croqui.
+2. Pressione Ctrl+Shift+X.
 
-**Como funciona:**
-- Para cada linha selecionada, cada ponto de cruzamento com qualquer outra linha selecionada é calculado.
-- Cada cruzamento vira um ponto de divisão, produzindo múltiplas linhas.
-- As novas linhas herdam as opções da original; se a linha original possuía a opção `-id` (por exemplo, `parede1`), cada nova linha recebe um ID derivado: `parede1-1`, `parede1-2`, e assim por diante.
-- Após a divisão, todas as linhas recém-criadas ficam selecionadas.
-- A operação pode ser desfeita com `Ctrl+Z`.
-- **Limitação:** Linhas que fazem parte da borda de uma área não podem ser divididas. Uma mensagem é exibida caso isso seja tentado.
+Cada linha é dividida onde cruza outra linha selecionada, e as novas linhas ficam selecionadas. Elas mantêm as opções da linha original. Ctrl+Z desfaz a divisão.
+
+Os IDs e as bordas de área funcionam como em [Dividir linha nos pontos selecionados](#dividir-linha-nos-pontos-selecionados).
 
 ## Juntar linhas em extremidades coincidentes
 
-Pressione `Ctrl+J` (ou clique no botão **Juntar linhas em extremidades coincidentes**) para juntar linhas selecionadas cujas extremidades de início/fim coincidam.
+Isto transforma em uma só as linhas cujas extremidades se encontram.
 
-**Quando está disponível:**
-A ação fica habilitada quando há pelo menos duas linhas selecionadas.
+1. Selecione duas ou mais linhas.
+2. Pressione Ctrl+J<!-- macos: ⇧⌘J -->, ou clique em _Juntar linhas em extremidades coincidentes_.
 
-**Como funciona:**
-- A operação verifica as linhas selecionadas em busca de extremidades coincidentes usando tolerância equivalente a 3 pixels de tela (convertida para coordenadas de canvas no momento da execução, conforme o zoom atual).
-- Uma única execução pode produzir múltiplas linhas finais quando as linhas selecionadas formam grupos independentes.
-- Para cada linha final criada, prevalecem o tipo e as opções da primeira linha selecionada naquele grupo.
-- Os segmentos são reorientados quando necessário para manter continuidade geométrica; segmentos Bézier invertidos preservam a mesma forma visual.
-- As linhas finais criadas ficam selecionadas.
-- A operação pode ser desfeita com _Ctrl+Z_.
+As linhas juntadas ficam selecionadas, e Ctrl+Z desfaz a alteração.
 
-Se não houver extremidades coincidentes, o Mapiah exibe uma mensagem e não altera o arquivo.
+* Duas extremidades se encontram quando estão a até 3 pixels de tela uma da outra. Afastar o zoom facilita juntar linhas um pouco separadas.
+* Se as linhas formam grupos separados, cada grupo vira uma linha.
+* A nova linha tem o tipo e as opções da primeira linha selecionada do seu grupo.
+* As linhas são invertidas quando preciso. O desenho não muda de forma.
+
+Se nenhuma extremidade se encontra, o Mapiah mostra uma mensagem e não altera nada.
 
 ## Juntar
 
-Clique no botão **Juntar…** para escrever uma linha `join`, que diz ao Therion que os pontos e linhas selecionados se conectam com outros, geralmente de outros croquis. O desenho em si não muda: o Therion junta os elementos quando faz o mapa. Para transformar linhas selecionadas numa só, use [Juntar linhas em extremidades coincidentes](#juntar-linhas-em-extremidades-coincidentes).
+_Juntar…_ escreve uma linha `join`. Ela diz ao Therion que os pontos e linhas selecionados se conectam com outros, geralmente de outros croquis.
 
-**Quando está disponível:**
-O botão fica habilitado quando só pontos e linhas estão selecionados, um ou mais, e o arquivo faz parte do projeto aberto.
+O desenho não muda: o Therion junta os elementos quando faz o mapa. Para transformar linhas em uma só, use [Juntar linhas em extremidades coincidentes](#juntar-linhas-em-extremidades-coincidentes).
 
-**Como funciona:**
-- O diálogo começa com os elementos selecionados. Acrescente os outros, como uma linha de outro croqui, pelos IDs deles.
-- Elementos sem ID recebem um quando você juntar. _Ctrl+Z_ retira os IDs novos, mas não a linha `join`, que é uma edição não salva de um arquivo `.th`.
-- A página de ajuda do projeto descreve o resto do diálogo, em _Juntar…_.
+1. Selecione um ou mais pontos e linhas, e nada mais. O arquivo precisa fazer parte do projeto aberto.
+2. Clique em _Juntar…_.
+3. Acrescente os outros elementos pelos IDs deles, como uma linha de outro croqui.
+
+Elementos sem ID ganham um quando você junta. A linha `join` é uma alteração não salva de um arquivo `.th`. Ctrl+Z pergunta se deve retirar os IDs e a linha juntos, ou só os IDs.
+
+A ajuda da página principal descreve o resto do diálogo, em _Juntar_.
 
 ## Mesclar áreas
 
-Pressione _Ctrl+Alt+M_ (ou clique no botão **Mesclar áreas**) para mesclar as linhas de borda das áreas selecionadas no menor número possível de linhas fechadas, substituindo as áreas selecionadas por uma única área mesclada.
+Isto troca as áreas selecionadas por uma só, com o menor número possível de linhas de borda.
 
-**Quando está disponível:**
-A ação é habilitada quando o número total de linhas de borda distintas entre as áreas selecionadas for dois ou mais. As áreas podem ser selecionadas diretamente, ou indiretamente pela seleção de uma ou mais de suas linhas de borda. Isso cobre dois cenários comuns:
-- Uma área que já possui mais de uma linha de borda (`THAreaBorderTHID`).
-- Duas ou mais áreas selecionadas, seja selecionando as próprias áreas ou suas linhas de borda.
+1. Selecione as áreas, ou as linhas de borda delas.
+2. Pressione Ctrl+Shift+A, ou clique em _Mesclar áreas_.
 
-**Como funciona:**
-1. O Mapiah coleta todas as áreas selecionadas, mais quaisquer áreas referenciadas por linhas de borda selecionadas, e então reúne suas linhas de borda distintas (LTSAs — Linhas a Mesclar das Áreas Selecionadas).
-2. Qualquer LTSA que não esteja fechada (último ponto ≠ primeiro ponto) é automaticamente fechada com um segmento reto.
-3. As LTSAs são agrupadas por possibilidade de mesclagem. Linhas pertencem ao mesmo grupo quando se cruzam ou compartilham um segmento geometricamente idêntico; linhas isoladas formam grupos individuais.
-4. Para cada grupo com mais de uma linha, todos os segmentos são montados em uma única linha mesclada usando um algoritmo de traçado do contorno externo.
-5. Uma única nova área é criada, referenciando todas as linhas mescladas como suas bordas.
-6. A área mesclada resultante fica selecionada após a operação.
-7. A operação pode ser desfeita com _Ctrl+Z_.
+Juntas, as áreas precisam ter duas ou mais linhas de borda. Uma só área com várias linhas de borda também serve.
+
+Para selecionar uma área sem o diálogo, use Shift+clique na linha de borda dela (veja [Áreas e as suas linhas de borda](#áreas-e-as-suas-linhas-de-borda)).
+
+A nova área fica selecionada, e Ctrl+Z desfaz a mesclagem.
+
+**O que acontece com as linhas de borda:**
+
+* Linhas que não estão fechadas são fechadas com um segmento de linha reto.
+* Linhas que se cruzam, ou que têm um segmento de linha em comum, viram uma linha que segue o contorno externo delas.
+* Linhas que não tocam nenhuma outra continuam separadas, como bordas da nova área.
 
 **Opções e IDs:**
-- A nova área herda todas as opções (tipo, subtipo etc.) da primeira área selecionada.
-- Cada linha mesclada herda todas as opções da primeira LTSA do seu grupo.
-- IDs Therion explícitos (`-id`) são preservados quando existiam na área canônica e na linha canônica de cada grupo. Linhas e áreas sem ID explícito recebem IDs gerados automaticamente para que possam ser corretamente referenciados como bordas de área.
 
-Se forem detectados segmentos fora do contorno externo durante a mesclagem, o Mapiah exibe uma mensagem de erro e não realiza alterações.
+* A nova área tem o tipo, as opções e o ID da primeira área selecionada.
+* Cada nova linha tem as opções e o ID da primeira linha do seu grupo.
+* Áreas e linhas sem ID ganham um, já que as bordas de área precisam dele.
+
+Se parte de uma linha ficaria fora do contorno externo, o Mapiah mostra um erro e não altera nada.
 
 ## Esconder elementos
-Pressione _Ctrl+H_ para ocultar temporariamente elementos no canvas sem removê-los do arquivo. O botão _Ocultar elementos selecionados_, mostrado enquanto há elementos selecionados, e o botão _Mostrar todos os elementos ocultos_, mostrado enquanto não há, fazem o mesmo.
 
-**Quando há elementos selecionados:**
-* Os elementos selecionados são adicionados à lista de ocultos e desselecionados.
-* Elementos ocultos não são desenhados no canvas e não podem ser clicados ou selecionados.
+Esconda elementos por um tempo para trabalhar no que está embaixo deles. Ctrl+H<!-- macos: ⇧⌘H --> faz uma de duas coisas:
 
-**Quando não há elementos selecionados:**
-* Todos os elementos ocultos voltam a ser visíveis.
+* **Com elementos selecionados**, os oculta. O botão é _Ocultar elementos selecionados_.
+* **Sem nada selecionado**, mostra de novo todos os elementos ocultos. O botão é _Mostrar todos os elementos ocultos_.
 
-Elementos ocultos são um estado temporário apenas do canvas: não são salvos no arquivo e são sempre restaurados quando o arquivo é reaberto.
+Elementos ocultos não são desenhados, e não se pode clicar neles. Eles continuam no arquivo, e aparecem de novo quando você o reabre.
+
+Isto não é a opção `visibility`, que oculta elementos no mapa feito pelo Therion.
 
 ## Pesquisar e selecionar
-O diálogo de pesquisar e selecionar permite encontrar e selecionar elementos no croqui atual com base em suas características. Abra-o clicando no botão ![Botão Pesquisar](assets/help/images/buttonSearch.png "Pesquisar e selecionar") no canto superior direito.
 
-O diálogo tem três seções recolhíveis: **Pontos**, **Linhas** e **Áreas**. Ative uma seção marcando sua caixa de seleção. Cada seção ativada oferece critérios de filtragem:
+Isto encontra elementos do croqui ativo pelas características deles, como todos os pontos de um tipo.
 
-* **Todos**: seleciona todos os elementos daquele tipo no croqui atual. Ativar esta opção desativa os outros critérios.
-* **Por ID**: filtra elementos cujo ID do Therion contém o texto digitado (correspondência parcial, sem distinção de maiúsculas/minúsculas).
-* **Por subtipo**: filtra elementos pelo subtipo. Selecione subtipos conhecidos nos chips e/ou digite texto livre para subtipos desconhecidos. Disponível apenas para pontos e linhas.
-* **Por tipo**: filtra elementos pelo tipo. Selecione um ou mais tipos dos chips disponíveis. Tipos desconhecidos encontrados no croqui atual também são listados.
-* **Por opção**: filtra elementos por opções específicas estarem definidas ou não. Cada opção pode ser definida como _Indefinido_ (ignorado), _Definido_ (elemento deve ter a opção) ou _Não definido_ (elemento não deve ter a opção).
-* **Por opção de segmento de linha** _(apenas linhas)_: filtra linhas pela presença ou ausência de opções específicas em seus segmentos de linha. Cada opção pode ser definida como _Indefinido_ (ignorado), _Definido_ (pelo menos um segmento da linha deve ter a opção) ou _Não definido_ (nenhum segmento da linha pode ter a opção).
+1. Clique em ![Botão Pesquisar](assets/help/images/buttonSearch.png "Pesquisar e selecionar") no canto superior direito.
+2. Marque _Pontos_, _Linhas_ ou _Áreas_. Você pode marcar mais de um.
+3. Escolha os critérios. A parte de baixo do diálogo mostra quantos elementos correspondem.
+4. Clique em _Definir seleção_, para selecionar só esses elementos. Ou use _Adicionar à seleção_ ou _Remover da seleção_.
 
-Quando múltiplos critérios estão ativados dentro de uma seção, um elemento deve corresponder a **todos** eles (lógica E). Quando múltiplas seções estão ativadas, elementos correspondentes de qualquer seção são incluídos (lógica OU).
+_Redefinir_ limpa os critérios. _Cancelar_ fecha o diálogo, e a seleção não muda.
 
-Uma barra de status na parte inferior mostra o número de elementos que correspondem aos critérios atuais, atualizada ao vivo conforme você altera os filtros.
+### Critérios
 
-**Botões de ação:**
-* **Definir seleção**: substitui a seleção atual pelos elementos correspondentes.
-* **Adicionar à seleção**: adiciona os elementos correspondentes à seleção atual.
-* **Remover da seleção**: remove os elementos correspondentes da seleção atual.
-* **Cancelar**: fecha o diálogo sem alterar a seleção.
-* **Redefinir**: redefine todos os critérios sem fechar o diálogo.
+* _Todos_: todos os elementos daquele tipo. Desliga os outros critérios.
+* _Por ID_: o ID tem o texto que você digita. Maiúsculas e minúsculas são iguais.
+* _Por tipo_: um ou mais tipos. Tipos desconhecidos encontrados no croqui também são listados.
+* _Por subtipo_: um ou mais subtipos. Você também pode digitar um que não está na lista. Só para pontos e linhas.
+* _Por opção_: o elemento tem uma opção (_Definido_) ou não tem (_Não definido_). _Indefinido_ ignora a opção.
+* _Por opção de segmento de linha_: o mesmo, para as opções dos segmentos de linha. Com _Definido_, pelo menos um segmento de linha tem a opção. Com _Não definido_, nenhum a tem. Só para linhas.
+
+Um elemento precisa corresponder a **todos** os critérios escolhidos em _Pontos_, _Linhas_ ou _Áreas_. Os resultados dos três são somados.
 
 ## Ajuste
-Há várias opções de ajuste disponíveis que podem ser controladas na janela _Alvos de ajuste_, apresentada quando o botão ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos") é pressionado:
 
-* Ajuste a arquivo XVI (zero ou mais opções podem ser selecionadas):
-  * __Linhas de grade__: ajuste às linhas de grade.
-  * __Interseções de linhas de grade__: ajuste às interseções das linhas de grade do arquivo XVI.
-  * __Visadas__: ajuste aos pontos inicial e final das visadas do arquivo XVI.
-  * __Linhas do esboço__: ajuste aos pontos das linhas do esboço do arquivo XVI.
-  * __Bases__: ajuste às bases definidas no arquivo XVI.
-* Ajuste a pontos (opção única):
-  * __Nenhum__: sem ajuste a pontos do arquivo TH2.
-  * __Pontos__: ajuste a todos os pontos definidos no arquivo TH2.
-  * __Pontos por tipo__: ajuste somente aos tipos de ponto selecionados no arquivo TH2.
-  * __Ajustar a croquis inativos__: também usar pontos correspondentes de croquis inativos visíveis.
-* Ajuste a pontos de linha (opção única):
-  * __Pontos de linha__: ajuste a todos os pontos de linha do arquivo TH2.
-  * __Pontos de linha por tipo__: ajuste somente aos pontos de linha dos tipos de linha selecionados.
-  * __Nenhum__: sem ajuste a pontos de linha.
-  * __Ajustar a croquis inativos__: também usar pontos de linha correspondentes de croquis inativos visíveis.
+Com o ajuste, o que você desenha ou move salta para alvos próximos, como uma base ou um ponto de linha. Para desligá-lo por um momento, segure Shift enquanto arrasta.
+
+**Para desligar ou ligar todo o ajuste**, pressione Shift+S, também enquanto você desenha uma linha. Ele muda em todos os arquivos, e continua assim depois que você reinicia o Mapiah. Os alvos que você escolheu são mantidos. Enquanto está desligado, o botão _Ajustar a pontos_ fica cinza.
+
+_Ativar ajuste_, no alto das opções de ajuste e nas configurações, faz o mesmo.
+
+Clique em ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos") no canto superior direito para escolher os alvos.
+
+**Ajuste a pontos** (escolha um):
+
+* _Nenhum_;
+* _Pontos_: todos os pontos;
+* _Pontos por tipo_: só os pontos dos tipos que você escolher.
+
+**Ajuste a pontos de linha** (escolha um):
+
+* _Nenhum_;
+* _Pontos de linha_: os pontos de linha de todas as linhas;
+* _Pontos de linha por tipo de linha_: só os dos tipos de linha que você escolher.
+
+Nos dois, _Ajustar a croquis inativos_ acrescenta os alvos dos croquis inativos que estão visíveis.
+
+**Ajuste a arquivo XVI** (escolha quantos quiser):
+
+* _Linhas de grade_;
+* _Interseções de linhas de grade_;
+* _Visadas_: o início e o fim de cada visada;
+* _Linhas do esboço_: os pontos de linha do esboço;
+* _Bases_.
 
 ## Zoom e pan
-A visualização do arquivo TH2 pode ser aproximada e afastada usando os botões de zoom ou a roda do mouse.
 
-Os botões de zoom aparecem quando o mouse está sobre _Opções de zoom_, na ordem dos seus atalhos de teclado:
-* _Aproximar_ (= ou +)
-* _Zoom 1:1_ (1)
-* _Zoom na seleção_ (2)
-* _Zoom no croqui_ (3)
-* _Zoom no arquivo_ (4)
-* _Zoom na janela de seleção_ (5)
-* _Afastar_ (- ou _)
+**Para mudar o zoom**, gire a roda do mouse, ou deixe o ponteiro sobre _Opções de zoom_ e clique em um botão:
 
-O zoom atual é mostrado como porcentagem no canto inferior direito da barra de status. Clique nele para digitar uma nova porcentagem de zoom, como 150 ou 12,5, e pressione Enter, ou clique em outro lugar, para aplicá-la; Esc cancela. Como no _Zoom 1:1_, o zoom é em torno da seleção quando há uma; caso contrário, em torno do meio da área de desenho.
-A visualização também pode ser movida (pan) arrastando o mouse com o botão direito pressionado, ou com o botão do meio (roda do mouse), conforme a configuração _Botão do mouse que move o desenho_ (o botão direito por padrão).
-_Ctrl+roda do mouse_ move verticalmente, _Shift+roda do mouse_ move horizontalmente.
+* ![Botão zoom in](assets/help/images/buttonZoomIn.png "Aproximar") _Aproximar_ (=, + ou Ctrl++).
+* ![Botão zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1") _Zoom 1:1_ (1 ou Ctrl+0): uma unidade do desenho é um pixel de tela.
+* ![Botão zoom na seleção](assets/help/images/buttonZoomSelection.png "Zoom na seleção") _Zoom seleção_ (2): mostra os elementos selecionados.
+* ![Botão zoom no croqui](assets/help/images/buttonZoomScrap.png "Zoom no croqui") _Zoom no croqui_ (3): mostra o croqui ativo.
+* ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo") _Zoom arquivo_ (4): mostra o desenho inteiro.
+* ![Botão desenhar retângulo de zoom](assets/help/images/buttonZoomSelectionWindow.png "Desenhar retângulo de zoom") _Desenhar retângulo de zoom_ (5): arraste na área de desenho para desenhar um retângulo, e a parte do desenho dentro dele é mostrada.
+* ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar") _Afastar_ (-, _ ou Ctrl+-).
 
-Com uma única linha selecionada, _Mover a vista para a outra ponta da linha_ (__E__, ou o seu botão) mostra a outra ponta da linha, mantendo o zoom: quando só uma ponta da linha está na tela, centraliza a outra ponta; quando nenhuma está, centraliza o início da linha; quando as duas estão, não faz nada. Uma ponta muito perto das bordas da tela não conta como estando na tela. Usá-lo de novo volta para a primeira ponta.
+**Para mover a vista (pan)**, arraste com o botão direito do mouse. Para usar o botão do meio (a roda), mude a configuração _Botão do mouse que move o desenho_. Ctrl+roda do mouse move na vertical, e Shift+roda do mouse move na horizontal.
 
-Em um trackpad, arrastar com dois dedos move o desenho, que acompanha os dedos; a configuração _Velocidade do arrasto com dois dedos_ faz com que ele se mova mais ou menos que os dedos. Afastar os dois dedos aproxima e juntá-los afasta, em torno do meio da área de desenho, onde quer que esteja o ponteiro do mouse. Com elementos selecionados, o zoom é em torno da seleção, que fica onde está na tela. Um mesmo gesto pode mover e aplicar zoom ao mesmo tempo; o zoom só começa quando a distância entre os dedos muda um pouco, para que arrastar com dois dedos não aplique zoom. No macOS, o desenho continua se movendo por um instante após um movimento rápido.
+### Digitar o zoom
+
+1. Clique na porcentagem na ponta direita da barra de status.
+2. Digite o novo zoom, como 150 ou 12,5.
+3. Pressione Enter, ou clique em outro lugar. Esc cancela.
+
+Como no _Zoom 1:1_, este zoom é em torno da seleção ou, sem nada selecionado, em torno do meio da área de desenho.
+
+### Ir para a outra ponta de uma linha
+
+Com uma única linha selecionada, pressione E, ou clique em _Mover a vista para a outra ponta da linha_. O zoom não muda. Pressione de novo para voltar.
+
+* Com uma ponta da linha na tela, centraliza a outra ponta.
+* Com nenhuma ponta na tela, centraliza o início da linha.
+* Com as duas na tela, não faz nada.
+
+Uma ponta muito perto da borda da tela conta como fora dela.
+
+### Usar um trackpad
+
+* **Mover a vista**: arraste com dois dedos. A configuração _Velocidade do arrasto com dois dedos_ faz o desenho se mover mais ou menos que os seus dedos. No macOS, o desenho continua se movendo por um instante depois de um movimento rápido.
+* **Zoom**: afaste os dois dedos para aproximar, e junte-os para afastar. O zoom é em torno da seleção, que fica no lugar na tela. Sem nada selecionado, é em torno do meio da área de desenho, onde quer que esteja o ponteiro.
+
+Um mesmo gesto pode fazer os dois. O zoom só começa quando a distância entre os seus dedos muda um pouco, para que um simples arrasto não mude o zoom.

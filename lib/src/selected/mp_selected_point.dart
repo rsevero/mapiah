@@ -10,10 +10,10 @@ class MPSelectedPoint extends MPSelectedElement {
   }
 
   void _createClone(THPoint originalPoint) {
-    final SplayTreeMap<THCommandOptionType, THCommandOption> optionsMapClone =
-        SplayTreeMap<THCommandOptionType, THCommandOption>();
-    final SplayTreeMap<String, THAttrCommandOption> attrOptionsMapClone =
-        SplayTreeMap<String, THAttrCommandOption>();
+    final LinkedHashMap<THCommandOptionType, THCommandOption> optionsMapClone =
+        LinkedHashMap<THCommandOptionType, THCommandOption>();
+    final LinkedHashMap<String, THAttrCommandOption> attrOptionsMapClone =
+        LinkedHashMap<String, THAttrCommandOption>();
 
     originalPoint.optionsMap.forEach((key, value) {
       optionsMapClone[key] = value.copyWith();

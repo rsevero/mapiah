@@ -9,12 +9,15 @@ import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
-import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 
 /// The main window's page: the startup work (crash recovery, the files and
 /// project from the command line, the telemetry consent and the update
@@ -42,9 +45,22 @@ class TH2FileTabsPage extends StatefulWidget {
 }
 
 class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
+  ReactionDisposer? _disposeTitle;
+
   @override
   void initState() {
     super.initState();
+
+    /// The Multiwindow build's host follows the titles of all its windows.
+    if (!mpMultiWindowBuild) {
+      final MPWorkspaceWindowController window =
+          mpLocator.mpGeneralController.mainWindow;
+
+      _disposeTitle = reaction<MPWindowTitleState>(
+        (_) => MPWindowTitleAux.stateOf(window),
+        (MPWindowTitleState _) => mpLocator.mpWindowHost.updateTitle(window),
+      );
+    }
 
     /// Before the startup takes the pending files: from then on macOS sends
     /// new ones at once.
@@ -76,6 +92,16 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 MPSettingID.Main_TelemetryConsent,
               ))) {
         await MPTelemetryConsentDialog.show(context);
+      }
+
+      if (!mounted) {
+        return;
+      }
+
+      /// The Multiwindow build says that it runs as a single window under
+      /// Linux X11. After the telemetry consent, which would hide it.
+      if (mpMultiWindowBuild && MPMultiWindowAux.isSingleWindowFallback) {
+        await MPDialogAux.showSingleWindowNotice(context);
       }
 
       MPDialogAux.checkForUpdates();
@@ -265,6 +291,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   @override
   void dispose() {
+    _disposeTitle?.call();
     MPSystemOpenFilesAux.stopListening();
     super.dispose();
   }
@@ -274,11 +301,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     mpLocator.resetAppLocalizations(context);
     MPTextToUser.initialize();
 
-    final AppLocalizations appLocalizations = AppLocalizations.of(context);
-
-    mpLocator.mpWindowHost.setTitle(
+    // Also after a change of language.
+    mpLocator.mpWindowHost.updateTitle(
       mpLocator.mpGeneralController.mainWindow,
-      appLocalizations.appTitle,
     );
 
     return MPWorkspaceWindowWidget(

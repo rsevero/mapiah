@@ -3,6 +3,7 @@
 
 import 'dart:ui';
 
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
@@ -16,6 +17,9 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 /// separate base-line stroke (the block chain traces the wall itself).
 class MPWallDebrisAUTLineDecorator extends MPLineDecorator {
   const MPWallDebrisAUTLineDecorator();
+
+  @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
 
   /// `((-.25u,-.25u)--(.25u,-.25u)--(.45u,.01u)--(.2u,.25u)--(.05u,.15u))`,
   /// the shape Therion uses for the first/last debris block; the inner

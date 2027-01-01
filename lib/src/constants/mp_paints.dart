@@ -3,6 +3,9 @@
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The app's paints, shared by every open file, whose zoom levels differ.
+/// Never change one, not even its stroke width: change a copy, made with
+/// [Paint.from].
 class THPaint {
   static final thColors = [
     Color(0xffe6194B), // 0
@@ -211,6 +214,39 @@ class THPaint {
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
 
+  /// The special borders drawn around elements to call attention to them.
+  /// They have colors of their own, out of the numbered palette, that stand
+  /// out from the black of Therion's symbols, the white background and the
+  /// placeholders' colors. Those of `visibility off` and of an ID go around
+  /// any element; that of a missing `l-size`, only around slope lines.
+  static const Color thColorSpecialBorderVisibilityOff = Color(0xFFFF73AB);
+  static const Color thColorSpecialBorderIDSet = Color(0xFF409FFF);
+  static const Color thColorSpecialBorderSlopeWithoutLSize = Color(0xFFFFB300);
+
+  /// The arrow with the `l-size` and `orientation` of a slope line point, and
+  /// the one under the pointer or being dragged, with xTherion's colors.
+  static final Paint thPaintLSizeOrientationArrow = Paint()
+    ..color = const Color(0xFFFF0000)
+    ..style = PaintingStyle.fill;
+  static final Paint thPaintLSizeOrientationArrowHighlighted = Paint()
+    ..color = const Color(0xFFFFDA00)
+    ..style = PaintingStyle.fill;
+  static final thPaintSpecialBorderVisibilityOff = Paint()
+    ..color = thColorSpecialBorderVisibilityOff
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+  static final thPaintSpecialBorderIDSet = Paint()
+    ..color = thColorSpecialBorderIDSet
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+  static final thPaintSpecialBorderSlopeWithoutLSize = Paint()
+    ..color = thColorSpecialBorderSlopeWithoutLSize
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+
   /// Therion's own default color for every symbol: its macros `thdraw` and
   /// `thfill` in black unless they name another color (only a user's
   /// layout `symbol-color` commands change it). The Therion visualization
@@ -252,6 +288,9 @@ class THPaint {
   /// "unimplemented"/error indicator in a handful of macros (e.g. `l_u`,
   /// `l_ropeladder_SKBB`, `l_viaferrata_SKBB`) — distinct from every
   /// numbered `thPaintN`, none of which is pure red.
+  static final thPaintSelectedAreaFill = Paint.from(thPaint1001)
+    ..color = thPaint1001.color.withAlpha(mpSelectedAreaFillTransparency);
+
   static final thPaintMetaPostRed = Paint()
     ..color = Color(0xFFFF0000)
     ..strokeWidth = 4
@@ -260,6 +299,19 @@ class THPaint {
 
   static final thPaintXVIGridLine = Paint()
     ..color = Color(0xff00d0d0)
+    ..strokeWidth = 1
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+
+  /// The passage outlines of XVI shots have xtherion's colors: gray80 for the
+  /// fill and gray60 for the border. xtherion paints only 1 of each 8 pixels
+  /// of the fill, which is almost invisible on white, so Mapiah's is stronger:
+  /// half opaque.
+  static final thPaintXVIOutlineFill = Paint()
+    ..color = Color(0x80cccccc)
+    ..style = PaintingStyle.fill;
+  static final thPaintXVIOutlineLine = Paint()
+    ..color = Color(0xff999999)
     ..strokeWidth = 1
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;

@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -54,6 +55,20 @@ abstract class MPWorkspaceWindowControllerBase with Store {
 
   /// The navigator of this window, for dialogs and messages about its files.
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  /// Whether the system has this window as its active one, set by a host that
+  /// shows several native windows. Always true with any other host, which
+  /// has just one window and doesn't tell.
+  final ValueNotifier<bool> isActivatedBySystem = ValueNotifier<bool>(true);
+
+  /// Moves the keyboard focus to the pane so many panes after the one that
+  /// has it, or before it when negative. Set by the window's widget, for the
+  /// overlay windows, which aren't inside of it.
+  void Function(int offset)? moveToPane;
+
+  /// What a command of the window does now, or null when it doesn't apply.
+  /// Set by the window's widget, for the menu bar of macOS.
+  VoidCallback? Function(MPShortcut command)? commandAction;
 
   @readonly
   ObservableList<String> _openFileOrder = ObservableList<String>();

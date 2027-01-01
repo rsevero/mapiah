@@ -53,6 +53,9 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+# Moves the mouse pointer on Wayland: see pointer_warp.cc. GTK's development
+# files bring it along.
+pkg_check_modules(WAYLAND_CLIENT IMPORTED_TARGET wayland-client)
 
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
@@ -63,6 +66,7 @@ add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "pointer_warp.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
@@ -70,15 +74,29 @@ add_executable(${BINARY_NAME}
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
 
-# Release builds hand the files of a later launch to the running Mapiah;
-# debug and profile builds always run on their own. See
+# The Mapiah Multiwindow build (`--flavor multiwindow`) starts its windows
+# from Dart, through Flutter's multi-window API. See
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md. It
+# always runs on its own: it shares the regular build's application ID, so
+# handing files over would mix the two builds.
+#
+# Release builds of the regular build hand the files of a later launch to
+# the running Mapiah; debug and profile builds always run on their own. See
 # docs/plans/2026-12-13-file-associations.md, decisions 17 and 20.
-target_compile_definitions(${BINARY_NAME} PRIVATE
-  "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+else()
+  target_compile_definitions(${BINARY_NAME} PRIVATE
+    "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
+endif()
 
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
+if(WAYLAND_CLIENT_FOUND)
+  target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::WAYLAND_CLIENT)
+  target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_WAYLAND_CLIENT)
+endif()
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
@@ -92,6 +110,11 @@ set_target_properties(${BINARY_NAME}
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/intermediates_do_not_run"
 )
 
+
+# Only the Android plugins use the jni plugin, but Flutter adds it to every
+# build. Where it finds Java, as on GitHub's machines, it makes libdartjni.so,
+# which needs Java to run. Without Java it makes nothing: tell it there is none.
+set(CMAKE_DISABLE_FIND_PACKAGE_JNI TRUE)
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
@@ -151,6 +174,7 @@ set(WINDOW_ICON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../assets/icons")
 install(FILES
   "${WINDOW_ICON_DIR}/m-16x16.png"
   "${WINDOW_ICON_DIR}/m-32x32.png"
+  "${WINDOW_ICON_DIR}/m-48x48.png"
   "${WINDOW_ICON_DIR}/m-64x64.png"
   "${WINDOW_ICON_DIR}/m-128x128.png"
   "${WINDOW_ICON_DIR}/m-256x256.png"

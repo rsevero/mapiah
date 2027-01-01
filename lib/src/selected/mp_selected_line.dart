@@ -35,10 +35,10 @@ class MPSelectedLine extends MPSelectedElement {
         continue;
       }
 
-      final SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap =
-          SplayTreeMap<THCommandOptionType, THCommandOption>();
-      final SplayTreeMap<String, THAttrCommandOption> attrOptionsMap =
-          SplayTreeMap<String, THAttrCommandOption>();
+      final LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap =
+          LinkedHashMap<THCommandOptionType, THCommandOption>();
+      final LinkedHashMap<String, THAttrCommandOption> attrOptionsMap =
+          LinkedHashMap<String, THAttrCommandOption>();
 
       lineSegment.optionsMap.forEach((key, value) {
         optionsMap[key] = value.copyWith();
@@ -54,10 +54,10 @@ class MPSelectedLine extends MPSelectedElement {
     }
 
     final List<int> childrenMPIDsClone = currentLine.childrenMPIDs.toList();
-    final SplayTreeMap<THCommandOptionType, THCommandOption> optionsMapClone =
-        SplayTreeMap<THCommandOptionType, THCommandOption>();
-    final SplayTreeMap<String, THAttrCommandOption> attrOptionsMapClone =
-        SplayTreeMap<String, THAttrCommandOption>();
+    final LinkedHashMap<THCommandOptionType, THCommandOption> optionsMapClone =
+        LinkedHashMap<THCommandOptionType, THCommandOption>();
+    final LinkedHashMap<String, THAttrCommandOption> attrOptionsMapClone =
+        LinkedHashMap<String, THAttrCommandOption>();
 
     currentLine.optionsMap.forEach((key, value) {
       optionsMapClone[key] = value.copyWith();

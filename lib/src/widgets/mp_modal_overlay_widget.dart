@@ -3,6 +3,7 @@
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef MPModalChildBuilder = Widget Function(VoidCallback onPressedClose);
@@ -75,23 +76,25 @@ class MPModalOverlayWidget {
                                 },
                               ),
                             },
-                            child: FocusScope(
-                              autofocus: true,
-                              child: Padding(
-                                padding: const EdgeInsets.all(
-                                  mpOverlayWindowPadding,
-                                ),
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxHeight:
-                                        maxDialogHeight -
-                                        (mpOverlayWindowPadding * 2),
+                            child: MPDialogKeysWidget(
+                              child: FocusScope(
+                                autofocus: true,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(
+                                    mpOverlayWindowPadding,
                                   ),
-                                  child: scrollChild
-                                      ? SingleChildScrollView(
-                                          child: childBuilder(remove),
-                                        )
-                                      : childBuilder(remove),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxHeight:
+                                          maxDialogHeight -
+                                          (mpOverlayWindowPadding * 2),
+                                    ),
+                                    child: scrollChild
+                                        ? SingleChildScrollView(
+                                            child: childBuilder(remove),
+                                          )
+                                        : childBuilder(remove),
+                                  ),
                                 ),
                               ),
                             ),

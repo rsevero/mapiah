@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
@@ -11,6 +12,7 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -18,6 +20,7 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -70,6 +73,7 @@ void main() {
   late TH2TreeTestProject project;
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     locator.appLocalizations = AppLocalizationsEn();
     await locator.mpSettingsController.initialized;
     MPTextToUser.initialize();
@@ -125,7 +129,10 @@ void main() {
       expect(written(file), _aContents);
       expect(
         written(file, isOriginal: false),
-        contains('  join w1:end "w2" -smooth off # inside\n'),
+        contains(
+          '  join w1:end "w2" -smooth off # inside'
+          '${MPDirectoryAux.getDefaultLineEnding()}',
+        ),
       );
     });
 
@@ -181,7 +188,7 @@ void main() {
     });
 
     test('names the files it cannot read', () async {
-      project.write('b.th2', th2TreeThrowingContents);
+      project.write('b.th2', TH2UnreadableFileTestAux.contents);
       await controller.openProject(project.configPath);
 
       final ({List<THWrittenJoin> joins, List<String> unreadablePaths}) found =
@@ -197,7 +204,7 @@ void main() {
     });
 
     test('a rename names the file it cannot read', () async {
-      project.write('b.th2', th2TreeThrowingContents);
+      project.write('b.th2', TH2UnreadableFileTestAux.contents);
       await controller.openProject(project.configPath);
 
       final THSurveyRenameResult result = await controller.renameSurvey(
@@ -205,7 +212,7 @@ void main() {
         newName: 'east',
       );
 
-      expect(result.status, THSurveyRenameStatus.th2NotLoaded);
+      expect(result.status, THNameRenameStatus.th2NotLoaded);
       expect(result.filePath, th2NodeOf(project, 'b.th2').absolutePath);
     });
 
@@ -217,7 +224,7 @@ void main() {
         newName: 'east',
       );
 
-      expect(result.status, THSurveyRenameStatus.renamed);
+      expect(result.status, THNameRenameStatus.renamed);
 
       final TH2FileEditController edited = fileController('a.th2');
 

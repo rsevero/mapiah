@@ -5,6 +5,8 @@
 **Date:** 2026-12-21
 **Status:** Implemented on 2026-12-21, with every open decision of [section 7](#7-open-decisions) taken as proposed. Departures: the selection is gray and the active find match a deeper teal, since the color check of [section 3.9](#39-colors) found the theme's `primary` too close to `error` in the dark theme and the overlay's amber too close to the warning color; the changed-line color, `thTextEditorChangedLineColor`, is purple and lives in `th_text_editor_overview_ruler_widget.dart`; long lines do wrap, so the ruler places lines from the field's layout ([section 3.1](#31-mapping-lines-to-the-ruler)), adding back the field's scroll offset, since `getLocalRectForCaret` measures from its visible part; a project file's saved text comes from the new `THProjectController.savedContentOf`; and measuring each dash's lines in the field's layout took about 10 s per repaint for the 14,319 ranges of a search in a 75,000-line file, so the ruler measures at most `mpTextEditorOverviewRulerMaxLineSamples` lines, once for each text, field width and line height, and interpolates the others (`THTextEditorSampledLineGeometry`).
 
+**Update, 2026-12-27:** the colors, the strip and the drawing order below are superseded. The colors are now those of VS Code's _Light Modern_ theme (its default, _Light 2026_, has nearly the same blue for matches, modified lines and information). As in VS Code, the ruler has three lanes: changes, matches with the selection, and diagnostics. The diff tells added lines from modified ones. `THTextEditorLineMarksWidget` shows the same marks, without the diagnostics, beside the line numbers.
+
 Source: `TODO.md`, item "On the text editor: create some kind of indication of the right most column the points where there are texts selected or changed (and not saved)…".
 
 ## 1. Goal
@@ -56,7 +58,7 @@ A line is **changed** when it differs from the saved text: it was added or modif
 The saved text is:
 
 * for `.th` and `thconfig` tabs, the text last loaded from or saved to disk: `_localSavedContent` in `THTextEditorController`, kept in step with the project controller's `_savedContent`;
-* for `.th2` text mode, the baseline of the text session, `_initialContent` in `TH2TextEditController`, which `isDirty` already compares with (see [section 7](#7-open-decisions)).
+* for `.th2` text mode, the file as last saved, read from disk when the text session starts with unsaved changes (`TH2TextEditOwner.savedTextFor`). It was first the baseline of the text session, which left out the changes made on the canvas or by a project command (see [section 7](#7-open-decisions)).
 
 Undoing back to the saved text leaves no change dashes, since the comparison is with the text, not with the edit history.
 

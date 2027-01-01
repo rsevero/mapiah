@@ -6,6 +6,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_properties_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TH2FilePropertiesPage extends StatefulWidget {
@@ -47,65 +48,73 @@ class _TH2FilePropertiesPageState extends State<TH2FilePropertiesPage> {
       availableEncodings.add(_selectedEncoding);
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(appLocalizations.th2FilePropertiesPageTitle),
-        automaticallyImplyLeading: false,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              appLocalizations.th2FilePropertiesPageEncodingLabel,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8.0),
-            SizedBox(
-              width: mpFilePropertiesEncodingDropdownWidth,
-              child: DropdownButtonFormField<String>(
-                initialValue: _selectedEncoding,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                items: availableEncodings
-                    .map(
-                      (String enc) => DropdownMenuItem<String>(
-                        value: enc,
-                        child: Text(enc),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (String? value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedEncoding = value;
-                    });
-                  }
-                },
+    return MPDialogKeysWidget(
+      handlesEscape: true,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(appLocalizations.th2FilePropertiesPageTitle),
+          automaticallyImplyLeading: false,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                appLocalizations.th2FilePropertiesPageEncodingLabel,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              appLocalizations.th2FilePropertiesPageEncodingDescription,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              const SizedBox(height: 8.0),
+              SizedBox(
+                width: mpFilePropertiesEncodingDropdownWidth,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedEncoding,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
+                  items: availableEncodings
+                      .map(
+                        (String enc) => DropdownMenuItem<String>(
+                          value: enc,
+                          child: Text(enc),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (String? value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedEncoding = value;
+                      });
+                    }
+                  },
+                ),
               ),
-            ),
-            const SizedBox(height: 24.0),
-            Row(
-              children: [
-                ElevatedButton(
-                  onPressed: _save,
-                  child: Text(appLocalizations.mpButtonSaveAndClose),
+              const SizedBox(height: 8.0),
+              Text(
+                appLocalizations.th2FilePropertiesPageEncodingDescription,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 16.0),
-                ElevatedButton(
-                  onPressed: _cancel,
-                  child: Text(appLocalizations.th2FilePropertiesPageClose),
-                ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 24.0),
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: appLocalizations.mpButtonSaveAndClose,
+                    onPressed: _save,
+                    role: MPDialogButtonRole.main,
+                    style: MPDialogButtonStyle.elevated,
+                  ),
+                  MPDialogButton(
+                    label: appLocalizations.th2FilePropertiesPageClose,
+                    onPressed: _cancel,
+                    role: MPDialogButtonRole.cancel,
+                    style: MPDialogButtonStyle.elevated,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

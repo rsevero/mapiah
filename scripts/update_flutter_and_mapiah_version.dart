@@ -20,7 +20,8 @@ import 'dart:io';
 ///
 /// Detects the installed Flutter SDK framework version and replaces
 /// Flutter SDK version pins in the workflow, CI, and Flatpak files listed
-/// below.
+/// below. It also writes the release and its highlights in the Linux metainfo
+/// file.
 
 final List<String> targetFiles = [
   '.github/workflows/build-linux.yml',
@@ -62,6 +63,7 @@ const List<String> userGuideGeneratorArguments = <String>[
 
 const String flatpakManifestPath =
     'packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml';
+const String metainfoPath = 'packaging/linux/org.mapiah.mapiah.metainfo.xml';
 const String releaseConstantsPath = 'lib/src/constants/mp_constants.dart';
 const String releaseSummaryPath = 'releases/releases_summary.json';
 const String englishGuidePath = 'Mapiah-User-Guide-en.pdf';
@@ -123,6 +125,15 @@ Future<int> main(List<String> args) async {
     stdout.writeln('Updated: $flatpakManifestPath');
   } else {
     stdout.writeln('No change: $flatpakManifestPath');
+  }
+
+  final bool metainfoUpdated = await updateMetainfo(mapiahVersion);
+
+  if (metainfoUpdated) {
+    changedFiles.add(metainfoPath);
+    stdout.writeln('Updated: $metainfoPath');
+  } else {
+    stdout.writeln('No change: $metainfoPath');
   }
 
   final bool constantsUpdated = await updateReleaseConstants(
@@ -243,6 +254,122 @@ Future<bool> updateFlatpakManifest(String version) async {
   }
 
   await manifestFile.writeAsString(newContent);
+
+  return true;
+}
+
+/// The date of [version] in [changelog], the contents of `CHANGELOG.md`, as
+/// `YYYY-MM-DD`, or null when it has none, as a version not yet released.
+String? changelogReleaseDate(String changelog, String version) {
+  return RegExp(
+    '^## ${RegExp.escape(version)} - ([0-9]{4}-[0-9]{2}-[0-9]{2}) ',
+    multiLine: true,
+  ).firstMatch(changelog)?.group(1);
+}
+
+/// The highlights of [changelog], the contents of a release's changelog file,
+/// as plain text, without Markdown. Empty without a _Highlights_ section.
+List<String> changelogHighlights(String changelog) {
+  final List<String> highlights = <String>[];
+  bool isInHighlights = false;
+
+  for (final String line in const LineSplitter().convert(changelog)) {
+    if (line.startsWith('* ')) {
+      isInHighlights = line.startsWith('* Highlights');
+    } else if (isInHighlights && line.trimLeft().startsWith('* ')) {
+      highlights.add(_withoutMarkdown(line.trimLeft().substring(2).trim()));
+    }
+  }
+
+  return highlights;
+}
+
+/// [text] without Markdown's links, bold, italics and code marks. An
+/// underscore inside a word, as in a file name, stays.
+String _withoutMarkdown(String text) => text
+    .replaceAllMapped(
+      RegExp(r'\[([^\]]*)\]\([^)]*\)'),
+      (Match match) => match.group(1)!,
+    )
+    .replaceAll('**', '')
+    .replaceAll('`', '')
+    .replaceAll(RegExp(r'(?<!\w)_|_(?!\w)'), '');
+
+/// Replaces the releases of [content], a metainfo file, with [version] of
+/// [date] and its [highlights]. Software centers show it as the version of
+/// the package, with what is new in it.
+String updateMetainfoContent(
+  String content,
+  String version,
+  String date, {
+  List<String> highlights = const <String>[],
+}) {
+  const HtmlEscape escape = HtmlEscape(HtmlEscapeMode.element);
+  final StringBuffer release = StringBuffer()
+    ..writeln('  <releases>')
+    ..writeln('    <release version="$version" date="$date">')
+    ..writeln(
+      '      <url type="details">'
+      'https://github.com/rsevero/mapiah/releases/tag/v$version</url>',
+    );
+
+  if (highlights.isNotEmpty) {
+    release
+      ..writeln('      <description>')
+      ..writeln('        <ul>');
+
+    for (final String highlight in highlights) {
+      release.writeln('          <li>${escape.convert(highlight)}</li>');
+    }
+
+    release
+      ..writeln('        </ul>')
+      ..writeln('      </description>');
+  }
+
+  release
+    ..writeln('    </release>')
+    ..write('  </releases>');
+
+  return content.replaceFirstMapped(
+    RegExp(r'^[ \t]*<releases>.*?</releases>', multiLine: true, dotAll: true),
+    (Match _) => release.toString(),
+  );
+}
+
+/// Writes the release [version] and its highlights in the metainfo file, once `CHANGELOG.md` has
+/// its date. Returns true if the file was changed.
+Future<bool> updateMetainfo(String version) async {
+  final String? changelog = await readFileIfExists('CHANGELOG.md');
+  final String? content = await readFileIfExists(metainfoPath);
+
+  if ((changelog == null) || (content == null)) {
+    stderr.writeln('Could not read CHANGELOG.md or $metainfoPath.');
+
+    return false;
+  }
+
+  final String? date = changelogReleaseDate(changelog, version);
+
+  if (date == null) {
+    return false;
+  }
+
+  final String? releaseChangelog = await readFileIfExists(
+    'changelog/CHANGELOG-$version.md',
+  );
+  final String newContent = updateMetainfoContent(
+    content,
+    version,
+    date,
+    highlights: changelogHighlights(releaseChangelog ?? ''),
+  );
+
+  if (newContent == content) {
+    return false;
+  }
+
+  await File(metainfoPath).writeAsString(newContent);
 
   return true;
 }

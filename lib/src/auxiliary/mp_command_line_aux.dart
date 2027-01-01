@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 
@@ -24,12 +25,24 @@ class MPCommandLine {
   /// Mapiah on its own (decision 16). Dart only accepts it.
   final bool isNewInstance;
 
+  /// Whether `--help`, or `-h`, was given: Mapiah writes its help and quits.
+  final bool asksForHelp;
+
+  /// Whether `--version` was given: Mapiah writes its version and quits.
+  final bool asksForVersion;
+
+  /// The options Mapiah doesn't know, which it ignores.
+  final List<String> unknownOptions;
+
   const MPCommandLine({
     this.positionalFiles = const <String>[],
     this.th2Files = const <String>[],
     this.thConfigFile,
     this.therionRunParameters,
     this.isNewInstance = false,
+    this.asksForHelp = false,
+    this.asksForVersion = false,
+    this.unknownOptions = const <String>[],
   });
 }
 
@@ -50,6 +63,21 @@ class MPCommandLineAux {
   static const String thConfigFlag = '--thconfig';
   static const String therionRunParametersFlag = '--therion_run_parameters';
   static const String newInstanceFlag = '--new_instance';
+  static const String helpFlag = '--help';
+  static const String shortHelpFlag = '-h';
+  static const String versionFlag = '--version';
+
+  /// How the options macOS itself gives a program it starts begin.
+  static const List<String> _macOSSystemOptionPrefixes = <String>[
+    '-Apple',
+    '-NS',
+    '-psn_',
+  ];
+
+  static bool _isUnknownOption(String argument) =>
+      !argument.startsWith('$mpIDEBridgeOption=') &&
+      !((defaultTargetPlatform == TargetPlatform.macOS) &&
+          _macOSSystemOptionPrefixes.any(argument.startsWith));
 
   /// Reads [arguments]. With [cwd], relative paths are taken from it, as
   /// for a command line another launch sent (decision 14); without it they
@@ -64,6 +92,9 @@ class MPCommandLineAux {
     String? thConfigFile;
     String? therionRunParameters;
     bool isNewInstance = false;
+    bool asksForHelp = false;
+    bool asksForVersion = false;
+    final List<String> unknownOptions = <String>[];
 
     String resolve(String path) => ((cwd == null) || p.isAbsolute(path))
         ? path
@@ -105,6 +136,11 @@ class MPCommandLineAux {
           i++;
         case newInstanceFlag:
           isNewInstance = true;
+        case helpFlag:
+        case shortHelpFlag:
+          asksForHelp = true;
+        case versionFlag:
+          asksForVersion = true;
         case mpIDEBridgeOption:
           // Its value, the IDE's endpoint, is read by
           // MPIDEBridgeEndpoint.optionValue: skipped here so it isn't taken
@@ -113,6 +149,8 @@ class MPCommandLineAux {
         default:
           if (!argument.startsWith('-')) {
             positionalFiles.add(resolve(argument));
+          } else if (_isUnknownOption(argument)) {
+            unknownOptions.add(argument);
           }
       }
     }
@@ -123,6 +161,9 @@ class MPCommandLineAux {
       thConfigFile: thConfigFile,
       therionRunParameters: therionRunParameters,
       isNewInstance: isNewInstance,
+      asksForHelp: asksForHelp,
+      asksForVersion: asksForVersion,
+      unknownOptions: unknownOptions,
     );
   }
 }

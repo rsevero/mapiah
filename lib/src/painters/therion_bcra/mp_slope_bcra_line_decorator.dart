@@ -20,6 +20,9 @@ import 'package:mapiah/src/painters/therion_common/mp_therion_slope_walker.dart'
 class MPSlopeBCRALineDecorator extends MPLineDecorator {
   const MPSlopeBCRALineDecorator();
 
+  @override
+  bool get drawsUpToLSize => true;
+
   /// The triangles `l_slope_BCRA` fills for [samples].
   static Path trianglesFor(MPTherionSlopeSamples samples) {
     final Path triangles = Path();

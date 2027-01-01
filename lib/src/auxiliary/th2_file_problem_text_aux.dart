@@ -26,6 +26,8 @@ class TH2FileProblemTextAux {
         appLocalizations.th2FileProblemMissingEndscrap,
       TH2FileProblemKind.invalidBorderReference =>
         appLocalizations.th2FileProblemInvalidBorderReference,
+      TH2FileProblemKind.repeatedID =>
+        appLocalizations.th2FileProblemRepeatedID,
       TH2FileProblemKind.parseError =>
         appLocalizations.th2FileProblemParseError,
     };

@@ -2,6 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -18,6 +21,15 @@ abstract class TH2FileEditStateControllerBase
     with Store
     implements MPActuatorInterface {
   int? _imageOperationImageMPID;
+
+  /// The keys held now whose press was used.
+  final Set<LogicalKeyboardKey> _usedPressedKeys = <LogicalKeyboardKey>{};
+
+  /// The command of the last key pressed, when it repeats while held.
+  MPShortcut? _heldShortcut;
+
+  /// Whether what [_heldShortcut] last did isn't on the screen yet.
+  bool _isHeldShortcutWaitingForFrame = false;
 
   @readonly
   TH2FileEditController _th2FileEditController;
@@ -105,7 +117,15 @@ abstract class TH2FileEditStateControllerBase
       previousStateType: previousState.type,
       nextStateType: _state.type,
     )) {
-      _th2FileEditController.triggerSelectedElementsRedraw();
+      /// The start of a drag draws the handles again, but the elements are the
+      /// same.
+      if ((previousState.type ==
+              MPTH2FileEditStateType.selectNonEmptySelection) &&
+          (_state.type == MPTH2FileEditStateType.movingElements)) {
+        _th2FileEditController.triggerSelectedElementsMoveRedraw();
+      } else {
+        _th2FileEditController.triggerSelectedElementsRedraw();
+      }
     }
 
     if (_shouldTriggerEditLineRedraw(
@@ -246,6 +266,9 @@ abstract class TH2FileEditStateControllerBase
   @override
   void onPrimaryButtonDragEnd(PointerUpEvent event) {
     _state.onPrimaryButtonDragEnd(event);
+    _th2FileEditController.performSetMousePositionAfterDrag(
+      event.localPosition,
+    );
   }
 
   @override
@@ -314,18 +337,131 @@ abstract class TH2FileEditStateControllerBase
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
-    _state.onKeyDownEvent(event);
+  bool onKeyDownEvent(KeyDownEvent event) {
+    final MPShortcut? repeatingShortcut = MPShortcut.values
+        .where(
+          (MPShortcut shortcut) =>
+              shortcut.isRepeating && shortcut.matches(event),
+        )
+        .firstOrNull;
+    final bool isUsed = _useKeyDownEvent(event);
+
+    _heldShortcut = isUsed ? repeatingShortcut : null;
+
+    if (_heldShortcut != null) {
+      _holdRepetitionsUntilFrame();
+    }
+
+    if (isUsed) {
+      _usedPressedKeys.add(event.logicalKey);
+    } else {
+      _usedPressedKeys.remove(event.logicalKey);
+    }
+
+    return isUsed;
+  }
+
+  /// Nothing is removed with an option window open in the drawing area. A
+  /// popped-out one keeps the keys pressed in it.
+  bool get _isRemovingAllowed => !_th2FileEditController
+      .overlayWindowController
+      .isOptionWindowOpenInDrawingArea;
+
+  /// Whether [command] applies now: the drawing area has it in its current
+  /// state, and it has something to act on.
+  bool canPerformCommand(MPShortcut command) =>
+      ((command != MPShortcut.remove) || _isRemovingAllowed) &&
+      (_state.commandAction(command) != null) &&
+      _state.isCommandUseful(command);
+
+  /// Does what the keys of [command] do, without them, if it applies now.
+  void performCommand(MPShortcut command) {
+    if (canPerformCommand(command)) {
+      _state.commandAction(command)!();
+    }
+  }
+
+  bool _useKeyDownEvent(KeyDownEvent event) {
+    /// Esc only closes the option windows, in the drawing area or popped out,
+    /// while there is one. The next Esc does what it does in the current state.
+    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
+        _th2FileEditController.overlayWindowController
+            .closeOverlayWindowsOnEscape()) {
+      return true;
+    }
+
+    /// What a click with the right mouse button does.
+    if (MPShortcut.openContextMenu.matches(event)) {
+      _th2FileEditController.overlayWindowController
+          .closeAutoDismissOverlayWindows();
+      _state.onSecondaryButtonClick(const PointerUpEvent());
+
+      return true;
+    }
+
+    if (((event.logicalKey == LogicalKeyboardKey.delete) ||
+            (event.logicalKey == LogicalKeyboardKey.backspace)) &&
+        !_isRemovingAllowed) {
+      return false;
+    }
+
+    return _state.onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _state.onKeyRepeatEvent(event);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    if (_heldShortcut?.matches(event) ?? false) {
+      _repeatHeldShortcut(event);
+
+      return true;
+    }
+
+    final bool isUsed = _state.onKeyRepeatEvent(event);
+
+    return isUsed || _usedPressedKeys.contains(event.logicalKey);
+  }
+
+  void _repeatHeldShortcut(KeyRepeatEvent event) {
+    if (_isHeldShortcutWaitingForFrame) {
+      return;
+    }
+
+    _useKeyDownEvent(
+      KeyDownEvent(
+        physicalKey: event.physicalKey,
+        logicalKey: event.logicalKey,
+        character: event.character,
+        timeStamp: event.timeStamp,
+        deviceType: event.deviceType,
+      ),
+    );
+    _holdRepetitionsUntilFrame();
+  }
+
+  /// Drops the repetitions that come before the last one is on the screen. In
+  /// a big drawing, they would otherwise pile up and go on after the key is
+  /// released.
+  void _holdRepetitionsUntilFrame() {
+    _isHeldShortcutWaitingForFrame = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _isHeldShortcutWaitingForFrame = false)
+      ..ensureVisualUpdate();
   }
 
   @override
-  void onKeyUpEvent(KeyUpEvent event) {
+  bool onKeyUpEvent(KeyUpEvent event) {
     _state.onKeyUpEvent(event);
+
+    if (_heldShortcut?.keys.any(
+          (MPShortcutKeys keys) =>
+              (keys.key == null) || (keys.key == event.logicalKey),
+        ) ??
+        false) {
+      _heldShortcut = null;
+    }
+
+    return _usedPressedKeys.remove(event.logicalKey);
   }
 
   static const Set<MPButtonType> _noAutoCloseButtonTypes = {

@@ -210,6 +210,15 @@ class MPTherionRunner {
   final StreamController<String> _outputController =
       StreamController<String>.broadcast();
 
+  static int _runningCount = 0;
+
+  /// Whether Therion is running from any window, and so reading the files of
+  /// a project.
+  static bool get isAnyRunning => _runningCount > 0;
+
+  @visibleForTesting
+  static set runningCountForTesting(int count) => _runningCount = count;
+
   final ValueNotifier<bool> isRunningNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<MPTherionRunStatus> statusNotifier =
       ValueNotifier<MPTherionRunStatus>(MPTherionRunStatus.ok);
@@ -328,6 +337,7 @@ class MPTherionRunner {
 
     bool hasExecutionFailure = false;
 
+    _runningCount++;
     isRunningNotifier.value = true;
     statusNotifier.value = MPTherionRunStatus.running;
     mpLocator.mpTelemetryController.recordTherionStarted(thConfigFilePath);
@@ -364,6 +374,7 @@ class MPTherionRunner {
       _escalateStatus(MPTherionRunStatus.error);
       hasExecutionFailure = true;
     } finally {
+      _runningCount--;
       _flushPendingLine();
       isRunningNotifier.value = false;
       _finalizeRunStatus(hasExecutionFailure: hasExecutionFailure);

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show TextRange;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart' show FocusNode, visibleForTesting;
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
@@ -78,8 +78,17 @@ abstract class THTextEditorControllerBase
   THTextEditorControllerBase({
     THProjectController? projectController,
     THSaveAsFilePickerOperation? saveAsFilePicker,
+    MPFileSystem? fileSystem,
   }) : _projectController = projectController ?? mpLocator.thProjectController,
-       _saveAsFilePicker = saveAsFilePicker ?? _defaultSaveAsFilePicker;
+       _saveAsFilePicker = saveAsFilePicker ?? _defaultSaveAsFilePicker,
+       _fileSystemOverride = fileSystem;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads and writes: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   static Future<Uri?> _defaultSaveAsFilePicker({
     required String dialogTitle,
@@ -235,9 +244,14 @@ abstract class THTextEditorControllerBase
   bool get hasTextEdits => true;
 
   @override
-  String get savedContent => isProjectBound
+  String get savedContent => !isDirty
+      ? content
+      : isProjectBound
       ? (_projectController.savedContentOf(canonicalPath) ?? '')
       : _localSavedContent;
+
+  @override
+  int get contextLinesAroundChange => 0;
 
   /// Project tabs keep their scroll behavior: no offset is remembered.
   @override
@@ -245,6 +259,16 @@ abstract class THTextEditorControllerBase
 
   @override
   set lastScrollOffset(double offset) {}
+
+  @override
+  bool hasHistory({required bool redo}) =>
+      (redo ? canRedo : canUndo) ||
+      (isProjectBound &&
+          (_projectController.nextFileRenameOf(canonicalPath, redo: redo) !=
+              null));
+
+  @override
+  bool wantsCanvasHistory({required bool redo}) => false;
 
   /// Project editors keep their native text undo: never called.
   @override
@@ -311,8 +335,10 @@ abstract class THTextEditorControllerBase
         observedRevision = snapshot.currentRevision;
         isDirty = snapshot.isDirty;
       } else {
-        content = THProjectParser.readFileContent(resolvedCanonicalPath)
-            .content;
+        content = THProjectParser.readFileContent(
+          resolvedCanonicalPath,
+          fileSystem: fileSystem,
+        ).content;
         _localSavedContent = content;
         _localUndoHistory.clear();
         observedRevision = 0;
@@ -775,6 +801,35 @@ abstract class THTextEditorControllerBase
     return result;
   }
 
+  /// The project file [oldPath] is now [newPath], and the project's root
+  /// [oldRootPath], [newRootPath]: the same one, unless the file is the
+  /// root. This editor follows both, still of the same project.
+  @action
+  void followFileMove({
+    required String oldPath,
+    required String newPath,
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    if (canonicalPath == oldPath) {
+      canonicalPath = newPath;
+    }
+
+    followRootMove(oldRootPath: oldRootPath, newRootPath: newRootPath);
+  }
+
+  /// The root [oldRootPath] of the project is now [newRootPath]: this editor
+  /// is still of the same project.
+  void followRootMove({
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    if ((_ownedProjectEpoch == _projectController.projectEpoch) &&
+        (_ownedRootPath == oldRootPath)) {
+      _ownedRootPath = newRootPath;
+    }
+  }
+
   THTextFileSaveAsStatus _mapSaveStatusToSaveAsStatus(
     THTextFileSaveStatus status,
   ) {
@@ -805,8 +860,10 @@ abstract class THTextEditorControllerBase
   /// retarget).
   Future<THTextFileSaveAsResult> _saveAsUntracked(String destination) async {
     try {
-      await File(destination)
-          .writeAsBytes(MPEncodingAux.encode(content, mpDefaultEncoding));
+      await fileSystem.writeAsBytes(
+        destination,
+        MPEncodingAux.encode(content, mpDefaultEncoding),
+      );
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         '[THTextEditorController] saveAs untracked write failed for $destination',
@@ -909,8 +966,10 @@ abstract class THTextEditorControllerBase
     }
 
     try {
-      final String diskContent = THProjectParser.readFileContent(canonicalPath)
-          .content;
+      final String diskContent = THProjectParser.readFileContent(
+        canonicalPath,
+        fileSystem: fileSystem,
+      ).content;
 
       /// Revert is an undo step.
       _localUndoHistory.record(

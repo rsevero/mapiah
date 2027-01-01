@@ -3,12 +3,11 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
-import 'package:flutter/services.dart';
-import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
@@ -604,8 +603,7 @@ class _TH2ElementRow extends StatelessWidget {
       controller.moveTextCursorToElement(row.elementMPID);
       return;
     }
-    final bool ctrl =
-        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
+    final bool ctrl = MPInteractionAux.isMainModifierPressed();
     final bool shift = MPInteractionAux.isShiftPressed();
     if (row.isScrap) {
       _leaveCreationMode(controller);
@@ -839,6 +837,7 @@ class _TH2ElementRow extends StatelessWidget {
       onPressed: canJoin
           ? () => unawaited(MPDialogAux.join(context, node: node, mpIDs: ids))
           : null,
+      trailingIcon: Text(MPShortcut.join.label),
       child: Text(AppLocalizations.of(context).projectTreeJoin),
     );
   }
@@ -877,22 +876,12 @@ class _TH2ElementRow extends StatelessWidget {
           onPressed: isTextMode || preview.noOp || preview.rejection != null
               ? null
               : () => _executeOrder(action),
-          shortcut: switch (action) {
-            MPDrawingOrderAction.bringForward => MPShortcutAux.primary(
-              LogicalKeyboardKey.bracketRight,
-            ),
-            MPDrawingOrderAction.sendBackward => MPShortcutAux.primary(
-              LogicalKeyboardKey.bracketLeft,
-            ),
-            MPDrawingOrderAction.bringToFront => MPShortcutAux.primary(
-              LogicalKeyboardKey.bracketRight,
-              shift: true,
-            ),
-            MPDrawingOrderAction.sendToBack => MPShortcutAux.primary(
-              LogicalKeyboardKey.bracketLeft,
-              shift: true,
-            ),
-          },
+          trailingIcon: Text(switch (action) {
+            MPDrawingOrderAction.bringForward => MPShortcut.bringForward.label,
+            MPDrawingOrderAction.sendBackward => MPShortcut.sendBackward.label,
+            MPDrawingOrderAction.bringToFront => MPShortcut.bringToFront.label,
+            MPDrawingOrderAction.sendToBack => MPShortcut.sendToBack.label,
+          }),
           leadingIcon: Icon(switch (action) {
             MPDrawingOrderAction.bringForward => Icons.arrow_upward,
             MPDrawingOrderAction.sendBackward => Icons.arrow_downward,
@@ -954,6 +943,7 @@ class _TH2ElementRow extends StatelessWidget {
             ),
             onPressed: () =>
                 unawaited(MPDialogAux.renameStation(context, station: station)),
+            trailingIcon: Text(MPShortcut.renameStation.label),
             child: Text(l10n.th2ElementTreeRenameStation),
           ),
         );
@@ -1103,6 +1093,31 @@ class _TH2ElementRow extends StatelessWidget {
 
       if (join != null) {
         items.add(join);
+      }
+
+      /// _Rename scrap…_, when the file is in a project. See
+      /// `docs/plans/2026-12-25-rename-scrap.md`, decision 1.
+      if ((ids.length == 1) &&
+          (mpLocator.thProjectController.th2FileNodeAt(row.th2FilePath) !=
+              null)) {
+        items.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuRenameScrap|${row.rowId}',
+            ),
+            onPressed: mpLocator.thProjectController.isParsing
+                ? null
+                : () => unawaited(
+                    MPDialogAux.renameScrap(
+                      context,
+                      th2FilePath: row.th2FilePath,
+                      scrapMPID: ids.single,
+                    ),
+                  ),
+            trailingIcon: Text(MPShortcut.renameScrap.label),
+            child: Text(l10n.projectTreeRenameScrap),
+          ),
+        );
       }
     }
     return items;

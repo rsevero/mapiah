@@ -98,6 +98,30 @@ class MPDirectoryAux {
     return directory;
   }
 
+  /// `$XDG_CONFIG_HOME`, by default `<home>/.config`, for what the user
+  /// chooses. As the XDG Base Directory spec says, an empty or relative value
+  /// is ignored.
+  static String xdgConfigHome(
+    Map<String, String> environment, {
+    required String home,
+  }) => _absoluteOr(
+    environment['XDG_CONFIG_HOME'],
+    p.posix.join(home, '.config'),
+  );
+
+  /// `$XDG_STATE_HOME`, by default `<home>/.local/state`, for what Mapiah
+  /// remembers by itself. An empty or relative value is ignored.
+  static String xdgStateHome(
+    Map<String, String> environment, {
+    required String home,
+  }) => _absoluteOr(
+    environment['XDG_STATE_HOME'],
+    p.posix.join(home, '.local', 'state'),
+  );
+
+  static String _absoluteOr(String? path, String fallback) =>
+      ((path != null) && p.posix.isAbsolute(path)) ? path : fallback;
+
   /// The folder that holds [mpAutosaveDirectory] on [platform] (as
   /// `Platform.operatingSystem` names it), following each platform's rules
   /// for application files (auto save plan, decision 3):
@@ -119,12 +143,10 @@ class MPDirectoryAux {
   }) {
     switch (platform) {
       case 'linux':
-        final String stateHome = environment['XDG_STATE_HOME'] ?? '';
-        final String base = p.posix.isAbsolute(stateHome)
-            ? stateHome
-            : p.posix.join(home, '.local', 'state');
-
-        return p.posix.join(base, mpApplicationID);
+        return p.posix.join(
+          xdgStateHome(environment, home: home),
+          mpApplicationID,
+        );
       case 'windows':
         final String appData = environment['APPDATA'] ?? '';
         final String localAppData = environment['LOCALAPPDATA'] ?? '';

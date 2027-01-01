@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
 import 'package:mapiah/src/elements/th_project/th_map_node.dart';
@@ -16,6 +17,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
+  /// Creating Mapiah's controllers starts Therion to check it and to list its
+  /// encodings. Created here, not inside the test, their processes don't run
+  /// on its fake clock, where one still starting at the end fails it.
+  setUpAll(() async {
+    final MPLocator locator = MPLocator();
+
+    locator.mpGeneralController;
+    await locator.mpSettingsController.initialized;
+  });
+
   testWidgets('selects an icon for every supported node runtime type', (
     WidgetTester tester,
   ) async {

@@ -115,13 +115,9 @@ void main() {
     final int firstRedrawTrigger = firstController.redrawTriggerAllElements;
     final int secondRedrawTrigger = secondController.redrawTriggerAllElements;
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyR);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyD);
     await tester.pump();
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyR);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyD);
 
     expect(
       mpLocator.mpSettingsController.getBoolWithDefault(

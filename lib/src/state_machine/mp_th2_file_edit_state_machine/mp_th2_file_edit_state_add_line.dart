@@ -60,28 +60,24 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.escape:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           if (th2FileEditController.areaLineCreationController
               .canCancelUnfinishedXTherionLineCreation()) {
             th2FileEditController.areaLineCreationController
                 .cancelUnfinishedXTherionLineCreation();
 
-            return;
+            return true;
           }
 
           if (th2FileEditController.areaLineCreationController
@@ -89,67 +85,84 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController
                 .cancelUnfinishedQuadraticLineCreation();
 
-            return;
+            return true;
           }
         }
       case LogicalKeyboardKey.backspace:
       case LogicalKeyboardKey.delete:
         if (_canRemoveLastCreatedInteractiveLineNode(
           isAltPressed: isAltPressed,
-          isCtrlPressed: isCtrlPressed,
-          isMetaPressed: isMetaPressed,
+          isCtrlOrMetaPressed: isCtrlOrMetaPressed,
           isShiftPressed: isShiftPressed,
         )) {
           th2FileEditController.areaLineCreationController
               .removeLastCreatedLineNode();
 
-          return;
+          return true;
         }
       case LogicalKeyboardKey.enter:
       case LogicalKeyboardKey.numpadEnter:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.areaLineCreationController
               .finalizeNewLineCreation();
 
-          return;
-        }
-      case LogicalKeyboardKey.keyL:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            isShiftPressed) {
-          if (th2FileEditController.areaLineCreationController
-              .canChangeLastSegmentToStraight()) {
-            th2FileEditController.areaLineCreationController
-                .changeLastSegmentToStraight();
-
-            return;
-          }
-        }
-      case LogicalKeyboardKey.keyU:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            isShiftPressed) {
-          if (th2FileEditController.areaLineCreationController
-              .canChangeLastSegmentToCurve()) {
-            th2FileEditController.areaLineCreationController
-                .changeLastSegmentToCurve();
-
-            return;
-          }
+          return true;
         }
     }
 
-    _onKeyDownEvent(event);
+    /// Before the others, as these keys do something else in other states.
+    for (final MPShortcut command in const <MPShortcut>[
+      MPShortcut.lastSegmentToStraight,
+      MPShortcut.lastSegmentToCurve,
+    ]) {
+      final VoidCallback? action = command.matches(event)
+          ? commandAction(command)
+          : null;
+
+      if (action != null) {
+        action();
+
+        return true;
+      }
+    }
+
+    return performCommandOfKeys(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  VoidCallback? commandAction(MPShortcut command) {
+    final TH2FileEditAreaLineCreationController creationController =
+        th2FileEditController.areaLineCreationController;
+
+    switch (command) {
+      case MPShortcut.lastSegmentToStraight
+          when creationController.canChangeLastSegmentToStraight():
+        return creationController.changeLastSegmentToStraight;
+      case MPShortcut.lastSegmentToCurve
+          when creationController.canChangeLastSegmentToCurve():
+        return creationController.changeLastSegmentToCurve;
+      default:
+        return super.commandAction(command);
+    }
+  }
+
+  @override
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    /// Held, Backspace goes on removing the points of the line, and stops at
+    /// the last one it can remove.
+    if ((event.logicalKey == LogicalKeyboardKey.backspace) &&
+        _canRemoveLastCreatedInteractiveLineNode(
+          isAltPressed: MPInteractionAux.isAltPressed(),
+          isCtrlOrMetaPressed: MPInteractionAux.isCtrlOrMetaPressed(),
+          isShiftPressed: MPInteractionAux.isShiftPressed(),
+        )) {
+      th2FileEditController.areaLineCreationController
+          .removeLastCreatedLineNode();
+
+      return true;
+    }
+
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   bool _handleArrowMoveKey(LogicalKeyboardKey logicalKey) {
@@ -169,11 +182,10 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
 
   bool _canRemoveLastCreatedInteractiveLineNode({
     required bool isAltPressed,
-    required bool isCtrlPressed,
-    required bool isMetaPressed,
+    required bool isCtrlOrMetaPressed,
     required bool isShiftPressed,
   }) {
-    if (isAltPressed || isCtrlPressed || isMetaPressed || isShiftPressed) {
+    if (isAltPressed || isCtrlOrMetaPressed || isShiftPressed) {
       return false;
     }
 

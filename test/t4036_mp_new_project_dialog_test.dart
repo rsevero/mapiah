@@ -115,9 +115,7 @@ void main() {
 
     expect(find.text('New project'), findsOneWidget);
     expect(
-      find.text(
-        'No folder chosen. Choose one with Browse... or Create folder.',
-      ),
+      find.text('No folder chosen. Choose one with Browse… or Create folder.'),
       findsOneWidget,
     );
     expect(byKey('MPNewProjectDialogCreateFolder'), findsOneWidget);

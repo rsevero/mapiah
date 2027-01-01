@@ -323,7 +323,7 @@ void main() {
       second.dispose();
     });
 
-    testWidgets('a thrown duplicate-ID parse is cached, then fixed', (
+    testWidgets('a duplicate-ID parse is cached, then fixed', (
       WidgetTester tester,
     ) async {
       final TH2FileEditController file = await TH2TextApplyTestAux.load(
@@ -339,7 +339,7 @@ void main() {
       ]);
       expect(
         controller.diagnostics.single.message,
-        AppLocalizationsEn().th2TextDiagnosticUnreadableText,
+        AppLocalizationsEn().th2FileProblemRepeatedID,
       );
 
       final TH2TextApplyResult rejected = await file.applyTextContentGated(

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
@@ -18,6 +20,7 @@ import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
@@ -362,6 +365,7 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
       controller: controller,
       keyboardType: TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
+        const MPDecimalSeparatorFormatter(),
         FilteringTextInputFormatter.allow(RegExp(r'^[0-9.\-+]*$')),
       ],
       focusNode: focusNode,
@@ -536,21 +540,9 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
           ],
         ),
         const SizedBox(height: mpButtonSpace),
-        Row(
-          children: [
-            ElevatedButton(
-              onPressed: _isOkButtonEnabled ? _okButtonPressed : null,
-              style: ElevatedButton.styleFrom(
-                elevation: _isOkButtonEnabled ? null : 0.0,
-              ),
-              child: Text(appLocalizations.mpButtonOK),
-            ),
-            const SizedBox(width: mpButtonSpace),
-            ElevatedButton(
-              onPressed: _cancelButtonPressed,
-              child: Text(appLocalizations.mpButtonCancel),
-            ),
-          ],
+        MPDialogButtonsWidget.okCancel(
+          onPressedOk: _isOkButtonEnabled ? _okButtonPressed : null,
+          onPressedCancel: _cancelButtonPressed,
         ),
       ],
     );

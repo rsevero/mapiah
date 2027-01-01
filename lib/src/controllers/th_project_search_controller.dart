@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io' show Directory, File, FileSystemEntity;
 import 'dart:ui' show TextRange;
 
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -42,8 +44,10 @@ abstract class THProjectSearchControllerBase with Store {
   THProjectSearchControllerBase({
     THProjectController? projectController,
     MPGeneralController? generalController,
+    MPFileSystem? fileSystem,
   }) : _projectController = projectController ?? mpLocator.thProjectController,
-       _generalController = generalController ?? mpLocator.mpGeneralController {
+       _generalController = generalController ?? mpLocator.mpGeneralController,
+       _fileSystemOverride = fileSystem {
     scope = _projectController.rootConfigPath.isEmpty
         ? THProjectSearchScope.openTextTabs
         : THProjectSearchScope.projectFiles;
@@ -57,6 +61,13 @@ abstract class THProjectSearchControllerBase with Store {
 
   final THProjectController _projectController;
   final MPGeneralController _generalController;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   late final ReactionDisposer _lifecycleReaction;
 
@@ -440,7 +451,10 @@ abstract class THProjectSearchControllerBase with Store {
       return _SearchSource(
         canonicalPath: path,
         displayPath: _displayPathFor(path, node),
-        content: THProjectParser.readFileContent(path).content,
+        content: THProjectParser.readFileContent(
+          path,
+          fileSystem: fileSystem,
+        ).content,
         revision: null,
         isReplaceEligible: false,
       );
@@ -479,6 +493,19 @@ abstract class THProjectSearchControllerBase with Store {
   // ---------------------------------------------------------------------------
   // Project lifecycle reaction
   // ---------------------------------------------------------------------------
+
+  /// The results in the file [oldPath] now lead to [newPath], its new path.
+  @action
+  void moveFile(String oldPath, String newPath) {
+    THFileMoveAux.movePath(expandedResultPaths, oldPath, newPath);
+    results = ObservableList<THProjectSearchFileResult>.of(
+      results.map(
+        (THProjectSearchFileResult result) => (result.canonicalPath == oldPath)
+            ? result.movedTo(newPath)
+            : result,
+      ),
+    );
+  }
 
   @action
   void clearForProjectChange() {
@@ -641,9 +668,7 @@ abstract class THProjectSearchControllerBase with Store {
     String displayPath,
   ) {
     try {
-      final FileSystemEntity? entity = _resolveEntitySync(canonicalPath);
-
-      if (entity is! File) {
+      if (fileSystem.typeSync(canonicalPath) != MPFileSystemEntityType.file) {
         return THProjectSearchFailure(
           canonicalPath: canonicalPath,
           displayPath: displayPath,
@@ -652,9 +677,7 @@ abstract class THProjectSearchControllerBase with Store {
         );
       }
 
-      final Directory parent = Directory(p.dirname(canonicalPath));
-
-      if (!parent.existsSync()) {
+      if (!fileSystem.directoryExistsSync(p.dirname(canonicalPath))) {
         return THProjectSearchFailure(
           canonicalPath: canonicalPath,
           displayPath: displayPath,
@@ -667,7 +690,7 @@ abstract class THProjectSearchControllerBase with Store {
       // holds authoritative content.
       if (_generalController.getTextEditorControllerIfExists(canonicalPath) ==
           null) {
-        THProjectParser.readFileContent(canonicalPath);
+        THProjectParser.readFileContent(canonicalPath, fileSystem: fileSystem);
       }
 
       return null;
@@ -679,22 +702,6 @@ abstract class THProjectSearchControllerBase with Store {
         technicalMessage: '$error',
       );
     }
-  }
-
-  FileSystemEntity? _resolveEntitySync(String canonicalPath) {
-    final File file = File(canonicalPath);
-
-    if (file.existsSync()) {
-      return file;
-    }
-
-    final Directory dir = Directory(canonicalPath);
-
-    if (dir.existsSync()) {
-      return dir;
-    }
-
-    return null;
   }
 
   /// Revalidates [preflight] in full, then applies every still-valid target
@@ -760,6 +767,15 @@ abstract class THProjectSearchControllerBase with Store {
           failedTemporaryTargets.add(target.canonicalPath);
         }
       }
+
+      /// The skipped files, which have no step of this replace, are left out.
+      _projectController.registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.replaceAll,
+        ordered.map(
+          (THProjectSearchReplaceTarget target) => target.canonicalPath,
+        ),
+      );
     } finally {
       isReplacing = false;
     }
@@ -815,7 +831,10 @@ abstract class THProjectSearchControllerBase with Store {
         target.canonicalPath,
       )!;
     } else {
-      temporary = THTextEditorController(projectController: _projectController);
+      temporary = THTextEditorController(
+        projectController: _projectController,
+        fileSystem: _fileSystemOverride,
+      );
       try {
         await temporary.loadFile(target.canonicalPath);
       } catch (_) {
@@ -988,7 +1007,10 @@ abstract class THProjectSearchControllerBase with Store {
     }
 
     try {
-      return THProjectParser.readFileContent(canonicalPath).content;
+      return THProjectParser.readFileContent(
+        canonicalPath,
+        fileSystem: fileSystem,
+      ).content;
     } catch (_) {
       return null;
     }

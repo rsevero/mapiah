@@ -7,6 +7,4 @@ abstract class MPSelectableElement extends MPSelectable {
     required super.element,
     required super.th2fileEditController,
   }) : super();
-
-  List<THElement> get selectedElements;
 }

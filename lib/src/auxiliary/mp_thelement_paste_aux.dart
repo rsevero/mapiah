@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_element_result.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_template.dart';
 import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
@@ -35,6 +36,9 @@ class MPTHElementPasteAux {
   /// Map old THID → new THID for elements whose THID was changed due to
   /// conflict resolution. Used to update THAreaBorderTHID references.
   final Map<String, String> _oldTHIDToNewTHIDMap = {};
+
+  /// New MPID → new THID of each pasted scrap.
+  final Map<int, String> _scrapTHIDByNewMPID = {};
 
   /// New MPIDs of the top-level pasted elements, in clipboard order.
   /// Populated by [materializeAndBuildCommands].
@@ -96,6 +100,16 @@ class MPTHElementPasteAux {
     return topLevelCommands;
   }
 
+  /// Whether [entry] is a kept text whose IDs the file already has, as when a
+  /// cut scrap is pasted twice. The text can't be given other IDs, and a file
+  /// with repeated IDs can't be read, so it isn't pasted.
+  bool _isKeptTextWithTakenTHID(MPCopyElementWithChildren entry) {
+    final THElement element = THElement.fromMap(entry.template.elementMap);
+
+    return (element is THUnrecognizedCommand) &&
+        element.thIDs.any(th2File.isTHIDTaken);
+  }
+
   /// Process a single copy entry with depth-first recursion.
   ///
   /// Materializes the element and builds its add command with children as posCommand.
@@ -124,7 +138,7 @@ class MPTHElementPasteAux {
       String newTHID = originalTHID;
 
       if (originalTHID.isNotEmpty) {
-        if (th2File.hasElementByTHID(originalTHID)) {
+        if (th2File.isTHIDTaken(originalTHID)) {
           newTHID = th2File.getNewTHID(prefix: '$originalTHID-');
           _oldTHIDToNewTHIDMap[originalTHID] = newTHID;
         }
@@ -138,12 +152,15 @@ class MPTHElementPasteAux {
         thID: newTHID,
         childrenMPIDs: [],
       );
+      _scrapTHIDByNewMPID[newMPID] = newTHID;
     } else {
       /// For all other elements, update MPID and parent.
       element = element.copyWith(
         mpID: newMPID,
         parentMPID: parentMPID,
-        originalLineInTH2File: '',
+        originalLineInTH2File: (element is THUnrecognizedCommand)
+            ? element.originalLineInTH2File
+            : '',
       );
 
       /// If element has children, clear the children list.
@@ -162,7 +179,7 @@ class MPTHElementPasteAux {
           String resolvedTHID = originalTHID;
 
           /// Check if THID already exists in th2File
-          if (th2File.hasElementByTHID(originalTHID)) {
+          if (th2File.isTHIDTaken(originalTHID)) {
             /// Generate new THID with prefix
             resolvedTHID = th2File.getNewTHID(prefix: '$originalTHID-');
           }
@@ -198,6 +215,10 @@ class MPTHElementPasteAux {
     final List<MPCommand> childCommands = [];
 
     for (final childEntry in entry.childrenResult) {
+      if (_isKeptTextWithTakenTHID(childEntry)) {
+        continue;
+      }
+
       final MPCommand childCmd = _processMaterializeAndBuild(
         childEntry,
         newMPID,
@@ -217,6 +238,14 @@ class MPTHElementPasteAux {
       if (newReferencedTHID != null) {
         element = element.copyWith(thID: newReferencedTHID);
       }
+    }
+
+    /// The `endscrap` of a pasted scrap has the scrap's new THID, whatever
+    /// the original one had.
+    if (element is THEndscrap) {
+      element = element.copyWith(
+        scrapTHID: THIDAux.newEndscrapID(_scrapTHIDByNewMPID[parentMPID] ?? ''),
+      );
     }
 
     /// Step 7: Create appropriate add command based on element type.

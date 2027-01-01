@@ -10,6 +10,8 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
+
 class _FakePathProviderPlatform extends PathProviderPlatform {
   @override
   Future<String?> getApplicationDocumentsPath() async {
@@ -39,77 +41,76 @@ void main() {
     mpLocator.thProjectController.closeProject();
   });
 
-  for (final LogicalKeyboardKey modifier in <LogicalKeyboardKey>[
-    LogicalKeyboardKey.controlLeft,
-    LogicalKeyboardKey.metaLeft,
-  ]) {
-    testWidgets('$modifier+T chooses a project and runs Therion', (
-      WidgetTester tester,
-    ) async {
-      int callCount = 0;
+  testWidgets('the main modifier+T chooses a project and runs Therion', (
+    WidgetTester tester,
+  ) async {
+    final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: TH2FileTabsPage(
-            pickProjectAndRunTherion: (BuildContext context) async {
-              callCount++;
-            },
-          ),
+    int callCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TH2FileTabsPage(
+          pickProjectAndRunTherion: (BuildContext context) async {
+            callCount++;
+          },
         ),
-      );
-      await tester.pump();
+      ),
+    );
+    await tester.pump();
 
-      await tester.sendKeyDownEvent(modifier);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
-      await tester.sendKeyUpEvent(modifier);
-      await tester.pump();
+    await tester.sendKeyDownEvent(modifier);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+    await tester.sendKeyUpEvent(modifier);
+    await tester.pump();
 
-      expect(callCount, 1);
+    expect(callCount, 1);
 
-      // Without a project or open file the tree has no filter field, so a
-      // sidebar text field with focus comes from the files search panel.
-      mpLocator.mpGeneralController.mainWindow.showProjectSearch();
-      await tester.pump();
-      await tester.tap(
-        find.byKey(const ValueKey<String>('THProjectSearchWidget|QueryField')),
-      );
-      await tester.pump();
-      await tester.sendKeyDownEvent(modifier);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
-      await tester.sendKeyUpEvent(modifier);
-      await tester.pump();
+    // Without a project or open file the tree has no filter field, so a
+    // sidebar text field with focus comes from the files search panel.
+    mpLocator.mpGeneralController.mainWindow.showProjectSearch();
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('THProjectSearchWidget|QueryField')),
+    );
+    await tester.pump();
+    await tester.sendKeyDownEvent(modifier);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+    await tester.sendKeyUpEvent(modifier);
+    await tester.pump();
 
-      expect(callCount, 2);
-    });
+    expect(callCount, 2);
+  }, variant: TargetPlatformVariant.desktop());
 
-    testWidgets('$modifier+T does nothing when a project is loaded', (
-      WidgetTester tester,
-    ) async {
-      int callCount = 0;
+  testWidgets('the main modifier+T does nothing when a project is loaded', (
+    WidgetTester tester,
+  ) async {
+    final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
-      mpLocator.thProjectController.rootConfigPath = '/tmp/loaded/thconfig';
+    int callCount = 0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: TH2FileTabsPage(
-            pickProjectAndRunTherion: (BuildContext context) async {
-              callCount++;
-            },
-          ),
+    mpLocator.thProjectController.rootConfigPath = '/tmp/loaded/thconfig';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TH2FileTabsPage(
+          pickProjectAndRunTherion: (BuildContext context) async {
+            callCount++;
+          },
         ),
-      );
-      await tester.pump();
+      ),
+    );
+    await tester.pump();
 
-      await tester.sendKeyDownEvent(modifier);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
-      await tester.sendKeyUpEvent(modifier);
-      await tester.pump();
+    await tester.sendKeyDownEvent(modifier);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+    await tester.sendKeyUpEvent(modifier);
+    await tester.pump();
 
-      expect(callCount, 0);
-    });
-  }
+    expect(callCount, 0);
+  }, variant: TargetPlatformVariant.desktop());
 }

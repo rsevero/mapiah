@@ -75,12 +75,15 @@ abstract class MPSettingsControllerBase with Store {
   /// The default default value for bools is mpDefaultDefaultBoolSetting. Only
   /// settings that differ from that should be included here.
   static const Map<MPSettingID, bool> _boolDefaultSettings = {
+    MPSettingID.TH2Edit_EnableSnap: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: true,
+    MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements: true,
     MPSettingID.TH2Edit_ShowLastUsedPLATypeButtons: true,
     MPSettingID.TH2Edit_ShowLinePoints: true,
     MPSettingID.TH2Edit_ShowLoupe: true,
+    MPSettingID.TH2Edit_WriteScrapIDOnEndscrap: true,
     MPSettingID.TextEditor_AutocompleteBlockEnds: true,
   };
 
@@ -118,12 +121,30 @@ abstract class MPSettingsControllerBase with Store {
     );
   }
 
+  /// Whether selecting an element expands its scrap in the project tree.
+  bool get expandScrapsOfSelectedElements {
+    return getBoolWithDefault(
+      MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements,
+    );
+  }
+
+  /// Whether Mapiah adds the scrap's ID to the `endscrap` of the scraps it
+  /// creates or renames.
+  bool get writeScrapIDOnEndscrap {
+    return getBoolWithDefault(MPSettingID.TH2Edit_WriteScrapIDOnEndscrap);
+  }
+
   /// The font size of the text editors, clamped to
   /// [mpTextEditorMinFontSize]..[mpTextEditorMaxFontSize] so a stored value
   /// that is too small or too large can't make the editor unusable.
   double get textEditorFontSize {
     return getDoubleWithDefault(MPSettingID.TextEditor_FontSize)
         .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
+  }
+
+  /// Whether what is drawn or moved snaps to the snap targets of its file.
+  bool get isSnapEnabled {
+    return getBoolWithDefault(MPSettingID.TH2Edit_EnableSnap);
   }
 
   /// Whether the zoom loupe shows over the drawing area.

@@ -28,19 +28,33 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_MINOR=${FLUTT
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_PATCH=${FLUTTER_VERSION_PATCH}")
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTTER_VERSION_BUILD}")
 
-# Release builds hand the files of a later launch to the running Mapiah;
-# debug and profile builds always run on their own. See
-# docs/plans/2026-12-13-file-associations.md, decisions 17 and 21.
-target_compile_definitions(${BINARY_NAME} PRIVATE
-  "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
-
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
+
+# The Mapiah Multiwindow build (`--flavor multiwindow`) starts its windows
+# from Dart, through Flutter's multi-window API. See
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md. It
+# always runs on its own: it has no window of its own to receive files on
+# (FlutterWindow), and handing files over would mix the two builds.
+#
+# Release builds of the regular build hand the files of a later launch to
+# the running Mapiah; debug and profile builds always run on their own. See
+# docs/plans/2026-12-13-file-associations.md, decisions 17 and 21.
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+  target_sources(${BINARY_NAME} PRIVATE
+    "light_title_bar_filter.cpp" "panel_move_filter.cpp")
+else()
+  target_compile_definitions(${BINARY_NAME} PRIVATE
+    "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
+endif()
 
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+endif()
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

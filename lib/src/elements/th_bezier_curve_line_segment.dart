@@ -92,8 +92,8 @@ class THBezierCurveLineSegment extends THLineSegment {
     THPositionPart? controlPoint1,
     THPositionPart? controlPoint2,
     THPositionPart? endPoint,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   }) {
     return THBezierCurveLineSegment.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -108,12 +108,12 @@ class THBezierCurveLineSegment extends THLineSegment {
       endPoint: endPoint ?? this.endPoint.copyWith(),
       optionsMap:
           optionsMap ??
-          SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             this.optionsMap,
           ),
       attrOptionsMap:
           attrOptionsMap ??
-          SplayTreeMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
+          LinkedHashMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
     );
   }
 

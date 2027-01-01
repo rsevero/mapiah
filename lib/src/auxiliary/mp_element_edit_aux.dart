@@ -246,6 +246,104 @@ class MPElementEditAux {
     return newControlPoint;
   }
 
+  /// Creates the line segment that closes the line made of [lineSegments], from
+  /// its last line point to its first one, or returns null if they coincide or
+  /// the line has less than two line points.
+  ///
+  /// The new line segment is straight if the first and the last line segments
+  /// of the line are. Otherwise it is a Bézier curve, smooth only where it
+  /// meets a Bézier curve: where it meets a straight line segment, its handle
+  /// points to its other end, as a straight line segment would.
+  static THLineSegment? createClosingLineSegment({
+    required int lineMPID,
+    required List<THLineSegment> lineSegments,
+  }) {
+    if (lineSegments.length < 2) {
+      return null;
+    }
+
+    /// The first element of [lineSegments] is only the start of the line: the
+    /// first line segment goes from it to the second one.
+    final THPositionPart lineStart = lineSegments.first.endPoint;
+    final THLineSegment firstLineSegment = lineSegments[1];
+    final THLineSegment lastLineSegment = lineSegments.last;
+    final Offset start = lineStart.coordinates;
+    final Offset end = lastLineSegment.endPoint.coordinates;
+    final Offset gap = start - end;
+
+    if (gap.distanceSquared <= mpDoubleComparisonEpsilonSquared) {
+      return null;
+    }
+
+    if ((firstLineSegment is THStraightLineSegment) &&
+        (lastLineSegment is THStraightLineSegment)) {
+      return THStraightLineSegment(
+        parentMPID: lineMPID,
+        endPoint: lineStart.copyWith(),
+      );
+    }
+
+    final Offset lastLineSegmentStart =
+        lineSegments[lineSegments.length - 2].endPoint.coordinates;
+    final Offset endDirection = _firstDirection(
+      from: end,
+      towards: <Offset>[
+        if (lastLineSegment is THBezierCurveLineSegment) ...<Offset>[
+          lastLineSegment.controlPoint2.coordinates,
+          lastLineSegment.controlPoint1.coordinates,
+          lastLineSegmentStart,
+        ],
+      ],
+      fallback: -gap,
+    );
+    final Offset startDirection = _firstDirection(
+      from: start,
+      towards: <Offset>[
+        if (firstLineSegment is THBezierCurveLineSegment) ...<Offset>[
+          firstLineSegment.controlPoint1.coordinates,
+          firstLineSegment.controlPoint2.coordinates,
+          firstLineSegment.endPoint.coordinates,
+        ],
+      ],
+      fallback: gap,
+    );
+    final double handleLength =
+        gap.distance * mpClosingBezierHandleLengthFactor;
+
+    /// Both directions point away from the new line segment, so the handles go
+    /// the other way.
+    return THBezierCurveLineSegment(
+      parentMPID: lineMPID,
+      controlPoint1: THPositionPart(
+        coordinates: end - (endDirection * handleLength),
+      ),
+      controlPoint2: THPositionPart(
+        coordinates: start - (startDirection * handleLength),
+      ),
+      endPoint: lineStart.copyWith(),
+    );
+  }
+
+  /// The unit vector from [from] to the first point of [towards] that doesn't
+  /// coincide with it, or that of [fallback], which can't be zero, if all do.
+  static Offset _firstDirection({
+    required Offset from,
+    required List<Offset> towards,
+    required Offset fallback,
+  }) {
+    assert(fallback != Offset.zero);
+
+    for (final Offset point in towards) {
+      final Offset vector = point - from;
+
+      if (vector.distanceSquared > mpDoubleComparisonEpsilonSquared) {
+        return vector / vector.distance;
+      }
+    }
+
+    return fallback / fallback.distance;
+  }
+
   static Future<ui.Image> getRasterImageFrameInfo(
     TH2FileEditController th2FileEditController,
     String imageFilename,

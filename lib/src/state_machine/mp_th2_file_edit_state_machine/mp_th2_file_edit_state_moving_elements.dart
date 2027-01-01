@@ -47,24 +47,29 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
 
   /// 1. Clicked on an object?
   /// 1.1. Yes. Was the object already selected?
-  /// 1.1.1. Yes. Is Shift pressed?
+  /// 1.1.1. Yes. Is the main modifier pressed?
   /// 1.1.1.1. Yes. Remove the object from the selection. Is the selection empty?
   /// 1.1.1.1.1. Yes. Change to [MPTH2FileEditStateType.selectEmptySelection];
   /// 1.1.1.1.2. No. Do nothing;
   /// 1.1.1.2. No. Do nothing.
-  /// 1.1.2. No. Is Shift pressed?
+  /// 1.1.2. No. Is the main modifier pressed?
   /// 1.1.2.1. Yes. Add object to the selection;
   /// 1.1.2.2. No. Replace current selection with the clicked object.
-  /// 1.2. No. Is Shift pressed?
+  /// 1.2. No. Is the main modifier pressed?
   /// 1.2.1. Yes. Do nothing;
   /// 1.2.2. No. Clear selection. Change to
   /// [MPTH2FileEditStateType.selectEmptySelection];
+  ///
+  /// On the border line of an area, Shift chooses between the area and its
+  /// border lines instead. The choice replaces the selection or, with the main
+  /// modifier too, only the previous choice.
   @override
   Future<void> onPrimaryButtonClick(PointerUpEvent event) async {
     if (onAltPrimaryButtonClick(event)) {
       return Future.value();
     }
 
+    final bool isToggle = MPInteractionAux.isSelectionToggleModifierPressed();
     final List<THElement> clickedElements =
         (await selectionController.getSelectableElementsClickedWithDialog(
           screenCoordinates: event.localPosition,
@@ -72,9 +77,17 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
           canBeMultiple: true,
           presentMultipleElementsClickedWidget: true,
         )).values.toList();
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
 
     selectionController.clearClickedElementsAtPointerDown();
+
+    if (selectionController.isAreaBorderCycleClick) {
+      selectionController.selectAreaBorderCycleChoice(
+        clickedElements,
+        keepsOthers: isToggle,
+      );
+
+      return;
+    }
 
     if (clickedElements.isNotEmpty) {
       bool clickedElementAlreadySelected = true;
@@ -87,13 +100,13 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
       }
 
       if (clickedElementAlreadySelected) {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.removeSelectedElementsByElements(clickedElements);
         }
 
         return;
       } else {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.addSelectedElements(
             clickedElements,
             setState: true,
@@ -108,7 +121,7 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
         return;
       }
     } else {
-      if (!shiftPressed) {
+      if (!isToggle) {
         selectionController.clearSelectedElements();
         th2FileEditController.stateController.setState(
           MPTH2FileEditStateType.selectEmptySelection,
@@ -126,27 +139,7 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
       th2FileEditController.offsetScreenToCanvas(event.localPosition),
     );
 
-    if (!_searchedForClickedElementAtPointerDown) {
-      _searchedForClickedElementAtPointerDown = true;
-      _clickedElementAtPointerDown = snapController.getNearerSelectedElement(
-        selectionController.dragStartCanvasCoordinates,
-      );
-      if ((_clickedElementAtPointerDown != null) &&
-          !MPInteractionAux.isAltPressed()) {
-        switch (_clickedElementAtPointerDown) {
-          case THPoint _:
-            selectionController.setDragStartCoordinatesFromCanvasCoordinates(
-              (_clickedElementAtPointerDown as THPoint).position.coordinates,
-            );
-          case THLineSegment _:
-            selectionController.setDragStartCoordinatesFromCanvasCoordinates(
-              (_clickedElementAtPointerDown as THLineSegment)
-                  .endPoint
-                  .coordinates,
-            );
-        }
-      }
-    }
+    _searchForClickedElementAtPointerDown();
 
     th2FileEditController.moveScaleRotateElementController
         .moveSelectedElementsToCanvasCoordinates(canvasOffset);
@@ -160,6 +153,8 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
   /// 4. Changes to [MPTH2FileEditStateType.selectNonEmptySelection].
   @override
   void onPrimaryButtonDragEnd(PointerUpEvent event) {
+    _searchForClickedElementAtPointerDown();
+
     final int selectedCount =
         selectionController.mpSelectedElementsLogical.length;
     final Offset canvasOffset = _resolvedMoveCanvasPosition(
@@ -201,6 +196,35 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
 
   @override
   MPTH2FileEditStateType get type => MPTH2FileEditStateType.movingElements;
+
+  /// Finds the element the drag started on, once in each drag. A short drag may
+  /// end without any [onPrimaryButtonDragUpdate], as the first one is used up by
+  /// the state that started the move.
+  void _searchForClickedElementAtPointerDown() {
+    if (_searchedForClickedElementAtPointerDown) {
+      return;
+    }
+
+    _searchedForClickedElementAtPointerDown = true;
+    _clickedElementAtPointerDown = snapController.getNearerSelectedElement(
+      selectionController.dragStartCanvasCoordinates,
+    );
+    if ((_clickedElementAtPointerDown != null) &&
+        !MPInteractionAux.isAltPressed()) {
+      switch (_clickedElementAtPointerDown) {
+        case THPoint _:
+          selectionController.setDragStartCoordinatesFromCanvasCoordinates(
+            (_clickedElementAtPointerDown as THPoint).position.coordinates,
+          );
+        case THLineSegment _:
+          selectionController.setDragStartCoordinatesFromCanvasCoordinates(
+            (_clickedElementAtPointerDown as THLineSegment)
+                .endPoint
+                .coordinates,
+          );
+      }
+    }
+  }
 
   Offset _resolvedMoveCanvasPosition(Offset canvasOffset) {
     return resolveMoveCanvasOffset(

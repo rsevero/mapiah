@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
@@ -40,6 +41,7 @@ typedef THProjectSpliceOperation = Future<THProjectSpliceResult> Function({
   required String projectRootDirectory,
   Map<String, THProjectFileNode> reuseByCanonicalPath,
   List<String> searchFolders,
+  Set<String> namesWithDirectory,
 });
 
 /// Synchronous encoding-aware read of a file's decoded content. Mirrors
@@ -62,7 +64,7 @@ typedef THProjectWriteBytesOperation = Future<void> Function(
 /// [THProjectController] touches during lifecycle, re-parse, revert, and save.
 ///
 /// Production construction uses [THProjectControllerOperations.defaults], which
-/// preserves the current static-parser / concrete-writer / `File` behavior.
+/// uses the static parser, the concrete writers and an [MPFileSystem].
 /// Controller unit tests inject a bundle through the constructor to hold each
 /// operation at its real `await` boundary and to force read/serialize/write
 /// failures independently — without touching `mpLocator`, static parser state,
@@ -89,7 +91,9 @@ class THProjectControllerOperations {
     required this.writeBytes,
   });
 
-  factory THProjectControllerOperations.defaults() {
+  /// The files are read from and written to [fileSystem], which defaults to
+  /// `MPLocator().mpFileSystem`, read at each operation.
+  factory THProjectControllerOperations.defaults({MPFileSystem? fileSystem}) {
     return THProjectControllerOperations(
       loadProject:
           (
@@ -104,6 +108,7 @@ class THProjectControllerOperations {
               expectedShape: expectedShape,
               projectRootDirectory: projectRootDirectory,
               contentOverrides: contentOverrides,
+              fileSystem: fileSystem,
             ),
           ),
       parseFileContent:
@@ -120,6 +125,7 @@ class THProjectControllerOperations {
               shape: shape,
               sourceFilePath: sourceFilePath,
               lineNumber: lineNumber,
+              fileSystem: fileSystem,
             ),
           ),
       spliceFileNodeChildren:
@@ -130,6 +136,7 @@ class THProjectControllerOperations {
             Map<String, THProjectFileNode> reuseByCanonicalPath =
                 const <String, THProjectFileNode>{},
             List<String> searchFolders = const <String>[],
+            Set<String> namesWithDirectory = const <String>{},
           }) => Future<THProjectSpliceResult>(
             () => THProjectParser.spliceFileNodeChildren(
               targetNode: targetNode,
@@ -137,12 +144,18 @@ class THProjectControllerOperations {
               projectRootDirectory: projectRootDirectory,
               reuseByCanonicalPath: reuseByCanonicalPath,
               searchFolders: searchFolders,
+              namesWithDirectory: namesWithDirectory,
+              fileSystem: fileSystem,
             ),
           ),
-      readFileContent: THProjectParser.readFileContent,
+      readFileContent: (String absolutePath) =>
+          THProjectParser.readFileContent(absolutePath, fileSystem: fileSystem),
       serializeNode: _defaultSerializeNode,
       writeBytes: (String canonicalPath, Uint8List bytes) =>
-          File(canonicalPath).writeAsBytes(bytes),
+          (fileSystem ?? MPLocator().mpFileSystem).writeAsBytes(
+            canonicalPath,
+            bytes,
+          ),
     );
   }
 

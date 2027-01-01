@@ -734,84 +734,112 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     );
   }
 
-  late final _$_hasUndoAtom = Atom(
-    name: 'TH2FileEditControllerBase._hasUndo',
+  late final _$_hasUndoStepAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasUndoStep',
     context: context,
   );
 
-  bool get hasUndo {
-    _$_hasUndoAtom.reportRead();
-    return super._hasUndo;
+  bool get hasUndoStep {
+    _$_hasUndoStepAtom.reportRead();
+    return super._hasUndoStep;
   }
 
   @override
-  bool get _hasUndo => hasUndo;
+  bool get _hasUndoStep => hasUndoStep;
 
   @override
-  set _hasUndo(bool value) {
-    _$_hasUndoAtom.reportWrite(value, super._hasUndo, () {
-      super._hasUndo = value;
+  set _hasUndoStep(bool value) {
+    _$_hasUndoStepAtom.reportWrite(value, super._hasUndoStep, () {
+      super._hasUndoStep = value;
     });
   }
 
-  late final _$_hasRedoAtom = Atom(
-    name: 'TH2FileEditControllerBase._hasRedo',
+  late final _$_hasRedoStepAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasRedoStep',
     context: context,
   );
 
-  bool get hasRedo {
-    _$_hasRedoAtom.reportRead();
-    return super._hasRedo;
+  bool get hasRedoStep {
+    _$_hasRedoStepAtom.reportRead();
+    return super._hasRedoStep;
   }
 
   @override
-  bool get _hasRedo => hasRedo;
+  bool get _hasRedoStep => hasRedoStep;
 
   @override
-  set _hasRedo(bool value) {
-    _$_hasRedoAtom.reportWrite(value, super._hasRedo, () {
-      super._hasRedo = value;
+  set _hasRedoStep(bool value) {
+    _$_hasRedoStepAtom.reportWrite(value, super._hasRedoStep, () {
+      super._hasRedoStep = value;
     });
   }
 
-  late final _$_undoDescriptionAtom = Atom(
-    name: 'TH2FileEditControllerBase._undoDescription',
+  late final _$_hasUnsavedStepsAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasUnsavedSteps',
     context: context,
   );
 
-  String get undoDescription {
-    _$_undoDescriptionAtom.reportRead();
-    return super._undoDescription;
+  bool get hasUnsavedSteps {
+    _$_hasUnsavedStepsAtom.reportRead();
+    return super._hasUnsavedSteps;
   }
 
   @override
-  String get _undoDescription => undoDescription;
+  bool get _hasUnsavedSteps => hasUnsavedSteps;
 
   @override
-  set _undoDescription(String value) {
-    _$_undoDescriptionAtom.reportWrite(value, super._undoDescription, () {
-      super._undoDescription = value;
+  set _hasUnsavedSteps(bool value) {
+    _$_hasUnsavedStepsAtom.reportWrite(value, super._hasUnsavedSteps, () {
+      super._hasUnsavedSteps = value;
     });
   }
 
-  late final _$_redoDescriptionAtom = Atom(
-    name: 'TH2FileEditControllerBase._redoDescription',
+  late final _$_undoStepDescriptionAtom = Atom(
+    name: 'TH2FileEditControllerBase._undoStepDescription',
     context: context,
   );
 
-  String get redoDescription {
-    _$_redoDescriptionAtom.reportRead();
-    return super._redoDescription;
+  String get undoStepDescription {
+    _$_undoStepDescriptionAtom.reportRead();
+    return super._undoStepDescription;
   }
 
   @override
-  String get _redoDescription => redoDescription;
+  String get _undoStepDescription => undoStepDescription;
 
   @override
-  set _redoDescription(String value) {
-    _$_redoDescriptionAtom.reportWrite(value, super._redoDescription, () {
-      super._redoDescription = value;
-    });
+  set _undoStepDescription(String value) {
+    _$_undoStepDescriptionAtom.reportWrite(
+      value,
+      super._undoStepDescription,
+      () {
+        super._undoStepDescription = value;
+      },
+    );
+  }
+
+  late final _$_redoStepDescriptionAtom = Atom(
+    name: 'TH2FileEditControllerBase._redoStepDescription',
+    context: context,
+  );
+
+  String get redoStepDescription {
+    _$_redoStepDescriptionAtom.reportRead();
+    return super._redoStepDescription;
+  }
+
+  @override
+  String get _redoStepDescription => redoStepDescription;
+
+  @override
+  set _redoStepDescription(String value) {
+    _$_redoStepDescriptionAtom.reportWrite(
+      value,
+      super._redoStepDescription,
+      () {
+        super._redoStepDescription = value;
+      },
+    );
   }
 
   late final _$_currentScrapNameAtom = Atom(
@@ -2571,11 +2599,36 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void execute(MPCommand command) {
+  void _executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
+  }) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._executeTextEdit');
+    try {
+      return super._executeTextEdit(
+        before: before,
+        after: after,
+        text: text,
+        textSteps: textSteps,
+        tidySteps: tidySteps,
+        loadedEdit: loadedEdit,
+      );
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void execute(MPCommand command, {int? undoGroupID}) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.execute');
     try {
-      return super.execute(command);
+      return super.execute(command, undoGroupID: undoGroupID);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }
@@ -2611,6 +2664,30 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase._undoRedoDone');
     try {
       return super._undoRedoDone();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _selectChangedElements(Set<int> mpIDs) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._selectChangedElements');
+    try {
+      return super._selectChangedElements(mpIDs);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _editSelectedLineAgain(
+    Map<int, MPEndControlPointType> endControlPointTypes,
+  ) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._editSelectedLineAgain');
+    try {
+      return super._editSelectedLineAgain(endControlPointTypes);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }
@@ -2704,6 +2781,17 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase.setFilename');
     try {
       return super.setFilename(filename);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void updateCurrentScrapName() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.updateCurrentScrapName');
+    try {
+      return super.updateCurrentScrapName();
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

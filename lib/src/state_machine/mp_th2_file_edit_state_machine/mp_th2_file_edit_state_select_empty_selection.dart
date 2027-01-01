@@ -10,10 +10,23 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
         MPTH2FileEditStateMoveCanvasMixin,
         MPTH2FileEditStateKeyDownMixin,
         MPTH2FileEditStateOptionsEditMixin,
-        MPTH2FileEditStateResetAreaBorderCtrlMetaCycleMixin {
+        MPTH2FileEditStateResetAreaBorderCycleMixin {
   MPTH2FileEditStateSelectEmptySelection({
     required super.th2FileEditController,
   });
+
+  @override
+  void setCursor() {
+    final bool isOverSelectable =
+        isPointerShowingWhatIsUnder &&
+        selectionController.isOverSelectableElement(
+          th2FileEditController.mousePosition,
+        );
+
+    th2FileEditController.setCanvasCursor(
+      isOverSelectable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+    );
+  }
 
   @override
   void onSelectAll() {
@@ -47,50 +60,16 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
-    if (handleDrawingOrderShortcut(
-      event,
-      selectionController.selectedScrapMPIDsInFileOrder,
-    )) {
-      return;
-    }
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-
-    bool keyProcessed = false;
-
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.keyA:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
-          onSelectAll();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyO:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
-          openOptionEditOverlayWindowOnSelected();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyV:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
-          th2FileEditController.copyPasteController.pasteElements();
-          keyProcessed = true;
-        }
+  VoidCallback? commandAction(MPShortcut command) {
+    if (command == MPShortcut.openOptions) {
+      return openOptionEditOverlayWindowOnSelected;
     }
 
-    if (keyProcessed) {
-      return;
-    }
-
-    _onKeyDownEvent(event);
+    return drawingOrderCommandAction(
+          command,
+          selectionController.selectedScrapMPIDsInFileOrder,
+        ) ??
+        super.commandAction(command);
   }
 
   /// 1. Clicked on an object?
@@ -134,6 +113,12 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
 
   @override
   Future<void> onPrimaryButtonDoubleClick(PointerUpEvent event) async {
+    /// Quick clicks that go through an area and its border lines aren't a
+    /// double-click.
+    if (selectionController.isAreaBorderCycleClick) {
+      return;
+    }
+
     final Map<int, THElement> clickedLineSegments = selectionController
         .getSelectableElementsClickedWithoutDialog(
           screenCoordinates: event.localPosition,
@@ -181,6 +166,7 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
     selectionController.setSelectionWindowScreenEndCoordinates(
       event.localPosition,
     );
+    setCursor();
   }
 
   /// 1. Create a list of objects inside the selection window.

@@ -9,31 +9,38 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The color of the overview ruler's dashes for lines changed since the
-/// last save: distinct from the selection, find match and diagnostic colors.
-const Color thTextEditorChangedLineColor = Color(0xFF7E57C2);
+/// The colors of the line marks, in the overview ruler and beside the line
+/// numbers: those of VS Code's _Light Modern_ theme, for its
+/// `editorGutter.addedBackground`, `editorGutter.modifiedBackground` and
+/// `editorGutter.deletedBackground`.
+const Color thTextEditorAddedLineColor = Color(0xFF2EA043);
+const Color thTextEditorModifiedLineColor = Color(0xFF005FB8);
+const Color thTextEditorRemovedLineColor = Color(0xFFF85149);
 
-/// The color of the overview ruler's dashes for find matches: the syntax
-/// overlay's find match color, opaque.
-const Color thTextEditorOverviewRulerFindMatchColor = Color(0xFF4DB6AC);
+/// VS Code's `editorOverviewRuler.findMatchForeground`, opaque.
+const Color thTextEditorFindMatchLineColor = Color(0xFFD18616);
 
-/// The color of the overview ruler's dash for the active find match: a
-/// deeper teal, since the overlay's amber is too close to the warning color.
-const Color thTextEditorOverviewRulerActiveFindMatchColor = Color(0xFF00796B);
+/// VS Code doesn't tell the active find match apart in its ruler. This is the
+/// find match color of its high contrast themes, darker than the other one.
+const Color thTextEditorActiveFindMatchLineColor = Color(0xFFAB5A00);
 
-/// The color of the overview ruler's selection dashes: neutral, since the
-/// color scheme's primary is too close to its error color.
-Color thTextEditorOverviewRulerSelectionColor(ColorScheme colorScheme) =>
-    colorScheme.onSurface.withValues(
-      alpha: mpTextEditorOverviewRulerSelectionOpacity,
-    );
+/// VS Code's `editorOverviewRuler.selectionHighlightForeground`.
+const Color thTextEditorSelectionLineColor = Color(0xCCA0A0A0);
+
+/// The lanes of the overview ruler, from left to right, as in VS Code: some
+/// kinds of marks have similar colors, and are told apart by their lane.
+enum _THTextEditorOverviewRulerLane { changes, text, diagnostics }
 
 /// What the overview ruler marks, in 0-based lines of a text of
 /// [lineCount] lines.
 class THTextEditorOverviewRulerMarks {
   final int lineCount;
 
-  final List<THTextLineRange> changedLines;
+  /// Lines added since the save.
+  final List<THTextLineRange> addedLines;
+
+  /// Lines modified since the save.
+  final List<THTextLineRange> modifiedLines;
 
   /// Lines removed since the save were right before each of these lines.
   final List<int> removalLines;
@@ -49,7 +56,8 @@ class THTextEditorOverviewRulerMarks {
 
   const THTextEditorOverviewRulerMarks({
     required this.lineCount,
-    this.changedLines = const <THTextLineRange>[],
+    this.addedLines = const <THTextLineRange>[],
+    this.modifiedLines = const <THTextLineRange>[],
     this.removalLines = const <int>[],
     this.findMatchLines = const <THTextLineRange>[],
     this.activeFindMatchLines,
@@ -225,7 +233,9 @@ class THTextEditorSampledLineGeometry
 
 /// The text editor's overview ruler: a narrow strip at its right edge whose
 /// height stands for the whole file, with dashes at the changed, matched,
-/// selected and diagnosed lines and a box for the visible part. A click or
+/// selected and diagnosed lines and a box for the visible part. The changes
+/// are in its left lane, the matches and the selection in the middle one and
+/// the diagnostics in the right one. A click or
 /// drag scrolls there. See
 /// `docs/plans/2026-12-21-text-editor-overview-ruler.md`.
 class THTextEditorOverviewRulerWidget extends StatelessWidget {
@@ -269,13 +279,9 @@ class THTextEditorOverviewRulerWidget extends StatelessWidget {
                 marks: marks,
                 geometry: geometry,
                 scrollController: scrollController,
-                selectionColor: thTextEditorOverviewRulerSelectionColor(
-                  colorScheme,
-                ),
                 viewportColor: colorScheme.onSurface.withValues(
                   alpha: mpTextEditorOverviewRulerViewportOpacity,
                 ),
-                colorScheme: colorScheme,
               ),
             ),
           );
@@ -311,19 +317,13 @@ class THTextEditorOverviewRulerPainter extends CustomPainter {
 
   final ScrollController scrollController;
 
-  final Color selectionColor;
-
   final Color viewportColor;
-
-  final ColorScheme colorScheme;
 
   THTextEditorOverviewRulerPainter({
     required this.marks,
     required this.geometry,
     required this.scrollController,
-    required this.selectionColor,
     required this.viewportColor,
-    required this.colorScheme,
   }) : super(repaint: scrollController);
 
   @override
@@ -343,71 +343,70 @@ class THTextEditorOverviewRulerPainter extends CustomPainter {
 
     _paintViewport(canvas, size, scale);
 
-    for (final THTextLineRange range in marks.changedLines) {
-      _paintRange(
-        canvas,
-        size,
-        lines,
-        scale,
-        range,
-        thTextEditorChangedLineColor,
-      );
+    void paintRanges(
+      Iterable<THTextLineRange> ranges,
+      _THTextEditorOverviewRulerLane lane,
+      Color color,
+    ) {
+      for (final THTextLineRange range in ranges) {
+        _paintRange(canvas, size, lines, scale, range, lane, color);
+      }
     }
+
+    paintRanges(
+      marks.modifiedLines,
+      _THTextEditorOverviewRulerLane.changes,
+      thTextEditorModifiedLineColor,
+    );
+    paintRanges(
+      marks.addedLines,
+      _THTextEditorOverviewRulerLane.changes,
+      thTextEditorAddedLineColor,
+    );
 
     for (final int line in marks.removalLines) {
       _paintRemoval(canvas, size, lines, scale, line);
     }
 
-    for (final THTextLineRange range in marks.findMatchLines) {
-      _paintRange(
-        canvas,
-        size,
-        lines,
-        scale,
-        range,
-        thTextEditorOverviewRulerFindMatchColor,
-      );
-    }
-
-    final THTextLineRange? activeFindMatchLines = marks.activeFindMatchLines;
-
-    if (activeFindMatchLines != null) {
-      _paintRange(
-        canvas,
-        size,
-        lines,
-        scale,
-        activeFindMatchLines,
-        thTextEditorOverviewRulerActiveFindMatchColor,
-      );
-    }
-
-    final THTextLineRange? selectionLines = marks.selectionLines;
-
-    if (selectionLines != null) {
-      _paintRange(canvas, size, lines, scale, selectionLines, selectionColor);
-    }
+    paintRanges(
+      marks.findMatchLines,
+      _THTextEditorOverviewRulerLane.text,
+      thTextEditorFindMatchLineColor,
+    );
+    paintRanges(
+      <THTextLineRange>[?marks.activeFindMatchLines],
+      _THTextEditorOverviewRulerLane.text,
+      thTextEditorActiveFindMatchLineColor,
+    );
+    paintRanges(
+      <THTextLineRange>[?marks.selectionLines],
+      _THTextEditorOverviewRulerLane.text,
+      thTextEditorSelectionLineColor,
+    );
 
     /// Least severe first, so the most severe is drawn on top.
     for (final THTextEditorDiagnosticSeverity severity
         in THTextEditorDiagnosticSeverity.values.reversed) {
-      final Color color = thTextEditorDiagnosticColor(severity, colorScheme);
-
-      for (final THTextLineRange range in thTextEditorOverviewRulerLineRuns(
-        marks.diagnosticLines.entries
-            .where(
-              (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
-                  entry.value == severity,
-            )
-            .map(
-              (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
-                  entry.key,
-            ),
-      )) {
-        _paintRange(canvas, size, lines, scale, range, color);
-      }
+      paintRanges(
+        thTextEditorOverviewRulerLineRuns(
+          marks.diagnosticLines.entries
+              .where(
+                (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
+                    entry.value == severity,
+              )
+              .map(
+                (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
+                    entry.key,
+              ),
+        ),
+        _THTextEditorOverviewRulerLane.diagnostics,
+        thTextEditorDiagnosticColor(severity),
+      );
     }
   }
+
+  double _laneWidth(Size size) =>
+      size.width / _THTextEditorOverviewRulerLane.values.length;
 
   void _paintViewport(Canvas canvas, Size size, double scale) {
     if (scrollController.positions.length != 1) {
@@ -446,6 +445,7 @@ class THTextEditorOverviewRulerPainter extends CustomPainter {
     THTextEditorOverviewRulerGeometry lines,
     double scale,
     THTextLineRange range,
+    _THTextEditorOverviewRulerLane lane,
     Color color,
   ) {
     final int start = range.start.clamp(0, marks.lineCount - 1);
@@ -460,9 +460,9 @@ class THTextEditorOverviewRulerPainter extends CustomPainter {
 
     canvas.drawRect(
       Rect.fromLTWH(
-        mpTextEditorOverviewRulerDashInset,
+        lane.index * _laneWidth(size),
         math.max(clampedTop, 0),
-        size.width - (mpTextEditorOverviewRulerDashInset * 2),
+        _laneWidth(size),
         height,
       ),
       Paint()..color = color,
@@ -481,8 +481,13 @@ class THTextEditorOverviewRulerPainter extends CustomPainter {
     final double top = (y - (height / 2)).clamp(0.0, size.height - height);
 
     canvas.drawRect(
-      Rect.fromLTWH(0, top, size.width, height),
-      Paint()..color = thTextEditorChangedLineColor,
+      Rect.fromLTWH(
+        _THTextEditorOverviewRulerLane.changes.index * _laneWidth(size),
+        top,
+        _laneWidth(size),
+        height,
+      ),
+      Paint()..color = thTextEditorRemovedLineColor,
     );
   }
 

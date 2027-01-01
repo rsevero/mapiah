@@ -3,6 +3,7 @@
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
@@ -80,37 +81,61 @@ void main() {
         // Initial state: nothing selected.
         expect(th2Controller.isInSelectEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isFalse);
-        expect(find.byTooltip(loc.th2FileEditPageSelectAllElements), findsOne);
+        expect(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+          findsOne,
+        );
 
         // Click 1: select all → all selected, state → selectNonEmptySelection.
-        await tester.tap(find.byTooltip(loc.th2FileEditPageSelectAllElements));
+        await tester.tap(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isTrue);
         expect(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
           findsOne,
         );
 
         // Click 2: deselect all → nothing selected, state → selectEmptySelection.
         await tester.tap(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isFalse);
-        expect(find.byTooltip(loc.th2FileEditPageSelectAllElements), findsOne);
+        expect(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+          findsOne,
+        );
 
         // Click 3: select all again.
-        await tester.tap(find.byTooltip(loc.th2FileEditPageSelectAllElements));
+        await tester.tap(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isTrue);
         expect(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
           findsOne,
         );
       },
@@ -134,37 +159,61 @@ void main() {
         // Some (not all) elements are selected.
         expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isFalse);
-        expect(find.byTooltip(loc.th2FileEditPageSelectAllElements), findsOne);
+        expect(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+          findsOne,
+        );
 
         // Click 1: select all → all selected.
-        await tester.tap(find.byTooltip(loc.th2FileEditPageSelectAllElements));
+        await tester.tap(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isTrue);
         expect(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
           findsOne,
         );
 
         // Click 2: deselect all → nothing selected.
         await tester.tap(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isFalse);
-        expect(find.byTooltip(loc.th2FileEditPageSelectAllElements), findsOne);
+        expect(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+          findsOne,
+        );
 
         // Click 3: select all again.
-        await tester.tap(find.byTooltip(loc.th2FileEditPageSelectAllElements));
+        await tester.tap(
+          find.byTooltip(
+            MPShortcut.selectAll.tooltip(loc.th2FileEditPageSelectAllElements),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
         expect(th2Controller.areAllElementsSelected, isTrue);
         expect(
-          find.byTooltip(loc.th2FileEditPageDeselectAllElements),
+          find.byTooltip(
+            MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+          ),
           findsOne,
         );
       },
@@ -196,7 +245,12 @@ void main() {
 
       expect(th2Controller.isInSelectNonEmptySelectionState, isTrue);
       expect(th2Controller.areAllElementsSelected, isTrue);
-      expect(find.byTooltip(loc.th2FileEditPageDeselectAllElements), findsOne);
+      expect(
+        find.byTooltip(
+          MPShortcut.close.tooltip(loc.th2FileEditPageDeselectAllElements),
+        ),
+        findsOne,
+      );
     });
   });
 }

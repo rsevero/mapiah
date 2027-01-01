@@ -6,8 +6,13 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_edit_command_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
@@ -28,10 +33,13 @@ import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_find_bar_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_marks_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,9 +103,6 @@ StrutStyle _thTextEditorStrutStyleFor(double fontSize, String fontFamily) {
 /// tree row or another text field, still moves the focus there.
 void _keepFocusOnTapOutside(PointerDownEvent event) {}
 
-const Color _thTextEditorFindMatchColor = Color(0x554DB6AC);
-const Color _thTextEditorActiveFindMatchColor = Color(0x99FFB300);
-
 /// Editor surface for one text buffer: a line-number gutter, an editable
 /// text area with a lexical syntax-highlighting overlay, and diagnostic
 /// markers.
@@ -131,6 +136,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   late final TextEditingController _findEditingController;
   late final TextEditingController _replaceEditingController;
   late final FocusNode _findFieldFocusNode;
+  late final FocusNode _replaceFieldFocusNode;
   bool _isSyncingFromController = false;
   bool _isSyncingFindFromController = false;
   bool _isSyncingReplaceFromController = false;
@@ -149,7 +155,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// The highlighted suggestion of [_completion].
   int _completionIndex = 0;
 
-  /// Whether [_completion] was asked for (Ctrl+Space, or inserting an item
+  /// Whether [_completion] was asked for (with its shortcut, or inserting an item
   /// whose next word has suggestions), so it keeps an empty word and an
   /// exact match open.
   bool _isCompletionExplicit = false;
@@ -188,6 +194,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// closes it.
   double _completionScrollOffset = 0;
 
+  /// Whether this editor already showed a change with the lines around it: see
+  /// [_jumpToChange].
+  bool _wasChangeShown = false;
+
   /// Set while an inserted item changes the field, so the change doesn't
   /// close or recompute the list.
   bool _isApplyingCompletion = false;
@@ -216,20 +226,26 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   double? _rulerGeometryWidth;
   double? _rulerGeometryLineHeight;
 
-  /// The lines the syntax overlay lays out, `[_overlayFirstLine,
-  /// _overlayEndLine)`: the visible ones and a margin around them. Laying
-  /// out every line of a large file took many seconds.
-  int _overlayFirstLine = 0;
-  int _overlayEndLine = 0;
+  /// The lines the syntax overlay lays out and the gutter numbers: the
+  /// visible ones and a margin around them. Laying out every line of a large
+  /// file took many seconds. It is measured after a frame or on scroll, never
+  /// while building: the field may then be one that is being replaced.
+  THTextEditorLineWindow _overlayWindow = THTextEditorLineWindow.uniform(
+    firstLine: 0,
+    endLine: 0,
+    rowHeight: mpTextEditorFontSize * mpTextEditorLineHeight,
+  );
 
   /// Whether the overlay's window was measured from the field's layout,
   /// rather than estimated from the scroll offset.
   bool _isOverlayWindowMeasured = false;
 
-  /// Where the window's first line is, and how tall the field's text is,
-  /// as last measured. They are measured after a frame or on scroll, never
-  /// while building: the field may then be one that is being replaced.
-  double _overlayTop = 0;
+  /// The text and the width of the field [_overlayWindow] was measured for:
+  /// scrolling measures nothing again.
+  String? _overlayWindowText;
+  double? _overlayWindowWidth;
+
+  /// How tall the field's text is, measured with [_overlayWindow].
   double _overlayContentHeight = 0;
 
   /// The text scaler of the main field, which the overlay shares.
@@ -289,6 +305,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController = TextEditingController(text: _find.replaceQuery);
     _replaceEditingController.addListener(_onReplaceEditingChanged);
     _findFieldFocusNode = FocusNode();
+    _replaceFieldFocusNode = FocusNode();
     _lastBaselineRevision = _buffer.baselineRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -313,6 +330,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController.removeListener(_onReplaceEditingChanged);
     _replaceEditingController.dispose();
     _findFieldFocusNode.dispose();
+    _replaceFieldFocusNode.dispose();
     _completionFolders.dispose();
     _completionTH2Ids.dispose();
     super.dispose();
@@ -393,10 +411,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     final MPTextUndoResult? result = redo ? _buffer.redo() : _buffer.undo();
 
-    if (result == null) {
-      return;
+    if (result != null) {
+      _showHistoryResult(result);
     }
+  }
 
+  /// Shows in the field the buffer's text after an undo or a redo, with its
+  /// selection.
+  void _showHistoryResult(MPTextUndoResult result) {
     final int start = result.selection.start.clamp(0, result.text.length);
     final int end = result.selection.end.clamp(0, result.text.length);
     final TextEditingValue value = TextEditingValue(
@@ -409,7 +431,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _setFieldValueSilently(value);
     _lastAcceptedValue = value;
     _buffer.setCursorPosition(line: position.line, column: position.column);
-    _jumpToLine(position.line);
+    _jumpToChange(result.text, start: start, end: end);
   }
 
   /// Puts [value] into the field without reporting it as an edit.
@@ -583,20 +605,47 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     return offset;
   }
 
-  /// TH2 undo/redo: text history after the first text edit, canvas history
-  /// before it. Always consumes the key.
+  /// Undo/redo: the text's steps, then, in `.th2` text mode, the drawing's
+  /// history. Always consumes the key.
   void _handleHistory({required bool redo}) {
     if (_buffer.isReadOnly) {
       return;
     }
 
-    if (_buffer.hasTextEdits) {
+    final bool wantsCanvasHistory = _buffer.wantsCanvasHistory(redo: redo);
+
+    if (_isTH2 &&
+        !wantsCanvasHistory &&
+        (mpLocator.thProjectController.nextFileRenameOf(
+              _buffer.completionFilePath,
+              redo: redo,
+            ) ==
+            null)) {
       _handleBufferHistory(redo: redo);
 
       return;
     }
 
-    unawaited(_requestCanvasHistory(redo: redo));
+    MPProjectUndoAux.undoOrRedo(
+      filePath: _buffer.completionFilePath,
+      redo: redo,
+      onlyHere: () {
+        if (!mounted) {
+          return;
+        }
+
+        if (wantsCanvasHistory) {
+          unawaited(_requestCanvasHistory(redo: redo));
+        } else {
+          _handleBufferHistory(redo: redo);
+        }
+      },
+      onTextChanged: (MPTextUndoResult result) {
+        if (mounted && (result.text == _buffer.content)) {
+          _showHistoryResult(result);
+        }
+      },
+    );
   }
 
   Future<void> _requestCanvasHistory({required bool redo}) async {
@@ -614,6 +663,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if ((_completion != null) &&
         ((event is KeyDownEvent) || (event is KeyRepeatEvent)) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
         _handleCompletionKey(event.logicalKey)) {
       return KeyEventResult.handled;
     }
@@ -622,13 +672,35 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return KeyEventResult.ignored;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.tab) {
+    if (MPShortcut.openContextMenu.matches(event)) {
+      final EditableTextState? field = MPTextContextMenuAux.focusedField;
+
+      if (field == null) {
+        return KeyEventResult.ignored;
+      }
+
+      unawaited(
+        MPTextContextMenuAux.open(
+          field,
+          extraItems: <ContextMenuButtonItem>[
+            ?_toggleCommentItem(field, AppLocalizations.of(context)),
+          ],
+        ),
+      );
+
+      return KeyEventResult.handled;
+    }
+
+    if ((event.logicalKey == LogicalKeyboardKey.tab) &&
+        !MPInteractionAux.isCtrlOrMetaPressed() &&
+        !MPInteractionAux.isAltPressed()) {
       _handleTabKey(outdent: HardwareKeyboard.instance.isShiftPressed);
 
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.escape &&
+    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
         _find.isFindBarVisible) {
       _closeFindBar();
 
@@ -638,10 +710,71 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     return KeyEventResult.ignored;
   }
 
+  /// What [command] does now, or null when it doesn't apply: for the menu bar
+  /// of macOS.
+  VoidCallback? _commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.undo
+          when !_buffer.isReadOnly && _buffer.hasHistory(redo: false):
+        return () => _handleHistory(redo: false);
+      case MPShortcut.redo
+          when !_buffer.isReadOnly && _buffer.hasHistory(redo: true):
+        return () => _handleHistory(redo: true);
+      case MPShortcut.find:
+        return _handleOpenFindBar;
+      case MPShortcut.findNext:
+        return () => _handleFindStep(_find.findNext);
+      case MPShortcut.findPrevious:
+        return () => _handleFindStep(_find.findPrevious);
+      case MPShortcut.replace when !_buffer.isReadOnly:
+        return _handleOpenReplace;
+      case MPShortcut.toggleComment
+          when !_buffer.isReadOnly &&
+              THTextToggleCommentAux.canToggle(_textEditingController.value):
+        return _handleToggleComment;
+      case MPShortcut.autocomplete
+          when !_buffer.isReadOnly &&
+              _buffer.textFieldFocusNode.hasFocus &&
+              (mpLocator.mpSettingsController.textEditorAutocomplete !=
+                  MPTextEditorAutocomplete.off):
+        return () => _showCompletion(isExplicit: true);
+      default:
+        return null;
+    }
+  }
+
   void _handleOpenFindBar() {
     _find.openFindBar();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _findFieldFocusNode.requestFocus();
+    });
+  }
+
+  /// Goes to a match with [step] or, with nothing to find yet, opens the find
+  /// bar to ask for it.
+  void _handleFindStep(VoidCallback step) {
+    if (!_find.isFindBarVisible || _findEditingController.text.isEmpty) {
+      _handleOpenFindBar();
+    } else {
+      _withFindQueryApplied(step);
+    }
+  }
+
+  /// Opens the find bar with the replace field, which takes the focus once
+  /// there is something to find.
+  void _handleOpenReplace() {
+    final bool hasQuery =
+        _find.isFindBarVisible && _findEditingController.text.isNotEmpty;
+
+    _find.openFindBar();
+    setState(() {
+      _isReplaceRowExpanded = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (hasQuery ? _replaceFieldFocusNode : _findFieldFocusNode)
+            .requestFocus();
+      }
     });
   }
 
@@ -735,6 +868,25 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _buffer.textFieldFocusNode.requestFocus();
   }
 
+  /// _Toggle comment_, when it can change anything.
+  ContextMenuButtonItem? _toggleCommentItem(
+    EditableTextState editableTextState,
+    AppLocalizations appLocalizations,
+  ) {
+    if (_buffer.isReadOnly ||
+        !THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
+      return null;
+    }
+
+    return ContextMenuButtonItem(
+      label: appLocalizations.textEditorToggleComment,
+      onPressed: () {
+        editableTextState.hideToolbar();
+        _handleToggleComment();
+      },
+    );
+  }
+
   /// The field's context menu: Flutter's own items, with their own rules
   /// for when they appear, plus _Toggle comment_ when it can change
   /// anything. On desktop, each item shows its keyboard shortcut.
@@ -746,17 +898,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final List<ContextMenuButtonItem> items = editableTextState
         .contextMenuButtonItems
         .toList();
-    ContextMenuButtonItem? toggleCommentItem;
+    final ContextMenuButtonItem? toggleCommentItem = _toggleCommentItem(
+      editableTextState,
+      appLocalizations,
+    );
 
-    if (!_buffer.isReadOnly &&
-        THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
-      toggleCommentItem = ContextMenuButtonItem(
-        label: appLocalizations.textEditorToggleComment,
-        onPressed: () {
-          editableTextState.hideToolbar();
-          _handleToggleComment();
-        },
-      );
+    if (toggleCommentItem != null) {
       items.add(toggleCommentItem);
     }
 
@@ -774,7 +921,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   item,
                 ),
                 shortcut: identical(item, toggleCommentItem)
-                    ? MPShortcutAux.primary(LogicalKeyboardKey.slash)
+                    ? MPShortcut.toggleComment
                     : _contextMenuItemShortcut(item.type),
                 onPressed: item.onPressed,
               ),
@@ -792,20 +939,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
   /// The shortcut of one of Flutter's own context menu items, when it has
   /// one.
-  SingleActivator? _contextMenuItemShortcut(ContextMenuButtonType type) {
+  MPShortcut? _contextMenuItemShortcut(ContextMenuButtonType type) {
     return switch (type) {
-      ContextMenuButtonType.cut => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyX,
-      ),
-      ContextMenuButtonType.copy => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyC,
-      ),
-      ContextMenuButtonType.paste => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyV,
-      ),
-      ContextMenuButtonType.selectAll => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyA,
-      ),
+      ContextMenuButtonType.cut => MPShortcut.cut,
+      ContextMenuButtonType.copy => MPShortcut.copy,
+      ContextMenuButtonType.paste => MPShortcut.paste,
+      ContextMenuButtonType.selectAll => MPShortcut.selectAll,
       _ => null,
     };
   }
@@ -874,16 +1013,101 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
   }
 
+  /// Jumps to the changed or selected text from [start] to [end] in
+  /// [content]. When the buffer asks for lines around it, the ones above it
+  /// are shown too, and once a change was shown, the next ones only scroll the
+  /// text if they aren't in view with the lines above and below them.
+  void _jumpToChange(String content, {required int start, required int end}) {
+    final int firstLine = _lineColumnAt(content, start).line;
+    final int contextLines = _buffer.contextLinesAroundChange;
+
+    if (contextLines == 0) {
+      _jumpToLine(firstLine);
+
+      return;
+    }
+
+    /// A change that ends with a line ending doesn't reach the next line.
+    final int lastLine = _lineColumnAt(
+      content,
+      (end > start) ? end - 1 : end,
+    ).line;
+
+    final int firstShownLine = math.max(0, firstLine - contextLines);
+    final int lastShownLine = math.min(
+      lastLine + contextLines,
+      mpUnixLineBreak.allMatches(content).length,
+    );
+
+    if (_wasChangeShown && _areLinesInView(firstShownLine, lastShownLine)) {
+      return;
+    }
+
+    _wasChangeShown = true;
+    _jumpToLine(
+      _firstLineShowing(
+        firstShownLine,
+        firstLine: firstLine,
+        lastLine: lastLine,
+      ),
+    );
+  }
+
+  /// [firstShownLine], or the first line after it that leaves room in view for
+  /// the lines from [firstLine] to [lastLine]: lines too long for the window
+  /// take several rows. At most [firstLine].
+  int _firstLineShowing(
+    int firstShownLine, {
+    required int firstLine,
+    required int lastLine,
+  }) {
+    if (_textScrollController.positions.length != 1) {
+      return firstShownLine;
+    }
+
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
+    final double minTop =
+        geometry.lineTop(lastLine + 1) -
+        _textScrollController.position.viewportDimension;
+    int line = firstShownLine;
+
+    while ((line < firstLine) &&
+        (geometry.lineTop(line) < minTop - mpDoubleComparisonEpsilon)) {
+      line++;
+    }
+
+    return line;
+  }
+
+  /// Whether the lines from [firstLine] to [lastLine] are wholly in view.
+  bool _areLinesInView(int firstLine, int lastLine) {
+    if (_textScrollController.positions.length != 1) {
+      return false;
+    }
+
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
+    final ScrollPosition position = _textScrollController.position;
+
+    return (geometry.lineTop(firstLine) >=
+            position.pixels - mpDoubleComparisonEpsilon) &&
+        (geometry.lineTop(lastLine + 1) <=
+            position.pixels +
+                position.viewportDimension +
+                mpDoubleComparisonEpsilon);
+  }
+
   void _jumpToLine(int line) {
     if (!_textScrollController.hasClients) {
       return;
     }
 
     _textScrollController.jumpTo(
-      (line * _lineHeight).clamp(
-        _textScrollController.position.minScrollExtent,
-        _textScrollController.position.maxScrollExtent,
-      ),
+      _fieldLineGeometry()
+          .lineTop(line)
+          .clamp(
+            _textScrollController.position.minScrollExtent,
+            _textScrollController.position.maxScrollExtent,
+          ),
     );
   }
 
@@ -920,7 +1144,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       baseOffset: start,
       extentOffset: end,
     );
-    _jumpToLine(_lineColumnAt(content, start).line);
+    _jumpToChange(content, start: start, end: end);
 
     if (focus) {
       _buffer.textFieldFocusNode.requestFocus();
@@ -1099,6 +1323,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _measuredTextScaler = textScaler;
     _measuredFontSize = fontSize;
     _measuredFontFamily = fontFamily;
+    _overlayWindowText = null;
     painter.dispose();
   }
 
@@ -1213,24 +1438,42 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _scheduleNavigation();
         }
 
+        final THTextEditorOverviewRulerMarks Function(TextEditingValue value)
+        lineMarksOf = _lineMarks(
+          content: content,
+          lineCount: lineCount,
+          diagnostics: diagnostics,
+          findMatches: findMatches,
+          activeMatchIndex: activeMatchIndex,
+        );
+
         Widget mainEditor = Focus(
           focusNode: _buffer.textEditorFocusNode,
           onKeyEvent: _handleKeyEvent,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              THTextEditorLineNumberGutterWidget(
-                lineCount: lineCount,
-                currentLine: _buffer.cursorLine,
-                diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
-                diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
-                  for (final THTextEditorDiagnosticGroup group
-                      in thTextEditorDiagnosticGroupsByLine(diagnostics))
-                    group.line!: group.diagnostics,
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  _estimateOverlayWindow(lineCount, constraints.maxHeight);
+
+                  return THTextEditorLineNumberGutterWidget(
+                    lineCount: lineCount,
+                    currentLine: _buffer.cursorLine,
+                    diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
+                    diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
+                      for (final THTextEditorDiagnosticGroup group
+                          in thTextEditorDiagnosticGroupsByLine(diagnostics))
+                        group.line!: group.diagnostics,
+                    },
+                    scrollController: _gutterScrollController,
+                    lineHeight: _lineHeight,
+                    fontSize: _fontSize,
+                    lineWindow: _overlayWindow,
+                    contentHeight: _overlayContentHeight,
+                    lineMarks: _buildLineMarks(lineMarksOf, _overlayWindow),
+                  );
                 },
-                scrollController: _gutterScrollController,
-                lineHeight: _lineHeight,
-                fontSize: _fontSize,
               ),
               Expanded(
                 child: LayoutBuilder(
@@ -1270,13 +1513,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                       ),
                 ),
               ),
-              _buildOverviewRuler(
-                content: content,
-                lineCount: lineCount,
-                diagnostics: diagnostics,
-                findMatches: findMatches,
-                activeMatchIndex: activeMatchIndex,
-              ),
+              _buildOverviewRuler(lineMarksOf),
             ],
           ),
         );
@@ -1290,37 +1527,28 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
         return Shortcuts(
           shortcuts: <ShortcutActivator, Intent>{
-            const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-                const _THTextEditorSaveIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
-                const _THTextEditorSaveIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyF, control: true):
-                const _THTextEditorFindIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyF, meta: true):
-                const _THTextEditorFindIntent(),
-            // Flutter binds undo/redo to Ctrl on Linux/Windows and to Cmd on
-            // macOS only; Mapiah accepts both everywhere, as on the canvas.
-            const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
-                const UndoTextIntent(SelectionChangedCause.keyboard),
-            const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-                const UndoTextIntent(SelectionChangedCause.keyboard),
-            const SingleActivator(
-              LogicalKeyboardKey.keyZ,
-              control: true,
-              shift: true,
-            ): const RedoTextIntent(
-              SelectionChangedCause.keyboard,
+            ...MPShortcut.save.intentsTo(const _THTextEditorSaveIntent()),
+            ...MPShortcut.find.intentsTo(const _THTextEditorFindIntent()),
+            ...MPShortcut.findNext.intentsTo(
+              const _THTextEditorFindNextIntent(),
             ),
-            const SingleActivator(
-              LogicalKeyboardKey.keyZ,
-              meta: true,
-              shift: true,
-            ): const RedoTextIntent(
-              SelectionChangedCause.keyboard,
+            ...MPShortcut.findPrevious.intentsTo(
+              const _THTextEditorFindPreviousIntent(),
+            ),
+            ...MPShortcut.replace.intentsTo(const _THTextEditorReplaceIntent()),
+            // Flutter's own keys for undo/redo, on every platform.
+            ...MPShortcut.undo.intentsTo(
+              const UndoTextIntent(SelectionChangedCause.keyboard),
+            ),
+            ...MPShortcut.redo.intentsTo(
+              const RedoTextIntent(SelectionChangedCause.keyboard),
             ),
           },
           child: Actions(
             actions: <Type, Action<Intent>>{
+              MPTextEditorCommandIntent: MPTextEditorCommandAction(
+                _commandAction,
+              ),
               _THTextEditorSaveIntent: CallbackAction<_THTextEditorSaveIntent>(
                 onInvoke: (_) {
                   _handleSaveIntent();
@@ -1328,6 +1556,30 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   return null;
                 },
               ),
+              _THTextEditorFindNextIntent:
+                  CallbackAction<_THTextEditorFindNextIntent>(
+                    onInvoke: (_) {
+                      _handleFindStep(_find.findNext);
+
+                      return null;
+                    },
+                  ),
+              _THTextEditorFindPreviousIntent:
+                  CallbackAction<_THTextEditorFindPreviousIntent>(
+                    onInvoke: (_) {
+                      _handleFindStep(_find.findPrevious);
+
+                      return null;
+                    },
+                  ),
+              _THTextEditorReplaceIntent:
+                  CallbackAction<_THTextEditorReplaceIntent>(
+                    onInvoke: (_) {
+                      _handleOpenReplace();
+
+                      return null;
+                    },
+                  ),
               _THTextEditorFindIntent: CallbackAction<_THTextEditorFindIntent>(
                 onInvoke: (_) {
                   _handleOpenFindBar();
@@ -1345,12 +1597,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                     diagnostics: linelessDiagnostics,
                   ),
                 if (isFindBarVisible)
-                  _buildFindBar(
-                    context,
-                    appLocalizations,
-                    findMatches,
-                    isReadOnly,
-                  ),
+                  _buildFindBar(context, appLocalizations, isReadOnly),
                 Expanded(child: mainEditor),
               ],
             ),
@@ -1394,22 +1641,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       actions: <Type, Action<Intent>>{
         UndoTextIntent: CallbackAction<UndoTextIntent>(
           onInvoke: (_) {
-            if (_isTH2) {
-              _handleHistory(redo: false);
-            } else {
-              _handleBufferHistory(redo: false);
-            }
+            _handleHistory(redo: false);
 
             return null;
           },
         ),
         RedoTextIntent: CallbackAction<RedoTextIntent>(
           onInvoke: (_) {
-            if (_isTH2) {
-              _handleHistory(redo: true);
-            } else {
-              _handleBufferHistory(redo: true);
-            }
+            _handleHistory(redo: true);
 
             return null;
           },
@@ -1434,17 +1673,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           SingleActivator(key): const _THTextEditorEnterIntent(),
           SingleActivator(key, shift: true): const _THTextEditorEnterIntent(),
         },
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
-            const _THTextEditorUndoIntent(),
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-            const _THTextEditorUndoIntent(),
-        const SingleActivator(
-          LogicalKeyboardKey.keyZ,
-          control: true,
-          shift: true,
-        ): const _THTextEditorRedoIntent(),
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
-            const _THTextEditorRedoIntent(),
+        ...MPShortcut.undo.intentsTo(const _THTextEditorUndoIntent()),
+        ...MPShortcut.redo.intentsTo(const _THTextEditorRedoIntent()),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -1472,14 +1702,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  /// Ctrl+Space opens the autocomplete list in the main editor (gutter and
+  /// [MPShortcut.autocomplete] opens the autocomplete list in the main editor (gutter and
   /// field), not in the find and replace fields.
   Widget _wrapWithCompletionShortcut(Widget child) {
     return Shortcuts(
-      shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.space, control: true):
-            _THTextEditorShowCompletionIntent(),
-      },
+      shortcuts: MPShortcut.autocomplete.intentsTo(
+        const _THTextEditorShowCompletionIntent(),
+      ),
       child: Actions(
         actions: <Type, Action<Intent>>{
           _THTextEditorShowCompletionIntent:
@@ -1904,7 +2133,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  /// Ctrl/Cmd+/ toggles the comment of the selected lines in the main
+  /// Ctrl+/ (Cmd+/ on macOS) toggles the comment of the selected lines in the main
   /// editor (gutter and field), not in the find and replace fields. It is
   /// matched by the typed character, so layouts where `/` needs Shift work,
   /// and by the `/` and keypad `/` keys, in case no character is reported
@@ -1915,18 +2144,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
-        const CharacterActivator(slash, control: true):
+        MPShortcutAux.primaryCharacter(slash):
             const _THTextEditorToggleCommentIntent(),
-        const CharacterActivator(slash, meta: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.slash, control: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.slash, meta: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.numpadDivide, control: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.numpadDivide, meta: true):
-            const _THTextEditorToggleCommentIntent(),
+        ...MPShortcut.toggleComment.intentsTo(
+          const _THTextEditorToggleCommentIntent(),
+        ),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -1952,12 +2174,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final bool isRevertEnabled = _buffer.isDirty && !_buffer.isReadOnly;
 
     /// The history changes only with the text, which the build's [Observer]
-    /// reads, so these stay current. `.th2` text mode has none: before its
-    /// first text edit, Ctrl+Z goes to the drawing's history, whose own
-    /// buttons stay on the canvas.
-    final bool showHistoryButtons = !_isTH2;
-    final bool isUndoEnabled = !_buffer.isReadOnly && _buffer.canUndo;
-    final bool isRedoEnabled = !_buffer.isReadOnly && _buffer.canRedo;
+    /// reads, or with the drawing's history or a rename of the file, which are
+    /// observable, so these stay current.
+    final bool isUndoEnabled =
+        !_buffer.isReadOnly && _buffer.hasHistory(redo: false);
+    final bool isRedoEnabled =
+        !_buffer.isReadOnly && _buffer.hasHistory(redo: true);
 
     return Row(
       children: <Widget>[
@@ -1965,7 +2187,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         IconButton(
           key: const ValueKey('THTextEditorWidget|SaveButton'),
           icon: const Icon(Icons.save),
-          tooltip: appLocalizations.textEditorSaveTooltip,
+          tooltip: MPShortcut.save.tooltip(
+            appLocalizations.textEditorSaveTooltip,
+          ),
           onPressed: _buffer.canSave ? _handleSaveIntent : null,
         ),
         IconButton(
@@ -1975,28 +2199,28 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
               _buffer.revertTooltip ?? appLocalizations.textEditorRevertTooltip,
           onPressed: isRevertEnabled ? _handleRevert : null,
         ),
-        if (showHistoryButtons) ...<Widget>[
-          IconButton(
-            key: const ValueKey('THTextEditorWidget|UndoButton'),
-            icon: const Icon(Icons.undo),
-            tooltip: appLocalizations.textEditorUndoTooltip,
-            onPressed: isUndoEnabled
-                ? () => _handleBufferHistory(redo: false)
-                : null,
+        IconButton(
+          key: const ValueKey('THTextEditorWidget|UndoButton'),
+          icon: const Icon(Icons.undo),
+          tooltip: MPShortcut.undo.tooltip(
+            appLocalizations.textEditorUndoTooltip,
           ),
-          IconButton(
-            key: const ValueKey('THTextEditorWidget|RedoButton'),
-            icon: const Icon(Icons.redo),
-            tooltip: appLocalizations.textEditorRedoTooltip,
-            onPressed: isRedoEnabled
-                ? () => _handleBufferHistory(redo: true)
-                : null,
+          onPressed: isUndoEnabled ? () => _handleHistory(redo: false) : null,
+        ),
+        IconButton(
+          key: const ValueKey('THTextEditorWidget|RedoButton'),
+          icon: const Icon(Icons.redo),
+          tooltip: MPShortcut.redo.tooltip(
+            appLocalizations.textEditorRedoTooltip,
           ),
-        ],
+          onPressed: isRedoEnabled ? () => _handleHistory(redo: true) : null,
+        ),
         IconButton(
           key: const ValueKey('THTextEditorWidget|FindButton'),
           icon: const Icon(Icons.search),
-          tooltip: appLocalizations.textEditorFindTooltip,
+          tooltip: MPShortcut.find.tooltip(
+            appLocalizations.textEditorFindTooltip,
+          ),
           onPressed: _handleOpenFindBar,
         ),
         if (_buffer.isDirty)
@@ -2015,13 +2239,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   Widget _buildFindBar(
     BuildContext context,
     AppLocalizations appLocalizations,
-    List<TextRange> findMatches,
     bool isReadOnly,
   ) {
-    final int? activeMatchIndex = _find.activeMatchIndex;
-    final int matchCount = findMatches.length;
-    final int matchPosition = (activeMatchIndex ?? -1) + 1;
-
     return Material(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2035,7 +2254,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 icon: Icon(
                   _isReplaceRowExpanded ? Icons.expand_less : Icons.expand_more,
                 ),
-                tooltip: appLocalizations.textEditorFindToggleReplaceTooltip,
+                tooltip: MPShortcut.replace.tooltip(
+                  appLocalizations.textEditorFindToggleReplaceTooltip,
+                ),
                 onPressed: () {
                   setState(() {
                     _isReplaceRowExpanded = !_isReplaceRowExpanded;
@@ -2043,58 +2264,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 },
               ),
               Expanded(
-                child: TextField(
-                  key: const ValueKey('THTextEditorWidget|FindField'),
-                  controller: _findEditingController,
+                child: MPFindBarWidget(
+                  keyPrefix: 'THTextEditorWidget',
+                  find: _find,
+                  textController: _findEditingController,
                   focusNode: _findFieldFocusNode,
                   onTapOutside: _keepFocusOnTapOutside,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    hintText: appLocalizations.textEditorFindHint,
-                  ),
-                  onSubmitted: (_) => _withFindQueryApplied(_find.findNext),
+                  onNext: () => _withFindQueryApplied(_find.findNext),
+                  onPrevious: () => _withFindQueryApplied(_find.findPrevious),
+                  onClose: _closeFindBar,
                 ),
-              ),
-              Text(
-                key: const ValueKey('THTextEditorWidget|FindMatchCountLabel'),
-                appLocalizations.textEditorFindMatchCount(
-                  matchPosition,
-                  matchCount,
-                ),
-              ),
-              IconButton(
-                key: const ValueKey(
-                  'THTextEditorWidget|FindCaseSensitiveToggle',
-                ),
-                icon: Icon(
-                  Icons.text_fields,
-                  color: _find.findCaseSensitive
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-                tooltip: appLocalizations.textEditorFindCaseSensitiveTooltip,
-                onPressed: () {
-                  _find.setFindCaseSensitive(!_find.findCaseSensitive);
-                },
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindPreviousButton'),
-                icon: const Icon(Icons.keyboard_arrow_up),
-                tooltip: appLocalizations.textEditorFindPreviousTooltip,
-                onPressed: () => _withFindQueryApplied(_find.findPrevious),
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindNextButton'),
-                icon: const Icon(Icons.keyboard_arrow_down),
-                tooltip: appLocalizations.textEditorFindNextTooltip,
-                onPressed: () => _withFindQueryApplied(_find.findNext),
-              ),
-              IconButton(
-                key: const ValueKey('THTextEditorWidget|FindCloseButton'),
-                icon: const Icon(Icons.close),
-                tooltip: appLocalizations.textEditorFindCloseTooltip,
-                onPressed: _closeFindBar,
               ),
             ],
           ),
@@ -2106,6 +2285,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   child: TextField(
                     key: const ValueKey('THTextEditorWidget|ReplaceField'),
                     controller: _replaceEditingController,
+                    focusNode: _replaceFieldFocusNode,
                     onTapOutside: _keepFocusOnTapOutside,
                     decoration: InputDecoration(
                       isDense: true,
@@ -2143,7 +2323,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       for (final THTextEditorDiagnosticGroup group
           in thTextEditorDiagnosticGroupsByLine(diagnostics))
         Positioned(
-          top: group.line! * _lineHeight,
+          top: _overlayWindow.lineTop(group.line!),
           left: 0,
           right: 0,
           child: THTextEditorDiagnosticMarkerWidget(
@@ -2207,7 +2387,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// buffer's saved text, kept from the last time when neither changed. In
   /// a large file, a new diff waits until typing pauses.
   THTextLineDiff _overviewRulerChangedLines(String content, int lineCount) {
-    if (!_buffer.isDirty) {
+    final String saved = _buffer.savedContent;
+
+    if (content == saved) {
       _overviewRulerDiffTimer?.cancel();
       _overviewRulerDiff = THTextLineDiff.empty;
       _overviewRulerDiffSaved = null;
@@ -2215,8 +2397,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
       return _overviewRulerDiff;
     }
-
-    final String saved = _buffer.savedContent;
 
     if ((saved == _overviewRulerDiffSaved) &&
         (content == _overviewRulerDiffContent)) {
@@ -2338,11 +2518,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final (int firstVisible, int lastVisible) = visible;
     final int lineCount = _lineStartsOf(text).length;
     final bool isInside =
-        (firstVisible >= _overlayFirstLine) &&
-        (lastVisible < _overlayEndLine) &&
-        (_overlayEndLine <= lineCount);
-    int first = _overlayFirstLine;
-    int end = _overlayEndLine;
+        (firstVisible >= _overlayWindow.firstLine) &&
+        (lastVisible < _overlayWindow.endLine) &&
+        (_overlayWindow.endLine <= lineCount);
+    int first = _overlayWindow.firstLine;
+    int end = _overlayWindow.endLine;
 
     if (!_isOverlayWindowMeasured || !isInside) {
       final int margin = math.max(
@@ -2355,7 +2535,25 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
-    final double top = geometry.lineTop(first);
+    final double? width = _mainRenderEditable(text)?.size.width;
+    final bool isKnown =
+        _isOverlayWindowMeasured &&
+        (first == _overlayWindow.firstLine) &&
+        (end == _overlayWindow.endLine) &&
+        identical(text, _overlayWindowText) &&
+        (width == _overlayWindowWidth);
+    final THTextEditorLineWindow window = isKnown
+        ? _overlayWindow
+        : THTextEditorLineWindow.measure(
+            geometry,
+            firstLine: first,
+            endLine: end,
+            rowHeight: _lineHeight,
+          );
+
+    _overlayWindowText = text;
+    _overlayWindowWidth = width;
+
     final double contentHeight =
         _textScrollController.position.hasContentDimensions &&
             _textScrollController.position.hasViewportDimension
@@ -2367,21 +2565,62 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         : geometry.textHeight;
 
     if (_isOverlayWindowMeasured &&
-        (first == _overlayFirstLine) &&
-        (end == _overlayEndLine) &&
-        ((top - _overlayTop).abs() < mpDoubleComparisonEpsilon) &&
+        window.isAt(_overlayWindow) &&
         ((contentHeight - _overlayContentHeight).abs() <
             mpDoubleComparisonEpsilon)) {
       return;
     }
 
     setState(() {
-      _overlayFirstLine = first;
-      _overlayEndLine = end;
-      _overlayTop = top;
+      _overlayWindow = window;
       _overlayContentHeight = contentHeight;
       _isOverlayWindowMeasured = true;
     });
+
+    /// The gutter and the overlay could not scroll past the height they had
+    /// until now: they reach the field's offset once laid out again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _syncScrollFollowers();
+      }
+    });
+  }
+
+  /// Estimates the window from the scroll offset before the field's layout,
+  /// or when the text changed size or lost all the window's lines; a frame
+  /// later it is measured.
+  void _estimateOverlayWindow(int lineCount, double viewportHeight) {
+    if (_isOverlayWindowMeasured &&
+        (_overlayWindow.firstLine < lineCount) &&
+        (_overlayWindow.rowHeight == _lineHeight)) {
+      /// The text lost lines: the ones left keep their places until they are
+      /// measured again, so they don't vanish for a frame.
+      if (_overlayWindow.endLine > lineCount) {
+        _overlayWindow = _overlayWindow.truncated(lineCount);
+      }
+
+      return;
+    }
+
+    _isOverlayWindowMeasured = false;
+
+    final int visibleCount = math.max(1, (viewportHeight / _lineHeight).ceil());
+    final int margin = math.max(
+      visibleCount,
+      mpTextEditorOverlayWindowMinMarginLines,
+    );
+    final int firstEstimate = (_buffer.lastScrollOffset / _lineHeight).floor();
+    final int first = (firstEstimate - margin).clamp(0, lineCount);
+
+    _overlayWindow = THTextEditorLineWindow.uniform(
+      firstLine: first,
+      endLine: (firstEstimate + visibleCount + margin).clamp(first, lineCount),
+      rowHeight: _lineHeight,
+    );
+    _overlayContentHeight = math.max(
+      lineCount * _lineHeight,
+      _overlayContentHeight,
+    );
   }
 
   /// The syntax overlay and the diagnostic markers, as tall as the field's
@@ -2398,33 +2637,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final List<int> lineStarts = _lineStartsOf(content);
     final int lineCount = lineStarts.length;
 
-    /// Before the field's layout, or when the text lost lines, the window
-    /// is estimated from the scroll offset; a frame later it is measured.
-    if (!_isOverlayWindowMeasured || (_overlayEndLine > lineCount)) {
-      _isOverlayWindowMeasured = false;
-
-      final int visibleCount = math.max(
-        1,
-        (viewportHeight / _lineHeight).ceil(),
-      );
-      final int margin = math.max(
-        visibleCount,
-        mpTextEditorOverlayWindowMinMarginLines,
-      );
-      final int firstEstimate = (_buffer.lastScrollOffset / _lineHeight)
-          .floor();
-
-      _overlayFirstLine = (firstEstimate - margin).clamp(0, lineCount);
-      _overlayEndLine = (firstEstimate + visibleCount + margin).clamp(
-        _overlayFirstLine,
-        lineCount,
-      );
-      _overlayTop = _overlayFirstLine * _lineHeight;
-      _overlayContentHeight = math.max(
-        lineCount * _lineHeight,
-        _overlayContentHeight,
-      );
-    }
+    _estimateOverlayWindow(lineCount, viewportHeight);
 
     /// After the frame, the field's layout says which lines are visible: an
     /// edit can move them without scrolling, as when _Replace all_ removes
@@ -2432,9 +2645,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateOverlayWindow());
 
     final int startOffset =
-        lineStarts[_overlayFirstLine.clamp(0, lineCount - 1)];
-    final int endOffset = (_overlayEndLine < lineCount)
-        ? lineStarts[_overlayEndLine]
+        lineStarts[_overlayWindow.firstLine.clamp(0, lineCount - 1)];
+    final int endOffset = (_overlayWindow.endLine < lineCount)
+        ? lineStarts[_overlayWindow.endLine]
         : content.length;
     final (
       List<THTextEditorToken> windowTokens,
@@ -2455,7 +2668,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         children: <Widget>[
           ..._buildDiagnosticMarkers(diagnostics),
           Positioned(
-            top: _overlayTop,
+            top: _overlayWindow.top,
             left: 0,
             right: 0,
             child: _buildSyntaxOverlay(
@@ -2527,7 +2740,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  Widget _buildOverviewRuler({
+  /// What the overview ruler and the line number gutter mark, given the
+  /// field's value: the selection changes without the buffer changing.
+  THTextEditorOverviewRulerMarks Function(TextEditingValue value) _lineMarks({
     required String content,
     required int lineCount,
     required List<THTextEditorDiagnostic> diagnostics,
@@ -2552,33 +2767,53 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final Map<int, THTextEditorDiagnosticSeverity> diagnosticLines =
         thTextEditorDiagnosticLines(diagnostics);
 
-    /// The selection changes without the buffer changing, so it is read in
-    /// a builder of its own.
+    return (TextEditingValue value) {
+      final TextSelection selection = value.selection;
+      final THTextLineRange? selectionLines =
+          (selection.isValid &&
+              !selection.isCollapsed &&
+              (selection.end <= value.text.length))
+          ? _linesOfRange(_lineStartsOf(value.text), selection)
+          : null;
+
+      return THTextEditorOverviewRulerMarks(
+        lineCount: lineCount,
+        addedLines: changedLines.addedLines,
+        modifiedLines: changedLines.modifiedLines,
+        removalLines: changedLines.removalLines,
+        findMatchLines: findMatchLines,
+        activeFindMatchLines: activeFindMatchLines,
+        selectionLines: selectionLines,
+        diagnosticLines: diagnosticLines,
+      );
+    };
+  }
+
+  Widget _buildOverviewRuler(
+    THTextEditorOverviewRulerMarks Function(TextEditingValue value) marksOf,
+  ) {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _textEditingController,
-      builder: (BuildContext context, TextEditingValue value, Widget? _) {
-        final TextSelection selection = value.selection;
-        final THTextLineRange? selectionLines =
-            (selection.isValid &&
-                !selection.isCollapsed &&
-                (selection.end <= value.text.length))
-            ? _linesOfRange(_lineStartsOf(value.text), selection)
-            : null;
-
-        return THTextEditorOverviewRulerWidget(
-          marks: THTextEditorOverviewRulerMarks(
-            lineCount: lineCount,
-            changedLines: changedLines.changedLines,
-            removalLines: changedLines.removalLines,
-            findMatchLines: findMatchLines,
-            activeFindMatchLines: activeFindMatchLines,
-            selectionLines: selectionLines,
-            diagnosticLines: diagnosticLines,
+      builder: (BuildContext context, TextEditingValue value, Widget? _) =>
+          THTextEditorOverviewRulerWidget(
+            marks: marksOf(value),
+            geometry: _overviewRulerGeometry,
+            scrollController: _textScrollController,
           ),
-          geometry: _overviewRulerGeometry,
-          scrollController: _textScrollController,
-        );
-      },
+    );
+  }
+
+  Widget _buildLineMarks(
+    THTextEditorOverviewRulerMarks Function(TextEditingValue value) marksOf,
+    THTextEditorLineWindow lineWindow,
+  ) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _textEditingController,
+      builder: (BuildContext context, TextEditingValue value, Widget? _) =>
+          THTextEditorLineMarksWidget(
+            marks: marksOf(value),
+            lineWindow: lineWindow,
+          ),
     );
   }
 
@@ -2599,8 +2834,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           tokenColors: _thTextEditorTokenColors,
           findMatches: findMatches,
           activeMatchIndex: activeMatchIndex,
-          findMatchColor: _thTextEditorFindMatchColor,
-          activeFindMatchColor: _thTextEditorActiveFindMatchColor,
+          findMatchColor: mpFindMatchColor,
+          activeFindMatchColor: mpActiveFindMatchColor,
         ),
       ),
     );
@@ -2631,6 +2866,18 @@ class _LineColumn {
 
 class _THTextEditorSaveIntent extends Intent {
   const _THTextEditorSaveIntent();
+}
+
+class _THTextEditorFindNextIntent extends Intent {
+  const _THTextEditorFindNextIntent();
+}
+
+class _THTextEditorFindPreviousIntent extends Intent {
+  const _THTextEditorFindPreviousIntent();
+}
+
+class _THTextEditorReplaceIntent extends Intent {
+  const _THTextEditorReplaceIntent();
 }
 
 class _THTextEditorFindIntent extends Intent {

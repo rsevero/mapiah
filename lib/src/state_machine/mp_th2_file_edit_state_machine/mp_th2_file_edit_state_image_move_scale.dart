@@ -193,17 +193,17 @@ class MPTH2FileEditStateImageMoveScale extends MPTH2FileEditStateImageOperation
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
-    super.onKeyDownEvent(event);
+    return super.onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   @override
@@ -307,20 +307,20 @@ class MPTH2FileEditStateImageMoveScale extends MPTH2FileEditStateImageOperation
       return;
     }
 
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
+    final bool isFineControl = MPInteractionAux.isMainModifierPressed();
+    final bool isFromCenter = MPInteractionAux.isAltPressed();
     final Offset dragDeltaOnScreen =
         event.localPosition - scaleStartScreenHandleCenter;
     final Offset rawCanvasPosition =
         dragStartCanvasPosition +
         (th2FileEditController.offsetScreenToCanvas(dragDeltaOnScreen) -
             th2FileEditController.offsetScreenToCanvas(Offset.zero));
-    final Offset canvasPosition = isAltPressed
+    final Offset canvasPosition = isFineControl
         ? dragStartCanvasPosition +
               ((rawCanvasPosition - dragStartCanvasPosition) *
                   mpCanvasMovementFactor)
         : rawCanvasPosition;
-    final Offset anchorLocal = isShiftPressed
+    final Offset anchorLocal = isFromCenter
         ? startLocalBounds.center
         : _oppositeHandleLocalPoint(startLocalBounds, handleType);
     final Offset handleLocal = _handleLocalPoint(startLocalBounds, handleType);
@@ -335,7 +335,7 @@ class MPTH2FileEditStateImageMoveScale extends MPTH2FileEditStateImageOperation
       anchorLocal: anchorLocal,
       handleLocal: handleLocal,
       rotatedDelta: rotatedDelta,
-      preserveAspectRatio: isMoveAxisConstraintEnabled,
+      preserveAspectRatio: MPInteractionAux.isShiftPressed(),
     );
     final Offset translation = _translationForAnchor(
       startImage: startImage,

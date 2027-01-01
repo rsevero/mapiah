@@ -14,12 +14,15 @@ import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_image_transform_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_lsize_orientation_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_area_line_creation_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
@@ -42,6 +45,7 @@ import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/painters/types/mp_selection_handle_type.dart';
+import 'package:mapiah/src/painters/types/mp_lsize_orientation_info.dart';
 import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
@@ -58,7 +62,7 @@ part 'mixins/mp_th2_file_edit_state_line_segment_options_edit_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_move_canvas_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_move_modifiers_mixin.dart';
 part 'mixins/mp_th2_file_edit_state_options_edit_mixin.dart';
-part 'mixins/mp_th2_file_edit_state_reset_area_border_ctrl_meta_cycle_mixin.dart';
+part 'mixins/mp_th2_file_edit_state_reset_area_border_cycle_mixin.dart';
 part 'mp_th2_file_edit_state_add_area.dart';
 part 'mp_th2_file_edit_state_add_freehand_line.dart';
 part 'mp_th2_file_edit_state_add_line_to_area.dart';
@@ -95,41 +99,28 @@ abstract class MPTH2FileEditState {
           th2FileEditController.userInteractionController,
       th2File = th2FileEditController.th2File;
 
-  bool handleDrawingOrderShortcut(KeyDownEvent event, List<int> ids) {
-    if (ids.isEmpty ||
-        MPInteractionAux.isAltPressed() ||
-        !(MPInteractionAux.isCtrlPressed() ||
-            MPInteractionAux.isMetaPressed())) {
-      return false;
+  /// What [command] does to the drawing order of [ids], or `null` when it is
+  /// about something else or there is nothing to order.
+  VoidCallback? drawingOrderCommandAction(MPShortcut command, List<int> ids) {
+    if (ids.isEmpty) {
+      return null;
     }
-    final bool right =
-        event.logicalKey == LogicalKeyboardKey.bracketRight ||
-        event.logicalKey == LogicalKeyboardKey.braceRight;
-    final bool left =
-        event.logicalKey == LogicalKeyboardKey.bracketLeft ||
-        event.logicalKey == LogicalKeyboardKey.braceLeft;
-    if (!right && !left) {
-      return false;
-    }
-    final bool shift = MPInteractionAux.isShiftPressed();
-    final MPDrawingOrderAction action = right
-        ? (shift
-              ? MPDrawingOrderAction.bringToFront
-              : MPDrawingOrderAction.bringForward)
-        : (shift
-              ? MPDrawingOrderAction.sendToBack
-              : MPDrawingOrderAction.sendBackward);
-    switch (action) {
-      case MPDrawingOrderAction.bringForward:
-        elementEditController.bringForward(elementMPIDs: ids);
-      case MPDrawingOrderAction.sendBackward:
-        elementEditController.sendBackward(elementMPIDs: ids);
-      case MPDrawingOrderAction.bringToFront:
-        elementEditController.bringToFront(elementMPIDs: ids);
-      case MPDrawingOrderAction.sendToBack:
-        elementEditController.sendToBack(elementMPIDs: ids);
-    }
-    return true;
+
+    return switch (command) {
+      MPShortcut.bringForward => () => elementEditController.bringForward(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.sendBackward => () => elementEditController.sendBackward(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.bringToFront => () => elementEditController.bringToFront(
+        elementMPIDs: ids,
+      ),
+      MPShortcut.sendToBack => () => elementEditController.sendToBack(
+        elementMPIDs: ids,
+      ),
+      _ => null,
+    };
   }
 
   static MPTH2FileEditState getState({
@@ -234,6 +225,12 @@ abstract class MPTH2FileEditState {
     th2FileEditController.setCanvasCursor(SystemMouseCursors.basic);
   }
 
+  /// Whether the mouse pointer shows what is under it: it is over the canvas
+  /// and no selection window is being drawn.
+  bool get isPointerShowingWhatIsUnder =>
+      th2FileEditController.isMousePositionOnCanvas &&
+      !th2FileEditController.showSelectionWindow;
+
   bool get keepOverlayOpenOnCanvasClick => false;
 
   bool shouldKeepOverlayOpenOnCanvasPointerUp(
@@ -292,9 +289,101 @@ abstract class MPTH2FileEditState {
 
   void onDeselectAll() {}
 
-  void onKeyDownEvent(KeyDownEvent event) {}
+  /// What [command] does in this state, or `null` when the state doesn't have
+  /// it. The keys and the menu bar of macOS both use it, so that a command
+  /// does the same by either.
+  ///
+  /// A command can be here and still have nothing to do, as its keys count as
+  /// used anyway: see [isCommandUseful].
+  VoidCallback? commandAction(MPShortcut command) => null;
 
-  void onKeyRepeatEvent(KeyRepeatEvent event) {}
+  /// Whether [command], one the state has, would change something now, as the
+  /// buttons of the drawing area tell by being enabled.
+  bool isCommandUseful(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.undo:
+        return th2FileEditController.hasUndo;
+      case MPShortcut.redo:
+        return th2FileEditController.hasRedo;
+      case MPShortcut.paste:
+        return th2FileEditController.hasClipboardContent;
+      case MPShortcut.nextScrap:
+        return th2File.scrapMPIDs.length > 1;
+      case MPShortcut.toggleImages:
+        return th2File.getImages().isNotEmpty;
+      case MPShortcut.toggleGrids:
+        return th2File.getImages().any(
+          (MPRuntimeImageInsertConfigMixin image) => image.asXVIImage != null,
+        );
+      case MPShortcut.toggleHidden:
+        return selectionController.mpSelectedElementsLogical.isNotEmpty ||
+            !th2FileEditController.hideElementController.allElementsVisible;
+      case MPShortcut.remove:
+      case MPShortcut.zoomToSelection:
+        return selectionController.mpSelectedElementsLogical.isNotEmpty;
+      case MPShortcut.convertToBezier:
+      case MPShortcut.convertToStraight:
+      case MPShortcut.toggleClose:
+      case MPShortcut.toggleReverse:
+      case MPShortcut.toggleSmooth:
+      case MPShortcut.simplifyLines:
+      case MPShortcut.simplifyLinesInteractively:
+      case MPShortcut.simplifyLinesToBezier:
+      case MPShortcut.simplifyLinesToStraight:
+        return th2FileEditController.hasSelectedLines;
+      case MPShortcut.toggleBorder:
+        return selectionController.mpSelectedElementsLogical.values
+            .whereType<MPSelectedLine>()
+            .any(
+              (MPSelectedLine line) =>
+                  th2File.lineByMPID(line.mpID).lineType == THLineType.slope,
+            );
+      case MPShortcut.joinLines:
+      case MPShortcut.splitLinesAtCrossings:
+        return th2FileEditController.hasAtLeastTwoSelectedLines;
+      case MPShortcut.createMapConnectionLines:
+        return selectionController.mpSelectedElementsLogical.values.any((
+          MPSelectedElement selected,
+        ) {
+          final THElement element = selected.originalElementClone;
+
+          return (element is THPoint) &&
+              (element.pointType == THPointType.section);
+        });
+      case MPShortcut.mergeAreas:
+        return th2FileEditController.canMergeAreas;
+      case MPShortcut.panToOtherLineEnd:
+        return th2FileEditController.isSingleLineSelected;
+      default:
+        return true;
+    }
+  }
+
+  /// Does what the keys of [event] ask for. Returns whether the state has
+  /// such a command.
+  bool performCommandOfKeys(KeyDownEvent event) {
+    for (final MPShortcut command in MPShortcut.values) {
+      if (!command.matches(event)) {
+        continue;
+      }
+
+      final VoidCallback? action = commandAction(command);
+
+      if (action != null) {
+        action();
+
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /// Whether the state used the key.
+  bool onKeyDownEvent(KeyDownEvent event) => false;
+
+  /// Whether the state repeated what the key does.
+  bool onKeyRepeatEvent(KeyRepeatEvent event) => false;
 
   void onKeyUpEvent(KeyUpEvent event) {}
 
@@ -422,13 +511,16 @@ abstract class MPTH2FileEditState {
         th2FileEditController.copyPasteController.pasteElements();
         return true;
       case MPButtonType.redo:
-        th2FileEditController.redo();
+        th2FileEditController.requestRedo();
         return true;
       case MPButtonType.remove:
         selectionController.removeSelected();
         return true;
       case MPButtonType.reverseLine:
         elementEditController.toggleSelectedLinesReverseOption();
+        return true;
+      case MPButtonType.toggleClose:
+        elementEditController.toggleSelectedLinesCloseOption();
         return true;
       case MPButtonType.runTherion:
         MPDialogAux.rerunTherionForOpenProject(
@@ -489,7 +581,7 @@ abstract class MPTH2FileEditState {
             .prepareSplitLinesAtCrossings();
         return true;
       case MPButtonType.undo:
-        th2FileEditController.undo();
+        th2FileEditController.requestUndo();
         return true;
       case MPButtonType.zoomAllFile:
         th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);

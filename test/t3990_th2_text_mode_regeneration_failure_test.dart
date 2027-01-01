@@ -91,7 +91,7 @@ void main() {
       expectBackOnCanvas(controller, session, messages);
       expect(TH2TextModeTestAux.readFile(controller), _edited);
       expect(controller.canSave, isFalse);
-      expect(controller.undoRedoController.hasUndo, isFalse);
+      expect(controller.undoRedoController.undoCount, 1);
       expect(locator.thProjectController.dirtyFilePaths, isEmpty);
 
       /// F2 enters text mode again from the live model.

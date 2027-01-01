@@ -458,6 +458,8 @@ class MPTextToUser {
         localizations.mpCommandDescriptionReplaceTH2FileContents;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.setFileEncoding] =
         localizations.mpCommandDescriptionSetFileEncoding;
+    _commandDescriptionTypeAsString[MPCommandDescriptionType.renameScrap] =
+        localizations.mpCommandDescriptionRenameScrap;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.renameStation] =
         localizations.mpCommandDescriptionRenameStation;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.renameSurvey] =
@@ -487,6 +489,9 @@ class MPTextToUser {
     _commandDescriptionTypeAsString[MPCommandDescriptionType
             .toggleBorderOption] =
         localizations.mpCommandDescriptionToggleBorderOption;
+    _commandDescriptionTypeAsString[MPCommandDescriptionType
+            .toggleCloseOption] =
+        localizations.mpCommandDescriptionToggleCloseOption;
     _commandDescriptionTypeAsString[MPCommandDescriptionType
             .toggleReverseOption] =
         localizations.mpCommandDescriptionToggleReverseOption;

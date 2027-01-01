@@ -7,11 +7,10 @@ mixin MPTH2FileEditPageAltClickMixin on MPTH2FileEditState {
   /// Alt+clicking. Returns true if a scrap was selected.
   bool onAltPrimaryButtonClick(PointerUpEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
-    if (isAltPressed && !isCtrlPressed && !isMetaPressed && !isShiftPressed) {
+    if (isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
       th2FileEditController.onAltClickSelectScrap(event);
 
       return true;

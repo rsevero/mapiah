@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
-import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 
 const String _thPath = '/p/cave.th';
@@ -30,20 +32,20 @@ const Set<String> _existing = <String>{'cave', 'main.cave', 'side.cave'};
 THSurveyRenamePlan plan(
   String newName, {
   List<String> surveyFullPath = const <String>['main', 'cave'],
-  List<TH2SurveyReference> th2 = const <TH2SurveyReference>[],
+  List<TH2NameReference> th2 = const <TH2NameReference>[],
 }) {
-  final THSurveyReferences references = THSurveyReferences(
-    th: <THSurveyReference>[
+  final THNameReferences references = THNameReferences(
+    th: <THNameReference>[
       ...THSurveyReferencesAux.find(
         surveyFullPath: surveyFullPath,
-        files: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(filePath: _thPath, content: _thContent),
+        files: const <THNameReferenceFile>[
+          THNameReferenceFile(filePath: _thPath, content: _thContent),
         ],
       ),
       ...THSurveyReferencesAux.findInConfig(
         surveyFullPath: surveyFullPath,
-        files: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(filePath: _configPath, content: _configContent),
+        files: const <THNameReferenceFile>[
+          THNameReferenceFile(filePath: _configPath, content: _configContent),
         ],
       ),
     ],
@@ -72,7 +74,7 @@ void main() {
     expect(
       result.textEdits
           .map(
-            (THSurveyRenameTextEdit e) =>
+            (THNameRenameTextEdit e) =>
                 '${e.reference.filePath}:${e.reference.lineNumber} '
                 '${e.newLine}',
           )
@@ -118,7 +120,7 @@ void main() {
 
     expect(result.canRename, isTrue);
     expect(
-      result.textEdits.map((THSurveyRenameTextEdit e) => e.newLine).toList(),
+      result.textEdits.map((THNameRenameTextEdit e) => e.newLine).toList(),
       <String>[
         'survey grotto -entrance 1@main',
         'endsurvey grotto',
@@ -130,19 +132,21 @@ void main() {
   test('.th2 options get their new word', () {
     final THSurveyRenamePlan result = plan(
       'gallery',
-      th2: const <TH2SurveyReference>[
-        TH2SurveyReference(
+      th2: const <TH2NameReference>[
+        TH2NameReference(
           filePath: '/p/cave.th2',
           elementMPID: 7,
           optionType: THCommandOptionType.from,
+          elementType: THElementType.point,
           word: '2@side.main',
           start: 7,
           end: 11,
         ),
-        TH2SurveyReference(
+        TH2NameReference(
           filePath: '/p/cave.th2',
           elementMPID: 8,
           optionType: THCommandOptionType.stationNames,
+          elementType: THElementType.scrap,
           word: '"@main"',
           start: 2,
           end: 6,
@@ -152,7 +156,7 @@ void main() {
     );
 
     expect(
-      result.th2Edits.map((TH2SurveyRenameEdit e) => e.newWord).toList(),
+      result.th2Edits.map((TH2NameRenameEdit e) => e.newWord).toList(),
       <String>['2@side.gallery', '"@gallery"'],
     );
   });

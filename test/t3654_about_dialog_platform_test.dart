@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/services.dart' show FlutterVersion;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
+import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -114,6 +118,42 @@ void main() {
       );
     });
 
+    test('names the deb and the rpm by the file in the package', () {
+      String describe(String marker) => MPBuildDescription.platformDescription(
+        appLocalizations: en,
+        isWeb: false,
+        isWasm: false,
+        targetPlatform: TargetPlatform.linux,
+        package: MPBuildDescription.packageFromLinuxMarker(marker),
+        supportsMultipleWindows: false,
+      );
+
+      expect(describe('aur'), 'Platform: Linux, AUR, single window');
+      expect(describe('deb'), 'Platform: Linux, deb, single window');
+      expect(describe('rpm'), 'Platform: Linux, rpm, single window');
+      expect(describe(''), 'Platform: Linux, single window');
+      expect(describe('other'), 'Platform: Linux, single window');
+    });
+
+    test('telemetry has a build type for each Linux package', () {
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.appImage),
+        'AppImage',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.aur), 'aur');
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.deb), 'deb');
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.flatpak),
+        'Flatpak',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.rpm), 'rpm');
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.windowsInstaller),
+        'Other',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(null), 'Other');
+    });
+
     test('leaves the package out when there is none', () {
       expect(
         MPBuildDescription.platformDescription(
@@ -167,5 +207,51 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Build mode: debug'), findsOneWidget);
+  });
+
+  testWidgets('About dialog shows the Flutter and Dart versions that compiled '
+      'it, which the flutter tool sets by itself', (WidgetTester tester) async {
+    await openAboutDialog(tester);
+
+    expect(FlutterVersion.version, isNotNull);
+    expect(FlutterVersion.dartVersion, isNotNull);
+    expect(
+      find.text(
+        'Compiled with Flutter ${FlutterVersion.version} and Dart '
+        '${FlutterVersion.dartVersion}',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('About dialog shows the release name as the link to its URL', (
+    WidgetTester tester,
+  ) async {
+    await openAboutDialog(tester);
+
+    final MPURLTextWidget link = tester.widget<MPURLTextWidget>(
+      find.widgetWithText(MPURLTextWidget, mpReleaseName),
+    );
+
+    expect(link.url, mpReleaseURL);
+    expect(find.text('The '), findsOneWidget);
+    expect(find.text(' release'), findsOneWidget);
+    expect(find.textContaining(mpReleaseURL), findsNothing);
+  });
+
+  test('without both versions there is no line for them', () {
+    String? describe(String? flutterVersion, String? dartVersion) =>
+        MPBuildDescription.compilerDescription(
+          appLocalizations: AppLocalizationsEn(),
+          flutterVersion: flutterVersion,
+          dartVersion: dartVersion,
+        );
+
+    expect(
+      describe('3.50.4', '3.14.4'),
+      'Compiled with Flutter 3.50.4 and Dart 3.14.4',
+    );
+    expect(describe(null, '3.14.4'), isNull);
+    expect(describe('3.50.4', null), isNull);
   });
 }

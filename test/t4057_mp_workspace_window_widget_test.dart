@@ -170,6 +170,42 @@ void main() {
     );
   });
 
+  testWidgets('a wide sidebar gives way in a narrow window, and widens again '
+      'with it', (WidgetTester tester) async {
+    double shownSidebarWidth() =>
+        tester.getTopLeft(find.byType(THProjectTreeResizeDividerWidget)).dx;
+
+    general.addFileTab(textFile('alpha.th'), window: second);
+    second.setSidebarWidth(mpProjectTreeSidebarMaxWidth);
+    await pumpWindow(tester, second);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    tester.view.physicalSize = const Size(1200, 700);
+    await tester.pumpAndSettle();
+
+    expect(shownSidebarWidth(), mpProjectTreeSidebarMaxWidth);
+
+    tester.view.physicalSize = const Size(600, 700);
+    await tester.pumpAndSettle();
+
+    expect(
+      shownSidebarWidth(),
+      600 -
+          mpProjectTreeMinimumWorkspaceWidth -
+          mpProjectTreeResizeDividerWidth,
+    );
+    expect(tester.takeException(), isNull);
+
+    tester.view.physicalSize = const Size(1200, 700);
+    await tester.pumpAndSettle();
+
+    expect(shownSidebarWidth(), mpProjectTreeSidebarMaxWidth);
+  });
+
   testWidgets('Ctrl+S saves its own active tab, not the main window\'s', (
     WidgetTester tester,
   ) async {
@@ -194,7 +230,7 @@ void main() {
     expect(inMain.hasUnsavedChanges, isTrue);
   });
 
-  testWidgets('Ctrl+Alt+S saves every file with unsaved changes, not only '
+  testWidgets('Ctrl+Shift+E saves every file with unsaved changes, not only '
       'the active tab', (WidgetTester tester) async {
     final TH2FileEditController first = await editedTH2(tester, 'a.th2');
     final TH2FileEditController second = await editedTH2(tester, 'b.th2');
@@ -211,9 +247,9 @@ void main() {
     );
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),

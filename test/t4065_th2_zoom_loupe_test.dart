@@ -525,15 +525,13 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('Ctrl+Alt+Z toggles Show loupe', (WidgetTester tester) async {
+    testWidgets('Z toggles Show loupe', (WidgetTester tester) async {
       final TH2FileEditController controller = await openFile(tester);
 
       await hoverAt(tester, controller, const Offset(500, 200));
       expect(loupeFinder(controller), findsOneWidget);
 
-      Future<void> pressCtrlAltZ({bool shift = false}) async {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      Future<void> pressZ({bool shift = false}) async {
         if (shift) {
           await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         }
@@ -543,12 +541,10 @@ void main() {
         if (shift) {
           await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
         }
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
         await tester.pump();
       }
 
-      await pressCtrlAltZ();
+      await pressZ();
 
       expect(
         settings().getBoolWithDefault(MPSettingID.TH2Edit_ShowLoupe),
@@ -556,14 +552,14 @@ void main() {
       );
       expect(loupeFinder(controller), findsNothing);
 
-      await pressCtrlAltZ(shift: true);
+      await pressZ(shift: true);
 
       expect(
         settings().getBoolWithDefault(MPSettingID.TH2Edit_ShowLoupe),
         isFalse,
       );
 
-      await pressCtrlAltZ();
+      await pressZ();
 
       expect(
         settings().getBoolWithDefault(MPSettingID.TH2Edit_ShowLoupe),

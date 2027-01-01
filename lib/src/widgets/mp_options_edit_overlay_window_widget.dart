@@ -8,6 +8,7 @@ import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -333,12 +334,17 @@ class _MPOptionsEditOverlayWindowWidgetState
             widgets,
             Align(
               alignment: Alignment.centerRight,
-              child: OutlinedButton(
-                key: const ValueKey<String>('MPOptionsEditRenameStation'),
-                onPressed: () => unawaited(
-                  MPDialogAux.renameStation(context, station: station),
+              child: Tooltip(
+                message: MPShortcut.renameStation.tooltip(
+                  appLocalizations.mpOptionsEditRenameStation,
                 ),
-                child: Text(appLocalizations.mpOptionsEditRenameStation),
+                child: OutlinedButton(
+                  key: const ValueKey<String>('MPOptionsEditRenameStation'),
+                  onPressed: () => unawaited(
+                    MPDialogAux.renameStation(context, station: station),
+                  ),
+                  child: Text(appLocalizations.mpOptionsEditRenameStation),
+                ),
               ),
             ),
           );

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:collection/collection.dart';
+import 'package:mapiah/src/auxiliary/th_parsed_text_cache.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
@@ -22,7 +23,6 @@ import 'package:mapiah/src/elements/th_station_index/th_line_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
-import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 
 /// Lists, edits and removes the `join` lines of the project's `.th` files.
@@ -37,13 +37,9 @@ class THWrittenJoinAux {
   static List<THWrittenJoin> list(THProjectNode? from) {
     final List<THWrittenJoin> joins = <THWrittenJoin>[];
     final Set<(String, int)> listed = <(String, int)>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
 
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
+    for (final THProjectNode node
+        in from?.withDescendants() ?? const <THProjectNode>[]) {
       final List<THSurveyNode> surveys = <THSurveyNode>[
         if ((node is THSurveyNode) && node.survey.createsNamespace) node,
         ...THStationIndexAux.namespaceSurveysOf(node),
@@ -72,12 +68,6 @@ class THWrittenJoinAux {
           }
         }
       }
-
-      node.children.forEach(visit);
-    }
-
-    if (from != null) {
-      visit(from);
     }
 
     return joins;
@@ -86,25 +76,13 @@ class THWrittenJoinAux {
   /// The `.th2` files under [from], each once, in project order.
   static List<TH2FileNode> th2NodesOf(THProjectNode? from) {
     final Map<String, TH2FileNode> nodes = <String, TH2FileNode>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
-      if (node is TH2FileNode) {
-        nodes.putIfAbsent(
-          THProjectPathResolver.canonicalize(node.absolutePath),
-          () => node,
-        );
-      }
-
-      node.children.forEach(visit);
-    }
-
-    if (from != null) {
-      visit(from);
+    for (final TH2FileNode node
+        in from?.withDescendants().whereType<TH2FileNode>() ??
+            const <TH2FileNode>[]) {
+      nodes.putIfAbsent(
+        THProjectPathResolver.canonicalize(node.absolutePath),
+        () => node,
+      );
     }
 
     return nodes.values.toList();
@@ -403,6 +381,6 @@ class THWrittenJoinAux {
           ((element is THSurvey) && isIn(element.children)),
     );
 
-    return isIn(THFileParser().parseString(content).elements);
+    return isIn(THParsedTextCache.elementsOf(content));
   }
 }

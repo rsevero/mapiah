@@ -13,6 +13,8 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
+
 class _FakePathProviderPlatform extends PathProviderPlatform {
   @override
   Future<String?> getApplicationDocumentsPath() async => '/tmp';
@@ -59,61 +61,59 @@ void main() {
     await tester.pump();
   }
 
-  for (final LogicalKeyboardKey modifier in <LogicalKeyboardKey>[
-    LogicalKeyboardKey.controlLeft,
-    LogicalKeyboardKey.metaLeft,
-  ]) {
-    testWidgets(
-      '$modifier+Shift+F opens project search and refocuses on repeat',
-      (WidgetTester tester) async {
-        await pumpPage(tester);
+  testWidgets(
+    'the main modifier+Shift+F opens project search and refocuses on repeat',
+    (WidgetTester tester) async {
+      final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
-        expect(
-          MPLocator().mpGeneralController.mainWindow.sidebarMode,
-          THProjectSidebarMode.tree,
-        );
-        final int baseGeneration = MPLocator()
+      await pumpPage(tester);
+
+      expect(
+        MPLocator().mpGeneralController.mainWindow.sidebarMode,
+        THProjectSidebarMode.tree,
+      );
+      final int baseGeneration = MPLocator()
+          .mpGeneralController
+          .mainWindow
+          .projectSearchFocusRequestGeneration;
+
+      Future<void> pressShortcut() async {
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyUpEvent(modifier);
+        await tester.pump();
+      }
+
+      await pressShortcut();
+      expect(
+        MPLocator().mpGeneralController.mainWindow.sidebarMode,
+        THProjectSidebarMode.projectSearch,
+      );
+      expect(
+        MPLocator()
             .mpGeneralController
             .mainWindow
-            .projectSearchFocusRequestGeneration;
+            .projectSearchFocusRequestGeneration,
+        baseGeneration + 1,
+      );
 
-        Future<void> pressShortcut() async {
-          await tester.sendKeyDownEvent(modifier);
-          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-          await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-          await tester.sendKeyUpEvent(modifier);
-          await tester.pump();
-        }
-
-        await pressShortcut();
-        expect(
-          MPLocator().mpGeneralController.mainWindow.sidebarMode,
-          THProjectSidebarMode.projectSearch,
-        );
-        expect(
-          MPLocator()
-              .mpGeneralController
-              .mainWindow
-              .projectSearchFocusRequestGeneration,
-          baseGeneration + 1,
-        );
-
-        await pressShortcut();
-        expect(
-          MPLocator().mpGeneralController.mainWindow.sidebarMode,
-          THProjectSidebarMode.projectSearch,
-        );
-        expect(
-          MPLocator()
-              .mpGeneralController
-              .mainWindow
-              .projectSearchFocusRequestGeneration,
-          baseGeneration + 2,
-        );
-      },
-    );
-  }
+      await pressShortcut();
+      expect(
+        MPLocator().mpGeneralController.mainWindow.sidebarMode,
+        THProjectSidebarMode.projectSearch,
+      );
+      expect(
+        MPLocator()
+            .mpGeneralController
+            .mainWindow
+            .projectSearchFocusRequestGeneration,
+        baseGeneration + 2,
+      );
+    },
+    variant: TargetPlatformVariant.desktop(),
+  );
 
   for (final Locale locale in <Locale>[
     const Locale('en'),

@@ -3,10 +3,11 @@
 # TODO
 
 ## Version 1.0
-[ ] - Raster images tracing.
+[X] - Remove `libdartjni.so`, which needs Java and only the Android plugins use, from the AppImage and the Flatpak too, and its Windows version from the installer, if Mapiah works without it in the deb and the rpm. On Linux, do it in `linux/CMakeLists.txt` and drop the line that removes it in `packaging/linux/native/build_packages.sh`.
+[X] - Mapiah Multiwindow as deb, rpm and AUR packages, installed next to Mapiah: its own package name (`mapiah-multiwindow`, and `mapiah-multiwindow-bin` in the AUR), folder, command, `.desktop` file and icons, without the file associations, which stay Mapiah's. It needs a small change in `linux/my_application.cc`, so desktops don't take its windows for Mapiah's, and the check for new versions must look for its own files. See section 8 of `docs/studies/2026-12-24-deb-rpm-aur-packages.md`.
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
-[ ] - Overlay dialogs should be draggable outside the main Mapiah Window.
+[X] - Overlay dialogs should be draggable outside the main Mapiah Window.
 [X] - Create text editor font settings
 [X] - "Add line segments" (/ keyboard shortcut) has no button when editing line segments.
 [X] - Create "unsaved-changes guard".
@@ -21,7 +22,7 @@
 [X] - Let the zoom percentage on the right bottom corner be editable by the user.
 [X] - Update the Linux Flatter workflow.
 [X] - Create th and th2 files inside an existing project.
-[ ] - th and thconfig files should also be detachable as the th2 ones.
+[X] - th and thconfig files should also be detachable as the th2 ones.
 [X] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
 [X] - Check if th2 files can load faster.
 [X] - Make XVI files load faster: a 1.8 MB XVI file takes about 350 ms to parse.
@@ -44,6 +45,7 @@
 [X] - Create a find/replace option in text editor mode. Already there: Ctrl+F, or the magnifying glass of the text editor's toolbar, finds and replaces in the active file; Ctrl+Shift+F, or the magnifying glass at the top of the project tree, finds and replaces in all the project's files. In both, _Toggle replace_ shows the replace field.
 
 ## Version 2.0
+[X] - Check if the use of Ctrl and Command in the macOS releases follows the usual macOS conventions: keyboard shortcuts, clicks and drags with them, and how the menus, tooltips and help pages show them. Done in steps 1 to 7 of `docs/plans/2026-12-26-platform-changes-work-plan.md`.
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
 [X] - Equate stations of different surveys from the project tree.
@@ -53,10 +55,26 @@
 [X] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]
 [X] - Rename a station in the whole project: its data lines, `fix`, `equate`, `station`, `extend` and `mark` lines, and the station points (`-name`) of the drawings.
 [X] - Rename a survey in the whole project: its `survey` line and every reference to it, such as the stations named `name@survey`, `equate` lines, `select`/`unselect` and the `-scrap`/`-survey` references in the drawings.
-[ ] - Rename a scrap in the whole project: its `scrap` line and every reference to it, such as the `map` blocks that list it, `join` lines, `select`/`unselect` and the `-scrap` option of section points.
-[ ] - A project undo stack: one undo step for a project command that changes several files, such as _Rename station…_, holding each `.th` file's previous text and each `.th2` file's command, and working only while none of those files changed since. Each text file already keeps its own undo history, with each project command's steps sharing a group id (`docs/plans/2026-12-16-text-file-undo-history.md`); what is left is undoing such a group in all its files at once.
+[X] - Join scraps, points and lines (Therion's `join` command) from the project tree and the canvas, and list, edit and remove the project's `join` lines.
+[X] - Rename a scrap in the whole project: its `scrap` line and every reference to it, such as the `map` blocks that list it, `join` lines, `select`/`unselect` and the `-scrap` option of section points.
+[X] - A project undo stack: one undo step for a project command that changes several files, such as _Rename station…_, _Rename survey…_ and _Rename scrap…_, holding each `.th` file's previous text and each `.th2` file's command, and working only while none of those files changed since. Each text file already keeps its own undo history, with each project command's steps sharing a group id (`docs/plans/2026-12-16-text-file-undo-history.md`). Done in `docs/plans/2026-12-26-project-undo.md`, after `docs/plans/2026-12-26-drawing-undo-history.md`, which keeps the undo history of `.th2` files when they are saved.
 [X] - On the text editor: create some kind of indication of the righ most column the points where there are texts selected or changed (and not saved). The available vertical space on the screen always represents the whole file and small colored dashes are included pointing to the positiojn where there are selected or changed lines (each of the 2 cases with a different color). Its like zed and vscode do.
-[ ] - The rename station command should be available on the right click options menu when the cursor is over a station.
 [X] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
-[ ] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
-[ ] - When setting "-close on" in a line in Mapiah, if the start and end line points dont coincide, add a line segment. If start and end segments are straight, add a straight line segment. Otherwise, add a Bézier curve that attches smoothly to both start adn end segment.
+[X] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
+[X] - When setting `-close on` for a line in Mapiah, if the line's start and end points don't coincide, add a line segment joining them. If the line's first and last segments are both straight, add a straight line segment. Otherwise, add a Bézier curve that connects smoothly to the first and last segments that are Bézier curves, and with a corner to a straight one.
+[X] - Replace CocoaPods with Swift Package Manager in the macOS project.
+[X] - Rename file used in project. Done in `docs/plans/2026-12-27-rename-project-file.md`.
+[X] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
+
+## After version 2.0.0
+[ ] - Raster images tracing.
+[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
+[ ] - Monitor these Therion pull requests and adjust Mapiah when each one is merged, closed or changed. Check them with `gh pr view <number> -R therion/therion`, and see in which Therion release a merged one comes out:
+  * [#833](https://github.com/therion/therion/pull/833), `endscrap` accepts every ID `scrap` does, such as `x.s`. Until then, Mapiah warns about these IDs on `endscrap` and leaves them out of the ones it writes (`THIDAux.isKeyword`, `TH2FileWarningKind.endscrapID`, `docs/plans/2026-12-25-rename-scrap.md`). Once released, decide from which Therion version on to write them, as older versions still stop at them, and update the warning, its texts and the help.
+  * [#834](https://github.com/therion/therion/pull/834), scrap and map IDs with an apostrophe, such as `s'1`, no longer break Therion's SQL export. Until then, the exported file can't be loaded, with no error from Therion. Decide whether Mapiah should warn about these IDs, in _Rename scrap…_ for example, for the versions without the fix.
+[ ] - Mouse pointers drawn by Mapiah, starting with the one to add a point. Not before 2.0.0 is released. The trial, with the `native_mouse_cursor` package, is on the branch `feat_native_mouse_cursor_trial`. Still to do there: the tests by hand on Windows and macOS (section _Custom pointer when adding a point_ of its `docs/plans/2026-12-26-platform-changes-manual-tests-*.md`), the first macOS build with the package, and Mapiah Multiwindow, which keeps the system's pointers.
+[ ] - Mouse pointers that show what Ctrl, Shift and Alt change in a click or drag, after the item above: `docs/plans/2026-12-27-modifier-mouse-pointers.md`.
+[ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.
+[ ] - Create arm version for Linux.
+[ ] - Create arm version for Windows.
+[ ] - Create a pure binary Linux release file.

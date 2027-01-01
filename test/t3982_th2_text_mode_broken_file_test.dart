@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
@@ -685,7 +686,9 @@ void main() {
       expect(controller.textEditController!.diagnostics, isNotEmpty);
       expect(
         tester.widget<IconButton>(canvasButton).tooltip,
-        locator.appLocalizations.th2TextLeaveBrokenFileTooltip,
+        MPShortcut.toggleTextMode.tooltip(
+          locator.appLocalizations.th2TextLeaveBrokenFileTooltip,
+        ),
       );
       expect(
         (tester.widget<IconButton>(canvasButton).icon as Icon).icon,
@@ -837,7 +840,9 @@ void main() {
       expect(controller.editMode, TH2EditMode.text);
       expect(
         tester.widget<IconButton>(canvasButton).tooltip,
-        locator.appLocalizations.th2EditModeCanvasTooltip,
+        MPShortcut.toggleTextMode.tooltip(
+          locator.appLocalizations.th2EditModeCanvasTooltip,
+        ),
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.f2);

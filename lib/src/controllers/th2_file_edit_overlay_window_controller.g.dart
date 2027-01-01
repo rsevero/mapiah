@@ -271,6 +271,8 @@ mixin _$TH2FileEditOverlayWindowController
   void showOptionChoicesOverlayWindow({
     required Offset outerAnchorPosition,
     required MPOptionInfo optionInfo,
+    MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -280,6 +282,8 @@ mixin _$TH2FileEditOverlayWindowController
       return super.showOptionChoicesOverlayWindow(
         outerAnchorPosition: outerAnchorPosition,
         optionInfo: optionInfo,
+        fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(
@@ -348,6 +352,8 @@ mixin _$TH2FileEditOverlayWindowController
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -358,6 +364,8 @@ mixin _$TH2FileEditOverlayWindowController
         outerAnchorPosition: outerAnchorPosition,
         elementType: elementType,
         selectedPLAType: selectedPLAType,
+        fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(
@@ -371,6 +379,8 @@ mixin _$TH2FileEditOverlayWindowController
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -382,6 +392,31 @@ mixin _$TH2FileEditOverlayWindowController
         outerAnchorPosition: outerAnchorPosition,
         elementType: elementType,
         selectedPLAType: selectedPLAType,
+        fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
+      );
+    } finally {
+      _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
+  void perfomToggleLineSegmentTypeOptionsOverlayWindow({
+    required Offset outerAnchorPosition,
+    MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
+  }) {
+    final _$actionInfo =
+        _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
+          name: 'TH2FileEditOverlayWindowControllerBase.perfomToggleLineSegmentTypeOptionsOverlayWindow',
+        );
+    try {
+      return super.perfomToggleLineSegmentTypeOptionsOverlayWindow(
+        outerAnchorPosition: outerAnchorPosition,
+        fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(

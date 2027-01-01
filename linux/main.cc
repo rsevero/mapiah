@@ -63,7 +63,11 @@ static gboolean is_receiving_mapiah_running() {
 
 int main(int argc, char** argv) {
 #ifdef MAPIAH_SINGLE_INSTANCE
+  // --help and --version write to the terminal of this launch.
   gboolean unique = !has_argument(argc, argv, "--new_instance") &&
+                    !has_argument(argc, argv, "--help") &&
+                    !has_argument(argc, argv, "-h") &&
+                    !has_argument(argc, argv, "--version") &&
                     !has_ide_bridge_argument(argc, argv);
 #else
   gboolean unique = FALSE;

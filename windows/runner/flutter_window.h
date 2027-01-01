@@ -41,6 +41,10 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       open_files_channel_;
 
+  // The channel over which Dart moves the mouse pointer (MPDesktopAux).
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      desktop_channel_;
+
   // Whether Dart took the pending command lines: from then on new ones go
   // to it at once.
   bool is_dart_ready_ = false;

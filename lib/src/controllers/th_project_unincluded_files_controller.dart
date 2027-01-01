@@ -132,6 +132,14 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     _scheduleRefresh();
   }
 
+  /// The project file [oldPath] is now [newPath]: until the next scan, the
+  /// old name isn't listed as a file the project doesn't read.
+  void moveFile(String oldPath, String newPath) {
+    _found = <String>[
+      for (final String path in _found) (path == oldPath) ? newPath : path,
+    ];
+  }
+
   void _scheduleRefresh() {
     if (_isRefreshScheduled) {
       return;

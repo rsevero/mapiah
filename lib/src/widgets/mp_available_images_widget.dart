@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_reversed_list_index_helper.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -113,10 +114,14 @@ class _MPAvailableImagesWidgetState extends State<MPAvailableImagesWidget> {
                                 child: Center(
                                   child: Tooltip(
                                     message: allImagesVisible
-                                        ? appLocalizations
-                                              .th2FileEditPageToggleAllImagesVisibilityHideAllTooltip
-                                        : appLocalizations
-                                              .th2FileEditPageToggleAllImagesVisibilityShowAllTooltip,
+                                        ? MPShortcut.toggleImages.tooltip(
+                                            appLocalizations
+                                                .th2FileEditPageToggleAllImagesVisibilityHideAllTooltip,
+                                          )
+                                        : MPShortcut.toggleImages.tooltip(
+                                            appLocalizations
+                                                .th2FileEditPageToggleAllImagesVisibilityShowAllTooltip,
+                                          ),
                                     child: IconButton(
                                       icon: Icon(
                                         allImagesVisible
@@ -139,10 +144,14 @@ class _MPAvailableImagesWidgetState extends State<MPAvailableImagesWidget> {
                                   child: Center(
                                     child: Tooltip(
                                       message: allXVIGridsVisible
-                                          ? appLocalizations
-                                                .th2FileEditPageToggleAllGridsVisibilityHideAllTooltip
-                                          : appLocalizations
-                                                .th2FileEditPageToggleAllGridsVisibilityShowAllTooltip,
+                                          ? MPShortcut.toggleGrids.tooltip(
+                                              appLocalizations
+                                                  .th2FileEditPageToggleAllGridsVisibilityHideAllTooltip,
+                                            )
+                                          : MPShortcut.toggleGrids.tooltip(
+                                              appLocalizations
+                                                  .th2FileEditPageToggleAllGridsVisibilityShowAllTooltip,
+                                            ),
                                       child: IconButton(
                                         icon: Icon(
                                           allXVIGridsVisible
@@ -564,7 +573,9 @@ class _MPAvailableImagesWidgetState extends State<MPAvailableImagesWidget> {
                         ElevatedButton(
                           onPressed: () => _onPressedAddImage(context),
                           child: Text(
-                            appLocalizations.th2FileEditPageAddImageButton,
+                            MPShortcut.addImage.tooltip(
+                              appLocalizations.th2FileEditPageAddImageButton,
+                            ),
                           ),
                         ),
                       ],

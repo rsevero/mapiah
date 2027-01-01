@@ -95,7 +95,7 @@ void main() {
         expect(shortcuts, isNot(contains('Escolher arquivo THConfig')));
         expect(edit, isNot(contains('Choose THConfig')));
         expect(edit, isNot(contains('Escolher arquivo THConfig')));
-        expect(home, contains('Ctrl/Cmd+O'));
+        expect(home, matches(RegExp(r'Ctrl(/Cmd)?\+O')));
         expect(home, isNot(contains('Ctrl/Cmd+O opens standalone')));
         expect(home, contains('--th2'));
       }

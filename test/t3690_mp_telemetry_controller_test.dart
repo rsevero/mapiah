@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -34,8 +36,8 @@ void main() {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  String todayUtc() {
-    final DateTime now = DateTime.now().toUtc();
+  String todayLocal() {
+    final DateTime now = DateTime.now();
     final String year = now.year.toString().padLeft(4, '0');
     final String month = now.month.toString().padLeft(2, '0');
     final String day = now.day.toString().padLeft(2, '0');
@@ -218,7 +220,7 @@ void main() {
       final String storedDate = locator.mpSettingsController
           .getStringWithDefault(MPSettingID.Internal_TelemetryCurrentDate);
 
-      expect(storedDate, todayUtc());
+      expect(storedDate, todayLocal());
     });
   });
 
@@ -389,7 +391,7 @@ void main() {
       final String storedDate = locator.mpSettingsController
           .getStringWithDefault(MPSettingID.Internal_TelemetryCurrentDate);
 
-      expect(storedDate, todayUtc());
+      expect(storedDate, todayLocal());
     });
 
     test('clears day counters after rollover', () async {
@@ -474,7 +476,7 @@ void main() {
       );
       locator.mpSettingsController.setString(
         MPSettingID.Internal_TelemetryCurrentDate,
-        todayUtc(),
+        todayLocal(),
       );
       locator.mpSettingsController.setInt(
         MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount,
@@ -609,5 +611,147 @@ void main() {
       expect(pending, isNotEmpty);
       expect(pending.first, contains('"th2TimeMinutes":10'));
     });
+  });
+
+  // ---------------------------------------------------------------------------
+  // A new day while Mapiah stays open
+  // ---------------------------------------------------------------------------
+
+  group('MPTelemetryController — new day while Mapiah stays open', () {
+    const String oldDate = '2000-01-01';
+
+    void setOldDay() {
+      locator.mpTelemetryController.consentState = true;
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        oldDate,
+      );
+      locator.mpSettingsController.setInt(
+        MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount,
+        5,
+      );
+      locator.mpSettingsController.setStringList(
+        MPSettingID.Internal_TelemetryCurrentDayTH2Files,
+        <String>['old.th2'],
+      );
+      locator.mpSettingsController.setInt(
+        MPSettingID.Internal_TelemetryCurrentDayTherionRunCount,
+        3,
+      );
+    }
+
+    int intOf(MPSettingID id) =>
+        locator.mpSettingsController.getIntWithDefault(id);
+
+    List<String> listOf(MPSettingID id) =>
+        locator.mpSettingsController.getStringListWithDefault(id);
+
+    Future<Map<String, dynamic>> onlyPendingRecord() async {
+      for (int i = 0; i < 100; i++) {
+        if (listOf(MPSettingID.Internal_TelemetryPendingRecords).isNotEmpty) {
+          break;
+        }
+
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      return jsonDecode(
+        listOf(MPSettingID.Internal_TelemetryPendingRecords).single,
+      ) as Map<String, dynamic>;
+    }
+
+    tearDown(() async {
+      /// Stops the retry timer.
+      await locator.mpTelemetryController.setConsent(false);
+    });
+
+    test('opening a file counts for today, not for the old day', () async {
+      setOldDay();
+      locator.mpTelemetryController.recordTH2Opened('new.th2');
+
+      expect(
+        locator.mpSettingsController.getStringWithDefault(
+          MPSettingID.Internal_TelemetryCurrentDate,
+        ),
+        todayLocal(),
+      );
+      expect(intOf(MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount), 1);
+      expect(listOf(MPSettingID.Internal_TelemetryCurrentDayTH2Files), <String>[
+        'new.th2',
+      ]);
+
+      final Map<String, dynamic> record = await onlyPendingRecord();
+
+      expect(record['date'], oldDate);
+      expect(record['th2OpenCount'], 5);
+      expect(record['th2DifferentFilesCount'], 1);
+
+      locator.mpTelemetryController.recordTH2Closed('new.th2');
+    });
+
+    test('running Therion counts for today, not for the old day', () async {
+      setOldDay();
+      locator.mpTelemetryController.recordTherionStarted('run.thconfig');
+
+      expect(intOf(MPSettingID.Internal_TelemetryCurrentDayTherionRunCount), 1);
+      expect(
+        listOf(MPSettingID.Internal_TelemetryCurrentDayTHConfigFiles),
+        <String>['run.thconfig'],
+      );
+
+      final Map<String, dynamic> record = await onlyPendingRecord();
+
+      expect(record['date'], oldDate);
+      expect(record['therionRunCount'], 3);
+      expect(record['thConfigDifferentFilesCount'], 0);
+
+      locator.mpTelemetryController.recordTherionStopped();
+    });
+
+    test('closing a file ends the old day and clears its paths', () async {
+      setOldDay();
+      locator.mpTelemetryController.recordTH2Closed('old.th2');
+
+      expect(listOf(MPSettingID.Internal_TelemetryCurrentDayTH2Files), isEmpty);
+      expect((await onlyPendingRecord())['date'], oldDate);
+    });
+
+    test('a stored day still to come, after moving to a time zone further '
+        'west, is not credited with time to come', () async {
+      const String laterDate = '2099-01-01';
+
+      setOldDay();
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        todayLocal(),
+      );
+      locator.mpTelemetryController.recordTH2Opened('cave.th2');
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        laterDate,
+      );
+      locator.mpTelemetryController.recordTH2Closed('cave.th2');
+
+      final Map<String, dynamic> record = await onlyPendingRecord();
+
+      expect(record['date'], laterDate);
+      expect(record['th2TimeMinutes'], 0);
+      expect(
+        intOf(MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs),
+        lessThan(60),
+      );
+    });
+
+    test(
+      'turning telemetry off right after the day ends keeps nothing',
+      () async {
+        setOldDay();
+        locator.mpTelemetryController.recordTH2Opened('new.th2');
+        await locator.mpTelemetryController.setConsent(false);
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+
+        expect(listOf(MPSettingID.Internal_TelemetryPendingRecords), isEmpty);
+      },
+    );
   });
 }

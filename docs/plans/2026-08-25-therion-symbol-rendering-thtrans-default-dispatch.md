@@ -540,7 +540,7 @@ and step 2 can resolve a UIS `thTrans.mp` default.
 ### 4.4 Settings: `isEnabled` gating reconsidered
 
 [The earlier change hiding `AUT`/`SBE`/`BCRA`/`NSS`/`NZSS`/`ASF` from the
-settings dropdown](../../CHANGELOG/CHANGELOG-1.0-1.6.md) reasoned that picking one "rendered
+settings dropdown](../../changelog/CHANGELOG-1.0-1.6.md) reasoned that picking one "rendered
 exactly like UIS with no visible effect." Under the new dispatch, that's
 still true in practice today (none of those six sets has *any* ported
 content, so step 1 always misses and every symbol falls through to

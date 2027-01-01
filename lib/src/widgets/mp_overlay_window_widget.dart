@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_window_type.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
+import 'package:mapiah/src/widgets/mp_panel_title_mover_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,10 +54,17 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   late final TH2FileEditOverlayWindowController overlayWindowController;
   late Offset position;
   final GlobalKey _windowKey = GlobalKey();
+
+  final ScrollController _scrollController = ScrollController();
+  final FocusNode _paneFocusNode = FocusNode(
+    debugLabel: 'MPOverlayWindow',
+    skipTraversal: true,
+  );
   bool _initialPositionSet = false;
   LogicalKeyboardKey? logicalKeyPressed;
 
   bool _isRightDragging = false;
+
   Offset? _rightDragStartGlobal;
   Offset? _rightDragStartPosition;
 
@@ -60,7 +80,24 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     });
   }
 
+  @override
+  void dispose() {
+    overlayWindowController.paneFocusNodes.remove(_paneFocusNode);
+    _paneFocusNode.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _updateCoordinates() {
+    if (!mounted ||
+        (context
+                .getInheritedWidgetOfExactType<
+                  MPPoppedOutOverlayWindowScope
+                >() !=
+            null)) {
+      return;
+    }
+
     if (!_initialPositionSet) {
       final RenderBox? renderBox =
           _windowKey.currentContext?.findRenderObject() as RenderBox?;
@@ -137,6 +174,12 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           position = newPosition;
           _initialPositionSet = true;
         });
+
+        if (!_opensInPanel(context)) {
+          overlayWindowController.paneFocusNodes.add(_paneFocusNode);
+        }
+
+        _popOutAfterFrame(size);
       }
     }
   }
@@ -173,6 +216,41 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     }
 
     return newPosition;
+  }
+
+  /// The keys of the window that also work in this overlay window, which isn't
+  /// inside of the window's widget, even in its text fields.
+  KeyEventResult _onPaneKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    final bool isNext = MPShortcut.nextPane.matches(event);
+
+    if (isNext || MPShortcut.previousPane.matches(event)) {
+      final BuildContext? drawingContext = th2FileEditController
+          .getTH2FileWidgetGlobalKey()
+          .currentContext;
+
+      if (drawingContext != null) {
+        MPWorkspaceWindowScope.maybeOf(
+          drawingContext,
+          listen: false,
+        )?.moveToPane?.call(isNext ? 1 : -1);
+      }
+
+      return KeyEventResult.handled;
+    }
+
+    final EditableTextState? field = MPTextContextMenuAux.focusedField;
+
+    if ((field != null) && MPShortcut.openContextMenu.matches(event)) {
+      unawaited(MPTextContextMenuAux.open(field));
+
+      return KeyEventResult.handled;
+    }
+
+    return KeyEventResult.ignored;
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -244,11 +322,23 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
   @override
   Widget build(BuildContext context) {
+    /// In a panel (phase 3A, step 7C), the window fills it: the system's
+    /// title bar, or its own title, moves it, so it has no place, clamping or right-button drag.
+    if (MPPoppedOutOverlayWindowScope.maybeOf(context) != null) {
+      return Material(
+        color: Theme.of(context).colorScheme.primaryFixed,
+        child: Padding(
+          padding: const EdgeInsets.all(mpOverlayWindowPadding),
+          child: _buildPanelContent(context),
+        ),
+      );
+    }
+
     return Positioned(
       left: position.dx,
       top: position.dy,
       child: Visibility.maintain(
-        visible: _initialPositionSet,
+        visible: _initialPositionSet && !_opensInPanel(context),
         child: Material(
           key: _windowKey,
           color: Theme.of(context).colorScheme.primaryFixed,
@@ -256,47 +346,47 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: getMaxHeightForOverlayWindows(
-                th2FileEditController.getTH2FileWidgetGlobalKey(),
-              ),
+              /// The drawing area's height, as its last layout recorded it:
+              /// its widget can't be measured here, as it can be on its way
+              /// out of the tree while this window still builds.
+              maxHeight: th2FileEditController.screenBoundingBox.height,
               minWidth: mpOverlayWindowMinWidth,
             ),
             child: IntrinsicWidth(
               child: Padding(
                 padding: const EdgeInsets.all(mpOverlayWindowPadding),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        <Widget>[
-                          MouseRegion(
-                            cursor: SystemMouseCursors.move,
-                            child: Listener(
-                              behavior: HitTestBehavior.translucent,
-                              onPointerDown: _onPointerDown,
-                              onPointerMove: _onPointerMove,
-                              onPointerUp: (_) => _stopRightDrag(),
-                              onPointerCancel: (_) => _stopRightDrag(),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
+                child: Focus(
+                  focusNode: _paneFocusNode,
+                  onKeyEvent: _onPaneKeyEvent,
+                  child: MPPanelKeyForwardingWidget(
+                    actuator: th2FileEditController.stateController,
+                    autofocus: false,
+                    child: MPDialogKeysWidget(
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children:
+                              <Widget>[
+                                /// No drag pointer here: only the
+                                /// secondary button moves the window in the
+                                /// drawing area.
+                                Listener(
+                                  behavior: HitTestBehavior.translucent,
+                                  onPointerDown: _onPointerDown,
+                                  onPointerMove: _onPointerMove,
+                                  onPointerUp: (_) => _stopRightDrag(),
+                                  onPointerCancel: (_) => _stopRightDrag(),
+                                  child: _opensInPanel(context)
+                                      ? _buildPanelTitleRow(context)
+                                      : _buildTitle(context),
                                 ),
-                                child: Text(
-                                  widget.title,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryFixed,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ] +
-                        widget.children,
+                              ] +
+                              widget.children,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -307,16 +397,142 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     );
   }
 
-  double getMaxHeightForOverlayWindows(GlobalKey targetKey) {
-    final RenderBox? renderBox =
-        targetKey.currentContext?.findRenderObject() as RenderBox?;
+  /// The title and the content in a panel. The user can make a panel narrower
+  /// than its content, which then also scrolls sideways. A sub-panel fits its
+  /// content, so its size can't depend on its window's.
+  Widget _buildPanelContent(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+    final Widget content = MPDialogKeysWidget(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[_buildPanelTitleRow(context)] + widget.children,
+        ),
+      ),
+    );
 
-    if (renderBox == null) {
-      throw Exception(
-        'No render box found for TH2FileWidget in MPOverlayWindowWidget.getMaxHeightForOverlayWindows()',
-      );
+    if ((type == null) || overlayWindowController.isSubPanel(type)) {
+      return content;
     }
 
-    return renderBox.size.height;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: IntrinsicWidth(child: content),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Whether this overlay window opens in a panel. In the drawing area it is
+  /// then only measured, hidden, with a panel's title, so the panel gets the
+  /// place and the size it would have there.
+  bool _opensInPanel(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+
+    return (type != null) && overlayWindowController.opensInPanel(type);
+  }
+
+  /// The title in a panel, with the close button.
+  Widget _buildPanelTitleRow(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+
+    if (type == null) {
+      return _buildTitle(context);
+    }
+
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: MPPanelTitleMoverWidget(
+            panel: overlayWindowController.panelOf(type),
+            child: _buildTitle(context),
+          ),
+        ),
+        IconButton(
+          key: const ValueKey<String>('MPOverlayWindowCloseButton'),
+          icon: const Icon(Icons.close),
+          iconSize: mpOverlayWindowTitleButtonIconSize,
+          visualDensity: VisualDensity.compact,
+          color: Theme.of(context).colorScheme.onPrimaryFixed,
+          tooltip: MPLocator().appLocalizations.buttonClose,
+          onPressed: () =>
+              overlayWindowController.setShowOverlayWindow(type, false),
+        ),
+      ],
+    );
+  }
+
+  /// Calls [_popOutIfNeeded] once the current frame is done. On Windows,
+  /// creating or resizing a native window can run a whole frame before it
+  /// returns: inside another frame, it breaks the outer one, whose remaining
+  /// callbacks fail with a null check error.
+  void _popOutAfterFrame(Size size) {
+    if (!_opensInPanel(context)) {
+      return;
+    }
+
+    Timer.run(() {
+      if (mounted) {
+        _popOutIfNeeded(size);
+      }
+    });
+  }
+
+  /// Moves this overlay window, just placed and still never painted in the
+  /// drawing area, into a panel of its own at that place, with [size]'s
+  /// content, where the host shows panels.
+  void _popOutIfNeeded(Size size) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+
+    if ((type == null) || !overlayWindowController.canPopOut(type)) {
+      return;
+    }
+
+    overlayWindowController.popOutOverlayWindow(
+      type,
+      rect: position & size,
+      size: _panelSize(size),
+      title: widget.title,
+    );
+  }
+
+  /// The size of this overlay window's panel, given its [size] in the drawing
+  /// area: with the height of the whole content, even where the drawing area
+  /// is too low for it. Only the screen limits it.
+  Size _panelSize(Size size) {
+    final double hiddenHeight = _scrollController.hasClients
+        ? _scrollController.position.maxScrollExtent
+        : 0;
+    final Size screenSize = MPDisplayAux.logicalSize(View.of(context).display);
+
+    return Size(
+      math.min(
+        size.width + mpPanelSizeRoundingMargin,
+        screenSize.width - mpPanelScreenMargin,
+      ),
+      math.min(
+        size.height + hiddenHeight + mpPanelSizeRoundingMargin,
+        screenSize.height - mpPanelScreenMargin,
+      ),
+    );
+  }
+
+  Widget _buildTitle(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Text(
+        widget.title,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onPrimaryFixed,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
   }
 }

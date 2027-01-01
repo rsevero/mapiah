@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -45,8 +46,12 @@ class TH2FileEditEmptySelectionContextFABsPanel extends StatelessWidget {
                   category: TH2FileEditStateContextFABCategory.selection,
                   icon: allElementsSelected ? Icons.deselect : Icons.select_all,
                   tooltip: allElementsSelected
-                      ? appLocalizations.th2FileEditPageDeselectAllElements
-                      : appLocalizations.th2FileEditPageSelectAllElements,
+                      ? MPShortcut.close.tooltip(
+                          appLocalizations.th2FileEditPageDeselectAllElements,
+                        )
+                      : MPShortcut.selectAll.tooltip(
+                          appLocalizations.th2FileEditPageSelectAllElements,
+                        ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -58,8 +63,9 @@ class TH2FileEditEmptySelectionContextFABsPanel extends StatelessWidget {
                             .performHideSelectedOrClearHidden,
                   category: TH2FileEditStateContextFABCategory.selection,
                   icon: Icons.visibility,
-                  tooltip:
-                      appLocalizations.th2FileEditPageShowAllHiddenElements,
+                  tooltip: MPShortcut.toggleHidden.tooltip(
+                    appLocalizations.th2FileEditPageShowAllHiddenElements,
+                  ),
                 ),
               ],
             ),
@@ -73,7 +79,9 @@ class TH2FileEditEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.clipboard,
                   icon: Icons.content_paste,
-                  tooltip: appLocalizations.th2FileEditPagePasteElements,
+                  tooltip: MPShortcut.paste.tooltip(
+                    appLocalizations.th2FileEditPagePasteElements,
+                  ),
                 ),
               ],
             ),

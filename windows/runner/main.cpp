@@ -2,6 +2,16 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#ifdef MAPIAH_MULTI_WINDOW
+#include <flutter/flutter_engine.h>
+#include <flutter/generated_plugin_registrant.h>
+
+#include <memory>
+
+#include "light_title_bar_filter.h"
+#include "panel_move_filter.h"
+#endif
+
 #include "flutter_window.h"
 #include "single_instance.h"
 #include "utils.h"
@@ -34,6 +44,23 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
+#ifdef MAPIAH_MULTI_WINDOW
+  // The Mapiah Multiwindow build creates no window here: a headless engine
+  // runs, and Dart creates every window through Flutter's multi-window API.
+  // Plugins register on the engine, since there is no view controller. See
+  // docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
+  auto const engine = std::make_shared<flutter::FlutterEngine>(project);
+  RegisterPlugins(engine.get());
+  FlutterDesktopPluginRegistrarRegisterTopLevelWindowProcDelegate(
+      engine->GetRegistrarForPlugin("MapiahPanelMoveFilter"), PanelMoveFilter,
+      nullptr);
+  FlutterDesktopPluginRegistrarRegisterTopLevelWindowProcDelegate(
+      engine->GetRegistrarForPlugin("MapiahLightTitleBarFilter"),
+      LightTitleBarFilter, nullptr);
+  if (!engine->Run()) {
+    return EXIT_FAILURE;
+  }
+#else
   FlutterWindow window(project, launch_role == LaunchRole::kReceiving);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
@@ -41,6 +68,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
+#endif
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {

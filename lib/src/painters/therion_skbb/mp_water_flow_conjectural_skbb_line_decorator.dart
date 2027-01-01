@@ -24,6 +24,9 @@ class MPWaterFlowConjecturalSKBBLineDecorator extends MPLineDecorator {
   const MPWaterFlowConjecturalSKBBLineDecorator();
 
   @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
+
+  @override
   void decorate({
     required Canvas canvas,
     required Path path,

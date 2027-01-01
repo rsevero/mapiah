@@ -339,7 +339,7 @@ endscrap
     }
   });
 
-  group('actions: simplify lines forcing Bézier line segment (Ctrl+Alt+L)', () {
+  group('actions: simplify lines forcing Bézier line segment (B)', () {
     setUp(() {
       mpLocator.appLocalizations = AppLocalizationsEn();
       mpLocator.mpGeneralController.reset();
@@ -734,7 +734,7 @@ endscrap
     }
   });
 
-  group('actions: simplify lines forcing straight line segments (Ctrl+Shift+L)', () {
+  group('actions: simplify lines forcing straight line segments (Shift+B)', () {
     setUp(() {
       mpLocator.appLocalizations = AppLocalizationsEn();
       mpLocator.mpGeneralController.reset();

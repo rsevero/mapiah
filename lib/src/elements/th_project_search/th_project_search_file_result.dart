@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/elements/th_project_search/th_project_search_match.dart';
 
 /// Immutable per-file group of matches, plus the exact content/revision
@@ -35,4 +36,25 @@ class THProjectSearchFileResult {
   });
 
   int get matchCount => matches.length;
+
+  /// This result once its file has the path [newPath], in the same folder.
+  THProjectSearchFileResult movedTo(String newPath) =>
+      THProjectSearchFileResult(
+        canonicalPath: newPath,
+        displayPath: THFileMoveAux.movedDisplayPath(displayPath, newPath),
+        searchedContent: searchedContent,
+        searchedRevision: searchedRevision,
+        isReplaceEligible: isReplaceEligible,
+        matches: <THProjectSearchMatch>[
+          for (final THProjectSearchMatch match in matches)
+            THProjectSearchMatch(
+              canonicalPath: newPath,
+              range: match.range,
+              lineNumber: match.lineNumber,
+              columnNumber: match.columnNumber,
+              linePreview: match.linePreview,
+              previewMatchRange: match.previewMatchRange,
+            ),
+        ],
+      );
 }

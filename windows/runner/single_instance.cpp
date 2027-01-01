@@ -20,6 +20,12 @@ constexpr const wchar_t kMutexName[] = L"Local\\org.mapiah.mapiah";
 
 constexpr const char kNewInstanceArgument[] = "--new_instance";
 
+// They write to the terminal of this launch, so it runs on its own.
+bool IsInformationArgument(const std::string& argument) {
+  return (argument == "--help") || (argument == "-h") ||
+         (argument == "--version");
+}
+
 // The link with an IDE belongs to the Mapiah the IDE started, so a launch
 // with `--ide_bridge host:port` or `--ide_bridge=host:port` always runs on
 // its own, as with --new_instance. See docs/ide_bridge_protocol.md,
@@ -130,7 +136,8 @@ bool SendCommandLine(const std::vector<std::string>& arguments) {
 LaunchRole DecideLaunchRole(const std::vector<std::string>& arguments) {
 #ifdef MAPIAH_SINGLE_INSTANCE
   for (const std::string& argument : arguments) {
-    if ((argument == kNewInstanceArgument) || IsIDEBridgeArgument(argument)) {
+    if ((argument == kNewInstanceArgument) || IsIDEBridgeArgument(argument) ||
+        IsInformationArgument(argument)) {
       return LaunchRole::kOnItsOwn;
     }
   }

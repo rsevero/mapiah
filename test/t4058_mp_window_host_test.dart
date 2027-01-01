@@ -2,8 +2,10 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:io';
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size, VoidCallback;
 
+import 'package:flutter/widgets.dart'
+    show BuildContext, SizedBox, WidgetBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -22,6 +24,8 @@ class _FakeWindowHost implements MPWindowHost {
       <MPWorkspaceWindowController>[];
   final List<MPWorkspaceWindowController> destroyed =
       <MPWorkspaceWindowController>[];
+  final List<MPWorkspaceWindowController> activated =
+      <MPWorkspaceWindowController>[];
 
   @override
   bool get supportsMultipleWindows => true;
@@ -35,14 +39,47 @@ class _FakeWindowHost implements MPWindowHost {
   }
 
   @override
-  void setTitle(MPWorkspaceWindowController window, String title) {}
+  void updateTitle(MPWorkspaceWindowController window) {}
 
   @override
-  void activate(MPWorkspaceWindowController window) {}
+  void toggleFullScreen(MPWorkspaceWindowController window) {}
+
+  @override
+  void activate(MPWorkspaceWindowController window) {
+    activated.add(window);
+  }
 
   @override
   void destroy(MPWorkspaceWindowController window) {
     destroyed.add(window);
+  }
+
+  @override
+  bool get supportsDetachedPanels => false;
+
+  @override
+  MPPanelHandle openPanel({
+    required MPWorkspaceWindowController owner,
+    required String title,
+    required Size size,
+    Rect? anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  bool get supportsSubPanels => false;
+
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
   }
 }
 
@@ -139,6 +176,25 @@ void main() {
       expect(general.windows, <MPWorkspaceWindowController>[main]);
       expect(main.openFileOrder, <String>[a]);
       expect(host.opened, isEmpty);
+    });
+  });
+
+  group('panels (phase 3A, step 7B)', () {
+    test('a single window host shows no panel', () {
+      const MPSingleWindowHost single = MPSingleWindowHost();
+
+      expect(single.supportsDetachedPanels, isFalse);
+      expect(
+        () => single.openPanel(
+          owner: main,
+          title: 'Panel',
+          size: const Size(100, 100),
+          builder: (BuildContext context) => const SizedBox(),
+          onClosed: () {},
+        ),
+        throwsUnsupportedError,
+      );
+      expect(single.supportsSubPanels, isFalse);
     });
   });
 
@@ -287,5 +343,67 @@ void main() {
       same(second.navigatorKey),
     );
     expect(second.navigatorKey, isNot(same(main.navigatorKey)));
+  });
+
+  group('activating the file\'s window (phase 3A, step 4)', () {
+    test('addFileTab of a file open in another window activates that '
+        'window', () {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+      final String a = textFile('a.th');
+      final String b = textFile('b.th');
+
+      general.addFileTab(a, window: main);
+      general.addFileTab(b, window: second);
+      general.setActiveWindow(main);
+      host.activated.clear();
+
+      general.addFileTab(b);
+
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+      expect(general.activeWindow, same(second));
+    });
+
+    test('nothing is activated when the file\'s window is already the '
+        'active one', () {
+      final String a = textFile('a.th');
+      final String b = textFile('b.th');
+
+      general.addFileTab(a);
+      general.addFileTab(b);
+      general.setActiveTab(0);
+
+      expect(host.activated, isEmpty);
+    });
+
+    test('the unsaved changes question activates the file\'s window, also '
+        'when it already is the active one', () async {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+      final String b = textFile('b.th', dirty: true);
+
+      general.addFileTab(b, window: second);
+      general.setActiveWindow(second);
+      host.activated.clear();
+      guard.prompt = (MPUnsavedFile file, {required bool offerSaveAll}) async {
+        expect(host.activated, <MPWorkspaceWindowController>[second]);
+
+        return MPUnsavedChangesDecision.cancel;
+      };
+
+      expect(await guard.confirmDiscardAll(), isFalse);
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+    });
+
+    test('setActiveTab in another window activates it', () {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+
+      general.addFileTab(textFile('a.th'), window: main);
+      general.addFileTab(textFile('b.th'), window: second);
+      general.setActiveWindow(main);
+      host.activated.clear();
+
+      general.setActiveTab(0, window: second);
+
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+    });
   });
 }

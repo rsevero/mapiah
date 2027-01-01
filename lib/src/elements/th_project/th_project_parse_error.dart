@@ -65,6 +65,16 @@ class THProjectParseError {
     this.arguments = const <String>[],
   });
 
+  /// This diagnostic, for the file [filePath].
+  THProjectParseError withFilePath(String filePath) => THProjectParseError(
+    message: message,
+    severity: severity,
+    filePath: filePath,
+    lineNumber: lineNumber,
+    kind: kind,
+    arguments: arguments,
+  );
+
   /// A diagnostic of [kind] with [arguments], its [message] in English.
   factory THProjectParseError.ofKind({
     required THProjectParseErrorKind kind,

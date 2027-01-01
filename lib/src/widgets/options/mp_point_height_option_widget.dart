@@ -9,7 +9,9 @@ import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_option_type_being_edited_tracking_mixin.dart';
@@ -199,6 +201,7 @@ class _MPPointHeightOptionWidgetState extends State<MPPointHeightOptionWidget>
               controller: _lengthController,
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
+                const MPDecimalSeparatorFormatter(),
                 FilteringTextInputFormatter.allow(RegExp(r'^[0-9.]*$')),
               ],
               autofocus: true,
@@ -309,21 +312,12 @@ class _MPPointHeightOptionWidgetState extends State<MPPointHeightOptionWidget>
           ],
         ),
         const SizedBox(height: mpButtonSpace),
-        Row(
-          children: [
-            ElevatedButton(
-              onPressed: _isOkButtonEnabled ? _okButtonPressed : null,
-              child: Text(appLocalizations.mpButtonOK),
-            ),
-            const SizedBox(width: mpButtonSpace),
-            ElevatedButton(
-              onPressed: () {
-                widget.th2FileEditController.overlayWindowController
-                    .setShowOverlayWindow(MPWindowType.optionChoices, false);
-              },
-              child: Text(appLocalizations.mpButtonCancel),
-            ),
-          ],
+        MPDialogButtonsWidget.okCancel(
+          onPressedOk: _isOkButtonEnabled ? _okButtonPressed : null,
+          onPressedCancel: () {
+            widget.th2FileEditController.overlayWindowController
+                .setShowOverlayWindow(MPWindowType.optionChoices, false);
+          },
         ),
       ],
     );

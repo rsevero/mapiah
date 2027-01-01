@@ -85,7 +85,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          await tester.tap(find.byTooltip('Zoom selection window (5)'));
+          await tester.tap(find.byTooltip('Draw zoom rectangle (5)'));
           await tester.pumpAndSettle();
 
           expect(
@@ -127,7 +127,7 @@ void main() {
         final double initialScale = controller.canvasScale;
         final Offset initialTranslation = controller.canvasTranslation;
 
-        await tester.tap(find.byTooltip('Zoom selection window (5)'));
+        await tester.tap(find.byTooltip('Draw zoom rectangle (5)'));
         await tester.pumpAndSettle();
 
         final Finder canvas = find.byKey(
@@ -285,23 +285,22 @@ void main() {
           );
           await tester.pump();
 
-          final THElementsPainter baseLayersPainter =
-              tester
-                      .widget<CustomPaint>(
-                        find.descendant(
-                          of: find.byKey(
-                            ValueKey(
-                              'MPBaseLayersWidget|${controller.th2FileMPID}',
-                            ),
-                          ),
-                          matching: find.byType(CustomPaint),
-                        ),
-                      )
-                      .painter!
-                  as THElementsPainter;
+          final Iterable<CustomPainter> baseLayersPainters = tester
+              .widgetList<CustomPaint>(
+                find.descendant(
+                  of: find.byKey(
+                    ValueKey('MPBaseLayersWidget|${controller.th2FileMPID}'),
+                  ),
+                  matching: find.byType(CustomPaint),
+                ),
+              )
+              .expand(
+                (CustomPaint paint) =>
+                    (paint.painter! as THElementsPainter).painters,
+              );
 
           expect(
-            baseLayersPainter.painters.whereType<MPRasterImagePainter>(),
+            baseLayersPainters.whereType<MPRasterImagePainter>(),
             hasLength(1),
           );
         },

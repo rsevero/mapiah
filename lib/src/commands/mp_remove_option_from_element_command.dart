@@ -40,6 +40,7 @@ class MPRemoveOptionFromElementCommand extends MPCommand {
     }
     _undoRedoInfo = {
       'fromOption': fromOption,
+      'fromPosition': parentElement.optionPosition(optionType),
       'fromPLAOriginalLineInTH2File': parentElement.originalLineInTH2File,
     };
   }
@@ -61,6 +62,7 @@ class MPRemoveOptionFromElementCommand extends MPCommand {
       toOption: _undoRedoInfo!['fromOption'],
       toPLAOriginalLineInTH2File:
           _undoRedoInfo!['fromPLAOriginalLineInTH2File'],
+      toPosition: _undoRedoInfo!['fromPosition'],
       descriptionType: descriptionType,
     );
 

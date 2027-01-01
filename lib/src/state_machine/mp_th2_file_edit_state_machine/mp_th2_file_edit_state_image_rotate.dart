@@ -36,7 +36,7 @@ class MPTH2FileEditStateImageRotate extends MPTH2FileEditStateImageOperation {
   @override
   void setCursor() {
     if (_dragMode == _MPImageRotationDragMode.movePivot) {
-      th2FileEditController.setCanvasCursor(SystemMouseCursors.move);
+      th2FileEditController.setCanvasCursor(MPMouseCursorAux.moving);
 
       return;
     }
@@ -68,7 +68,7 @@ class MPTH2FileEditStateImageRotate extends MPTH2FileEditStateImageOperation {
     if (geometry.hitTestPivot(th2FileEditController.mousePosition)) {
       th2FileEditController.setCanvasCursor(
         _isPivotDraggable(image)
-            ? SystemMouseCursors.move
+            ? MPMouseCursorAux.move
             : SystemMouseCursors.forbidden,
       );
 
@@ -256,7 +256,7 @@ class MPTH2FileEditStateImageRotate extends MPTH2FileEditStateImageOperation {
 
     double targetRotationDeg = startImage.rotationDeg.value + angleDeltaInDeg;
 
-    if (MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed()) {
+    if (MPInteractionAux.isMainModifierPressed()) {
       final double snapAngle = mpLocator.mpSettingsController
           .getDoubleWithDefault(MPSettingID.TH2Edit_SnapAngle);
 

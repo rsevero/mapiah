@@ -59,6 +59,7 @@ enum MPCommandDescriptionType {
   removeOptionFromElements,
   removePoint,
   removeScrap,
+  renameScrap,
   renameStation,
   renameSurvey,
   reorderImages,
@@ -77,6 +78,7 @@ enum MPCommandDescriptionType {
   splitLineAtSelectedPoints,
   splitLinesAtCrossings,
   toggleBorderOption,
+  toggleCloseOption,
   toggleReverseOption,
   toggleSmoothOption,
   toggleVisibilityOption;

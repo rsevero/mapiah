@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
@@ -844,9 +845,6 @@ void main() {
         ),
       );
 
-      final BuildContext context = tester.element(
-        find.byType(THTextEditorDiagnosticMarkerWidget),
-      );
       final BoxDecoration decoration =
           tester
                   .widget<Container>(
@@ -860,10 +858,7 @@ void main() {
                   .decoration!
               as BoxDecoration;
 
-      expect(
-        decoration.border!.bottom.color,
-        Theme.of(context).colorScheme.error,
-      );
+      expect(decoration.border!.bottom.color, thTextEditorErrorDiagnosticColor);
     });
 
     testWidgets(
@@ -960,9 +955,6 @@ void main() {
         ),
       );
 
-      final BuildContext context = tester.element(
-        find.byType(THTextEditorLineNumberGutterWidget),
-      );
       final List<Color?> dotColors = tester
           .widgetList<Container>(find.byType(Container))
           .map((Container container) => container.decoration)
@@ -972,7 +964,7 @@ void main() {
 
       expect(dotColors, <Color?>[
         thTextEditorInformationDiagnosticColor,
-        Theme.of(context).colorScheme.error,
+        thTextEditorErrorDiagnosticColor,
       ]);
     });
 
@@ -1142,6 +1134,129 @@ void main() {
         tester.widget<TextField>(find.byKey(_textFieldKey)).focusNode,
         controller.textFieldFocusNode,
       );
+    });
+  });
+
+  group('lines around the change an undo on the canvas shows', () {
+    double topLine(WidgetTester tester) =>
+        tester.widget<EditableText>(editableText()).scrollController!.offset /
+        _lineHeight;
+
+    /// Reveals the start of the 0-based [line].
+    Future<void> reveal(
+      WidgetTester tester,
+      TH2TextEditController controller,
+      int line,
+    ) async {
+      final int start = controller.content
+          .split('\n')
+          .take(line)
+          .fold(0, (int length, String text) => length + text.length + 1);
+
+      controller.revealRange(TextRange(start: start, end: start));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('five, or as many as there are', (WidgetTester tester) async {
+      final TH2TextEditController controller = th2Controller(_longText());
+
+      controller.isShownByHistory = true;
+      await pumpEditor(tester, controller);
+      await reveal(tester, controller, 40);
+      expect(
+        topLine(tester),
+        moreOrLessEquals(40.0 - mpTextEditorContextLines, epsilon: 0.5),
+      );
+
+      await reveal(tester, controller, 3);
+      expect(topLine(tester), 0);
+      await tester.pump(_idle);
+    });
+
+    testWidgets('a further undo only scrolls the text when its change isn\'t '
+        'in view with the lines around it', (WidgetTester tester) async {
+      final TH2TextEditController controller = th2Controller(_longText());
+
+      /// Undone from the last to the first: pN is in the 0-based line N + 2.
+      for (final String point in const <String>[
+        '77 77',
+        '9 9',
+        '52 52',
+        '60 60',
+        '58 58',
+      ]) {
+        expect(
+          controller.setContent(
+            controller.content.replaceFirst(
+              'point $point ',
+              'point ${point.split(' ').first} ',
+            ),
+            undoMode: MPTextUndoMode.command,
+          ),
+          isTrue,
+        );
+      }
+      controller.isShownByHistory = true;
+      await pumpEditor(tester, controller);
+      await reveal(tester, controller, 57);
+      await tester.tap(editableText());
+      await tester.pump();
+
+      Future<void> undo() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+        await tester.pump();
+      }
+
+      final double shownTop = topLine(tester);
+
+      expect(
+        shownTop,
+        moreOrLessEquals(57.0 - mpTextEditorContextLines, epsilon: 1),
+      );
+
+      await undo();
+      expect(controller.content, contains('point 58 58'));
+      expect(topLine(tester), shownTop);
+      await undo();
+      expect(controller.content, contains('point 60 60'));
+      expect(topLine(tester), shownTop);
+
+      /// In view, but with only two lines above it.
+      await undo();
+      expect(controller.content, contains('point 52 52'));
+      expect(
+        topLine(tester),
+        moreOrLessEquals(54.0 - mpTextEditorContextLines, epsilon: 1),
+      );
+
+      await undo();
+      expect(controller.content, contains('point 9 9'));
+      expect(
+        topLine(tester),
+        moreOrLessEquals(11.0 - mpTextEditorContextLines, epsilon: 0.5),
+      );
+
+      /// At the end of the text, there are only three lines below it.
+      await undo();
+      expect(controller.content, contains('point 77 77'));
+
+      final double endTop = topLine(tester);
+
+      await reveal(tester, controller, 78);
+      expect(topLine(tester), endTop);
+      await tester.pump(_idle);
+    });
+
+    testWidgets('none in ordinary text mode', (WidgetTester tester) async {
+      final TH2TextEditController controller = th2Controller(_longText());
+
+      await pumpEditor(tester, controller);
+      await reveal(tester, controller, 40);
+      expect(topLine(tester), moreOrLessEquals(40, epsilon: 0.5));
+      await tester.pump(_idle);
     });
   });
 }

@@ -330,18 +330,17 @@ void main() {
 
     /// The halos are one of the painters of the layers under the selected
     /// elements, between the scraps and the elements.
-    Iterable<MPIDEBridgeOverlayPainter> halosPaintersOf(String key) =>
-        (tester
-                    .widget<CustomPaint>(
-                      find.descendant(
-                        of: find.byKey(ValueKey(key)),
-                        matching: find.byType(CustomPaint),
-                      ),
-                    )
-                    .painter!
-                as THElementsPainter)
-            .painters
-            .whereType<MPIDEBridgeOverlayPainter>();
+    Iterable<MPIDEBridgeOverlayPainter> halosPaintersOf(String key) => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .expand(
+          (CustomPaint paint) => (paint.painter! as THElementsPainter).painters,
+        )
+        .whereType<MPIDEBridgeOverlayPainter>();
 
     CustomPainter halosPainter() =>
         halosPaintersOf('MPBaseLayersWidget|$mpID').single;

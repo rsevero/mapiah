@@ -55,7 +55,7 @@ void main() {
     test('a .th2 file holds one scrap, with the given id', () {
       expect(
         MPNewProjectFileAux.starterContent(MPNewProjectFileType.th2, 'north'),
-        'encoding UTF-8\nscrap north-s1\nendscrap\n',
+        'encoding UTF-8\nscrap north-s1\nendscrap north-s1\n',
       );
       expect(
         MPNewProjectFileAux.starterContent(
@@ -63,7 +63,7 @@ void main() {
           'north',
           scrapID: 'north-s3',
         ),
-        'encoding UTF-8\nscrap north-s3\nendscrap\n',
+        'encoding UTF-8\nscrap north-s3\nendscrap north-s3\n',
       );
     });
 

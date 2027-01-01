@@ -3,49 +3,42 @@
 part of '../mp_th2_file_edit_state.dart';
 
 mixin MPTH2FileEditPageSimplifyLineMixin on MPTH2FileEditState {
-  bool onKeyLDownEvent(KeyDownEvent event) {
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
+  static const Map<MPShortcut, MPLineSimplificationMethod> _methods =
+      <MPShortcut, MPLineSimplificationMethod>{
+        MPShortcut.simplifyLines: MPLineSimplificationMethod.keepOriginalTypes,
+        MPShortcut.simplifyLinesToBezier:
+            MPLineSimplificationMethod.forceBezier,
+        MPShortcut.simplifyLinesToStraight:
+            MPLineSimplificationMethod.forceStraight,
+      };
 
-    bool cleanOriginalSimplifiedLines = true;
-    bool keyProcessed = false;
-
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.keyL:
-        if (isCtrlPressed || isMetaPressed) {
-          cleanOriginalSimplifiedLines = false;
-          if (isAltPressed && isShiftPressed) {
-            th2FileEditController.openInteractiveLineSimplificationDialog();
-          } else {
-            final MPLineSimplificationMethod newLineSimplificationMethod;
-
-            if (isAltPressed) {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.forceBezier;
-            } else if (isShiftPressed) {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.forceStraight;
-            } else {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.keepOriginalTypes;
-            }
-
-            elementEditController.setLineSimplificationMethod(
-              newLineSimplificationMethod,
-            );
-
-            elementEditController.simplifySelectedLines();
-          }
-          keyProcessed = true;
-        }
+  /// What [command] does to simplify lines, or `null` when it is about
+  /// something else.
+  VoidCallback? simplifyLinesCommandAction(MPShortcut command) {
+    if (command == MPShortcut.simplifyLinesInteractively) {
+      return () =>
+          th2FileEditController.openInteractiveLineSimplificationDialog();
     }
 
-    if (cleanOriginalSimplifiedLines) {
+    final MPLineSimplificationMethod? method = _methods[command];
+
+    if (method == null) {
+      return null;
+    }
+
+    return () {
+      elementEditController.setLineSimplificationMethod(method);
+      elementEditController.simplifySelectedLines();
+    };
+  }
+
+  /// L with other modifiers starts the simplification over, from the lines
+  /// as they are then.
+  void resetLineSimplificationOnKey(KeyDownEvent event) {
+    if ((event.logicalKey == LogicalKeyboardKey.keyL) &&
+        !MPShortcut.simplifyLinesInteractively.matches(event) &&
+        !_methods.keys.any((MPShortcut command) => command.matches(event))) {
       elementEditController.resetOriginalFileForLineSimplification();
     }
-
-    return keyProcessed;
   }
 }

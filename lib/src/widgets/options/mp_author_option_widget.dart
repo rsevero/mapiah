@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/inputs/mp_date_interval_input_widget.dart';
 import 'package:mapiah/src/widgets/inputs/mp_person_name_input_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_option_type_being_edited_tracking_mixin.dart';
@@ -220,21 +221,9 @@ class _MPAuthorOptionWidgetState extends State<MPAuthorOptionWidget>
           ],
         ),
         const SizedBox(height: mpButtonSpace),
-        Row(
-          children: [
-            ElevatedButton(
-              onPressed: _isOkButtonEnabled ? _okButtonPressed : null,
-              style: ElevatedButton.styleFrom(
-                elevation: _isOkButtonEnabled ? null : 0.0,
-              ),
-              child: Text(appLocalizations.mpButtonOK),
-            ),
-            const SizedBox(width: mpButtonSpace),
-            ElevatedButton(
-              onPressed: _cancelButtonPressed,
-              child: Text(appLocalizations.mpButtonCancel),
-            ),
-          ],
+        MPDialogButtonsWidget.okCancel(
+          onPressedOk: _isOkButtonEnabled ? _okButtonPressed : null,
+          onPressedCancel: _cancelButtonPressed,
         ),
       ],
     );

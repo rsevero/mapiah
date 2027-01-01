@@ -33,7 +33,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.3
+          flutter-version: 3.50.4
 
       - name: Show Flutter version
         run: flutter --version
@@ -83,3 +83,10 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
+
+      # The tests of the experimental Mapiah Multiwindow build, with its
+      # flavor: see scripts/test_multiwindow.sh.
+      - name: Run Multiwindow build tests
+        shell: bash
+        run: scripts/test_multiwindow.sh

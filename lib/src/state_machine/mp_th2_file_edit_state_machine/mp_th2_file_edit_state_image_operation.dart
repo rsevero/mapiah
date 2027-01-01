@@ -70,34 +70,31 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
-    if (event.logicalKey == LogicalKeyboardKey.escape) {
-      th2FileEditController.stateController.setState(
-        MPTH2FileEditStateType.selectEmptySelection,
-      );
+  bool onKeyDownEvent(KeyDownEvent event) => performCommandOfKeys(event);
 
-      return;
-    }
-
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-
-    if (event.logicalKey != LogicalKeyboardKey.keyM) {
-      return;
-    }
-
-    if (isAltPressed && !isCtrlPressed && !isMetaPressed && !isShiftPressed) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.mirrorImageHorizontally,
-      );
-    } else if ((isCtrlPressed || isMetaPressed) &&
-        !isAltPressed &&
-        !isShiftPressed) {
-      th2FileEditController.stateController.onButtonPressed(
-        MPButtonType.mirrorImageVertically,
-      );
+  @override
+  VoidCallback? commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.close:
+        return () {
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectEmptySelection,
+          );
+        };
+      case MPShortcut.mirrorHorizontally:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.mirrorImageHorizontally,
+          );
+        };
+      case MPShortcut.mirrorVertically:
+        return () {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.mirrorImageVertically,
+          );
+        };
+      default:
+        return null;
     }
   }
 }

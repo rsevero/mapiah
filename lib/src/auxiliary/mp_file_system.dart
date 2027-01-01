@@ -12,7 +12,7 @@ enum MPFileSystemEntityType {
   directory,
 
   /// Something that exists but is neither a file nor a directory, such as
-  /// a broken link, a pipe or a socket.
+  /// a broken link, a pipe or a socket, or a link that is not followed.
   other,
 
   /// Nothing.
@@ -98,11 +98,13 @@ abstract class MPFileSystem {
   /// Whether [path] is a directory.
   Future<bool> directoryExists(String path);
 
-  /// What [path] is.
-  MPFileSystemEntityType typeSync(String path);
+  /// What [path] is. A link is what it points to, or with [followLinks]
+  /// false [MPFileSystemEntityType.other], broken or not.
+  MPFileSystemEntityType typeSync(String path, {bool followLinks = true});
 
-  /// What [path] is.
-  Future<MPFileSystemEntityType> type(String path);
+  /// What [path] is. A link is what it points to, or with [followLinks]
+  /// false [MPFileSystemEntityType.other], broken or not.
+  Future<MPFileSystemEntityType> type(String path, {bool followLinks = true});
 
   /// The type, size and modification time of [path].
   MPFileStat statSync(String path);
@@ -121,6 +123,16 @@ abstract class MPFileSystem {
 
   /// The contents of the file at [path], decoded with [encoding].
   Future<String> readAsString(String path, {Encoding encoding = utf8});
+
+  /// Creates an empty file at [path]. Its directory must exist. Never
+  /// replaces anything: throws `dart:io`'s `PathExistsException` when
+  /// something is already there, a broken link included.
+  void createFileSync(String path);
+
+  /// Creates an empty file at [path]. Its directory must exist. Never
+  /// replaces anything: throws `dart:io`'s `PathExistsException` when
+  /// something is already there, a broken link included.
+  Future<void> createFile(String path);
 
   /// Replaces the contents of the file at [path] with [bytes], creating the
   /// file if needed. Its directory must exist. With [flush], the bytes are
@@ -192,16 +204,22 @@ abstract class MPFileSystem {
   Future<void> deleteDirectory(String path, {bool recursive = false});
 
   /// The files and directories in the directory at [path], and with
-  /// [recursive] in its subdirectories too, in no particular order.
+  /// [recursive] in its subdirectories too, in no particular order. A link
+  /// is listed as what it points to, or with [followLinks] false as
+  /// [MPFileSystemEntityType.other], and then not entered.
   List<MPFileSystemEntry> listDirectorySync(
     String path, {
     bool recursive = false,
+    bool followLinks = true,
   });
 
   /// The files and directories in the directory at [path], and with
-  /// [recursive] in its subdirectories too, in no particular order.
+  /// [recursive] in its subdirectories too, in no particular order. A link
+  /// is listed as what it points to, or with [followLinks] false as
+  /// [MPFileSystemEntityType.other], and then not entered.
   Future<List<MPFileSystemEntry>> listDirectory(
     String path, {
     bool recursive = false,
+    bool followLinks = true,
   });
 }

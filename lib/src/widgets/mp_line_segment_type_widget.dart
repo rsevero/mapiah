@@ -8,6 +8,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_tile_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_block_type.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Used in MPLineSegmentTypeOptionsOverlayWindowWidget to present the current
@@ -60,6 +61,8 @@ class MPLineSegmentTypeWidget extends StatelessWidget {
     th2FileEditController.overlayWindowController
         .perfomToggleLineSegmentTypeOptionsOverlayWindow(
           outerAnchorPosition: outerAnchorPosition,
+          fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
+          openerType: MPOverlayWindowTypeScope.typeOf(context),
         );
   }
 }

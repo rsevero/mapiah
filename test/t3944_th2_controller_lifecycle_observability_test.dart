@@ -18,6 +18,7 @@ import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th_test_aux.dart';
 
 const String _validContents =
@@ -33,13 +34,7 @@ const String _brokenContents =
     '  poin 1 1 station\n'
     'endscrap\n';
 
-/// A duplicated scrap id makes the parser throw: an unexpected exception.
-const String _throwingContents =
-    'encoding utf-8\n'
-    'scrap repeated\n'
-    'endscrap\n'
-    'scrap repeated\n'
-    'endscrap\n';
+const String _throwingContents = TH2UnreadableFileTestAux.contents;
 
 class _FakeFilePicker extends FilePickerPlatform {
   Uri? result;
@@ -89,6 +84,7 @@ void main() {
   }
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.thProjectController.closeProject();

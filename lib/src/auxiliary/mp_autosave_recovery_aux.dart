@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/mp_autosave_recovery_dialog.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -103,16 +104,22 @@ class MPAutosaveRecoveryAux {
   static Future<void> showMessage(BuildContext context, String message) {
     return showDialog<void>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        content: Text(message),
-        actions: <Widget>[
-          TextButton(
-            key: const ValueKey<String>('MPAutosaveRecoveryMessageOK'),
-            autofocus: true,
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(MPLocator().appLocalizations.mpButtonOK),
-          ),
-        ],
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          content: Text(message),
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  key: const ValueKey<String>('MPAutosaveRecoveryMessageOK'),
+                  label: MPLocator().appLocalizations.mpButtonOK,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -238,6 +238,25 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('coordinates accept a comma as the decimal separator', (
+      WidgetTester tester,
+    ) async {
+      await showDialogUnderTest(tester);
+
+      for (final String name in <String>['X', 'Y', 'Z']) {
+        await type(tester, name, '-1234,5');
+        expect(
+          tester.widget<TextField>(field(name)).controller!.text,
+          '-1234.5',
+        );
+      }
+
+      expect(
+        find.text(AppLocalizationsEn().fixStationNotANumber),
+        findsNothing,
+      );
+    });
+
     Future<void> fill(
       WidgetTester tester,
       String station, {
@@ -370,7 +389,7 @@ void main() {
       );
       expect(isFixEnabled(tester), isFalse);
 
-      await fill(tester, '2@cave', x: '10,5');
+      await fill(tester, '2@cave', x: '10,5,2');
 
       expect(find.text('Not a number.'), findsOneWidget);
       expect(isFixEnabled(tester), isFalse);

@@ -3,6 +3,7 @@
 
 import 'dart:ui';
 
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
@@ -19,6 +20,9 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 /// [MPAUTWallBlockChainAux].
 class MPWallBlocksAUTLineDecorator extends MPLineDecorator {
   const MPWallBlocksAUTLineDecorator();
+
+  @override
+  double get reachInSymbolUnits => mpRandomLineSymbolReachInSymbolUnits;
 
   /// `((.8u,-.35u)--(.85u,.01u)--(.6u,.4u)--(.1u,.1u)--(-.0u,-.3u))`,
   /// Therion's `l_wall_blocks_AUT` inner-loop block outline verbatim; the

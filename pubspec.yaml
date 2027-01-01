@@ -1,6 +1,6 @@
 name: mapiah
 description: User friendly Therion map editor.
-version: 1.6.0
+version: 2.0.0
 homepage: https://mapiah.org
 repository: https://github.com/rsevero/mapiah.git
 issue_tracker: https://github.com/rsevero/mapiah/issues
@@ -30,7 +30,6 @@ dependencies:
   material_ui: ^1.2.0
   meta: ^1.0.0
   mobx: ^2.0.0
-  open_file: ^4.0.0
   package_info_plus: ^10.2.0
   path: ^1.9.0
   path_drawing: ^1.0.1
@@ -78,12 +77,15 @@ flutter:
     - assets/help/fr/th2_file_edit_page_help.md
     - assets/help/images/buttonAddArea.png
     - assets/help/images/buttonAddElement.png
+    - assets/help/images/buttonAddFreehandLine.png
     - assets/help/images/buttonAddLine.png
     - assets/help/images/buttonAddPoint.png
     - assets/help/images/buttonDelete.png
     - assets/help/images/buttonImages.png
     - assets/help/images/buttonLineEdit.png
+    - assets/help/images/buttonLoupe.png
     - assets/help/images/buttonRedo.png
+    - assets/help/images/buttonSearch.png
     - assets/help/images/buttonSelectElement.png
     - assets/help/images/buttonSnap.png
     - assets/help/images/buttonUndo.png

@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -55,8 +56,12 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   category: TH2FileEditStateContextFABCategory.selection,
                   icon: allElementsSelected ? Icons.deselect : Icons.select_all,
                   tooltip: allElementsSelected
-                      ? appLocalizations.th2FileEditPageDeselectAllElements
-                      : appLocalizations.th2FileEditPageSelectAllElements,
+                      ? MPShortcut.close.tooltip(
+                          appLocalizations.th2FileEditPageDeselectAllElements,
+                        )
+                      : MPShortcut.selectAll.tooltip(
+                          appLocalizations.th2FileEditPageSelectAllElements,
+                        ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -66,7 +71,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       .performHideSelectedOrClearHidden,
                   category: TH2FileEditStateContextFABCategory.selection,
                   icon: Icons.visibility_off,
-                  tooltip: appLocalizations.th2FileEditPageHideSelectedElements,
+                  tooltip: MPShortcut.toggleHidden.tooltip(
+                    appLocalizations.th2FileEditPageHideSelectedElements,
+                  ),
                 ),
               ],
             ),
@@ -97,7 +104,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       _onButtonPressed(MPButtonType.openOptionWindow),
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.tune,
-                  tooltip: appLocalizations.th2FileEditPageOpenOptionWindow,
+                  tooltip: MPShortcut.openOptions.tooltip(
+                    appLocalizations.th2FileEditPageOpenOptionWindow,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -107,7 +116,21 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.compare_arrows,
-                  tooltip: appLocalizations.th2FileEditPageReverseLine,
+                  tooltip: MPShortcut.toggleReverse.tooltip(
+                    appLocalizations.th2FileEditPageReverseLine,
+                  ),
+                ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_toggle_close',
+                  onPressed: hasSelectedLines
+                      ? () => _onButtonPressed(MPButtonType.toggleClose)
+                      : null,
+                  category: TH2FileEditStateContextFABCategory.editTools,
+                  icon: Icons.pentagon_outlined,
+                  tooltip: MPShortcut.toggleClose.tooltip(
+                    appLocalizations.th2FileEditPageToggleCloseOption,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -117,7 +140,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.blur_on,
-                  tooltip: appLocalizations.th2FileEditPageSmoothLineSegments,
+                  tooltip: MPShortcut.toggleSmooth.tooltip(
+                    appLocalizations.th2FileEditPageSmoothLineSegments,
+                  ),
                 ),
                 TH2FileEditSlopeBorderOptionFABButton(
                   heroPrefix: heroPrefix,
@@ -138,8 +163,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.flip,
-                  tooltip: appLocalizations
-                      .th2FileEditPageMirrorElementsHorizontally,
+                  tooltip: MPShortcut.mirrorHorizontally.tooltip(
+                    appLocalizations.th2FileEditPageMirrorElementsHorizontally,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -152,8 +178,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.flip_camera_android,
                   child: const TH2FileEditVerticalMirrorFABIcon(),
-                  tooltip:
-                      appLocalizations.th2FileEditPageMirrorElementsVertically,
+                  tooltip: MPShortcut.mirrorVertically.tooltip(
+                    appLocalizations.th2FileEditPageMirrorElementsVertically,
+                  ),
                 ),
               ],
             ),
@@ -168,8 +195,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.call_split,
-                  tooltip:
-                      appLocalizations.th2FileEditPageSplitLinesAtCrossings,
+                  tooltip: MPShortcut.splitLinesAtCrossings.tooltip(
+                    appLocalizations.th2FileEditPageSplitLinesAtCrossings,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -182,8 +210,10 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.merge,
-                  tooltip: appLocalizations
-                      .th2FileEditPageJoinLinesAtCoincidingExtremities,
+                  tooltip: MPShortcut.joinLines.tooltip(
+                    appLocalizations
+                        .th2FileEditPageJoinLinesAtCoincidingExtremities,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -193,7 +223,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.join_inner,
-                  tooltip: appLocalizations.th2FileEditPageMergeAreas,
+                  tooltip: MPShortcut.mergeAreas.tooltip(
+                    appLocalizations.th2FileEditPageMergeAreas,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -212,7 +244,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                         ),
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.link,
-                  tooltip: appLocalizations.projectTreeJoin,
+                  tooltip: MPShortcut.join.tooltip(
+                    appLocalizations.projectTreeJoin,
+                  ),
                 ),
               ],
             ),
@@ -224,7 +258,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   onPressed: () => _onButtonPressed(MPButtonType.copyElements),
                   category: TH2FileEditStateContextFABCategory.clipboard,
                   icon: Icons.content_copy,
-                  tooltip: appLocalizations.th2FileEditPageCopyElements,
+                  tooltip: MPShortcut.copy.tooltip(
+                    appLocalizations.th2FileEditPageCopyElements,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -232,7 +268,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   onPressed: () => _onButtonPressed(MPButtonType.cutElements),
                   category: TH2FileEditStateContextFABCategory.clipboard,
                   icon: Icons.content_cut,
-                  tooltip: appLocalizations.th2FileEditPageCutElements,
+                  tooltip: MPShortcut.cut.tooltip(
+                    appLocalizations.th2FileEditPageCutElements,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -242,7 +280,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.clipboard,
                   icon: Icons.content_paste,
-                  tooltip: appLocalizations.th2FileEditPagePasteElements,
+                  tooltip: MPShortcut.paste.tooltip(
+                    appLocalizations.th2FileEditPagePasteElements,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -251,7 +291,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       _onButtonPressed(MPButtonType.duplicateElements),
                   category: TH2FileEditStateContextFABCategory.clipboard,
                   icon: Icons.copy_all,
-                  tooltip: appLocalizations.th2FileEditPageDuplicateElements,
+                  tooltip: MPShortcut.duplicate.tooltip(
+                    appLocalizations.th2FileEditPageDuplicateElements,
+                  ),
                 ),
               ],
             ),
@@ -260,11 +302,18 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                 TH2FileEditStateContextFABButton(
                   context: context,
                   heroTag: '${heroPrefix}_ctx_create_map_connection_lines',
-                  onPressed: null,
+                  onPressed:
+                      th2FileEditController.stateController.canPerformCommand(
+                        MPShortcut.createMapConnectionLines,
+                      )
+                      ? () => th2FileEditController.stateController
+                            .performCommand(MPShortcut.createMapConnectionLines)
+                      : null,
                   category: TH2FileEditStateContextFABCategory.other,
                   icon: Icons.add_link,
-                  tooltip:
-                      appLocalizations.th2FileEditPageCreateMapConnectionLines,
+                  tooltip: MPShortcut.createMapConnectionLines.tooltip(
+                    appLocalizations.th2FileEditPageCreateMapConnectionLines,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -274,7 +323,9 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.other,
                   icon: Icons.swap_horiz,
-                  tooltip: appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                  tooltip: MPShortcut.panToOtherLineEnd.tooltip(
+                    appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                  ),
                 ),
               ],
             ),

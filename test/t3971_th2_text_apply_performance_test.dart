@@ -2,9 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th2_packed_contents.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_normalization_analyzer.dart';
@@ -231,24 +231,10 @@ void main() {
   });
 
   group('snapshots', () {
-    dynamic deepCopy(dynamic value) {
-      if (value is Map) {
-        return <dynamic, dynamic>{
-          for (final MapEntry<dynamic, dynamic> entry in value.entries)
-            entry.key: deepCopy(entry.value),
-        };
-      }
-      if (value is List) {
-        return <dynamic>[for (final dynamic item in value) deepCopy(item)];
-      }
-
-      return value;
-    }
-
     /// Every snapshot object held by text edit entries of the undo stack.
-    Set<Map<String, dynamic>> heldSnapshots(TH2FileEditController controller) {
-      final Set<Map<String, dynamic>> snapshots =
-          Set<Map<String, dynamic>>.identity();
+    Set<TH2PackedContents> heldSnapshots(TH2FileEditController controller) {
+      final Set<TH2PackedContents> snapshots =
+          Set<TH2PackedContents>.identity();
 
       for (final MPUndoRedoCommand entry in <MPUndoRedoCommand>[
         ...controller.undoRedoController.undosForTesting,
@@ -262,8 +248,8 @@ void main() {
             continue;
           }
           snapshots
-            ..add(map['before'] as Map<String, dynamic>)
-            ..add(map['after'] as Map<String, dynamic>);
+            ..add(map['before'] as TH2PackedContents)
+            ..add(map['after'] as TH2PackedContents);
         }
       }
 
@@ -288,10 +274,10 @@ void main() {
 
       final MPUndoRedoCommand entry =
           controller.undoRedoController.undosForTesting.last;
-      final Map<String, dynamic> before =
-          entry.mapRedo['before'] as Map<String, dynamic>;
-      final Map<String, dynamic> after =
-          entry.mapRedo['after'] as Map<String, dynamic>;
+      final TH2PackedContents before =
+          entry.mapRedo['before'] as TH2PackedContents;
+      final TH2PackedContents after =
+          entry.mapRedo['after'] as TH2PackedContents;
 
       expect(
         entry.mapRedo['commandType'],
@@ -300,8 +286,8 @@ void main() {
       expect(identical(entry.mapUndo['before'], after), isTrue);
       expect(identical(entry.mapUndo['after'], before), isTrue);
 
-      final dynamic beforeCopy = deepCopy(before);
-      final dynamic afterCopy = deepCopy(after);
+      final Map<String, dynamic> beforeCopy = before.unpack();
+      final Map<String, dynamic> afterCopy = after.unpack();
 
       controller.undo();
       expect(controller.undoRedoController.redoDescription, isNotEmpty);
@@ -321,19 +307,19 @@ void main() {
         ),
       );
 
-      final Set<Map<String, dynamic>> held = heldSnapshots(controller);
+      final Set<TH2PackedContents> held = heldSnapshots(controller);
 
       expect(held, hasLength(2));
       expect(
-        held.any((Map<String, dynamic> map) => identical(map, before)),
+        held.any((TH2PackedContents contents) => identical(contents, before)),
         isTrue,
       );
       expect(
-        held.any((Map<String, dynamic> map) => identical(map, after)),
+        held.any((TH2PackedContents contents) => identical(contents, after)),
         isTrue,
       );
-      expect(const DeepCollectionEquality().equals(before, beforeCopy), isTrue);
-      expect(const DeepCollectionEquality().equals(after, afterCopy), isTrue);
+      expect(before.unpack(), beforeCopy);
+      expect(after.unpack(), afterCopy);
     });
   });
 }

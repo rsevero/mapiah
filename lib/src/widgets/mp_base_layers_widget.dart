@@ -1,114 +1,151 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:async';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:mapiah/main.dart';
-import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
-import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
+import 'package:mapiah/src/painters/helpers/mp_base_layers_recording_aux.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
+import 'package:mapiah/src/widgets/mixins/mp_canvas_tiles_state_mixin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The layers under the selected elements, drawn by one painter: the images
-/// (XVI sketches, raster and SVG images), the inactive scraps, the IDE
-/// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
-/// elements, in this order (see [MPBaseLayersPaintersAux]). Their drawing
-/// is recorded once and reused on pans; with [rasterizeRecording], a heavy
-/// drawing becomes a single image on the first pan, which the following
-/// pans only move. Any change to any of the layers records them again and
-/// throws the image away; the next pan makes it again.
+/// The layers under the selected elements, drawn by two painters: one for the
+/// images (XVI sketches, raster and SVG images) and the inactive scraps, when
+/// there are any, and one over it for the IDE bridge halos (with
+/// `--ide_bridge`) and the active scrap's non-selected elements, in this
+/// order (see [MPBaseLayersPaintersAux]). Their drawing is recorded once and
+/// reused on pans; the drawing becomes images on the first pan, or once it
+/// stays the same for [mpCanvasTilesIdleDelay], which the following frames
+/// only draw or move. A change of the selection keeps the images of the first
+/// painter, and those of the second one away from the elements that change.
+/// Any other change records the layers again and throws the images away. The
+/// drawing area and the zoom loupe share the recordings (see
+/// [MPBaseLayersRecordingAux]), and each one has its own images.
 class MPBaseLayersWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
-  final MPIDEBridgeController? ideBridgeController;
 
-  /// See `THElementsPainter.rasterizeRecording`. Off in the zoom loupe,
-  /// which shows the layers magnified.
-  final bool rasterizeRecording;
+  /// See `THElementsPainter.magnifiedArea`: null except in the zoom loupe.
+  final ValueListenable<MPMagnifiedArea>? magnifiedArea;
 
   const MPBaseLayersWidget({
     super.key,
     required this.th2FileEditController,
-    required this.ideBridgeController,
-    required this.rasterizeRecording,
+    this.magnifiedArea,
   });
 
   @override
   State<MPBaseLayersWidget> createState() => _MPBaseLayersWidgetState();
 }
 
-class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
+class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget>
+    with MPCanvasTilesStateMixin<MPBaseLayersWidget> {
+  @override
   late final TH2FileEditController th2FileEditController =
       widget.th2FileEditController;
 
-  /// The images whose loading this widget waits for, or that failed to
-  /// load, by MPID: each one is waited for once.
-  final Set<int> _loadingImageMPIDs = <int>{};
+  /// The painter in use, which holds the recording and its images.
+  THElementsPainter? _painter;
+
+  /// As [_painter], for the images and the inactive scraps, under it. Null when
+  /// there are none.
+  THElementsPainter? _imagesAndInactiveScrapsPainter;
+
+  @override
+  void dispose() {
+    _releasePainters();
+    super.dispose();
+  }
+
+  void _releasePainters() {
+    _painter?.releaseRecording();
+    _painter = null;
+    _imagesAndInactiveScrapsPainter?.releaseRecording();
+    _imagesAndInactiveScrapsPainter = null;
+  }
+
+  THElementsPainter _newPainter(
+    MPCanvasRecording recording, {
+    required THElementsPainter? replaced,
+  }) => newTilesPainter(
+    recording,
+    magnifiedArea: widget.magnifiedArea,
+    replaced: replaced,
+  );
+
+  /// Keeps the painter, with its images, while [recording] is the same.
+  void _updateImagesAndInactiveScrapsPainter(MPCanvasRecording recording) {
+    final THElementsPainter? old = _imagesAndInactiveScrapsPainter;
+
+    if (recording.painters.isEmpty) {
+      old?.releaseRecording();
+      _imagesAndInactiveScrapsPainter = null;
+    } else if (!identical(old?.recording, recording) ||
+        !identical(old?.magnifiedArea, widget.magnifiedArea)) {
+      _imagesAndInactiveScrapsPainter = _newPainter(recording, replaced: old);
+    }
+  }
+
+  Widget _layer(String name, THElementsPainter painter) => RepaintBoundary(
+    key: ValueKey<String>(name),
+    child: CustomPaint(
+      painter: painter,
+      size: th2FileEditController.screenSize,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Observer(
-      builder: (_) {
-        /// A pan only repaints the painter, through its `repaint`: the
-        /// drawing, in canvas coordinates, stays the same.
-        th2FileEditController.redrawTriggerAllElementsExceptPan;
-        th2FileEditController.redrawTriggerNonSelectedElements;
-        th2FileEditController.redrawTriggerSelectedElementsListChanged;
-        th2FileEditController.redrawTriggerImages;
-        th2FileEditController.activeScrapID;
+    /// The tabs that aren't active stay built: without the painter, their
+    /// images, tens of MB for each file, are released.
+    if (!Visibility.of(context)) {
+      cancelTiles();
+      _releasePainters();
 
-        final List<CustomPainter> painters =
-            MPBaseLayersPaintersAux(
-              th2FileEditController: th2FileEditController,
-            ).painters(
-              ideBridgeController: widget.ideBridgeController,
-              onImageLoading: _waitForImage,
-            );
-
-        return RepaintBoundary(
-          child: CustomPaint(
-            painter: THElementsPainter(
-              painters: painters,
-              th2FileEditController: th2FileEditController,
-              reuseRecording: true,
-              rasterizeRecording: widget.rasterizeRecording,
-            ),
-            size: th2FileEditController.screenSize,
-          ),
-        );
-      },
-    );
-  }
-
-  /// Draws the layers again when [image] has loaded. An image that fails
-  /// to load is logged once and left out.
-  void _waitForImage(
-    MPRuntimeImageInsertConfigMixin image,
-    Future<void> loading,
-  ) {
-    final int imageMPID = image.mpID;
-
-    if (!_loadingImageMPIDs.add(imageMPID)) {
-      return;
+      return const SizedBox.shrink();
     }
 
-    unawaited(
-      loading
-          .then((_) {
-            _loadingImageMPIDs.remove(imageMPID);
+    return Observer(
+      builder: (_) {
+        final bool isShowingZoom = showsZoom(
+          painters: <THElementsPainter>[
+            ?_imagesAndInactiveScrapsPainter,
+            ?_painter,
+          ],
+          drawingKey: (
+            th2FileEditController.redrawTriggerNonSelectedElements,
+            th2FileEditController.redrawTriggerImages,
+            th2FileEditController.redrawTriggerSelectedElementsListChanged,
+            th2FileEditController.activeScrapID,
+          ),
+        );
 
-            if (mounted) {
-              th2FileEditController.triggerImagesRedraw();
-            }
-          })
-          .catchError((Object error, StackTrace stackTrace) {
-            mpLocator.mpLog.e(
-              'Failed to load image',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }),
+        if (!isShowingZoom) {
+          final MPBaseLayersRecordingAux recordingAux =
+              th2FileEditController.baseLayersRecordingAux;
+
+          _painter = _newPainter(recordingAux.recording, replaced: _painter);
+          _updateImagesAndInactiveScrapsPainter(
+            recordingAux.imagesAndInactiveScrapsRecording,
+          );
+          endPaintersBuild();
+        }
+
+        final THElementsPainter painter = _painter!;
+
+        final THElementsPainter? imagesAndInactiveScrapsPainter =
+            _imagesAndInactiveScrapsPainter;
+
+        return Stack(
+          children: <Widget>[
+            if (imagesAndInactiveScrapsPainter != null)
+              _layer('imagesAndInactiveScraps', imagesAndInactiveScrapsPainter),
+            _layer('activeScrap', painter),
+          ],
+        );
+      },
     );
   }
 }

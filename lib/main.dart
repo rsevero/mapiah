@@ -4,8 +4,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:mapiah/src/controllers/mp_menu_bar_controller.dart';
+import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_command_line_output_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -16,9 +19,11 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
-import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_main.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/widgets/mp_ide_bridge_reload_dialog.dart';
+import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:window_manager/window_manager.dart';
@@ -29,6 +34,12 @@ import 'package:window_manager/window_manager.dart';
 MPLocator? _mpLocator;
 
 MPLocator get mpLocator => _mpLocator ??= MPLocator();
+
+/// When a window gets the focus back, a file the project misses may have
+/// been created meanwhile, in another program.
+void _recheckMissingFiles() {
+  unawaited(mpLocator.thProjectController.recheckMissingFiles());
+}
 
 /// Restores the desktop window before building Mapiah's widget tree.
 Future<void> _initializeDesktopWindow() async {
@@ -57,12 +68,9 @@ Future<void> _initializeDesktopWindow() async {
   /// handler. The listener registers itself with the binding, which keeps
   /// it for the app's lifetime.
   ///
-  /// When the window gets the focus back, a file the project misses may
-  /// have been created meanwhile, in another program.
   AppLifecycleListener(
     onExitRequested: controller.handleExitRequest,
-    onResume: () =>
-        unawaited(mpLocator.thProjectController.recheckMissingFiles()),
+    onResume: _recheckMissingFiles,
   );
 
   try {
@@ -104,7 +112,14 @@ Future<void> _raiseDesktopWindow() async {
 /// Sets up the live link with an IDE when `--ide_bridge` names a loopback
 /// endpoint, before any file loads. Returns the endpoint, or `null` when
 /// there is no link. See `docs/plans/2026-12-10-ide-bridge.md`.
-MPIDEBridgeEndpoint? _prepareIDEBridge(String? optionValue) {
+///
+/// [raisesWithWindowManager] is false in the Multiwindow build, which
+/// doesn't initialize window_manager: there the IDE's `window/focus` raises
+/// the active window through the window host.
+MPIDEBridgeEndpoint? _prepareIDEBridge(
+  String? optionValue, {
+  required bool raisesWithWindowManager,
+}) {
   if (optionValue == null) {
     return null;
   }
@@ -124,7 +139,11 @@ MPIDEBridgeEndpoint? _prepareIDEBridge(String? optionValue) {
   final MPIDEBridgeController bridge = mpLocator.mpIDEBridgeController;
 
   bridge.confirmReload = MPIDEBridgeReloadDialog.prompt;
-  bridge.raiseWindow = _raiseDesktopWindow;
+  bridge.raiseWindow = raisesWithWindowManager
+      ? _raiseDesktopWindow
+      : () async => mpLocator.mpWindowHost.activate(
+          mpLocator.mpGeneralController.activeWindow,
+        );
 
   return endpoint;
 }
@@ -145,14 +164,24 @@ Future<void> _startIDEBridge(MPIDEBridgeEndpoint endpoint) async {
   );
 }
 
-void main(List<String> arguments) {
+Future<void> main(List<String> arguments) async {
   late final MPCommandLine commandLine;
 
   try {
     commandLine = MPCommandLineAux.parse(arguments);
   } on MPCommandLineException catch (e) {
-    print(e.message);
+    await MPCommandLineOutputAux.writeError(e.message);
     exit(1);
+  }
+
+  if (commandLine.asksForHelp || commandLine.asksForVersion) {
+    await MPCommandLineOutputAux.writeInformationAndExit(commandLine);
+  }
+
+  if (commandLine.unknownOptions.isNotEmpty) {
+    await MPCommandLineOutputAux.writeUnknownOptions(
+      commandLine.unknownOptions,
+    );
   }
 
   /// Files given without a flag, as file managers pass them: see
@@ -190,15 +219,45 @@ void main(List<String> arguments) {
 
   runZonedGuarded(
     () async {
-      WidgetsFlutterBinding.ensureInitialized();
+      /// The Mapiah Multiwindow build shows real windows, except under Linux
+      /// X11, where Flutter's multi-window code crashes: there it runs as a
+      /// single window, as the regular build does. See
+      /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
+      final bool isMultiWindow =
+          mpMultiWindowBuild &&
+          MPMultiWindowAux.canShowMultipleWindows(
+            isLinux: MPPlatform.isLinux,
+            environment: MPPlatform.environment,
+          );
 
-      /// Before the settings controller exists: it reads the settings file
-      /// this may copy (`docs/plans/2026-12-08-single-app-id.md`).
-      MPSettingsMigrationAux.migrateLinuxSettingsIfNeeded();
+      if (mpMultiWindowBuild) {
+        MPMultiWindowAux.isSingleWindowFallback = !isMultiWindow;
+
+        /// Before the binding exists: it creates the windowing owner.
+        if (isMultiWindow) {
+          mpEnableWindowing();
+        }
+      }
+
+      MPWidgetsBinding.ensureInitialized();
+
+      /// The macOS app isn't sandboxed, so it doesn't have the entitlements
+      /// file_picker asks for before every dialog. Does nothing elsewhere.
+      await FilePicker.skipEntitlementsChecks();
+
+      /// Before the settings controller exists: it reads the settings from the
+      /// store this sets.
+      MPSettingsMigrationAux.useLinuxSettingsStoreIfNeeded();
 
       // Wait for settings initialization (reads config file and SharedPreferences)
       await mpLocator.mpSettingsController.initialized;
-      await _initializeDesktopWindow();
+
+      /// `window_manager` doesn't reach the windows of Flutter's
+      /// multi-window code: the Multiwindow build handles its main window's
+      /// close itself.
+      if (!(mpMultiWindowBuild && isMultiWindow)) {
+        await _initializeDesktopWindow();
+      }
 
       /// Backups run in the background; a failure only turns them off.
       unawaited(mpLocator.mpAutosaveController.start());
@@ -231,6 +290,15 @@ void main(List<String> arguments) {
       // debugPaintSizeEnabled = true;
 
       FlutterError.onError = (FlutterErrorDetails details) {
+        if (isMultiWindow &&
+            MPMultiWindowAux.isTextInputOfClosedWindowError(
+              details.exception,
+            )) {
+          mpLocator.mpLog.d('Text input of a closed window ignored.');
+
+          return;
+        }
+
         FlutterError.presentError(details);
         MPDialogAux.showUnhandledErrorDialog(details.exception, details.stack);
       };
@@ -247,17 +315,32 @@ void main(List<String> arguments) {
         unawaited(MPFontAux.findMonospacedFamilies());
       });
 
+      final bool runsMultiWindow = mpMultiWindowBuild && isMultiWindow;
       final MPIDEBridgeEndpoint? ideBridgeEndpoint = _prepareIDEBridge(
         MPIDEBridgeEndpoint.optionValue(arguments),
+        raisesWithWindowManager: !runsMultiWindow,
       );
 
-      runApp(
-        MapiahApp(
-          positionalFilePaths: positionalFiles,
-          th2FilePaths: th2Files,
-          thConfigFilePath: thConfigFile,
-        ),
-      );
+      MPMenuBarController().start();
+
+      if (runsMultiWindow) {
+        mpRunMultiWindowApp(
+          buildMainWindowHome: () => TH2FileTabsPage(
+            positionalFilePaths: positionalFiles,
+            th2FilePaths: th2Files,
+            thConfigFilePath: thConfigFile,
+          ),
+          onResume: _recheckMissingFiles,
+        );
+      } else {
+        runApp(
+          MapiahApp(
+            positionalFilePaths: positionalFiles,
+            th2FilePaths: th2Files,
+            thConfigFilePath: thConfigFile,
+          ),
+        );
+      }
 
       if (ideBridgeEndpoint != null) {
         WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -285,50 +368,13 @@ class MapiahApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Observer(
-      builder: (context) {
-        mpLocator.mpSettingsController.getTrigger(MPSettingID.Main_LocaleID);
-
-        return MaterialApp(
-          navigatorKey: mpLocator.mpGeneralController.mainWindow.navigatorKey,
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Color.fromARGB(255, 0xe2, 0x5b, 0x30),
-              dynamicSchemeVariant: DynamicSchemeVariant.content,
-            ),
-            iconButtonTheme: IconButtonThemeData(
-              style: ButtonStyle(
-                padding: WidgetStateProperty.all<EdgeInsets>(
-                  EdgeInsets.symmetric(horizontal: 0),
-                ),
-              ),
-            ),
-          ),
-          // darkTheme: ThemeData(
-          //   useMaterial3: true,
-          //   colorScheme: MaterialTheme.darkScheme().toColorScheme(),
-          // ),
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          locale: mpLocator.mpSettingsController.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (BuildContext context, Widget? child) {
-            // markdown_widget still imports package:flutter/material.dart.
-            // ignore: deprecated_member_use
-            return MaterialUiCompatibilityBridge(child: child!);
-          },
-          home: TH2FileTabsPage(
-            positionalFilePaths: positionalFilePaths,
-            th2FilePaths: th2FilePaths,
-            thConfigFilePath: thConfigFilePath,
-          ),
-        );
-      },
+    return MPMaterialAppWidget(
+      navigatorKey: mpLocator.mpGeneralController.mainWindow.navigatorKey,
+      home: TH2FileTabsPage(
+        positionalFilePaths: positionalFilePaths,
+        th2FilePaths: th2FilePaths,
+        thConfigFilePath: thConfigFilePath,
+      ),
     );
   }
 }

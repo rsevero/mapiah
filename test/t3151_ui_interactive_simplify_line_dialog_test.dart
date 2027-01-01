@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -79,7 +82,9 @@ void main() {
 
       await tester.tap(
         find.byTooltip(
-          appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          MPShortcut.simplifyLinesInteractively.tooltip(
+            appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -116,6 +121,41 @@ void main() {
       expect(th2Controller.hasUndo, isFalse);
     });
 
+    testWidgets('its title has no drag pointer', (WidgetTester tester) async {
+      final AppLocalizationsEn appLocalizations = AppLocalizationsEn();
+
+      await loadController(tester);
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.simplifyLinesInteractively.tooltip(
+            appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final TestGesture gesture = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+        pointer: 1,
+      );
+
+      await gesture.addPointer(
+        location: tester.getCenter(
+          find.text(
+            appLocalizations.th2FileEditPageInteractiveSimplifyLinesTitle,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.basic,
+      );
+      await gesture.removePointer();
+      await tester.tap(find.text(appLocalizations.mpButtonCancel));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('tapping outside closes like Close and keeps one undo step', (
       WidgetTester tester,
     ) async {
@@ -130,13 +170,11 @@ void main() {
           '${th2Controller.th2FileMPID}_ctx_simplify_lines_interactive';
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyL);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyI);
       await tester.pumpAndSettle();
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyL);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyI);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
 
       final Finder buttonFinder = find.byWidgetPredicate(

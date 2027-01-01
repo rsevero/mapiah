@@ -57,7 +57,10 @@ void main() {
           );
 
       expect(linePaint.highlightBorders, hasLength(1));
-      expect(linePaint.highlightBorders.single.color, THPaint.thPaint18.color);
+      expect(
+        linePaint.highlightBorders.single.color,
+        THPaint.thPaintSpecialBorderSlopeWithoutLSize.color,
+      );
     });
 
     test('slope line with l-size does not get special border', () async {

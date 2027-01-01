@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
@@ -13,7 +17,7 @@ import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
-import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -350,63 +354,29 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
     final bool isUpdate = _info?.isFixed ?? false;
 
     return MPSuggestionsDialogDismissWidget(
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpFixStationDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        appLocalizations.fixStationDialogTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      _buildStationField(appLocalizations),
-                      ..._buildFixedNotice(appLocalizations, theme),
-                      const SizedBox(height: mpButtonSpace),
-                      _buildCoordinates(appLocalizations),
-                      const SizedBox(height: mpButtonSpace),
-                      _buildSystemField(appLocalizations),
-                      ..._buildMessages(appLocalizations, theme, plan),
-                    ],
-                  ),
-                ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    OutlinedButton(
-                      key: const ValueKey<String>('MPFixStationDialogCancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    FilledButton(
-                      key: const ValueKey<String>('MPFixStationDialogFix'),
-                      onPressed: canFix ? () => unawaited(_fix()) : null,
-                      child: Text(
-                        isUpdate
-                            ? appLocalizations.fixStationUpdateButton
-                            : appLocalizations.fixStationFixButton,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+      child: MPProjectCommandDialogWidget(
+        width: mpFixStationDialogWidth,
+        title: appLocalizations.fixStationDialogTitle,
+        cancelKey: const ValueKey<String>('MPFixStationDialogCancel'),
+        actionButton: MPDialogButton(
+          key: const ValueKey<String>('MPFixStationDialogFix'),
+          label: isUpdate
+              ? appLocalizations.fixStationUpdateButton
+              : appLocalizations.fixStationFixButton,
+          onPressed: canFix ? () => unawaited(_fix()) : null,
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
+        children: [
+          const SizedBox(height: mpButtonSpace),
+          _buildStationField(appLocalizations),
+          ..._buildFixedNotice(appLocalizations, theme),
+          const SizedBox(height: mpButtonSpace),
+          _buildCoordinates(appLocalizations),
+          const SizedBox(height: mpButtonSpace),
+          _buildSystemField(appLocalizations),
+          ..._buildMessages(appLocalizations, theme, plan),
+        ],
       ),
     );
   }
@@ -423,17 +393,11 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
       // Choosing a suggestion, by click or Enter, goes on to the coordinates.
       onSelected: (THStationIndexEntry station) => _xFocusNode.requestFocus(),
-      optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
-          ? THEquateAux.openSuggestions(
-              const <THStationIndexEntry>[],
-              widget.index,
-              preferredSurvey: widget.preferredSurvey,
-            )
-          : THEquateAux.suggestions(
-              value.text,
-              widget.index,
-              preferredSurvey: widget.preferredSurvey,
-            ),
+      optionsBuilder: (TextEditingValue value) => THEquateAux.fieldSuggestions(
+        value.text,
+        widget.index,
+        preferredSurvey: widget.preferredSurvey,
+      ),
       fieldViewBuilder:
           (
             BuildContext context,
@@ -532,6 +496,9 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
           controller: controller,
           focusNode: focusNode,
           enabled: !_isBusy,
+          inputFormatters: const <TextInputFormatter>[
+            MPDecimalSeparatorFormatter(),
+          ],
           keyboardType: const TextInputType.numberWithOptions(
             signed: true,
             decimal: true,

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -92,7 +93,8 @@ class _MPIntSpinBoxWidgetState extends State<MPIntSpinBoxWidget> {
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
-    if ((event is! KeyDownEvent) && (event is! KeyRepeatEvent)) {
+    if (((event is! KeyDownEvent) && (event is! KeyRepeatEvent)) ||
+        MPInteractionAux.isAnyModifierPressed()) {
       return KeyEventResult.ignored;
     }
 

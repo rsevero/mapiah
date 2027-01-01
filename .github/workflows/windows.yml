@@ -1,7 +1,17 @@
 name: Mapiah Windows release
 
 # Runs the tests, as windows-tests.yml does, then builds the Windows
-# installer and publishes it to the release. Failing tests stop the release.
+# installers and publishes them to the release: Mapiah's, and the one of the
+# experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), which
+# installs next to it. Failing tests stop the release, except the Multiwindow
+# build's own: a failure in its steps publishes Mapiah's installer without
+# the Multiwindow one (see packaging/README.md).
+#
+# Started by hand with test_only (the default), it publishes nothing: both
+# installers are uploaded as a workflow artifact instead of a GitHub release,
+# and the run fails when one of them is missing. Such a run can start from any
+# branch.
 
 on:
   push:
@@ -13,6 +23,11 @@ on:
         description: 'Simulated tag for testing'
         required: false
         default: 'v1.0.0-test'
+      test_only:
+        description: 'Test only: upload the installers as a workflow artifact; create no GitHub release'
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -63,7 +78,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.3
+          flutter-version: 3.50.4
 
       - name: Show Flutter version
         run: flutter --version
@@ -82,11 +97,25 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # How long each test file took on earlier runs, so scripts/test_fast.sh
+      # spreads the files evenly over its shards (see windows-tests.yml, which
+      # shares this cache).
+      - name: Restore test durations
+        uses: actions/cache@v4
+        with:
+          path: .git/test_fast_durations.json
+          key: test-fast-durations-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: test-fast-durations-${{ runner.os }}-
+
+      # In shards, one per processor (see scripts/test_fast.sh). The JSON
+      # file is for the report and the artifact below; the console output
+      # stays in the log.
       - name: Run tests
         id: tests
-        # The JSON file is for the report and the artifact below; the
-        # console output stays in the log.
-        run: flutter test --file-reporter=json:test-results/flutter.json
+        shell: bash
+        env:
+          TEST_FAST_REPORT: test-results/flutter.json
+        run: scripts/test_fast.sh
 
       # A check run listing each test, with the failures annotated on the run
       # page.
@@ -109,6 +138,14 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+
+      # The tests of the experimental Mapiah Multiwindow build, with its
+      # flavor: see scripts/test_multiwindow.sh.
+      - name: Run Multiwindow build tests
+        id: multiwindow_tests
+        continue-on-error: true
+        shell: bash
+        run: scripts/test_multiwindow.sh
 
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
@@ -141,33 +178,70 @@ jobs:
           # Compile the installer
           "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "%OUTPUT_DIR%\mapiah.iss"
 
-      - name: Publish Release
+      # After Mapiah's installer, which holds Mapiah's build: this one deletes
+      # it, as Flutter takes build\windows\x64\runner for the folder of an
+      # older version (BuildArchitectureMigration).
+      - name: Build Windows release of the Multiwindow build
+        id: multiwindow_build
+        if: steps.multiwindow_tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build windows --release --flavor multiwindow --dart-define=isWindowsInstaller=true
+
+      # The Multiwindow build's installer: see packaging\windows\mapiah.iss.
+      - name: Create Inno Setup installer of the Multiwindow build
+        if: steps.multiwindow_build.outcome == 'success'
+        continue-on-error: true
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMultiWindow "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\x64\multiwindow\runner\Release" "%GITHUB_WORKSPACE%\build\windows-installer\mapiah.iss"
+
+      # The installers are named after the version in pubspec.yaml, not after
+      # the simulated tag.
+      - name: Upload installers artifact (test only)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_only
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapiah-windows-installers
+          path: build/windows-installer/Mapiah-*-windows-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      # A failure in the Multiwindow build's steps doesn't stop the run: say
+      # it here, after keeping the other installer.
+      - name: Check that both installers were built (test only)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_only
+        shell: bash
+        run: |
+          ls -l build/windows-installer
+          if ! compgen -G 'build/windows-installer/Mapiah-multiwindow-*-windows-x64.exe' > /dev/null; then
+            echo "::error::The Multiwindow installer wasn't built."
+            exit 1
+          fi
+
+      # From the last release with 32-bit installers, which went to
+      # "Program Files (x86)": see [Code] in packaging/windows/mapiah.iss.
+      - name: Test the update from 1.7.0 (test only)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_only
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: packaging/windows/test_update.ps1
+
+      - name: Publish Release
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
-          TITLE="Mapiah $TAG"
           # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
           INSTALLER="build/windows-installer/Mapiah-$TAG-windows-x64.exe"
-
-          # Store token in a different variable and unset GITHUB_TOKEN
-          GH_TOKEN=$GITHUB_TOKEN
-          unset GITHUB_TOKEN
-
-          # Authenticate using the stored token
-          gh auth login --with-token <<< "$GH_TOKEN"
-
-          # Check if release exists and create if needed
-          if ! gh release view "$TAG" 2>/dev/null; then
-            echo "Creating new release..."
-            gh release create "$TAG" \
-              --title "$TITLE" \
-              --notes "Release $TAG" \
-              "$INSTALLER"
+          MULTIWINDOW_INSTALLER="build/windows-installer/Mapiah-multiwindow-$TAG-windows-x64.exe"
+          INSTALLERS=("$INSTALLER")
+          if [[ -f "$MULTIWINDOW_INSTALLER" ]]; then
+            INSTALLERS+=("$MULTIWINDOW_INSTALLER")
           else
-            echo "Release exists - uploading assets..."
-            gh release upload "$TAG" \
-              --clobber \
-              "$INSTALLER"
+            echo "::warning::The Multiwindow installer wasn't built; publishing without it."
           fi
+
+          scripts/publish_release_files.sh "$TAG" "${INSTALLERS[@]}"

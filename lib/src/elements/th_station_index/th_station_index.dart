@@ -2,10 +2,11 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_renameable_entry.dart';
 
 /// A survey station of the project. See
 /// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, section 4.1.
-class THStationIndexEntry {
+class THStationIndexEntry implements THRenameableEntry {
   /// The station's name in its centreline, as Therion reads it (with its
   /// `station-names` prefix and suffix); for a fixed station, it may name a
   /// station of another survey (`1@side`).
@@ -13,6 +14,7 @@ class THStationIndexEntry {
 
   /// The name from the top of the project: `name@leaf.….top`, with only the
   /// surveys that make a namespace; just `name` outside any survey.
+  @override
   final String fullName;
 
   /// The nearest survey around the centreline that makes a namespace; null
@@ -22,9 +24,11 @@ class THStationIndexEntry {
   final THCentrelineNode centreline;
 
   /// The canonical path of the file holding the line.
+  @override
   final String filePath;
 
   /// The 1-based line where the station is first named.
+  @override
   final int lineNumber;
 
   const THStationIndexEntry({
@@ -35,6 +39,9 @@ class THStationIndexEntry {
     required this.filePath,
     required this.lineNumber,
   });
+
+  @override
+  String get id => name;
 }
 
 /// The `fix` lines of one centreline that share the same `cs` line (or have

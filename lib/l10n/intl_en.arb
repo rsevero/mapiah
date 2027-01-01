@@ -13,6 +13,15 @@
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",
     "type": "text"
   },
+  "aboutMapiahDialogCompiledWith": "Compiled with Flutter {flutterVersion} and Dart {dartVersion}",
+  "@aboutMapiahDialogCompiledWith": {
+    "description": "The versions of Flutter and Dart that compiled this build, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "flutterVersion": {},
+      "dartVersion": {}
+    }
+  },
   "aboutMapiahDialogDevelopmentBuild": "Development build",
   "@aboutMapiahDialogDevelopmentBuild": {
     "description": "Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage",
@@ -113,8 +122,51 @@
   },
   "appTitle": "Mapiah",
   "@appTitle": {
-    "description": "The title of the application. Used on: MapiahApp.build, TH2FileTabsPage.build",
+    "description": "The title of the application, and of its window with no file tab active. Used on: MapiahApp.build, MPWindowTitleAux.titleFor",
     "type": "text"
+  },
+  "appTitleMultiWindow": "Mapiah Multiwindow (experimental)",
+  "@appTitleMultiWindow": {
+    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPWindowTitleAux.multiWindowTitleFor",
+    "type": "text"
+  },
+  "appTitleMultiWindowMain": "Main window — Mapiah Multiwindow (experimental)",
+  "@appTitleMultiWindowMain": {
+    "description": "The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPWindowTitleAux.multiWindowTitleFor",
+    "type": "text"
+  },
+  "appTitleMultiWindowMainWithFile": "{fileName} — Main window — Mapiah Multiwindow (experimental)",
+  "@appTitleMultiWindowMainWithFile": {
+    "description": "The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "cave.th2"
+      }
+    }
+  },
+  "appTitleMultiWindowWithFile": "{fileName} — Mapiah Multiwindow (experimental)",
+  "@appTitleMultiWindowWithFile": {
+    "description": "The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPWindowTitleAux.multiWindowTitleFor",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "cave.th2"
+      }
+    }
+  },
+  "appTitleWithFile": "{fileName} - Mapiah",
+  "@appTitleWithFile": {
+    "description": "The title of the window with a file tab active, on Linux and Windows: the active file's name, then the application's. Used on: MPWindowTitleAux.titleFor",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "cave.th2"
+      }
+    }
   },
   "autosaveRecoveryBackupTime": "Backup from {time}",
   "@autosaveRecoveryBackupTime": {
@@ -225,6 +277,19 @@
   "@cannotSplitAreaBorderLine": {
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
+  },
+  "commandLineHelp": "Usage: mapiah [options] [files]\n\nFiles: drawings (.th2) and projects (configuration files) to open.\n\nOptions:\n  --th2 <file>                       Open a drawing. Repeat it for more.\n  --thconfig <file>                  Open a project and run Therion on it.\n  --therion_run_parameters <options> Set the extra options for Therion.\n  --new_instance                     Start another Mapiah.\n  --ide_bridge <host:port>           Link with an IDE, which adds it itself.\n  -h, --help                         Show this help.\n  --version                          Show the version of Mapiah.",
+  "@commandLineHelp": {
+    "description": "Written in the terminal by mapiah --help. The options stay as they are; the descriptions are in one column"
+  },
+  "commandLineUnknownOption": "Mapiah: unknown option ignored: {option}. See mapiah --help.",
+  "@commandLineUnknownOption": {
+    "description": "Written in the terminal when Mapiah is started with an option it doesn't know",
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
   },
   "coordinateSystemsDialogTitle": "Coordinate systems",
   "@coordinateSystemsDialogTitle": {
@@ -539,7 +604,7 @@
     "description": "The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build",
     "type": "text"
   },
-  "helpDialogTooltip": "Help (F1)",
+  "helpDialogTooltip": "Help",
   "@helpDialogTooltip": {
     "description": "The tooltip for the help dialog button. Used on: MPHelpButtonWidget.build",
     "type": "text"
@@ -821,12 +886,17 @@
     "description": "The label for the about Mapiah dialog. Used on: TH2FileTabsPage.build",
     "type": "text"
   },
-  "mapiahKeyboardShortcutsTitle": "Keyboard Shortcuts",
+  "mapiahHomeHelpDialogTitle": "Main page help",
+  "@mapiahHomeHelpDialogTitle": {
+    "description": "Title of the help dialog when no file is open. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
+  "mapiahKeyboardShortcutsTitle": "Keyboard shortcuts",
   "@mapiahKeyboardShortcutsTitle": {
     "description": "The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts",
     "type": "text"
   },
-  "mapiahKeyboardShortcutsTooltip": "Keyboard Shortcuts (Ctrl+K)",
+  "mapiahKeyboardShortcutsTooltip": "Keyboard shortcuts",
   "@mapiahKeyboardShortcutsTooltip": {
     "description": "The tooltip for the keyboard shortcuts help button. Used on: TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
@@ -836,7 +906,7 @@
     "description": "Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
   },
-  "mapiahRunTherionButtonTooltip": "Run Therion (T)",
+  "mapiahRunTherionButtonTooltip": "Run Therion",
   "@mapiahRunTherionButtonTooltip": {
     "description": "The tooltip for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build, TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
@@ -875,14 +945,14 @@
       }
     }
   },
-  "mapiahTherionRunCloseButtonTooltip": "Close (Esc)",
+  "mapiahTherionRunCloseButtonTooltip": "Close",
   "@mapiahTherionRunCloseButtonTooltip": {
     "description": "Tooltip for the Close button in the Run Therion dialog, indicating the Escape keyboard shortcut. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
   },
-  "mapiahTherionRunDialogTitle": "Therion output",
+  "mapiahTherionRunDialogTitle": "Run Therion",
   "@mapiahTherionRunDialogTitle": {
-    "description": "Title for the Therion output dialog. Used on: _MPRunTherionDialogWidgetState.build",
+    "description": "Title for the Run Therion dialog. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
   },
   "mapiahTherionRunElapsedLabel": "Elapsed time: {elapsed} s",
@@ -916,7 +986,7 @@
     "description": "Label of the button of the Run Therion dialog that opens the files the last run wrote with their default applications. Used on: _MPRunTherionDialogWidgetState",
     "type": "text"
   },
-  "mapiahTherionRunOpenGeneratedFilesButtonTooltip": "Open {files} with their default applications (O)",
+  "mapiahTherionRunOpenGeneratedFilesButtonTooltip": "Open {files} with their default applications",
   "@mapiahTherionRunOpenGeneratedFilesButtonTooltip": {
     "description": "Tooltip of the Open generated files button of the Run Therion dialog. {files} is the comma-separated list of the file names. O is its keyboard shortcut. Used on: _MPRunTherionDialogWidgetState",
     "type": "text",
@@ -999,7 +1069,7 @@
     "description": "Status shown when Therion output has warnings. Used on: _MPRunTherionDialogWidgetState.build, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mapiahTherionRunTHConfigFileLabel": "THConfig file: {fileName}",
+  "mapiahTherionRunTHConfigFileLabel": "Configuration file: {fileName}",
   "@mapiahTherionRunTHConfigFileLabel": {
     "description": "Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text",
@@ -1026,6 +1096,146 @@
   "@mapiahTherionRunTherionOutputEnd": {
     "description": "Header line marking the end of Therion output section. Used on: _MPRunTherionDialogWidgetState._onTherionRunFinished",
     "type": "text"
+  },
+  "menuBarBringAllToFront": "Bring all to front",
+  "@menuBarBringAllToFront": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarCloseTab": "Close tab",
+  "@menuBarCloseTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarConvert": "Convert",
+  "@menuBarConvert": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarDraw": "Draw",
+  "@menuBarDraw": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarEdit": "Edit",
+  "@menuBarEdit": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarElement": "Element",
+  "@menuBarElement": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFile": "File",
+  "@menuBarFile": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFindNext": "Find next",
+  "@menuBarFindNext": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFindPrevious": "Find previous",
+  "@menuBarFindPrevious": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFullScreen": "Full screen",
+  "@menuBarFullScreen": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarHide": "Hide Mapiah",
+  "@menuBarHide": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarHideOthers": "Hide others",
+  "@menuBarHideOthers": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarMapiahHelp": "Mapiah help",
+  "@menuBarMapiahHelp": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarMinimize": "Minimize",
+  "@menuBarMinimize": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarMirror": "Mirror",
+  "@menuBarMirror": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNewProject": "New project…",
+  "@menuBarNewProject": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNextScrap": "Next scrap",
+  "@menuBarNextScrap": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarNextTab": "Next tab",
+  "@menuBarNextTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpen": "Open project/file…",
+  "@menuBarOpen": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpenAndRunTherion": "Open project and run Therion…",
+  "@menuBarOpenAndRunTherion": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOpenRecent": "Open recent",
+  "@menuBarOpenRecent": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarOrder": "Order",
+  "@menuBarOrder": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarPaste": "Paste",
+  "@menuBarPaste": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarPreviousTab": "Previous tab",
+  "@menuBarPreviousTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarProject": "Project",
+  "@menuBarProject": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarQuit": "Quit Mapiah",
+  "@menuBarQuit": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarSaveAs": "Save as…",
+  "@menuBarSaveAs": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarSelectAll": "Select all",
+  "@menuBarSelectAll": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarSettings": "Settings…",
+  "@menuBarSettings": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarShowAll": "Show all",
+  "@menuBarShowAll": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarShowOrHide": "Show or hide",
+  "@menuBarShowOrHide": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarView": "View",
+  "@menuBarView": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarWindow": "Window",
+  "@menuBarWindow": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarZoom": "Zoom",
+  "@menuBarZoom": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarZoomTo": "Zoom to",
+  "@menuBarZoomTo": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "mergeAreasLineSegmentsOutsideBoundary": "Merge areas: line segments outside the outer boundary were found — merge aborted",
   "@mergeAreasLineSegmentsOutsideBoundary": {
@@ -1197,7 +1407,7 @@
     "description": "The label for the save button. Used on: MPInteractiveLineSimplificationDialogWidget",
     "type": "text"
   },
-  "mpButtonSaveAndClose": "Save & Close",
+  "mpButtonSaveAndClose": "Save & close",
   "@mpButtonSaveAndClose": {
     "description": "The label for the save and close button. Used on: _MPSettingsPageState.build",
     "type": "text"
@@ -1495,6 +1705,15 @@
     "description": "The description for the remove XTherion image insert config command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionRenameFile": "Rename file",
+  "@mpCommandDescriptionRenameFile": {
+    "description": "Name of the command that renames a file of the project, in its undo and redo"
+  },
+  "mpCommandDescriptionRenameScrap": "Rename scrap",
+  "@mpCommandDescriptionRenameScrap": {
+    "description": "The description for the command that renames a scrap in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
   "mpCommandDescriptionRenameStation": "Rename station",
   "@mpCommandDescriptionRenameStation": {
     "description": "The description for the command that renames a station in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
@@ -1573,6 +1792,11 @@
   "mpCommandDescriptionToggleBorderOption": "Toggle border option",
   "@mpCommandDescriptionToggleBorderOption": {
     "description": "The description for the toggle border option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
+  "mpCommandDescriptionToggleCloseOption": "Toggle close option",
+  "@mpCommandDescriptionToggleCloseOption": {
+    "description": "The description for the toggle close option command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
   "mpCommandDescriptionToggleReverseOption": "Toggle reverse option",
@@ -1775,6 +1999,36 @@
     "description": "Tooltip of the button that raises the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart",
     "type": "text"
   },
+  "mpKeyAlt": "Alt",
+  "@mpKeyAlt": {
+    "description": "The Alt key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyCtrl": "Ctrl",
+  "@mpKeyCtrl": {
+    "description": "The Ctrl key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyDelete": "Del",
+  "@mpKeyDelete": {
+    "description": "The Delete key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyEscape": "Esc",
+  "@mpKeyEscape": {
+    "description": "The Escape key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyShift": "Shift",
+  "@mpKeyShift": {
+    "description": "The Shift key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeySpace": "Space",
+  "@mpKeySpace": {
+    "description": "The Space key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
   "mpLSizeLabel": "Size",
   "@mpLSizeLabel": {
     "description": "The label for the size type. Used on: lib/src/widgets/options/mp_double_value_option_widget.dart",
@@ -1845,6 +2099,11 @@
     "description": "The title for the line segment type. Used on: MPLineSegmentTypeOptionsOverlayWindowWidget.build",
     "type": "text"
   },
+  "mpMainWindow": "Main window",
+  "@mpMainWindow": {
+    "description": "The main window of the Mapiah Multiwindow build, in the list of windows a file tab can move to. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
   "mpMarkTextLabel": "Mark",
   "@mpMarkTextLabel": {
     "description": "The label for the mark text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
@@ -1858,6 +2117,21 @@
   "mpMoreActionsTooltip": "More actions",
   "@mpMoreActionsTooltip": {
     "description": "Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build",
+    "type": "text"
+  },
+  "mpMoveToMainWindow": "Move to main window",
+  "@mpMoveToMainWindow": {
+    "description": "File tab context menu item, in a secondary window: moves the tab back into the main window. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
+  "mpMoveToNewWindow": "Move to new window",
+  "@mpMoveToNewWindow": {
+    "description": "File tab context menu item: moves the tab into a new window of its own. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
+  "mpMoveToWindow": "Move to window",
+  "@mpMoveToWindow": {
+    "description": "File tab context menu item, with more than two windows: opens the list of the other windows the tab can move to. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
     "type": "text"
   },
   "mpMovingBezierCurveStateBarMessage": "Moving Bézier curve",
@@ -1953,7 +2227,7 @@
     "description": "The label for the create new scrap action in the new scrap dialog. Used on: _MPAddFileDialogWidgetState.build, _MPAddScrapDialogWidgetState.build",
     "type": "text"
   },
-  "mpNewScrapDialogCreateScrapIDHint": "Enter the scrap identifier",
+  "mpNewScrapDialogCreateScrapIDHint": "Enter the scrap ID",
   "@mpNewScrapDialogCreateScrapIDHint": {
     "description": "The hint text for the scrap ID input field in the new scrap dialog. Used on: _MPAddScrapDialogWidgetState.build",
     "type": "text"
@@ -2242,7 +2516,7 @@
     "description": "The label for the plan projection mode. Used on: MPTextToUser._initializeProjectionModeTypeAsString",
     "type": "text"
   },
-  "mpSaveAllTooltip": "Save all (Ctrl+Alt+S)",
+  "mpSaveAllTooltip": "Save all",
   "@mpSaveAllTooltip": {
     "description": "Tooltip and menu entry that saves every file with unsaved changes, with or without a tab."
   },
@@ -2386,10 +2660,16 @@
     "description": "Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI",
     "type": "text"
   },
-  "mpSettingsEnumTextEditorAutocompleteManual": "Only with Ctrl+Space",
+  "mpSettingsEnumTextEditorAutocompleteManual": "Only with {shortcut}",
   "@mpSettingsEnumTextEditorAutocompleteManual": {
-    "description": "Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI",
-    "type": "text"
+    "description": "Value of the text editor autocomplete setting: the list opens only with its shortcut. Used on: enum-backed settings UI",
+    "type": "text",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "Ctrl+Space"
+      }
+    }
   },
   "mpSettingsEnumTextEditorAutocompleteOff": "Off",
   "@mpSettingsEnumTextEditorAutocompleteOff": {
@@ -2430,7 +2710,7 @@
     "description": "Validation message for invalid double values in settings. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
-  "mpSettingsPageHelpDialogTitle": "Settings Help",
+  "mpSettingsPageHelpDialogTitle": "Settings help",
   "@mpSettingsPageHelpDialogTitle": {
     "description": "The title for the Settings page help dialog. Used on: _MPSettingsPageState.build",
     "type": "text"
@@ -2490,7 +2770,7 @@
     "description": "Label for Therion run parameters setting. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree sidebar width",
+  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree width",
   "@mpSettingsSettingProjectTreeSidebarWidth": {
     "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",
     "type": "text"
@@ -2509,6 +2789,11 @@
   "@mpSettingsSettingTH2EditEnableElementTransforms": {
     "description": "The label for the TH2 edit setting that enables scale, rotate and mirror actions for selected elements. Used on: lib/src/pages/mp_settings_page.dart"
   },
+  "mpSettingsSettingTH2EditEnableSnap": "Enable snap",
+  "@mpSettingsSettingTH2EditEnableSnap": {
+    "description": "Label for the setting that turns all snapping on or off. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_snap_targets_widget.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": "Enable special border for ID set",
   "@mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": {
     "description": "Label for enabling the special border used when an element has ID set. Used on: lib/src/pages/mp_settings_page.dart",
@@ -2523,6 +2808,14 @@
   "@mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff": {
     "description": "Label for enabling the special border used when an element has visibility off. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
+  },
+  "mpSettingsSettingTH2EditExpandScrapsOfSelectedElements": "Expand scraps of selected elements in the project tree",
+  "@mpSettingsSettingTH2EditExpandScrapsOfSelectedElements": {
+    "description": "Label for the TH2 edit setting that expands, in the project tree, the scraps of the elements selected on the canvas. Used on: lib/src/pages/mp_settings_page.dart"
+  },
+  "mpSettingsSettingTH2EditKeepJunkLines": "Keep junk lines",
+  "@mpSettingsSettingTH2EditKeepJunkLines": {
+    "description": "Label for the TH2 edit setting that keeps in a .th2 file, instead of deleting them, its lines with fewer than two points, areas without a border and repeated line points. Used on: lib/src/pages/mp_settings_page.dart"
   },
   "mpSettingsSettingTH2EditLineSymbolUnit": "Line symbol unit",
   "@mpSettingsSettingTH2EditLineSymbolUnit": {
@@ -2608,6 +2901,10 @@
     "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditWriteScrapIDOnEndscrap": "Write the scrap ID on endscrap",
+  "@mpSettingsSettingTH2EditWriteScrapIDOnEndscrap": {
+    "description": "Label for the TH2 edit setting that adds the ID of a scrap to its endscrap line when Mapiah creates or renames the scrap. 'endscrap' is a Therion command and is not translated. Used on: lib/src/pages/mp_settings_page.dart"
+  },
   "mpSettingsSettingTextEditorAutocomplete": "Autocomplete",
   "@mpSettingsSettingTextEditorAutocomplete": {
     "description": "Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart",
@@ -2661,7 +2958,7 @@
     "description": "The error message for invalid coordinate. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart",
     "type": "text"
   },
-  "mpSketchFilenameLabel": "Filename",
+  "mpSketchFilenameLabel": "File name",
   "@mpSketchFilenameLabel": {
     "description": "The label for the filename type. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart",
     "type": "text"
@@ -3059,6 +3356,16 @@
     "description": "The tooltip of the zoom percentage in the TH2 edit status bar, which the user clicks to type a new zoom. Used on: lib/src/widgets/mp_zoom_percentage_widget.dart",
     "type": "text"
   },
+  "multiWindowSingleWindowDialogTitle": "Multiple windows not available",
+  "@multiWindowSingleWindowDialogTitle": {
+    "description": "The title of the dialog that says, at startup, that the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: MPDialogAux.showSingleWindowNotice",
+    "type": "text"
+  },
+  "multiWindowSingleWindowNotice": "Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.",
+  "@multiWindowSingleWindowNotice": {
+    "description": "Shown at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11: in a dialog at most once every 24 hours, and otherwise at the bottom of the window. Used on: MPDialogAux.showSingleWindowNotice",
+    "type": "text"
+  },
   "noCoincidingLineExtremitiesFound": "No coinciding extremities found between selected lines",
   "@noCoincidingLineExtremitiesFound": {
     "description": "Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
@@ -3119,6 +3426,77 @@
     "description": "The label for the non-blocking parsing warnings dialog shown when a file opens despite some content being skipped. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
+  "projectFileLeftRenamedMessage": "{oldName} is now {newName} on disk, but the project still reads the old name. Rename the file back outside Mapiah.",
+  "@projectFileLeftRenamedMessage": {
+    "description": "Shown when a rename had to be given up and the file couldn't get its old name back",
+    "placeholders": {
+      "oldName": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoDialogAll": "Redo in all {count} files",
+  "@projectRedoDialogAll": {
+    "description": "Button that redoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectRedoDialogNextChange": "Redo the next change",
+  "@projectRedoDialogNextChange": {
+    "description": "Button that leaves the rename of the file undone and redoes the next change to its contents. Used on: MPProjectUndoDialog"
+  },
+  "projectRedoDialogTitle": "Redo \"{command}\" in all its files?",
+  "@projectRedoDialogTitle": {
+    "description": "Question asked when redo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoKeepsFileNameMessage": "Only the text of this file was redone: {fileName} keeps its name on disk.",
+  "@projectRedoKeepsFileNameMessage": {
+    "description": "Shown when the rename of a file can't be redone, only the line of this file",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoOnlyHereMessage": "\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.",
+  "@projectRedoOnlyHereMessage": {
+    "description": "Message after redoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoRenameFileDialogButton": "Redo the rename",
+  "@projectRedoRenameFileDialogButton": {
+    "description": "Button that redoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog"
+  },
+  "projectRedoRenameFileDialogTitle": "Redo \"{command}\"?",
+  "@projectRedoRenameFileDialogTitle": {
+    "description": "Title of the question before redoing the rename of a file",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectSearchBackToTreeTooltip": "Back to project tree",
   "@projectSearchBackToTreeTooltip": {
     "description": "Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget",
@@ -3172,7 +3550,7 @@
     "description": "Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchOpenTooltip": "Search in files (Ctrl/Cmd+Shift+F)",
+  "projectSearchOpenTooltip": "Search in files",
   "@projectSearchOpenTooltip": {
     "description": "Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
@@ -3197,12 +3575,12 @@
     "description": "Tooltip for the multi-file search refresh/re-run action. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceAborted": "Replace All was cancelled because the search results or project changed. Nothing was modified.",
+  "projectSearchReplaceAborted": "Replace all was cancelled because the search results or project changed. Nothing was modified.",
   "@projectSearchReplaceAborted": {
     "description": "Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceAllButton": "Replace All",
+  "projectSearchReplaceAllButton": "Replace all",
   "@projectSearchReplaceAllButton": {
     "description": "Label for the multi-file Replace All button. Used on: THProjectSearchWidget",
     "type": "text"
@@ -3270,12 +3648,12 @@
       }
     }
   },
-  "projectSearchReplaceCompleteTitle": "Replace All complete",
+  "projectSearchReplaceCompleteTitle": "Replace all complete",
   "@projectSearchReplaceCompleteTitle": {
     "description": "Title of the Replace All completion dialog. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.",
+  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. To undo it, use Undo in any of these files.",
   "@projectSearchReplaceConfirmBody": {
     "description": "Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
     "type": "text",
@@ -3288,7 +3666,7 @@
       }
     }
   },
-  "projectSearchReplaceConfirmButton": "Replace All",
+  "projectSearchReplaceConfirmButton": "Replace all",
   "@projectSearchReplaceConfirmButton": {
     "description": "Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
     "type": "text"
@@ -3306,17 +3684,17 @@
       }
     }
   },
-  "projectSearchReplaceConfirmTitle": "Replace All",
+  "projectSearchReplaceConfirmTitle": "Replace all",
   "@projectSearchReplaceConfirmTitle": {
     "description": "Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceOnlyStandalone": "All matches are in search-only files, so Replace All is unavailable.",
+  "projectSearchReplaceOnlyStandalone": "All matches are in search-only files, so Replace all is unavailable.",
   "@projectSearchReplaceOnlyStandalone": {
     "description": "Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplacePreflightFailed": "Replace All could not start because one or more files failed pre-checks. Nothing was modified.",
+  "projectSearchReplacePreflightFailed": "Replace all could not start because one or more files failed pre-checks. Nothing was modified.",
   "@projectSearchReplacePreflightFailed": {
     "description": "Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget",
     "type": "text"
@@ -3356,7 +3734,7 @@
     "description": "Badge on a result group for a file outside the loaded project. Used on: THProjectSearchResultWidget",
     "type": "text"
   },
-  "projectSearchStandaloneTooltip": "This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.",
+  "projectSearchStandaloneTooltip": "This file is not part of the loaded project. You can open it and navigate to matches, but Replace all will not modify or save it.",
   "@projectSearchStandaloneTooltip": {
     "description": "Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget",
     "type": "text"
@@ -3547,7 +3925,7 @@
       "file": {}
     }
   },
-  "projectTreeIncludeScrapClashMessage": "{file} has scraps whose ids are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?",
+  "projectTreeIncludeScrapClashMessage": "{file} has scraps whose IDs are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?",
   "@projectTreeIncludeScrapClashMessage": {
     "description": "Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile",
     "type": "text",
@@ -3556,7 +3934,7 @@
       "ids": {}
     }
   },
-  "projectTreeIncludeScrapClashTitle": "Scrap ids already used",
+  "projectTreeIncludeScrapClashTitle": "Scrap IDs already used",
   "@projectTreeIncludeScrapClashTitle": {
     "description": "Title of the question asked before including a .th2 file whose scrap ids are already used where it would be included. Used on: MPDialogAux.includeExistingProjectFile",
     "type": "text"
@@ -3683,7 +4061,7 @@
     "description": "Caption above the path of the new file. Used on: MPNewProjectFileDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectBrowse": "Browse...",
+  "projectTreeNewProjectBrowse": "Browse…",
   "@projectTreeNewProjectBrowse": {
     "description": "Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget",
     "type": "text"
@@ -3793,7 +4171,7 @@
       "max": {}
     }
   },
-  "projectTreeNewProjectNoFolder": "No folder chosen. Choose one with Browse... or Create folder.",
+  "projectTreeNewProjectNoFolder": "No folder chosen. Choose one with Browse… or Create folder.",
   "@projectTreeNewProjectNoFolder": {
     "description": "Shown in the New project dialog before a folder is chosen. Used on: MPNewProjectDialogWidget",
     "type": "text"
@@ -3832,6 +4210,16 @@
   "@projectTreeRecentProjectsTooltip": {
     "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
+  },
+  "projectTreeRedoCommand": "Redo '{command}'",
+  "@projectTreeRedoCommand": {
+    "description": "Project tree right-click entry of the root file that redoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
   },
   "projectTreeRefreshProjectTooltip": "Refresh project",
   "@projectTreeRefreshProjectTooltip": {
@@ -3903,6 +4291,16 @@
       }
     }
   },
+  "projectTreeRenameFile": "Rename file…",
+  "@projectTreeRenameFile": {
+    "description": "Command of the project tree and of the Project menu of macOS that renames a file of the project. Used on: THProjectTreeNodeWidget, MPMenuBarController",
+    "type": "text"
+  },
+  "projectTreeRenameScrap": "Rename scrap…",
+  "@projectTreeRenameScrap": {
+    "description": "Entry of the row menus of files and scraps, and button of the scrap options window, that open the Rename scrap dialog. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, MPScrapOptionsEditWidget",
+    "type": "text"
+  },
   "projectTreeRenameStation": "Rename station…",
   "@projectTreeRenameStation": {
     "description": "Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget"
@@ -3931,6 +4329,16 @@
     "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
+  "projectTreeUndoCommand": "Undo '{command}'",
+  "@projectTreeUndoCommand": {
+    "description": "Project tree right-click entry of the root file that undoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectTreeUnincludedHeader": "Not included in the project ({count})",
   "@projectTreeUnincludedHeader": {
     "description": "Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget",
@@ -3954,6 +4362,295 @@
   "projectTreeUnincludedTruncated": "Not every folder was searched",
   "@projectTreeUnincludedTruncated": {
     "description": "Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget",
+    "type": "text"
+  },
+  "projectUndoBlockedMessage": "No file was changed. These files changed since, or lost their undo history: {files}.",
+  "@projectUndoBlockedMessage": {
+    "description": "Message when a project command couldn't be undone or redone in all its files, so it wasn't in any. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoDialogAll": "Undo in all {count} files",
+  "@projectUndoDialogAll": {
+    "description": "Button that undoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectUndoDialogFileRename": "{oldName} is renamed to {newName} on disk at once.",
+  "@projectUndoDialogFileRename": {
+    "description": "What undoing or redoing the rename of a file does on disk",
+    "placeholders": {
+      "oldName": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoDialogFiles": "It changed {count} files:",
+  "@projectUndoDialogFiles": {
+    "description": "Heading of the list of files a project command changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectUndoDialogOnlyHere": "Only in this file",
+  "@projectUndoDialogOnlyHere": {
+    "description": "Button that undoes, or redoes, a project command only in the file where undo was asked for. Used on: MPProjectUndoDialog"
+  },
+  "projectUndoDialogPreviousChange": "Undo the previous change",
+  "@projectUndoDialogPreviousChange": {
+    "description": "Button that keeps the rename of the file and undoes the change made to its contents before it. Used on: MPProjectUndoDialog"
+  },
+  "projectUndoDialogTitle": "Undo \"{command}\" in all its files?",
+  "@projectUndoDialogTitle": {
+    "description": "Question asked when undo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoDialogUnsavedFiles": "These files also change, without being saved:",
+  "@projectUndoDialogUnsavedFiles": {
+    "description": "Above the names of the files that read the renamed one"
+  },
+  "projectUndoFileKeepsNameMessage": "{fileName} keeps its name: a file that reads it changed since, or its other name is taken.",
+  "@projectUndoFileKeepsNameMessage": {
+    "description": "Shown when undo or redo, asked for in a renamed file, can't rename it. Used on: MPProjectUndoAux",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoFileNotRenamedMessage": "Nothing was changed, because {fileName} couldn't be renamed on disk.",
+  "@projectUndoFileNotRenamedMessage": {
+    "description": "Shown when undoing or redoing the rename of a file fails",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoKeepsFileNameMessage": "Only the text of this file was undone: {fileName} keeps its name on disk.",
+  "@projectUndoKeepsFileNameMessage": {
+    "description": "Shown when the rename of a file can't be undone, only the line of this file",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoNotNowMessage": "No file was changed, because a file was busy. Try again.",
+  "@projectUndoNotNowMessage": {
+    "description": "Message when a project command couldn't be undone or redone because a file was being saved. Used on: MPProjectUndoAux"
+  },
+  "projectUndoOnlyHereMessage": "\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.",
+  "@projectUndoOnlyHereMessage": {
+    "description": "Message after undoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoRenameFileDialogButton": "Undo the rename",
+  "@projectUndoRenameFileDialogButton": {
+    "description": "Button that undoes the rename of a file. Its text must differ from the Cancel button beside it. Used on: MPProjectUndoDialog"
+  },
+  "projectUndoRenameFileDialogTitle": "Undo \"{command}\"?",
+  "@projectUndoRenameFileDialogTitle": {
+    "description": "Title of the question before undoing the rename of a file",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileBusy": "The file wasn't renamed, because Therion is running or a file is being read or saved. Try again afterwards.",
+  "@renameFileBusy": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileDialogTitle": "Rename {fileName}",
+  "@renameFileDialogTitle": {
+    "description": "Title of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileEmptyName": "Type a name.",
+  "@renameFileEmptyName": {
+    "description": "Error of the rename file dialog without a name. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileInvalidName": "A file can't have this name.",
+  "@renameFileInvalidName": {
+    "description": "Error of the rename file dialog for characters or names the system doesn't accept. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileLineNotUnderstood": "Mapiah can't change the line that reads the file: {place}.",
+  "@renameFileLineNotUnderstood": {
+    "description": "Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileNameTaken": "This folder, or the project, already has a file or folder with this name.",
+  "@renameFileNameTaken": {
+    "description": "Error of the rename file dialog when the name is used on disk, by an open tab or by a missing file of the project. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNewNameLabel": "New name",
+  "@renameFileNewNameLabel": {
+    "description": "Label of the new name field of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotInEncoding": "The encoding of the file that reads it can't write this name: {place}.",
+  "@renameFileNotInEncoding": {
+    "description": "Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileNotParsed": "The file wasn't renamed, because the project couldn't be read with the new name.",
+  "@renameFileNotParsed": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotRenameable": "This file is no longer part of the project.",
+  "@renameFileNotRenameable": {
+    "description": "Error of the rename file dialog when the project changed since it opened. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotRenamedOnDisk": "The file couldn't be renamed on disk: {error}",
+  "@renameFileNotRenamedOnDisk": {
+    "description": "Error of the rename file dialog. error: what the system says. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileOtherKind": "The name of a configuration file can't end in .th or .th2: Mapiah would take it for another kind of file.",
+  "@renameFileOtherKind": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileReadsAnotherFile": "With this name, Therion would read the wrong file in {place}, because of the folders it searches.",
+  "@renameFileReadsAnotherFile": {
+    "description": "Error of the rename file dialog when the search path of Therion leads a line to another file. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileSameName": "This is already the file's name.",
+  "@renameFileSameName": {
+    "description": "Error of the rename file dialog when the name is the current one. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileUnsaved": "The changed files stay unsaved. Save them: until then, the project on disk still reads the old name, and Therion won't find the file.",
+  "@renameFileUnsaved": {
+    "description": "Under the lines the rename of a file changes. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameLookingForChanges": "Looking for the changes…",
+  "@renameLookingForChanges": {
+    "description": "Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget",
+    "type": "text"
+  },
+  "renameScrapDialogTitle": "Rename scrap",
+  "@renameScrapDialogTitle": {
+    "description": "Title of the rename scrap dialog. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapEndscrapWarning": "Therion doesn't accept this ID on endscrap, so it will be removed from there. Nothing else depends on it.",
+  "@renameScrapEndscrapWarning": {
+    "description": "Warning of the rename scrap dialog when the endscrap line loses its ID, because Therion doesn't accept the new one there. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapFailed": "The scrap couldn't be renamed.",
+  "@renameScrapFailed": {
+    "description": "Error of the rename scrap dialog when the rename failed. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapIDTaken": "{kind, select, area{An area} centreline{A centreline} line{A line} map{A map} point{A point} scrap{A scrap} station{A station} survey{A survey} other{Another object}} of the same survey already has this ID: {place}.",
+  "@renameScrapIDTaken": {
+    "description": "Error under the new ID field of the rename scrap dialog when another object has the ID, with its file and line. Used on: MPRenameScrapDialogWidget",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String",
+        "example": "cave.th:3"
+      }
+    }
+  },
+  "renameScrapInvalidID": "Therion doesn't accept this ID: use letters without accents, digits, _, - and /, and, after the first character, also ', *, +, comma and period.",
+  "@renameScrapInvalidID": {
+    "description": "Error under the new ID field of the rename scrap dialog when Therion doesn't accept the ID. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapNewIDHelper": "Only the scrap's own ID: it stays where it is.",
+  "@renameScrapNewIDHelper": {
+    "description": "Helper under the new ID field of the rename scrap dialog: the ID goes without its survey. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapNewIDLabel": "New ID",
+  "@renameScrapNewIDLabel": {
+    "description": "Label of the new ID field of the rename scrap dialog. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapNoReferences": "The project's files don't have this scrap.",
+  "@renameScrapNoReferences": {
+    "description": "Error under the new ID field of the rename scrap dialog when not even the scrap's line was found. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapSameID": "This is already the scrap's ID.",
+  "@renameScrapSameID": {
+    "description": "Error under the new ID field of the rename scrap dialog when the new ID is the current one. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapScrapLabel": "Scrap",
+  "@renameScrapScrapLabel": {
+    "description": "Label of the scrap field of the rename scrap dialog. Used on: MPRenameScrapDialogWidget",
+    "type": "text"
+  },
+  "renameScrapUnknownScrap": "No scrap of the project has this ID.",
+  "@renameScrapUnknownScrap": {
+    "description": "Error under the scrap field of the rename scrap dialog when its text names no scrap, or several. Used on: MPRenameScrapDialogWidget",
     "type": "text"
   },
   "renameStationConfirmMerge": "Rename anyway",
@@ -4286,12 +4983,12 @@
     "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
-  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
+  "textEditorRedoTooltip": "Redo",
   "@textEditorRedoTooltip": {
     "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
-  "textEditorReplaceAllButton": "Replace All",
+  "textEditorReplaceAllButton": "Replace all",
   "@textEditorReplaceAllButton": {
     "description": "Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar",
     "type": "text"
@@ -4321,7 +5018,7 @@
     "description": "Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget",
     "type": "text"
   },
-  "textEditorTabSaveAs": "Save as (Shift+Ctrl+S)",
+  "textEditorTabSaveAs": "Save as",
   "@textEditorTabSaveAs": {
     "description": "The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage",
     "type": "text"
@@ -4340,7 +5037,7 @@
   "@textEditorToggleComment": {
     "description": "Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField"
   },
-  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
+  "textEditorUndoTooltip": "Undo",
   "@textEditorUndoTooltip": {
     "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
@@ -4361,7 +5058,7 @@
   "@th2BrokenFileEditAsText": {
     "description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
   },
-  "th2BrokenFileEditAsTextTooltip": "Edit as text (F2)",
+  "th2BrokenFileEditAsTextTooltip": "Edit as text",
   "@th2BrokenFileEditAsTextTooltip": {
     "description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
   },
@@ -4412,11 +5109,11 @@
       }
     }
   },
-  "th2EditModeCanvasTooltip": "Canvas (F2)",
+  "th2EditModeCanvasTooltip": "Canvas",
   "@th2EditModeCanvasTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
   },
-  "th2EditModeTextTooltip": "Text (F2)",
+  "th2EditModeTextTooltip": "Text",
   "@th2EditModeTextTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"
   },
@@ -4592,7 +5289,7 @@
     "description": "Tooltip of the tab on the zoom loupe's top edge, which drags the loupe; a double click puts it back in its default corner. Used on: lib/src/widgets/mp_loupe_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageAddArea": "Add area (A)",
+  "th2FileEditPageAddArea": "Add area",
   "@th2FileEditPageAddArea": {
     "description": "The label for the add area button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4610,7 +5307,7 @@
     "description": "The label for the add element options button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
   },
-  "th2FileEditPageAddFreehandLine": "Add freehand line (F)",
+  "th2FileEditPageAddFreehandLine": "Add freehand line",
   "@th2FileEditPageAddFreehandLine": {
     "description": "The label for the add freehand line button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4623,17 +5320,17 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddImageButton": "Add image (I)",
+  "th2FileEditPageAddImageButton": "Add image",
   "@th2FileEditPageAddImageButton": {
     "description": "The label for the add image button. Used on: _MPAvailableImagesWidgetState.build, _TH2FileEditPageState._addElementButtons",
     "type": "text"
   },
-  "th2FileEditPageAddLine": "Add line (L)",
+  "th2FileEditPageAddLine": "Add line",
   "@th2FileEditPageAddLine": {
     "description": "The label for the add line button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
   },
-  "th2FileEditPageAddLineSegments": "Add line segments between selected line segments (/)",
+  "th2FileEditPageAddLineSegments": "Add line segments between selected line segments",
   "@th2FileEditPageAddLineSegments": {
     "description": "Tooltip for the add line segments FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart",
     "type": "text"
@@ -4654,7 +5351,7 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddPoint": "Add point (P)",
+  "th2FileEditPageAddPoint": "Add point",
   "@th2FileEditPageAddPoint": {
     "description": "The label for the add point button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4667,7 +5364,7 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddScrapButton": "Add scrap (K)",
+  "th2FileEditPageAddScrapButton": "Add scrap",
   "@th2FileEditPageAddScrapButton": {
     "description": "The label for the add scrap button. Used on: TH2FileEditActionButtonsWidget._addElementButtons",
     "type": "text"
@@ -4677,22 +5374,22 @@
     "description": "The title for the change image dialog. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageChangeImageTool": "Change image (Alt+I)",
+  "th2FileEditPageChangeImageTool": "Change image",
   "@th2FileEditPageChangeImageTool": {
     "description": "The label for the change image tool button. Used on: _TH2FileEditPageState._changeImageButton",
     "type": "text"
   },
-  "th2FileEditPageConvertLineSegmentsToBezier": "Convert line segments to Bézier (J)",
+  "th2FileEditPageConvertLineSegmentsToBezier": "Convert line segments to Bézier",
   "@th2FileEditPageConvertLineSegmentsToBezier": {
     "description": "Tooltip for the convert line segments to Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageConvertLineSegmentsToStraight": "Convert line segments to straight (Shift+J)",
+  "th2FileEditPageConvertLineSegmentsToStraight": "Convert line segments to straight",
   "@th2FileEditPageConvertLineSegmentsToStraight": {
     "description": "Tooltip for the convert line segments to straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageCopyElements": "Copy elements (Ctrl+C)",
+  "th2FileEditPageCopyElements": "Copy elements",
   "@th2FileEditPageCopyElements": {
     "description": "Tooltip for the copy elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4707,7 +5404,7 @@
     "description": "Tooltip for the create map connection lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageCutElements": "Cut elements (Ctrl+X)",
+  "th2FileEditPageCutElements": "Cut elements",
   "@th2FileEditPageCutElements": {
     "description": "Tooltip for the cut elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4717,12 +5414,12 @@
     "description": "The tooltip for the cut scrap button. Used on: TH2ElementTreeRowWidget._menuItems",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllElements": "Deselect all elements (Esc)",
+  "th2FileEditPageDeselectAllElements": "Deselect all elements",
   "@th2FileEditPageDeselectAllElements": {
     "description": "Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllEndPoints": "Deselect all end points (Esc)",
+  "th2FileEditPageDeselectAllEndPoints": "Deselect all line points",
   "@th2FileEditPageDeselectAllEndPoints": {
     "description": "Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4732,7 +5429,7 @@
     "description": "Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageDuplicateElements": "Duplicate elements (Ctrl+D)",
+  "th2FileEditPageDuplicateElements": "Duplicate elements",
   "@th2FileEditPageDuplicateElements": {
     "description": "Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4756,12 +5453,12 @@
     "description": "Tooltip for enabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageHelpDialogTitle": "TH2 File Edit Help",
+  "th2FileEditPageHelpDialogTitle": "Drawing editor help",
   "@th2FileEditPageHelpDialogTitle": {
     "description": "The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageHideSelectedElements": "Hide selected elements (Ctrl+H)",
+  "th2FileEditPageHideSelectedElements": "Hide selected elements",
   "@th2FileEditPageHideSelectedElements": {
     "description": "Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart",
     "type": "text"
@@ -4806,7 +5503,7 @@
     "description": "Tooltip for the visibility checkbox on each image row. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageInteractiveSimplifyLines": "Interactive simplify lines (Ctrl+Alt+Shift+L)",
+  "th2FileEditPageInteractiveSimplifyLines": "Interactive simplify lines",
   "@th2FileEditPageInteractiveSimplifyLines": {
     "description": "Tooltip for the interactive simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4886,7 +5583,7 @@
     "description": "Title of the interactive line simplification dialog. Used on: MPInteractiveLineSimplificationDialogWidget",
     "type": "text"
   },
-  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding extremities (Ctrl+J)",
+  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding extremities",
   "@th2FileEditPageJoinLinesAtCoincidingExtremities": {
     "description": "Tooltip for the join lines at coinciding extremities FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4896,7 +5593,7 @@
     "description": "The label for the load image button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPageLoadingFile": "Loading file {filename} ...",
+  "th2FileEditPageLoadingFile": "Loading file {filename}…",
   "@th2FileEditPageLoadingFile": {
     "description": "The label for the loading file message. Used on: _TH2FileEditPageState.build",
     "type": "text",
@@ -4904,27 +5601,27 @@
       "filename": {}
     }
   },
-  "th2FileEditPageMergeAreas": "Merge areas (Ctrl+Alt+M)",
+  "th2FileEditPageMergeAreas": "Merge areas",
   "@th2FileEditPageMergeAreas": {
     "description": "Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally (Alt+M)",
+  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally",
   "@th2FileEditPageMirrorElementsHorizontally": {
     "description": "Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically (Ctrl+M)",
+  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically",
   "@th2FileEditPageMirrorElementsVertically": {
     "description": "Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally (Alt+M)",
+  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally",
   "@th2FileEditPageMirrorImageHorizontally": {
     "description": "Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorImageVertically": "Mirror image vertically (Ctrl+M)",
+  "th2FileEditPageMirrorImageVertically": "Mirror image vertically",
   "@th2FileEditPageMirrorImageVertically": {
     "description": "Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4939,22 +5636,22 @@
     "description": "The label for the no undo available message. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageNodeEditTool": "Node/line edit (N)",
+  "th2FileEditPageNodeEditTool": "Edit line",
   "@th2FileEditPageNodeEditTool": {
     "description": "The label for the node edit tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
   },
-  "th2FileEditPageOpenOptionWindow": "Open options window (O)",
+  "th2FileEditPageOpenOptionWindow": "Open options window",
   "@th2FileEditPageOpenOptionWindow": {
     "description": "Tooltip for the open option window FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageOptionTool": "Option edit (O)",
+  "th2FileEditPageOptionTool": "Option edit",
   "@th2FileEditPageOptionTool": {
     "description": "The label for the option tool button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPagePanToOtherLineEnd": "Pan to other end of line (E)",
+  "th2FileEditPagePanToOtherLineEnd": "Pan to other end of line",
   "@th2FileEditPagePanToOtherLineEnd": {
     "description": "Tooltip for the pan to other line end FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart",
     "type": "text"
@@ -4964,12 +5661,12 @@
     "description": "The label for the pan tool button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPagePasteElements": "Paste elements (Ctrl+V)",
+  "th2FileEditPagePasteElements": "Paste elements",
   "@th2FileEditPagePasteElements": {
     "description": "Tooltip for the paste elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageRedo": "Redo '{redoDescription}' (Ctrl+Shift+Z)",
+  "th2FileEditPageRedo": "Redo '{redoDescription}'",
   "@th2FileEditPageRedo": {
     "description": "The label for the redo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus",
     "type": "text",
@@ -4977,7 +5674,7 @@
       "redoDescription": {}
     }
   },
-  "th2FileEditPageRemoveButton": "Remove (Del)",
+  "th2FileEditPageRemoveButton": "Remove",
   "@th2FileEditPageRemoveButton": {
     "description": "The label for the remove tool button. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
@@ -4997,22 +5694,22 @@
     "description": "Tooltip for resetting image translation, scale and rotation from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageReverseLine": "Reverse line (R)",
+  "th2FileEditPageReverseLine": "Reverse line",
   "@th2FileEditPageReverseLine": {
     "description": "Tooltip for the reverse line FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSave": "Save (Ctrl+S)",
+  "th2FileEditPageSave": "Save",
   "@th2FileEditPageSave": {
     "description": "The label for the save button. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageSaveAs": "Save as (Shift+Ctrl+S)",
+  "th2FileEditPageSaveAs": "Save as",
   "@th2FileEditPageSaveAs": {
     "description": "The label for the save as button. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageSaveAsDialogTitle": "Save TH2 file as",
+  "th2FileEditPageSaveAsDialogTitle": "Save .th2 file as",
   "@th2FileEditPageSaveAsDialogTitle": {
     "description": "The title for the save as dialog. Used on: TH2FileEditControllerBase.saveAsTH2File",
     "type": "text"
@@ -5119,47 +5816,47 @@
     "description": "Title for the search and select dialog. Used on: MPSearchSelectDialogWidget",
     "type": "text"
   },
-  "th2FileEditPageSelectAllElements": "Select all elements (Ctrl+A)",
+  "th2FileEditPageSelectAllElements": "Select all elements",
   "@th2FileEditPageSelectAllElements": {
     "description": "Tooltip for the select all elements FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSelectAllEndPoints": "Select all end points (Ctrl+A)",
+  "th2FileEditPageSelectAllEndPoints": "Select all line points",
   "@th2FileEditPageSelectAllEndPoints": {
     "description": "Tooltip for the select all end points FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSelectTool": "Select (C)",
+  "th2FileEditPageSelectTool": "Select",
   "@th2FileEditPageSelectTool": {
     "description": "The label for the select tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
   },
-  "th2FileEditPageSelectionWindowZoomStatusBarMessage": "Select a zoom area",
+  "th2FileEditPageSelectionWindowZoomStatusBarMessage": "Drag to draw the zoom rectangle",
   "@th2FileEditPageSelectionWindowZoomStatusBarMessage": {
-    "description": "The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
+    "description": "The status bar message for the draw zoom rectangle tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
     "type": "text"
   },
-  "th2FileEditPageShowAllHiddenElements": "Show all hidden elements (Ctrl+H)",
+  "th2FileEditPageShowAllHiddenElements": "Show all hidden elements",
   "@th2FileEditPageShowAllHiddenElements": {
     "description": "Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLines": "Simplify lines (Ctrl+L)",
+  "th2FileEditPageSimplifyLines": "Simplify lines",
   "@th2FileEditPageSimplifyLines": {
     "description": "Tooltip for the simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLinesForcingBezier": "Simplify lines forcing Bézier (Ctrl+Alt+L)",
+  "th2FileEditPageSimplifyLinesForcingBezier": "Simplify lines forcing Bézier",
   "@th2FileEditPageSimplifyLinesForcingBezier": {
     "description": "Tooltip for the simplify lines forcing Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLinesForcingStraight": "Simplify lines forcing straight (Ctrl+Shift+L)",
+  "th2FileEditPageSimplifyLinesForcingStraight": "Simplify lines forcing straight",
   "@th2FileEditPageSimplifyLinesForcingStraight": {
     "description": "Tooltip for the simplify lines forcing straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSmoothLineSegments": "Turn on smooth option on line segments (S)",
+  "th2FileEditPageSmoothLineSegments": "Toggle smooth option on line segments",
   "@th2FileEditPageSmoothLineSegments": {
     "description": "Tooltip for the smooth line segments FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5169,32 +5866,32 @@
     "description": "The label for the snap tool button. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split line at selected end points (Ctrl+P)",
+  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split at selected line points",
   "@th2FileEditPageSplitLineAtSelectedEndPoints": {
     "description": "Tooltip for the split line at selected end points FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSplitLinesAtCrossings": "Split selected lines at crossings (Ctrl+Shift+X)",
+  "th2FileEditPageSplitLinesAtCrossings": "Split selected lines at crossings",
   "@th2FileEditPageSplitLinesAtCrossings": {
     "description": "Tooltip for the split selected lines at crossings FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": "Hide all grids (Ctrl+G)",
+  "th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": "Hide all grids",
   "@th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": {
     "description": "Tooltip for the toggle-all grid visibility button when all grids are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": "Show all grids (Ctrl+G)",
+  "th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": "Show all grids",
   "@th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": {
     "description": "Tooltip for the toggle-all grid visibility button when any grid is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": "Hide all images (Ctrl+I)",
+  "th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": "Hide all images",
   "@th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": {
     "description": "Tooltip for the toggle-all image visibility button when all images are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": "Show all images (Ctrl+I)",
+  "th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": "Show all images",
   "@th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": {
     "description": "Tooltip for the toggle-all image visibility button when any image is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
@@ -5209,12 +5906,17 @@
     "description": "File-row menu label when a scrap is hidden. Used on: THProjectTreeNodeWidget._menuChildren",
     "type": "text"
   },
-  "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines (Ctrl+Alt+R)",
+  "th2FileEditPageToggleCloseOption": "Toggle close option on selected lines",
+  "@th2FileEditPageToggleCloseOption": {
+    "description": "Tooltip of the button that toggles the close option of the selected lines, and its item in the menu bar of macOS. Used on: TH2FileEditStateContextFABs, MPMenuBarController",
+    "type": "text"
+  },
+  "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines",
   "@th2FileEditPageToggleDirectionTicks": {
     "description": "Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleLoupe": "Toggle loupe (Ctrl+Alt+Z)",
+  "th2FileEditPageToggleLoupe": "Toggle loupe",
   "@th2FileEditPageToggleLoupe": {
     "description": "Tooltip for the toolbar FAB that shows or hides the zoom loupe. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
     "type": "text"
@@ -5224,17 +5926,22 @@
     "description": "Tooltip for the scrap-row eye button. Used on: TH2ElementTreeRowWidget._buildScrapVisibilityButton",
     "type": "text"
   },
-  "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines (B)",
+  "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines",
   "@th2FileEditPageToggleSlopeBorderOption": {
     "description": "Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements (V)",
+  "th2FileEditPageToggleSnap": "Toggle snap",
+  "@th2FileEditPageToggleSnap": {
+    "description": "Menu item that turns all snapping on or off. Used on: lib/src/controllers/mp_menu_bar_controller.dart",
+    "type": "text"
+  },
+  "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements",
   "@th2FileEditPageToggleVisibilityOption": {
     "description": "Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageUndo": "Undo '{undoDescription}' (Ctrl+Z)",
+  "th2FileEditPageUndo": "Undo '{undoDescription}'",
   "@th2FileEditPageUndo": {
     "description": "The label for the undo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus",
     "type": "text",
@@ -5242,44 +5949,44 @@
       "undoDescription": {}
     }
   },
-  "th2FileEditPageZoomIn": "Zoom In (=)",
+  "th2FileEditPageZoomIn": "Zoom in",
   "@th2FileEditPageZoomIn": {
     "description": "The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOneToOne": "Zoom 1:1 (1)",
+  "th2FileEditPageZoomOneToOne": "Zoom 1:1",
   "@th2FileEditPageZoomOneToOne": {
     "description": "The label for the zoom 1:1 button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOptions": "Zoom Options",
+  "th2FileEditPageZoomOptions": "Zoom options",
   "@th2FileEditPageZoomOptions": {
     "description": "The label for the zoom options button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOut": "Zoom Out (-)",
+  "th2FileEditPageZoomOut": "Zoom out",
   "@th2FileEditPageZoomOut": {
     "description": "The label for the zoom out button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOutFile": "Show file (4)",
+  "th2FileEditPageZoomOutFile": "Show file",
   "@th2FileEditPageZoomOutFile": {
     "description": "The label for the show file zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOutScrap": "Show scrap (3)",
+  "th2FileEditPageZoomOutScrap": "Show scrap",
   "@th2FileEditPageZoomOutScrap": {
     "description": "The label for the show scrap zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomToSelection": "Zoom to selection (2)",
+  "th2FileEditPageZoomToSelection": "Zoom to selection",
   "@th2FileEditPageZoomToSelection": {
     "description": "The label for the zoom to selection button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomToSelectionWindow": "Zoom selection window (5)",
+  "th2FileEditPageZoomToSelectionWindow": "Draw zoom rectangle",
   "@th2FileEditPageZoomToSelectionWindow": {
-    "description": "The label for the zoom selection window button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
+    "description": "The label for the draw zoom rectangle button, which starts a tool that zooms to the rectangle the user drags. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
   "th2FilePickSVGHeightLabel": "Height",
@@ -5351,6 +6058,10 @@
   "@th2FileProblemPlaOutsideScrap": {
     "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
   },
+  "th2FileProblemRepeatedID": "This ID is already used in the file",
+  "@th2FileProblemRepeatedID": {
+    "description": "Problem of a broken .th2 file: an element has the ID of another one before it. Used on: TH2FileProblemTextAux.userMessage"
+  },
   "th2FileProblemScrapInsideScrap": "Scrap inside another scrap",
   "@th2FileProblemScrapInsideScrap": {
     "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
@@ -5392,6 +6103,10 @@
   "th2FileWarningCommentStart": "Therion reads this line's comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.",
   "@th2FileWarningCommentStart": {
     "description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2FileWarningEndscrapID": "Therion doesn't accept the ID on this endscrap: it must be the ID of its scrap, with only letters without accents, digits, _, / and -. You can also leave it out.",
+  "@th2FileWarningEndscrapID": {
+    "description": "Warning on a .th2 endscrap line whose ID isn't its scrap's, or has a character Therion doesn't accept there, as in 'endscrap x.s'. Used on: TH2FileWarningTextAux.userMessage"
   },
   "th2FileWarningNameCase": "Therion knows commands and option names only in lowercase, so it doesn't know one on this line, which Mapiah reads in any case.",
   "@th2FileWarningNameCase": {
@@ -5576,9 +6291,13 @@
   "@th2TextKeepEditingButton": {
     "description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"
   },
-  "th2TextLeaveBrokenFileTooltip": "Leave text mode (F2)",
+  "th2TextLeaveBrokenFileTooltip": "Leave text mode",
   "@th2TextLeaveBrokenFileTooltip": {
     "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
+  },
+  "th2TextShownByHistoryMessage": "This step of the text has errors, so Mapiah shows the text instead of the drawing. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.",
+  "@th2TextShownByHistoryMessage": {
+    "description": "Message shown when an undo or redo on the canvas leads to a text with errors, so text mode is opened. Used on: TH2FileEditController"
   },
   "th2TextUnsupportedLineEndingMessage": "This file contains a carriage return without a line feed, which the text editor doesn't support.",
   "@th2TextUnsupportedLineEndingMessage": {
@@ -5634,7 +6353,7 @@
     "description": "The label for the pillar area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
   },
-  "thAreaPillarWithCurtains": "Pillar with Curtains",
+  "thAreaPillarWithCurtains": "Pillar with curtains",
   "@thAreaPillarWithCurtains": {
     "description": "The label for the pillar with curtains area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
@@ -5644,7 +6363,7 @@
     "description": "The label for the pillars area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
   },
-  "thAreaPillarsWithCurtains": "Pillars with Curtains",
+  "thAreaPillarsWithCurtains": "Pillars with curtains",
   "@thAreaPillarsWithCurtains": {
     "description": "The label for the pillars with curtains area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
@@ -5664,7 +6383,7 @@
     "description": "The label for the stalactite area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
   },
-  "thAreaStalactiteStalagmite": "Stalactite-Stalagmite",
+  "thAreaStalactiteStalagmite": "Stalactite-stalagmite",
   "@thAreaStalactiteStalagmite": {
     "description": "The label for the stalactite-stalagmite area type. Used on: MPTextToUser._initializeAreaTypeAsString",
     "type": "text"
@@ -5739,7 +6458,7 @@
     "description": "The label for the border command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString",
     "type": "text"
   },
-  "thCommandOptionCS": "Coordinate System",
+  "thCommandOptionCS": "Coordinate system",
   "@thCommandOptionCS": {
     "description": "The label for the Coordinate System command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_cs_option_widget.dart, lib/src/widgets/options/mp_pl_scale_option_widget.dart",
     "type": "text"
@@ -5809,7 +6528,7 @@
     "description": "The label for the ID command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_id_option_widget.dart",
     "type": "text"
   },
-  "thCommandOptionLSize": "L-Size",
+  "thCommandOptionLSize": "L-size",
   "@thCommandOptionLSize": {
     "description": "The label for the L size command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_double_value_option_widget.dart",
     "type": "text"
@@ -5869,7 +6588,7 @@
     "description": "The label for the point/line/line segment scale command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString",
     "type": "text"
   },
-  "thCommandOptionPassageHeightValue": "Passage Height",
+  "thCommandOptionPassageHeightValue": "Passage height",
   "@thCommandOptionPassageHeightValue": {
     "description": "The label for the passage height value command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString",
     "type": "text"
@@ -5919,7 +6638,7 @@
     "description": "The label for the smooth command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString",
     "type": "text"
   },
-  "thCommandOptionStationNames": "Station Names",
+  "thCommandOptionStationNames": "Station names",
   "@thCommandOptionStationNames": {
     "description": "The label for the station names command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_station_names_option_widget.dart, lib/src/widgets/options/mp_stations_option_widget.dart",
     "type": "text"
@@ -5944,7 +6663,7 @@
     "description": "The label for the title command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
   },
-  "thCommandOptionUnrecognized": "Unrecognized Command Option",
+  "thCommandOptionUnrecognized": "Unrecognized command option",
   "@thCommandOptionUnrecognized": {
     "description": "The label for the unrecognized command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
@@ -6059,7 +6778,7 @@
     "description": "The label for the XTherion config element type. Used on: MPTextToUser._initializeElementTypeAsString",
     "type": "text"
   },
-  "thLineAbyssEntrance": "Abyss Entrance",
+  "thLineAbyssEntrance": "Abyss entrance",
   "@thLineAbyssEntrance": {
     "description": "The label for the abyss entrance line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6074,12 +6793,12 @@
     "description": "The label for the border line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineCeilingMeander": "Ceiling Meander",
+  "thLineCeilingMeander": "Ceiling meander",
   "@thLineCeilingMeander": {
     "description": "The label for the ceiling meander line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineCeilingStep": "Ceiling Step",
+  "thLineCeilingStep": "Ceiling step",
   "@thLineCeilingStep": {
     "description": "The label for the ceiling step line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6104,17 +6823,17 @@
     "description": "The label for the fault line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineFixedLadder": "Fixed Ladder",
+  "thLineFixedLadder": "Fixed ladder",
   "@thLineFixedLadder": {
     "description": "The label for the fixed ladder line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineFloorMeander": "Floor Meander",
+  "thLineFloorMeander": "Floor meander",
   "@thLineFloorMeander": {
     "description": "The label for the floor meander line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineFloorStep": "Floor Step",
+  "thLineFloorStep": "Floor step",
   "@thLineFloorStep": {
     "description": "The label for the floor step line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6144,12 +6863,12 @@
     "description": "The label for the label line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineLowCeiling": "Low Ceiling",
+  "thLineLowCeiling": "Low ceiling",
   "@thLineLowCeiling": {
     "description": "The label for the low ceiling line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineMapConnection": "Map Connection",
+  "thLineMapConnection": "Map connection",
   "@thLineMapConnection": {
     "description": "The label for the map connection line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6169,7 +6888,7 @@
     "description": "The label for the pit line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLinePitChimney": "Pit Chimney",
+  "thLinePitChimney": "Pit chimney",
   "@thLinePitChimney": {
     "description": "The label for the pit chimney line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6179,22 +6898,22 @@
     "description": "The label for the pitch line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineRimstoneDam": "Rimstone Dam",
+  "thLineRimstoneDam": "Rimstone dam",
   "@thLineRimstoneDam": {
     "description": "The label for the rimstone dam line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineRimstonePool": "Rimstone Pool",
+  "thLineRimstonePool": "Rimstone pool",
   "@thLineRimstonePool": {
     "description": "The label for the rimstone pool line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineRockBorder": "Rock Border",
+  "thLineRockBorder": "Rock border",
   "@thLineRockBorder": {
     "description": "The label for the rock border line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineRockEdge": "Rock Edge",
+  "thLineRockEdge": "Rock edge",
   "@thLineRockEdge": {
     "description": "The label for the rock edge line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6204,7 +6923,7 @@
     "description": "The label for the rope line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineRopeLadder": "Rope Ladder",
+  "thLineRopeLadder": "Rope ladder",
   "@thLineRopeLadder": {
     "description": "The label for the rope ladder line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6239,7 +6958,7 @@
     "description": "The label for the unknown line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineViaFerrata": "Via Ferrata",
+  "thLineViaFerrata": "Via ferrata",
   "@thLineViaFerrata": {
     "description": "The label for the via ferrata line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6254,7 +6973,7 @@
     "description": "The label for the wall line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
   },
-  "thLineWaterFlow": "Water Flow",
+  "thLineWaterFlow": "Water flow",
   "@thLineWaterFlow": {
     "description": "The label for the water flow line type. Used on: MPTextToUser._initializeLineTypeAsString",
     "type": "text"
@@ -6274,12 +6993,12 @@
     "description": "The label for the bottom align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString, MPTextToUser._initializeMultipleChoicePlaceChoiceAsString",
     "type": "text"
   },
-  "thMultipleChoiceAlignBottomLeft": "Bottom Left",
+  "thMultipleChoiceAlignBottomLeft": "Bottom left",
   "@thMultipleChoiceAlignBottomLeft": {
     "description": "The label for the bottom left align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString",
     "type": "text"
   },
-  "thMultipleChoiceAlignBottomRight": "Bottom Right",
+  "thMultipleChoiceAlignBottomRight": "Bottom right",
   "@thMultipleChoiceAlignBottomRight": {
     "description": "The label for the bottom right align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString",
     "type": "text"
@@ -6304,12 +7023,12 @@
     "description": "The label for the top align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString, MPTextToUser._initializeMultipleChoicePlaceChoiceAsString",
     "type": "text"
   },
-  "thMultipleChoiceAlignTopLeft": "Top Left",
+  "thMultipleChoiceAlignTopLeft": "Top left",
   "@thMultipleChoiceAlignTopLeft": {
     "description": "The label for the top left align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString",
     "type": "text"
   },
-  "thMultipleChoiceAlignTopRight": "Top Right",
+  "thMultipleChoiceAlignTopRight": "Top right",
   "@thMultipleChoiceAlignTopRight": {
     "description": "The label for the top right align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString",
     "type": "text"
@@ -6399,12 +7118,12 @@
     "description": "The label for the aragonite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointArcheoExcavation": "Archeo Excavation",
+  "thPointArcheoExcavation": "Archeo excavation",
   "@thPointArcheoExcavation": {
     "description": "The label for the archeo excavation point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointArcheoMaterial": "Archeo Material",
+  "thPointArcheoMaterial": "Archeo material",
   "@thPointArcheoMaterial": {
     "description": "The label for the archeo material point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6439,7 +7158,7 @@
     "description": "The label for the borehole point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointBreakdownChoke": "Breakdown Choke",
+  "thPointBreakdownChoke": "Breakdown choke",
   "@thPointBreakdownChoke": {
     "description": "The label for the breakdown choke point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6454,7 +7173,7 @@
     "description": "The label for the camp point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointCavePearl": "Cave Pearl",
+  "thPointCavePearl": "Cave pearl",
   "@thPointCavePearl": {
     "description": "The label for the cave pearl point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6464,12 +7183,12 @@
     "description": "The label for the clay point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointClayChoke": "Clay Choke",
+  "thPointClayChoke": "Clay choke",
   "@thPointClayChoke": {
     "description": "The label for the clay choke point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointClayTree": "Clay Tree",
+  "thPointClayTree": "Clay tree",
   "@thPointClayTree": {
     "description": "The label for the clay tree point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6519,32 +7238,32 @@
     "description": "The label for the dimensions point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscPillar": "Disc Pillar",
+  "thPointDiscPillar": "Disc pillar",
   "@thPointDiscPillar": {
     "description": "The label for the disc pillar point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscPillars": "Disc Pillars",
+  "thPointDiscPillars": "Disc pillars",
   "@thPointDiscPillars": {
     "description": "The label for the disc pillars point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscStalactite": "Disc Stalactite",
+  "thPointDiscStalactite": "Disc stalactite",
   "@thPointDiscStalactite": {
     "description": "The label for the disc stalactite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscStalactites": "Disc Stalactites",
+  "thPointDiscStalactites": "Disc stalactites",
   "@thPointDiscStalactites": {
     "description": "The label for the disc stalactites point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscStalagmite": "Disc Stalagmite",
+  "thPointDiscStalagmite": "Disc stalagmite",
   "@thPointDiscStalagmite": {
     "description": "The label for the disc stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointDiscStalagmites": "Disc Stalagmites",
+  "thPointDiscStalagmites": "Disc stalagmites",
   "@thPointDiscStalagmites": {
     "description": "The label for the disc stalagmites point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6554,7 +7273,7 @@
     "description": "The label for the disk point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointElectricLight": "Electric Light",
+  "thPointElectricLight": "Electric light",
   "@thPointElectricLight": {
     "description": "The label for the electric light point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6564,7 +7283,7 @@
     "description": "The label for the entrance point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointExVoto": "Ex Voto",
+  "thPointExVoto": "Ex voto",
   "@thPointExVoto": {
     "description": "The label for the ex voto point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6574,7 +7293,7 @@
     "description": "The label for the extra point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointFixedLadder": "Fixed Ladder",
+  "thPointFixedLadder": "Fixed ladder",
   "@thPointFixedLadder": {
     "description": "The label for the fixed ladder point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6584,7 +7303,7 @@
     "description": "The label for the flowstone point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointFlowstoneChoke": "Flowstone Choke",
+  "thPointFlowstoneChoke": "Flowstone choke",
   "@thPointFlowstoneChoke": {
     "description": "The label for the flowstone choke point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6614,7 +7333,7 @@
     "description": "The label for the gypsum point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointGypsumFlower": "Gypsum Flower",
+  "thPointGypsumFlower": "Gypsum flower",
   "@thPointGypsumFlower": {
     "description": "The label for the gypsum flower point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6639,7 +7358,7 @@
     "description": "The label for the helictites point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointHumanBones": "Human Bones",
+  "thPointHumanBones": "Human bones",
   "@thPointHumanBones": {
     "description": "The label for the human bones point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6649,17 +7368,17 @@
     "description": "The label for the ice point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointIcePillar": "Ice Pillar",
+  "thPointIcePillar": "Ice pillar",
   "@thPointIcePillar": {
     "description": "The label for the ice pillar point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointIceStalactite": "Ice Stalactite",
+  "thPointIceStalactite": "Ice stalactite",
   "@thPointIceStalactite": {
     "description": "The label for the ice stalactite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointIceStalagmite": "Ice Stalagmite",
+  "thPointIceStalagmite": "Ice stalagmite",
   "@thPointIceStalagmite": {
     "description": "The label for the ice stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6674,12 +7393,12 @@
     "description": "The label for the label point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointLowEnd": "Low End",
+  "thPointLowEnd": "Low end",
   "@thPointLowEnd": {
     "description": "The label for the low end point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointMapConnection": "Map Connection",
+  "thPointMapConnection": "Map connection",
   "@thPointMapConnection": {
     "description": "The label for the map connection point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6704,32 +7423,32 @@
     "description": "The label for the mudcrack point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointNameplate": "Name Plate",
+  "thPointNameplate": "Name plate",
   "@thPointNameplate": {
     "description": "The label for the name plate point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointNarrowEnd": "Narrow End",
+  "thPointNarrowEnd": "Narrow end",
   "@thPointNarrowEnd": {
     "description": "The label for the narrow end point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointNoEquipment": "No Equipment",
+  "thPointNoEquipment": "No equipment",
   "@thPointNoEquipment": {
     "description": "The label for the no equipment point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointNoWheelchair": "No Wheelchair",
+  "thPointNoWheelchair": "No wheelchair",
   "@thPointNoWheelchair": {
     "description": "The label for the no wheelchair point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointPaleoMaterial": "Paleo Material",
+  "thPointPaleoMaterial": "Paleo material",
   "@thPointPaleoMaterial": {
     "description": "The label for the paleo material point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointPassageHeight": "Passage Height",
+  "thPointPassageHeight": "Passage height",
   "@thPointPassageHeight": {
     "description": "The label for the passage height point type. Used on: MPTextToUser._initializePointTypeAsString, lib/src/widgets/options/mp_passage_height_option_widget.dart",
     "type": "text"
@@ -6754,7 +7473,7 @@
     "description": "The label for the pillar point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointPillarWithCurtains": "Pillar With Curtains",
+  "thPointPillarWithCurtains": "Pillar with curtains",
   "@thPointPillarWithCurtains": {
     "description": "The label for the pillar with curtains point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6764,7 +7483,7 @@
     "description": "The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointPillarsWithCurtains": "Pillars With Curtains",
+  "thPointPillarsWithCurtains": "Pillars with curtains",
   "@thPointPillarsWithCurtains": {
     "description": "The label for the pillars with curtains point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6779,7 +7498,7 @@
     "description": "The label for the raft point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointRaftCone": "Raft Cone",
+  "thPointRaftCone": "Raft cone",
   "@thPointRaftCone": {
     "description": "The label for the raft cone point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6789,12 +7508,12 @@
     "description": "The label for the remark point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointRimstoneDam": "Rimstone Dam",
+  "thPointRimstoneDam": "Rimstone dam",
   "@thPointRimstoneDam": {
     "description": "The label for the rimstone dam point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointRimstonePool": "Rimstone Pool",
+  "thPointRimstonePool": "Rimstone pool",
   "@thPointRimstonePool": {
     "description": "The label for the rimstone pool point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6809,7 +7528,7 @@
     "description": "The label for the rope point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointRopeLadder": "Rope Ladder",
+  "thPointRopeLadder": "Rope ladder",
   "@thPointRopeLadder": {
     "description": "The label for the rope ladder point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6829,7 +7548,7 @@
     "description": "The label for the section point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointSeedGermination": "Seed Germination",
+  "thPointSeedGermination": "Seed germination",
   "@thPointSeedGermination": {
     "description": "The label for the seed germination point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6844,7 +7563,7 @@
     "description": "The label for the snow point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointSodaStraw": "Soda Straw",
+  "thPointSodaStraw": "Soda straw",
   "@thPointSodaStraw": {
     "description": "The label for the soda straw point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6859,7 +7578,7 @@
     "description": "The label for the stalactite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointStalactiteStalagmite": "Stalactite Stalagmite",
+  "thPointStalactiteStalagmite": "Stalactite stalagmite",
   "@thPointStalactiteStalagmite": {
     "description": "The label for the stalactite stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6869,7 +7588,7 @@
     "description": "The label for the stalactites point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointStalactitesStalagmites": "Stalactites Stalagmites",
+  "thPointStalactitesStalagmites": "Stalactites stalagmites",
   "@thPointStalactitesStalagmites": {
     "description": "The label for the stalactites stalagmites point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6889,7 +7608,7 @@
     "description": "The label for the station point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointStationName": "Station Name",
+  "thPointStationName": "Station name",
   "@thPointStationName": {
     "description": "The label for the station name point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6904,7 +7623,7 @@
     "description": "The label for the traverse point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointTreeTrunk": "Tree Trunk",
+  "thPointTreeTrunk": "Tree trunk",
   "@thPointTreeTrunk": {
     "description": "The label for the tree trunk point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6919,12 +7638,12 @@
     "description": "The label for the unknown point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointVegetableDebris": "Vegetable Debris",
+  "thPointVegetableDebris": "Vegetable debris",
   "@thPointVegetableDebris": {
     "description": "The label for the vegetable debris point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointViaFerrata": "Via Ferrata",
+  "thPointViaFerrata": "Via ferrata",
   "@thPointViaFerrata": {
     "description": "The label for the via ferrata point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6939,7 +7658,7 @@
     "description": "The label for the walkway point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointWallCalcite": "Wall Calcite",
+  "thPointWallCalcite": "Wall calcite",
   "@thPointWallCalcite": {
     "description": "The label for the wall calcite point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
@@ -6949,12 +7668,12 @@
     "description": "The label for the water point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointWaterDrip": "Water Drip",
+  "thPointWaterDrip": "Water drip",
   "@thPointWaterDrip": {
     "description": "The label for the water drip point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointWaterFlow": "Water Flow",
+  "thPointWaterFlow": "Water flow",
   "@thPointWaterFlow": {
     "description": "The label for the water flow point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:mapiah/src/elements/parts/th_angle_unit_part.dart';
 import 'package:mapiah/src/elements/parts/types/th_length_unit_type.dart';
 import 'package:mapiah/src/elements/types/th_area_type.dart';
@@ -16,8 +17,8 @@ export 'package:mapiah/src/constants/mp_int_limits_native.dart'
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'French';
-const String mpReleaseURL = 'https://en.wikipedia.org/wiki/French_language';
+const String mpReleaseName = 'Metamorfose Ambulante';
+const String mpReleaseURL = 'https://www.youtube.com/watch?v=CmB4sfoZkwo';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -29,6 +30,11 @@ const bool mpDebugMousePosition = bool.fromEnvironment(
 const int mpMaximumRestoredWindowDisplayCount = 64;
 const double mpMinimumRestoredWindowVisibleLength = 64;
 
+/// The smallest size the user can give a Mapiah window. The project panel
+/// overflows at less than about 160 of height; the rest is room for bars and
+/// dialogs.
+const Size mpMinWindowSize = Size(480, 360);
+
 // Compile-time flag to indicate we built the app as a Flatpak (set with
 // `--dart-define=isFlatpak=true` when building). Defaults to false.
 const bool mpIsFlatpak = bool.fromEnvironment('isFlatpak', defaultValue: false);
@@ -39,6 +45,33 @@ const bool mpIsAppImage = bool.fromEnvironment(
   'isAppImage',
   defaultValue: false,
 );
+
+/// The build flavor of the experimental Mapiah Multiwindow build
+/// (`flutter build <platform> --flavor multiwindow`). See
+/// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
+const String mpMultiWindowFlavor = 'multiwindow';
+
+/// Whether this is the Mapiah Multiwindow build. A compile-time constant, so
+/// the regular build doesn't contain the multi-window code.
+const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
+
+/// The main window's size when the Multiwindow build starts.
+const Size mpMultiWindowMainWindowSize = Size(1280, 720);
+
+/// The smallest size the user can give a popped-out overlay window of the
+/// Mapiah Multiwindow build, as [mpMinWindowSize]: its title row, with some of its
+/// content, which scrolls.
+const Size mpMultiWindowMinPanelSize = Size(180, 120);
+
+/// The edges and corners that resize a popped-out window without the
+/// system's title bar, on Linux, and the line around it.
+const double mpPanelResizeEdgeSize = 5.0;
+const double mpPanelResizeCornerSize = 12.0;
+const Color mpPanelBorderColor = Color(0xFF8C8C8C);
+
+/// Up to this width or height, in logical pixels, a new window doesn't have
+/// its real size yet: on Linux it starts with a single physical pixel.
+const double mpPlaceholderWindowMaxLength = 1;
 
 // Compile-time flag to indicate we built the app for the Windows installer
 // (set with `--dart-define=isWindowsInstaller=true` when building). Defaults
@@ -54,6 +87,13 @@ const bool mpIsMacOSDmg = bool.fromEnvironment(
   'isMacOSDmg',
   defaultValue: false,
 );
+
+// What the file `data/package` of the AUR package, the deb and the rpm says:
+// see MPPlatform.linuxPackageMarker. Keep them in step with
+// packaging/linux/aur/PKGBUILD.in and packaging/linux/native/build_packages.sh.
+const String mpLinuxPackageMarkerAur = 'aur';
+const String mpLinuxPackageMarkerDeb = 'deb';
+const String mpLinuxPackageMarkerRpm = 'rpm';
 
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
@@ -156,6 +196,10 @@ const String mpIndentation = '  ';
 
 const int mpthMaxEncodingLength = 20;
 const int mpMaxFileLineLength = 80;
+
+/// The fewest points a line needs to be drawn. A line of a file with fewer is
+/// kept only as text.
+const int mpMinimumLinePoints = 2;
 const int mpMaxDecimalPositions = 6;
 const int mpDefaultDecimalPositions = 4;
 const int mpDefaultDecimalPositionsAzimuth = 1;
@@ -288,6 +332,10 @@ const double mpConnectionLineInsetFraction = 1.0 / 20.0;
 /// so P1 = P0 + tangent/3.
 const double mpCatmullRomToBezierHandleFactor = 1.0 / 3.0;
 
+/// Length of the control point handles of the Bézier curve that closes a line,
+/// as a fraction of the distance between the end and the start of the line.
+const double mpClosingBezierHandleLengthFactor = 1.0 / 3.0;
+
 /// Standard Catmull-Rom centripetal parameter for interior anchor tangent
 /// estimation: tangent = 0.5 * (P[i+1] - P[i-1]).
 const double mpCatmullRomInteriorTangentFactor = 0.5;
@@ -312,6 +360,7 @@ const double mpDegreesInCircle = 360.0;
 const double mpLineSimplifyEpsilonOnScreen = 1.0;
 const int mpInteractiveLineSimplificationInitialIntensity = 1;
 const int mpInteractiveLineSimplificationMaxIntensity = 40;
+const double mpInteractiveLineSimplificationDialogWidth = 720;
 const double mpJoinLineExtremityToleranceOnScreen = 3.0;
 const double mpJoinLineExtremityToleranceOnScreenSquared =
     mpJoinLineExtremityToleranceOnScreen * mpJoinLineExtremityToleranceOnScreen;
@@ -723,11 +772,38 @@ const String mpZoomPercentageSuffix = '%';
 const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
+
+/// The icons of the pop out, put back and close buttons in an overlay
+/// window's title (detachable tabs phase 3A, step 7D).
+const double mpOverlayWindowTitleButtonIconSize = 18;
 const double mpOverlayWindowCornerRadius = 18;
+
+/// The corners of a popped-out window on Linux, where Mapiah draws them: the
+/// ones it would have in the drawing area.
+const BorderRadius mpPanelBorderRadius = BorderRadius.all(
+  Radius.circular(mpOverlayWindowCornerRadius),
+);
 const double mpOverlayWindowBlockPadding = 12;
 const double mpOverlayWindowBlockCornerRadius = 14;
 const double mpOverlayWindowBlockElevation = 2;
+
+/// The corners of a file tab's context menu, as those of the blocks of an
+/// overlay window.
+const double mpTabContextMenuCornerRadius = mpOverlayWindowBlockCornerRadius;
 const double mpOverlayWindowOutsidePadding = 32;
+
+/// The line that shows where a dragged file tab lands, and the space around
+/// it.
+const double mpTabDropMarkerWidth = 2;
+const double mpTabDropMarkerSpace = 40;
+
+/// Added to the size of a popped-out overlay window's content: its native
+/// window has a whole number of pixels, so it can lose up to one.
+const double mpPanelSizeRoundingMargin = 1;
+
+/// Left free of the screen by the largest popped-out overlay window, for its
+/// title bar and the taskbar.
+const double mpPanelScreenMargin = 100;
 const double mpSwitchScaleFactor = 0.7;
 const int mpTileWidgetOnHoverAlpha = 50;
 const double mpTileWidgetEdgeInset = 12;
@@ -744,6 +820,25 @@ const double mpOverlayWindowBlockExtraLeftPadding = 8.0;
 const double mpOverlayWindowBlockExtraBottomPadding = 8.0;
 const double mpOverlayWindowMinWidth = 180;
 const double mpCompactHelpDialogMaxWidth = 640;
+
+/// The largest second-level window of a popped-out overlay window (phase 3A,
+/// step 7C2) shown as a popup, which fits its content up to it. Only the
+/// screen limits a satellite window, which fits its content too.
+const Size mpSubPanelMaxSize = Size(320, 480);
+
+/// On Linux, how long no window of a popup's group may be active before the
+/// popup hides: going from one of them to another leaves none active for a
+/// moment.
+const Duration mpPopupHideDelay = Duration(milliseconds: 100);
+
+/// How long a closed window's view stays in memory on Linux, for Flutter to
+/// end the handling of the key that closed it.
+const Duration mpClosedWindowKeepDuration = Duration(seconds: 5);
+
+/// The width and height of a window that fits its content are multiples of
+/// this, a whole number of the screen's pixels with Windows' usual scales
+/// (125%, 150%, 175%), so none is cut by a fraction of a pixel.
+const double mpContentSizedPanelStep = 4;
 const double mpSettingsPageOuterPadding = 16;
 const double mpSettingsPageSectionSpacing = 12;
 const double mpSettingsPageCardPadding = 12;
@@ -765,6 +860,8 @@ const int mpDefaultMaxCharsForTextFields = 20;
 
 const double mpTabBarHeight = 46.0;
 const double mpTabCloseIconSize = 14.0;
+const double mpTabFileKindIconSize = 16.0;
+const double mpTabFileKindIconSpacing = 6.0;
 const double mpTabLabelMaxWidth = 160.0;
 const double mpFilePropertiesEncodingDropdownWidth = 200.0;
 
@@ -808,22 +905,87 @@ const int mpCanvasTileSize = 512;
 /// How many tiles a reused recording keeps at most, each of
 /// [mpCanvasTileSize] squared pixels (1 MB at 512): beyond it, those
 /// farthest from the screen are dropped. A pan back over the kept ones
-/// costs nothing.
+/// costs nothing. A drawing area of 3840 by 2160 pixels shows about 40, or
+/// 70 with the ring around it that pans make beforehand.
 const int mpCanvasTilesMaxCount = 512;
 
-/// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
-/// recording of the canvas is drawn into tiles for pans (see
-/// `THElementsPainter`'s `rasterizeRecording`). Lighter recordings draw
-/// about as fast as tiles, without the cost of making them (about 0.1 s for
-/// an image of the screen and half a screen around it):
-/// the layers of small and medium files stay under about 250 KB, those of a
-/// file with about 74,000 elements and its XVI sketch reach 1 to 1.7 MB.
-const int mpCanvasRecordingRasterizeMinBytes = 512 * 1024;
+/// As [mpCanvasTileSize], for the zoom loupe. Making an image takes longer the
+/// larger it is, however little it draws, and the loupe is small.
+const int mpLoupeTileSize = 128;
 
-/// How far, in logical pixels, an element's drawing may reach beyond its
-/// points (symbols, decorations, labels) and still be drawn when its points
-/// are outside a reused recording's area.
-const double mpCanvasCullingElementMarginOnScreen = 256.0;
+/// As [mpCanvasTilesMaxCount], for the zoom loupe's magnified tiles, each of
+/// [mpLoupeTileSize] squared pixels (64 KB at 128). It shows from 4 to 9 at a
+/// device pixel ratio of 1, and up to 25 at 2.5.
+const int mpLoupeTilesMaxCount = 384;
+
+/// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
+/// recording of the canvas is drawn into tiles (see `THElementsPainter`'s
+/// `rasterizeRecording`). Lighter recordings, of nearly empty drawings, draw
+/// about as fast as tiles. It is low because the tiles serve every frame of
+/// the window, also those that only move the loupe: drawing the recording
+/// of a drawing of some 2,000 lines of text takes about 50 ms each time.
+const int mpCanvasRecordingRasterizeMinBytes = 16 * 1024;
+
+/// How long the canvas must stay without being recorded again, as zooms and
+/// edits do, before its recording is drawn into tiles (see
+/// `THElementsPainter`'s `onTilesNeeded`).
+const Duration mpCanvasTilesIdleDelay = Duration(milliseconds: 250);
+
+/// How long after the last step of a zoom the drawing starts to be drawn sharp,
+/// in pieces that a new step interrupts. It is shorter than the time between
+/// two quick steps of the mouse wheel only when they are slow, as preparing the
+/// pieces of a big drawing also takes a while.
+const Duration mpCanvasZoomEndDelay = Duration(milliseconds: 100);
+
+/// The most that each piece of the sharp drawing after a zoom draws, in line
+/// segments of an XVI sketch. A piece can't be interrupted: with no 3D
+/// acceleration, one takes about 25 ms.
+const int mpCanvasPieceMaxWeight = 1500;
+
+/// How often the sharp drawing being made after a zoom is shown: each time
+/// also delays its end.
+const Duration mpCanvasPiecesShowInterval = Duration(milliseconds: 200);
+
+/// How long an element takes to be drawn, about, in [mpCanvasPieceMaxWeight]'s
+/// line segments.
+const int mpElementDrawingWeight = 3;
+
+/// How far, in logical pixels, the drawing of an image's painter may reach
+/// beyond its points and still be drawn when they are outside a reused
+/// recording's area. The painters of elements give their own area instead (see
+/// `MPElementPainter.cullBounds`).
+const double mpCanvasCullingMarginOnScreen = 256.0;
+
+/// How far, in logical pixels, the smoothed edges of an element may reach
+/// beyond its `MPElementPainter.cullBounds`.
+const double mpElementEdgeMarginOnScreen = 2.0;
+
+/// How far a Therion point symbol may reach from its point, in symbol units.
+/// `t4261` draws them all to check it.
+const double mpPointSymbolReachInSymbolUnits = 1.5;
+
+/// How far a line's decoration or an area's pattern may reach from the line, in
+/// symbol units, besides the `l-size` of a slope. `t4261` draws them all to
+/// check it. In a zoomed out drawing, each line that seems to reach far from
+/// itself is drawn again for changes far from it.
+const double mpLineSymbolReachInSymbolUnits = 0.5;
+
+/// As [mpLineSymbolReachInSymbolUnits], for the decorations with random shapes,
+/// different in each line.
+const double mpRandomLineSymbolReachInSymbolUnits = 1.0;
+
+/// How far a placeholder shape may reach from its point, in point radii,
+/// without its strokes.
+const double mpPointShapeReachInRadii = 2.0;
+
+/// How long the tip of a sharp corner of a stroke may be, in stroke widths:
+/// what Flutter uses by default, as the strokes of lines and point shapes do.
+/// `Paint.strokeMiterLimit` doesn't always say it.
+const double mpDefaultStrokeMiterLimit = 4.0;
+
+/// How many lines of `.th2` files keep what their warnings need, by their text:
+/// see `TH2FileWarningAux`.
+const int mpTH2LineChecksMaxCount = 200000;
 
 /// How many XVI segments share a bounding box for culling.
 const int mpXVISegmentsPerCullingChunk = 256;
@@ -877,6 +1039,10 @@ const double mpOverlayWindowOuterAnchorMargin = 15.0;
 const double mpDiamondLongerDiagonalRatio = math.sqrt2;
 const int mpAreaFillTransparency = 30;
 
+/// The alpha of the fill of a selected area: stronger than
+/// [mpAreaFillTransparency], but still showing what is under the area.
+const int mpSelectedAreaFillTransparency = 80;
+
 /// Default, minimum and maximum of the `TH2Edit_AreaPatternOpacityPercent`
 /// setting: the opacity, in percent, of a Therion area's fill (its
 /// background clean, pattern or painted shapes), with or without a
@@ -890,10 +1056,15 @@ const int mpAreaPatternOpacityMaxPercent = 100;
 const int mpScrapBackgroundFillTransparency = 15;
 
 const double mpLineDirectionTickLength = 10.0;
+
+/// How much longer the direction ticks of a selected line are, and the first
+/// tick of any line.
+const double mpLongLineDirectionTickFactor = 1.5;
 const double mpAverageTangentDelta = 0.1;
 const int mpLineSegmentsPerDirectionTick = 5;
 const double mpXVILineThickness = 1.0;
 
+const double mpSqrt2 = math.sqrt2;
 final double mpSqrt3 = math.sqrt(3);
 final double mpSqrt3Over2 = mpSqrt3 / 2;
 
@@ -920,12 +1091,19 @@ const double mpCompassArrowScreenBodyWidth = 3.0;
 const double mpCompassArrowHeadReferenceLengthOnScreen = 18.0;
 const double mpCompassArrowSideFactor = 0.5;
 const double mpCompassArrowTipBaseFactor = 0.5;
-const double mpCompassArrowVariableLengthScreenFactor = 5.0;
 const double mpCompassBoxSizeFactor = 0.8;
 const double mpCompassCardinalDirectionsFontSizeFactor = 0.1;
 const double mpCompassCardinalDirectionsTextOffsetFactor = 0.83;
 const double mpCompassCentralCircleFactor = 0.3;
 const double mpSlopeLinePointDefaultLSize = 40.0;
+
+/// The `l-size` and `orientation` arrow of the slope line points, with the
+/// measures of xTherion's: the width of its line and those of Tk's arrow heads.
+const double mpLSizeOrientationArrowDefaultLengthOnScreen = 30.0;
+const double mpLSizeOrientationArrowBodyHalfWidthOnScreen = 2.5;
+const double mpLSizeOrientationArrowHeadHalfWidthOnScreen = 5.5;
+const double mpLSizeOrientationArrowHeadNeckLengthOnScreen = 8.0;
+const double mpLSizeOrientationArrowHeadLengthOnScreen = 10.0;
 const int mpLSizeOptionDecimalPlaces = 1;
 const int mpOrientationOptionDecimalPlaces = 1;
 
@@ -1105,6 +1283,8 @@ const String mpHttpHeaderAcceptEncoding = 'Accept-Encoding';
 const String mpHttpHeaderUserAgent = 'User-Agent';
 const String mpHttpHeaderAcceptEncodingGzip = 'gzip';
 const String mpHttpUserAgent = 'Mapiah';
+const String mpApplicationName = 'Mapiah';
+const String mpMultiWindowApplicationName = 'Mapiah Multiwindow';
 const String mpMapiahGithubReleasesURL =
     'https://github.com/rsevero/mapiah/releases/tag/';
 // The GitHub API address of a release, by its tag name, listing its assets.
@@ -1118,17 +1298,32 @@ const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
 // The names of the release assets the release workflows upload, one for each
 // package published on the release page: keep them in step with
 // .github/workflows/linux.yml, macos.yml, windows.yml and codemagic.yaml. The
-// AppImage's name has the version without the "v" of its tag; the others have
-// the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
+// names of the AppImage, the deb and the rpm have the version without the "v"
+// of its tag; the others have the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
 // The Flatpak isn't on the release page: the Linux release workflow deploys
 // it to its own repository, with this file naming the version it serves.
 const String mpMapiahFlatpakVersionMarkerURL =
     'https://flatpak.mapiah.org/mapiah_version.json';
+// The same for the Flatpak of the Multiwindow build, which a release may lack.
+const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
+    'https://flatpak.mapiah.org/mapiah_multiwindow_version.json';
 const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
+// The AUR package isn't on the release page either: the AUR answers here with
+// the version of the package it has.
+const String mpAurPackageInfoURLPrefix =
+    'https://aur.archlinux.org/rpc/v5/info?arg[]=';
+// The page of a package in the AUR, for its users to see the new version.
+const String mpAurPackagePageURLPrefix = 'https://aur.archlinux.org/packages/';
+const String mpMapiahAurPackageName = 'mapiah-bin';
+const String mpMapiahMultiWindowAurPackageName = 'mapiah-multiwindow-bin';
+// Separates Mapiah's version from the release of the package, as in 1.8.0-1.
+const String mpAurPackageReleaseSeparator = '-';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
 const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
 const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
+const String mpMapiahReleaseAssetDebSuffix = '-linux-amd64.deb';
 const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
+const String mpMapiahReleaseAssetRpmSuffix = '-linux-x86_64.rpm';
 const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';
@@ -1146,6 +1341,7 @@ const int mpSecondsPauseBetweenNewVersionReports = 24 * 60 * 60; // 24 hours
 const int mpMaxNumberOfNewerVersionsToRespectReportPause = 3;
 const int mpSecondsPauseBetweenUpdateCheckFailureReports =
     24 * 60 * 60; // 24 hours
+const int mpSecondsPauseBetweenSingleWindowDialogs = 24 * 60 * 60; // 24 hours
 
 const bool mpDefaultDefaultBoolSetting = false;
 const double mpDefaultDefaultDoubleSetting = 0.0;
@@ -1257,10 +1453,8 @@ const double mpEquateSuggestionsMaxHeight = 240;
 /// The width of the _Fix station…_ dialog.
 const double mpFixStationDialogWidth = 560;
 
-/// Width of the rename station dialog.
-const double mpRenameStationDialogWidth = 600;
-
-const double mpRenameSurveyDialogWidth = 600;
+/// Width of the dialogs that rename a station, a survey or a scrap.
+const double mpRenameNameDialogWidth = 600;
 
 /// The coordinate system the _Fix station…_ dialog starts with when neither
 /// the centreline nor the project's `fix` lines give one: Therion's default.
@@ -1339,8 +1533,11 @@ const int mpTelemetryHttpTimeoutSeconds = 15;
 
 // Telemetry build type identifiers.
 const String mpTelemetryBuildTypeAppImage = 'AppImage';
+const String mpTelemetryBuildTypeAur = 'aur';
+const String mpTelemetryBuildTypeDeb = 'deb';
 const String mpTelemetryBuildTypeFlatpak = 'Flatpak';
 const String mpTelemetryBuildTypeOther = 'Other';
+const String mpTelemetryBuildTypeRpm = 'rpm';
 
 // Telemetry help page asset name (without path or extension).
 const String mpHelpPageTelemetry = 'telemetry';
@@ -1458,13 +1655,45 @@ const int mpTextEditorReparseDebounceMilliseconds = 300;
 
 /// The pause in typing after which a search or filter field acts on what
 /// was typed, so typing a word acts once, not once per letter: the text
-/// editor's find bar, the project-wide search and the project tree's
-/// filter (`MPTypingPause`).
+/// editor's and the help pages' find bars, the project-wide search and the
+/// project tree's filter (`MPTypingPause`).
 const int mpTypingPauseMilliseconds = 250;
 
+/// The matches of a find bar, in the text editors and the help pages: those
+/// of VS Code's light theme, for its `editor.findMatchHighlightBackground` and
+/// `editor.findMatchBackground`.
+const Color mpFindMatchColor = Color(0x55EA5C00);
+const Color mpActiveFindMatchColor = Color(0xFFA8AC94);
+
+/// How long a help page takes to scroll to a match of its find bar.
+const Duration mpHelpFindScrollDuration = Duration(milliseconds: 150);
+
+/// The space kept above and below the active match of a help page's find bar.
+const double mpHelpFindMatchMargin = 64;
+
+/// How many characters a widget among text counts as, for Flutter.
+const int mpPlaceholderSpanLength = 1;
+
+/// The length, in characters, of the `.th` and thconfig files of a project
+/// from which the references to rename are looked for in another isolate.
+const int mpBackgroundReferencesSearchMinLength = 50000;
+
+/// How many parsed `.th` texts `THParsedTextCache` keeps: moving a `join`
+/// line to another file reads two.
+const int mpParsedTextCacheSize = 2;
+
 /// The longest pause between two typed changes that still makes them one
-/// undo step, as Flutter's text field history does.
-const int mpTextUndoGroupMilliseconds = 500;
+/// undo step. A bit longer than the 500 ms of Flutter's text field history,
+/// so a short hesitation doesn't split a step.
+const int mpTextUndoGroupMilliseconds = 750;
+
+/// How long an undo or redo that read a drawing's text goes on ignoring undo
+/// and redo, for the keys pressed while the app was busy reading it.
+const int mpTextHistoryQueuedKeysMilliseconds = 20;
+
+/// The gzip level of what a drawing's undo history keeps compressed: the
+/// fastest one, as it is done on each text edit.
+const int mpUndoHistoryCompressionLevel = 1;
 
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
@@ -1561,19 +1790,28 @@ const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
 
+/// How many lines the text editor shows above and below the cursor's line when
+/// a `.th2` file enters text mode, and the change when an undo or redo on the
+/// canvas shows the text, if it has as many.
+const int mpTextEditorContextLines = 5;
+
 /// The least number of lines the text editor's syntax overlay lays out
 /// above and below the visible ones.
 const int mpTextEditorOverlayWindowMinMarginLines = 50;
 
-/// The text editor's overview ruler, at its right edge: its width, the
-/// space between its dashes and its sides, the least height of a dash and
-/// the opacity of the box of the visible part of the file.
+/// The stripe of the line marks between the text editor's line numbers and
+/// its text, in the middle of the gutter's right padding, and the height of
+/// the mark of removed lines, as wide as that padding.
+const double mpTextEditorLineMarkWidth = 4.0;
+const double mpTextEditorLineMarkRemovalHeight = 2.0;
+
+/// The text editor's overview ruler, at its right edge: its width, the least
+/// height of a dash and the opacity of the box of the visible part of the
+/// file.
 const double mpTextEditorOverviewRulerWidth = 12.0;
-const double mpTextEditorOverviewRulerDashInset = 2.0;
 const double mpTextEditorOverviewRulerMinDashHeight = 3.0;
 const double mpTextEditorOverviewRulerRemovalDashHeight = 2.0;
 const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
-const double mpTextEditorOverviewRulerSelectionOpacity = 0.55;
 
 /// The most lines of a file the overview ruler measures in the text field's
 /// layout; it interpolates the others.
@@ -1697,3 +1935,11 @@ const Color mpIDEBridgeOverlayWarningColor = Color(0xFFF0A000);
 const Color mpIDEBridgeOverlayInfoColor = Color(0xFF20A0C0);
 const Color mpIDEBridgeOverlayEquatedColor = Color(0xFF9040C0);
 const double mpIDEBridgeStatusIconSize = 14.0;
+
+/// Starts the title of a window with unsaved changes, on Linux and Windows.
+const String mpUnsavedTitleMark = '\u2022 ';
+
+/// How long after a frame the menu bar of macOS is made again.
+const Duration mpMenuBarRefreshDelay = Duration(milliseconds: 100);
+
+const double mpProjectUndoDialogWidth = 480;

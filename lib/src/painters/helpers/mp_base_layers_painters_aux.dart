@@ -23,17 +23,46 @@ import 'package:mapiah/src/painters/mp_raster_image_painter.dart';
 import 'package:mapiah/src/painters/mp_svg_image_painter.dart';
 import 'package:mapiah/src/painters/th_point_painter.dart';
 import 'package:mapiah/src/painters/th_scrap_background_painter.dart';
+import 'package:mapiah/src/painters/types/mp_canvas_recording.dart';
+import 'package:mapiah/src/painters/xvi_outlines_fill_painter.dart';
 import 'package:mapiah/src/painters/xvi_segments_painter.dart';
 import 'package:mapiah/src/painters/xvi_sketch_lines_painter.dart';
 import 'package:mapiah/src/widgets/mixins/mp_line_painting_mixin.dart';
 import 'package:mapiah/src/widgets/mp_ide_bridge_overlay_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The painters of the base layers that a change of only the selection
+/// keeps.
+class MPKeptBaseLayersPainters {
+  /// The recording of those of the images and the inactive scraps, bottom
+  /// first. It is apart from the one of the layers over them, so a change of
+  /// the selection doesn't draw them again: a sketch may take longer to draw
+  /// than all the elements.
+  final MPCanvasRecording imagesAndInactiveScraps;
+
+  /// Those of the active scrap's elements in the base layers, by MPID. An
+  /// element that leaves them is removed, so it is built again when it is
+  /// back: it may have changed while it was selected.
+  final Map<int, List<CustomPainter>> activeScrapElements =
+      <int, List<CustomPainter>>{};
+
+  /// The margin of the inactive scraps' backgrounds, or null when there are no
+  /// other scraps. It depends on the size of the whole drawing, so moving an
+  /// element of the active scrap may change it.
+  final double? scrapBackgroundPadding;
+
+  MPKeptBaseLayersPainters({
+    required this.imagesAndInactiveScraps,
+    required this.scrapBackgroundPadding,
+  });
+}
+
 /// Builds the painters of the layers under the selected elements, in canvas
 /// coordinates, bottom first: the images, the inactive scraps, the IDE
 /// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
-/// elements. `MPBaseLayersWidget` draws them all with one
-/// `THElementsPainter`, so a pan draws a single image of all of them.
+/// elements. `MPBaseLayersWidget` draws them with two `THElementsPainter`s,
+/// one for the images and the inactive scraps and one for the others, so a
+/// pan draws at most two images over each other.
 class MPBaseLayersPaintersAux with MPLinePaintingMixin {
   final TH2FileEditController th2FileEditController;
   final TH2FileEditSelectionController selectionController;
@@ -45,19 +74,34 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
       visualController = th2FileEditController.visualController,
       th2File = th2FileEditController.th2File;
 
-  /// Every layer's painters, bottom first. [onImageLoading] is called with
-  /// each raster or SVG image that isn't loaded yet, which this starts
-  /// loading, and the future of its loading: the caller draws again when
+  /// Every layer's painters, bottom first, all built anew. [onImageLoading] is
+  /// called with each raster or SVG image that isn't loaded yet, which this
+  /// starts loading, and the future of its loading: the caller draws again when
   /// it ends.
+  @visibleForTesting
   List<CustomPainter> painters({
     required MPIDEBridgeController? ideBridgeController,
     required void Function(MPRuntimeImageInsertConfigMixin image, Future<void>)
     onImageLoading,
+  }) => <CustomPainter>[
+    ...imagesAndInactiveScrapsPainters(
+      operationImages: operationImages(),
+      onImageLoading: onImageLoading,
+    ),
+    ...halosAndActiveScrapPainters(
+      ideBridgeController: ideBridgeController,
+      kept: null,
+    ),
+  ];
+
+  /// The painters of the layers over the images and the inactive scraps, bottom
+  /// first. The painters in [kept] are used instead of building them, and the
+  /// ones built are added to it.
+  List<CustomPainter> halosAndActiveScrapPainters({
+    required MPIDEBridgeController? ideBridgeController,
+    required MPKeptBaseLayersPainters? kept,
   }) {
     final List<CustomPainter> painters = <CustomPainter>[];
-
-    addImagesPainters(painters: painters, onImageLoading: onImageLoading);
-    addInactiveScrapsPainters(parent: th2File, painters: painters);
 
     if (ideBridgeController != null) {
       addIDEBridgeHalosPainter(
@@ -66,6 +110,73 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
       );
     }
 
+    painters.addAll(
+      activeScrapPainters(kept: kept, notDrawnMPIDs: notDrawnMPIDs()),
+    );
+
+    return painters;
+  }
+
+  /// The painters of the images and the inactive scraps, bottom first.
+  List<CustomPainter> imagesAndInactiveScrapsPainters({
+    required Map<int, MPRuntimeImageInsertConfigMixin> operationImages,
+    required void Function(MPRuntimeImageInsertConfigMixin image, Future<void>)
+    onImageLoading,
+  }) {
+    final List<CustomPainter> painters = <CustomPainter>[];
+
+    addImagesPainters(
+      painters: painters,
+      operationImages: operationImages,
+      onImageLoading: onImageLoading,
+    );
+    addInactiveScrapsPainters(parent: th2File, painters: painters);
+
+    return painters;
+  }
+
+  /// See [MPKeptBaseLayersPainters.scrapBackgroundPadding].
+  double? scrapBackgroundPadding() => (th2File.getScraps().length > 1)
+      ? th2FileEditController.getScrapBackgroundPaddingOnCanvas()
+      : null;
+
+  /// The images as a running image operation shows them, by MPID.
+  Map<int, MPRuntimeImageInsertConfigMixin> operationImages() {
+    final Map<int, MPRuntimeImageInsertConfigMixin> operationImages =
+        <int, MPRuntimeImageInsertConfigMixin>{};
+
+    for (final MPRuntimeImageInsertConfigMixin image in th2File.getImages()) {
+      final MPRuntimeImageInsertConfigMixin? operationImage =
+          th2FileEditController.stateController
+              .getImageOperationRenderedImageForImage(image.mpID);
+
+      if (operationImage != null) {
+        operationImages[image.mpID] = operationImage;
+      }
+    }
+
+    return operationImages;
+  }
+
+  /// The active scrap's elements drawn in other layers: the selected ones and
+  /// the line being created.
+  Set<int> notDrawnMPIDs() {
+    final int? newLineMPID =
+        th2FileEditController.areaLineCreationController.newLine?.mpID;
+
+    return <int>{
+      ...selectionController.mpSelectedElementsLogical.keys,
+      ?newLineMPID,
+    };
+  }
+
+  /// The painters of the active scrap's elements, if there is one, except
+  /// those in [notDrawnMPIDs].
+  List<CustomPainter> activeScrapPainters({
+    required MPKeptBaseLayersPainters? kept,
+    required Set<int> notDrawnMPIDs,
+  }) {
+    final List<CustomPainter> painters = <CustomPainter>[];
     final int activeScrapID = th2FileEditController.activeScrapID;
 
     if (activeScrapID > 0) {
@@ -75,17 +186,20 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
         showDirectionTicks: mpLocator.mpSettingsController.getBoolWithDefault(
           MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
         ),
+        kept: kept,
+        notDrawnMPIDs: notDrawnMPIDs,
       );
     }
 
     return painters;
   }
 
-  /// The visible images, in the file's order, as an image operation shows
-  /// them while it runs. A raster or SVG image not loaded yet is left out
+  /// The visible images, in the file's order, as in [operationImages] the
+  /// ones it has. A raster or SVG image not loaded yet is left out
   /// and passed to [onImageLoading] with the future of its loading.
   void addImagesPainters({
     required List<CustomPainter> painters,
+    required Map<int, MPRuntimeImageInsertConfigMixin> operationImages,
     required void Function(MPRuntimeImageInsertConfigMixin image, Future<void>)
     onImageLoading,
   }) {
@@ -95,9 +209,7 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
 
     for (final MPRuntimeImageInsertConfigMixin image in th2File.getImages()) {
       final MPRuntimeImageInsertConfigMixin renderedImage =
-          th2FileEditController.stateController
-              .getImageOperationRenderedImageForImage(image.mpID) ??
-          image;
+          operationImages[image.mpID] ?? image;
 
       if (!renderedImage.isVisible) {
         continue;
@@ -180,11 +292,33 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
       transformPoint: image.transformWorldPointFromBaseWorldPoint,
     );
 
+    // As in xtherion, the passage outlines are filled under the grid and
+    // their borders are drawn over it, under the shots.
+    final Path? outlinesPath = geometry.outlinesPath;
+
+    if (outlinesPath != null) {
+      painters.add(
+        XVIOutlinesFillPainter(
+          outlinesPath: outlinesPath,
+          fillPaint: visualController.getXVIOutlineFillPaint(),
+        ),
+      );
+    }
+
     if (image.isGridVisible) {
       painters.add(
         XVISegmentsPainter(
           segments: geometry.gridSegments,
           linePaint: visualController.getXVIGridLinePaint(),
+        ),
+      );
+    }
+
+    if (geometry.outlineSegments.isNotEmpty) {
+      painters.add(
+        XVISegmentsPainter(
+          segments: geometry.outlineSegments,
+          linePaint: visualController.getXVIOutlineLinePaint(),
         ),
       );
     }
@@ -331,55 +465,96 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
     );
   }
 
-  /// The visible, non-selected elements of the active scrap [parent], other
-  /// than the line being created.
+  /// The visible elements of the active scrap [parent], except those in
+  /// [notDrawnMPIDs]: by default, see [notDrawnMPIDs]. The painters in [kept]
+  /// are used, and the ones built are added to it.
   void addActiveScrapPainters({
     required THIsParentMixin parent,
     required List<CustomPainter> painters,
     required bool showDirectionTicks,
+    MPKeptBaseLayersPainters? kept,
+    Set<int>? notDrawnMPIDs,
   }) {
+    final Set<int> notDrawn = notDrawnMPIDs ?? this.notDrawnMPIDs();
+    final Map<int, List<CustomPainter>>? keptElements =
+        kept?.activeScrapElements;
+
+    /// The border lines of the selected areas are drawn here too, and change
+    /// with their area: they are never kept.
+    final Set<int> neverKept = <int>{
+      if (keptElements != null)
+        for (final int mpID in notDrawn)
+          if (th2File.tryElementByMPID(mpID) case final THArea area)
+            ...area.getLineMPIDs(th2File),
+    };
+
     /// Painted from the last child to the first one: see
     /// [addInactiveScrapsPainters].
     final Iterable<int> drawableChildrenMPIDs = parent
         .getDrawableChildrenMPIDs()
         .reversed;
-    final int? newLineMPID =
-        th2FileEditController.areaLineCreationController.newLine?.mpID;
 
     for (final int drawableChildMPID in drawableChildrenMPIDs) {
-      if (selectionController.isElementSelectedByMPID(drawableChildMPID) ||
-          (drawableChildMPID == newLineMPID) ||
+      if (notDrawn.contains(drawableChildMPID) ||
           !th2FileEditController.hideElementController.isElementVisible(
             drawableChildMPID,
           )) {
+        keptElements?.remove(drawableChildMPID);
+
         continue;
       }
 
-      final THElement childElement = th2File.elementByMPID(drawableChildMPID);
+      if (neverKept.contains(drawableChildMPID)) {
+        keptElements?.remove(drawableChildMPID);
+        painters.addAll(
+          _activeScrapElementPainters(
+            mpID: drawableChildMPID,
+            showDirectionTicks: showDirectionTicks,
+          ),
+        );
 
-      switch (childElement) {
-        case THPoint point:
-          final THPointPaint pointPaint = visualController
-              .getUnselectedPointPaint(point: point, isFromActiveScrap: true);
-
-          painters.add(
-            THPointPainter(
-              position: childElement.position.coordinates,
-              pointPaint: pointPaint,
-              th2FileEditController: th2FileEditController,
-            ),
-          );
-        case THLine line:
-          painters.addAll(
-            getLinePainters(
-              line: line,
-              isLineSelected: false,
-              showLineDirectionTicks: showDirectionTicks,
-              isFromActiveScrap: true,
-              th2FileEditController: th2FileEditController,
-            ),
-          );
+        continue;
       }
+
+      final List<CustomPainter> elementPainters =
+          keptElements?[drawableChildMPID] ??
+          _activeScrapElementPainters(
+            mpID: drawableChildMPID,
+            showDirectionTicks: showDirectionTicks,
+          );
+
+      keptElements?[drawableChildMPID] = elementPainters;
+      painters.addAll(elementPainters);
+    }
+  }
+
+  /// The painters of the non-selected element [mpID] of the active scrap.
+  List<CustomPainter> _activeScrapElementPainters({
+    required int mpID,
+    required bool showDirectionTicks,
+  }) {
+    switch (th2File.elementByMPID(mpID)) {
+      case final THPoint point:
+        return <CustomPainter>[
+          THPointPainter(
+            position: point.position.coordinates,
+            pointPaint: visualController.getUnselectedPointPaint(
+              point: point,
+              isFromActiveScrap: true,
+            ),
+            th2FileEditController: th2FileEditController,
+          ),
+        ];
+      case final THLine line:
+        return getLinePainters(
+          line: line,
+          isLineSelected: false,
+          showLineDirectionTicks: showDirectionTicks,
+          isFromActiveScrap: true,
+          th2FileEditController: th2FileEditController,
+        );
+      default:
+        return const <CustomPainter>[];
     }
   }
 }

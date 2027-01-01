@@ -2,16 +2,17 @@
 // Copyright (C) 2023- Mapiah Ltda
 part of 'mp_command.dart';
 
-/// Replaces the whole contents of the file with a snapshot, as one canvas
-/// undo step for a text edit.
+/// Changes the contents of the file as a text edit did, as one canvas undo
+/// step.
 ///
-/// The two snapshots are `TH2File.toMap()` maps shared, never copied, by the
-/// command, its inverse and their maps in the undo stack: [toMap] puts the
-/// map objects themselves under `before` and `after`, [fromMap] keeps the
-/// maps it receives and [copyWith] passes them on. Nothing mutates them.
+/// [before] and [after] are the two ends of a [TH2FileContentsPatch]: a whole
+/// copy of a large drawing takes tens of megabytes. They are shared, never
+/// copied, by the command, its inverse and their maps in the undo stack:
+/// [toMap] puts the objects themselves under `before` and `after`, [fromMap]
+/// keeps the ones it receives and [copyWith] passes them on.
 class MPReplaceTH2FileContentsCommand extends MPCommand {
-  final Map<String, dynamic> before;
-  final Map<String, dynamic> after;
+  final TH2PackedContents before;
+  final TH2PackedContents after;
 
   static const MPCommandDescriptionType defaultDescriptionType =
       MPCommandDescriptionType.replaceTH2FileContents;
@@ -26,7 +27,11 @@ class MPReplaceTH2FileContentsCommand extends MPCommand {
     required this.before,
     required this.after,
     super.descriptionType = defaultDescriptionType,
-  }) : super();
+  }) : super() {
+    /// A text edit is added to the history without executing this command,
+    /// which knows both ends already.
+    _needsUndoRedoInfo = false;
+  }
 
   @override
   MPCommandType get type => MPCommandType.replaceTH2FileContents;
@@ -39,7 +44,11 @@ class MPReplaceTH2FileContentsCommand extends MPCommand {
   @override
   void _actualExecute(TH2FileEditController th2FileEditController) {
     th2FileEditController.elementEditController.executeReplaceTH2FileContents(
-      after,
+      TH2FileContentsPatchAux.apply(
+        th2FileEditController.th2File.toMap(),
+        from: before.unpack(),
+        to: after.unpack(),
+      ),
     );
   }
 
@@ -59,8 +68,8 @@ class MPReplaceTH2FileContentsCommand extends MPCommand {
 
   @override
   MPReplaceTH2FileContentsCommand copyWith({
-    Map<String, dynamic>? before,
-    Map<String, dynamic>? after,
+    TH2PackedContents? before,
+    TH2PackedContents? after,
     MPCommandDescriptionType? descriptionType,
   }) {
     return MPReplaceTH2FileContentsCommand.forCWJM(
@@ -72,8 +81,8 @@ class MPReplaceTH2FileContentsCommand extends MPCommand {
 
   factory MPReplaceTH2FileContentsCommand.fromMap(Map<String, dynamic> map) {
     return MPReplaceTH2FileContentsCommand.forCWJM(
-      before: map['before'] as Map<String, dynamic>,
-      after: map['after'] as Map<String, dynamic>,
+      before: map['before'] as TH2PackedContents,
+      after: map['after'] as TH2PackedContents,
       descriptionType: MPCommandDescriptionType.values.byName(
         map['descriptionType'],
       ),

@@ -18,6 +18,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutMapiahDialogChangelog => 'Journal des modifications';
 
   @override
+  String aboutMapiahDialogCompiledWith(
+    Object flutterVersion,
+    Object dartVersion,
+  ) {
+    return 'Compilé avec Flutter $flutterVersion et Dart $dartVersion';
+  }
+
+  @override
   String get aboutMapiahDialogDevelopmentBuild => 'Version de développement';
 
   @override
@@ -83,6 +91,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appTitle => 'Mapiah';
+
+  @override
+  String get appTitleMultiWindow => 'Mapiah Multiwindow (expérimental)';
+
+  @override
+  String get appTitleMultiWindowMain =>
+      'Fenêtre principale — Mapiah Multiwindow (expérimental)';
+
+  @override
+  String appTitleMultiWindowMainWithFile(String fileName) {
+    return '$fileName — Fenêtre principale — Mapiah Multiwindow (expérimental)';
+  }
+
+  @override
+  String appTitleMultiWindowWithFile(String fileName) {
+    return '$fileName — Mapiah Multiwindow (expérimental)';
+  }
+
+  @override
+  String appTitleWithFile(String fileName) {
+    return '$fileName - Mapiah';
+  }
 
   @override
   String autosaveRecoveryBackupTime(Object time) {
@@ -158,6 +188,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get cannotSplitAreaBorderLine =>
       'Impossible de couper une ligne qui fait partie du contour d\'une aire';
+
+  @override
+  String get commandLineHelp =>
+      'Utilisation : mapiah [options] [fichiers]\n\nFichiers : dessins (.th2) et projets (fichiers de configuration) à ouvrir.\n\nOptions :\n  --th2 <fichier>                    Ouvre un dessin. À répéter pour d\'autres.\n  --thconfig <fichier>               Ouvre un projet et lance Therion dessus.\n  --therion_run_parameters <options> Donne à Therion des options en plus.\n  --new_instance                     Démarre un autre Mapiah.\n  --ide_bridge <hôte:port>           Relie à un IDE, qui l\'ajoute lui-même.\n  -h, --help                         Affiche cette aide.\n  --version                          Affiche la version de Mapiah.';
+
+  @override
+  String commandLineUnknownOption(String option) {
+    return 'Mapiah : option inconnue ignorée : $option. Voir mapiah --help.';
+  }
 
   @override
   String get coordinateSystemsDialogTitle => 'Systèmes de coordonnées';
@@ -371,7 +410,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get helpDialogFailureToLoad => 'Impossible de charger l\'aide';
 
   @override
-  String get helpDialogTooltip => 'Aide (F1)';
+  String get helpDialogTooltip => 'Aide';
 
   @override
   String get ideBridgeReloadDialogKeepMine => 'Garder mes modifications';
@@ -402,151 +441,153 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mapiah : une interface graphique simple pour dessiner des topographies de cavités avec Therion.';
 
   @override
-  String get joinAddItem => 'Add item';
+  String get joinAddItem => 'Ajouter un élément';
 
   @override
   String get joinAutomatic =>
-      'Therion already joins these lines by itself where their ends coincide.';
+      'Therion raccorde déjà ces lignes de lui-même là où leurs extrémités coïncident.';
 
   @override
-  String get joinButton => 'Join';
+  String get joinButton => 'Raccorder';
 
   @override
   String get joinCountHelper =>
-      'In how many places the two scraps connect. Empty means one.';
+      'Nombre d\'endroits où les deux scraps se raccordent. Vide : un seul.';
 
   @override
-  String get joinCountLabel => 'Number of connections';
+  String get joinCountLabel => 'Nombre de raccords';
 
   @override
-  String get joinDialogTitle => 'Join';
+  String get joinDialogTitle => 'Raccorder';
 
   @override
-  String get joinEditDialogTitle => 'Edit join';
+  String get joinEditDialogTitle => 'Modifier un raccord';
 
   @override
   String get joinEditFailed =>
-      'The line can\'t be changed: no place in the project can hold it, or its file changed.';
+      'La ligne ne peut pas être modifiée : aucun endroit du projet ne peut la recevoir, ou son fichier a changé.';
 
   @override
   String joinEditPreview(int line, String file, String text) {
-    return 'Changes line $line of $file to \"$text\".';
+    return 'Remplace la ligne $line de $file par « $text ».';
   }
 
   @override
   String get joinInvalidCount =>
-      'The number of connections must be 2 or more, or empty.';
+      'Le nombre de raccords doit être vide, ou égal à 2 ou plus.';
 
   @override
   String joinItemLabel(int number) {
-    return 'Item $number';
+    return 'Élément $number';
   }
 
   @override
-  String get joinLinePointFirst => 'First point';
+  String get joinLinePointFirst => 'Premier point';
 
   @override
-  String get joinLinePointLabel => 'Line point';
+  String get joinLinePointLabel => 'Point de ligne';
 
   @override
-  String get joinLinePointLast => 'Last point';
+  String get joinLinePointLast => 'Dernier point';
 
   @override
-  String get joinLinePointNearest => 'Nearest end';
+  String get joinLinePointNearest => 'Extrémité proche';
 
   @override
   String get joinMarkWithoutLine =>
-      'Only lines have line points: remove the \":\" and what follows it.';
+      'Seules les lignes ont des points de ligne : supprimez « : » et ce qui suit.';
 
   @override
   String get joinMisreadPoint =>
-      'Therion 6.3.4 and earlier versions use another point here, because the line is reversed or its scrap is flipped. Check the result, or use the nearest end.';
+      'Jusqu\'à la version 6.3.4, Therion lit ici un autre point (ligne inversée ou scrap retourné). Vérifiez, ou choisissez « Extrémité proche ».';
 
   @override
   String get joinMixedProjections =>
-      'The items are in scraps of different projections.';
+      'Les éléments sont dans des scraps de projections différentes.';
 
   @override
   String joinMovePreview(String text, int line, String file, String place) {
-    return 'An item is outside the survey the line is in, so the line moves to line $line of $file, as \"$text\". New place: $place.';
+    return 'Un élément est hors du survey où se trouve la ligne. Elle va donc à la ligne $line de $file, sous la forme « $text ». Nouvel emplacement : $place.';
   }
 
   @override
-  String get joinNewID => 'It has no ID yet: it gets this one when you join.';
+  String get joinNewID => 'Pas encore d\'ID : le raccord lui donnera celui-ci.';
 
   @override
-  String get joinNoPlace => 'No place in the project can hold this join.';
+  String get joinNoPlace =>
+      'Aucun endroit du projet ne peut recevoir ce raccord.';
 
   @override
-  String get joinRemoveItem => 'Remove item';
+  String get joinRemoveItem => 'Retirer l\'élément';
 
   @override
-  String get joinRepeatedItems => 'The same item is named twice.';
+  String get joinRepeatedItems => 'Le même élément est indiqué deux fois.';
 
   @override
   String get joinScrapsWithOtherObjects =>
-      'A scrap can only be joined to another scrap.';
+      'Un scrap se raccorde seulement à un autre scrap.';
 
   @override
-  String get joinSmooth => 'Join the lines smoothly';
+  String get joinSmooth => 'Lisser le raccord entre les lignes';
 
   @override
-  String get joinTooFewItems => 'Fill in at least two items.';
+  String get joinTooFewItems => 'Indiquez au moins deux éléments.';
 
   @override
   String get joinTooManyScraps =>
-      'Only two scraps can be joined at a time. Where more meet, join their lines instead.';
+      'Vous pouvez raccorder seulement deux scraps à la fois. Là où plus de deux scraps se rencontrent, raccordez plutôt leurs lignes.';
 
   @override
   String get joinUnknownItem =>
-      'Not found in the project\'s drawings: written as typed.';
+      'Introuvable dans les dessins du projet : le nom sera écrit tel quel.';
 
   @override
   String get joinUnknownMark =>
-      'A line doesn\'t have the line point chosen for it.';
+      'Une ligne n\'a pas le point de ligne choisi pour elle.';
 
   @override
   String joinUnreadableFiles(String files) {
-    return 'These files couldn\'t be read, so their scraps, points and lines aren\'t suggested: $files';
+    return 'Ces fichiers n\'ont pas pu être lus, et leurs scraps, points et lignes ne sont donc pas proposés : $files';
   }
 
   @override
   String joinUnsaved(String file) {
-    return '$file must then be saved for Therion to read the join.';
+    return 'Vous devrez ensuite enregistrer $file pour que Therion lise le raccord.';
   }
 
   @override
-  String get joinsDialogTitle => 'Joins of the project';
+  String get joinsDialogTitle => 'Raccords du projet';
 
   @override
   String joinsDialogTitleSurvey(String survey) {
-    return 'Joins of survey $survey';
+    return 'Raccords du survey $survey';
   }
 
   @override
-  String get joinsEdit => 'Edit';
+  String get joinsEdit => 'Modifier';
 
   @override
-  String get joinsNone => 'There are no join lines here.';
+  String get joinsNone => 'Il n\'y a pas de ligne join ici.';
 
   @override
   String get joinsReadOnly =>
-      'It is in a .th2 file: click the line to change it in the file\'s text.';
+      'Cette ligne est dans un fichier .th2 : cliquez dessus pour la modifier dans le texte du fichier.';
 
   @override
-  String get joinsRemove => 'Remove';
+  String get joinsRemove => 'Supprimer';
 
   @override
-  String get joinsRemoveFailed => 'The line wasn\'t removed: its file changed.';
+  String get joinsRemoveFailed =>
+      'La ligne n\'a pas été supprimée : son fichier a changé.';
 
   @override
   String joinsRemoved(String file) {
-    return 'The line was removed. $file must then be saved for Therion to read the change.';
+    return 'La ligne est supprimée. Vous devrez ensuite enregistrer $file pour que Therion lise la modification.';
   }
 
   @override
   String joinsUnreadableFiles(String files) {
-    return 'These files couldn\'t be read, so their join lines aren\'t listed: $files';
+    return 'Ces fichiers n\'ont pas pu être lus, et leurs lignes join ne sont donc pas dans la liste : $files';
   }
 
   @override
@@ -568,16 +609,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahHomeAboutMapiahDialog => 'À propos de Mapiah';
 
   @override
+  String get mapiahHomeHelpDialogTitle => 'Aide de la page principale';
+
+  @override
   String get mapiahKeyboardShortcutsTitle => 'Raccourcis clavier';
 
   @override
-  String get mapiahKeyboardShortcutsTooltip => 'Raccourcis clavier (Ctrl+K)';
+  String get mapiahKeyboardShortcutsTooltip => 'Raccourcis clavier';
 
   @override
   String get mapiahRunTherionButtonLabel => 'Relancer Therion';
 
   @override
-  String get mapiahRunTherionButtonTooltip => 'Lancer Therion (T)';
+  String get mapiahRunTherionButtonTooltip => 'Lancer Therion';
 
   @override
   String get mapiahRunTherionHelpDialogTitle =>
@@ -608,10 +652,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mapiahTherionRunCloseButtonTooltip => 'Fermer (Échap)';
+  String get mapiahTherionRunCloseButtonTooltip => 'Fermer';
 
   @override
-  String get mapiahTherionRunDialogTitle => 'Sortie de Therion';
+  String get mapiahTherionRunDialogTitle => 'Lancer Therion';
 
   @override
   String mapiahTherionRunElapsedLabel(Object elapsed) {
@@ -636,7 +680,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mapiahTherionRunOpenGeneratedFilesButtonTooltip(String files) {
-    return 'Ouvrir $files avec leurs applications par défaut (O)';
+    return 'Ouvrir $files avec leurs applications par défaut';
   }
 
   @override
@@ -684,7 +728,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mapiahTherionRunTHConfigFileLabel(Object fileName) {
-    return 'Fichier THConfig : $fileName';
+    return 'Fichier de configuration : $fileName';
   }
 
   @override
@@ -699,6 +743,111 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapiahTherionRunTherionOutputEnd => 'Fin de la sortie de Therion';
+
+  @override
+  String get menuBarBringAllToFront => 'Tout ramener au premier plan';
+
+  @override
+  String get menuBarCloseTab => 'Fermer l\'onglet';
+
+  @override
+  String get menuBarConvert => 'Convertir';
+
+  @override
+  String get menuBarDraw => 'Dessin';
+
+  @override
+  String get menuBarEdit => 'Édition';
+
+  @override
+  String get menuBarElement => 'Élément';
+
+  @override
+  String get menuBarFile => 'Fichier';
+
+  @override
+  String get menuBarFindNext => 'Résultat suivant';
+
+  @override
+  String get menuBarFindPrevious => 'Résultat précédent';
+
+  @override
+  String get menuBarFullScreen => 'Plein écran';
+
+  @override
+  String get menuBarHide => 'Masquer Mapiah';
+
+  @override
+  String get menuBarHideOthers => 'Masquer les autres';
+
+  @override
+  String get menuBarMapiahHelp => 'Aide de Mapiah';
+
+  @override
+  String get menuBarMinimize => 'Réduire';
+
+  @override
+  String get menuBarMirror => 'Retourner';
+
+  @override
+  String get menuBarNewProject => 'Nouveau projet…';
+
+  @override
+  String get menuBarNextScrap => 'Scrap suivant';
+
+  @override
+  String get menuBarNextTab => 'Onglet suivant';
+
+  @override
+  String get menuBarOpen => 'Ouvrir un projet/fichier…';
+
+  @override
+  String get menuBarOpenAndRunTherion => 'Ouvrir un projet et lancer Therion…';
+
+  @override
+  String get menuBarOpenRecent => 'Ouvrir un projet/fichier récent';
+
+  @override
+  String get menuBarOrder => 'Ordre';
+
+  @override
+  String get menuBarPaste => 'Coller';
+
+  @override
+  String get menuBarPreviousTab => 'Onglet précédent';
+
+  @override
+  String get menuBarProject => 'Projet';
+
+  @override
+  String get menuBarQuit => 'Quitter Mapiah';
+
+  @override
+  String get menuBarSaveAs => 'Enregistrer sous…';
+
+  @override
+  String get menuBarSelectAll => 'Tout sélectionner';
+
+  @override
+  String get menuBarSettings => 'Réglages…';
+
+  @override
+  String get menuBarShowAll => 'Tout afficher';
+
+  @override
+  String get menuBarShowOrHide => 'Afficher ou masquer';
+
+  @override
+  String get menuBarView => 'Présentation';
+
+  @override
+  String get menuBarWindow => 'Fenêtre';
+
+  @override
+  String get menuBarZoom => 'Zoom';
+
+  @override
+  String get menuBarZoomTo => 'Zoomer sur';
 
   @override
   String get mergeAreasLineSegmentsOutsideBoundary =>
@@ -1006,6 +1155,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer une image';
 
   @override
+  String get mpCommandDescriptionRenameFile => 'Renommer un fichier';
+
+  @override
+  String get mpCommandDescriptionRenameScrap => 'Renommer un scrap';
+
+  @override
   String get mpCommandDescriptionRenameStation => 'Renommer une station';
 
   @override
@@ -1060,6 +1215,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mpCommandDescriptionToggleBorderOption =>
       'Changer l\'option de bordure';
+
+  @override
+  String get mpCommandDescriptionToggleCloseOption =>
+      'Changer l\'option de fermeture';
 
   @override
   String get mpCommandDescriptionToggleReverseOption =>
@@ -1194,6 +1353,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpIntSpinBoxIncrease => 'Augmenter';
 
   @override
+  String get mpKeyAlt => 'Alt';
+
+  @override
+  String get mpKeyCtrl => 'Ctrl';
+
+  @override
+  String get mpKeyDelete => 'Suppr';
+
+  @override
+  String get mpKeyEscape => 'Échap';
+
+  @override
+  String get mpKeyShift => 'Maj';
+
+  @override
+  String get mpKeySpace => 'Espace';
+
+  @override
   String get mpLSizeLabel => 'Taille';
 
   @override
@@ -1237,6 +1414,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpLineSegmentTypeTypesTitle => 'Type de segment de ligne';
 
   @override
+  String get mpMainWindow => 'Fenêtre principale';
+
+  @override
   String get mpMarkTextLabel => 'Repère';
 
   @override
@@ -1244,6 +1424,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mpMoreActionsTooltip => 'Plus d\'actions';
+
+  @override
+  String get mpMoveToMainWindow => 'Déplacer vers la fenêtre principale';
+
+  @override
+  String get mpMoveToNewWindow => 'Déplacer vers une nouvelle fenêtre';
+
+  @override
+  String get mpMoveToWindow => 'Déplacer vers la fenêtre';
 
   @override
   String get mpMovingBezierCurveStateBarMessage =>
@@ -1309,8 +1498,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpNewScrapDialogCreateNewScrap => 'Créer un scrap';
 
   @override
-  String get mpNewScrapDialogCreateScrapIDHint =>
-      'Entrez l\'identifiant du scrap';
+  String get mpNewScrapDialogCreateScrapIDHint => 'Entrez l\'ID du scrap';
 
   @override
   String get mpNewScrapDialogCreateScrapIDLabel => 'ID du scrap';
@@ -1331,7 +1519,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpOptionsEditLineSegmentTypes => 'Types de segments de ligne';
 
   @override
-  String get mpOptionsEditRenameStation => 'Renommer la station…';
+  String get mpOptionsEditRenameStation => 'Renommer une station…';
 
   @override
   String get mpOptionsEditTitle => 'Options';
@@ -1495,7 +1683,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpProjectionModePlan => 'Plan';
 
   @override
-  String get mpSaveAllTooltip => 'Tout enregistrer (Ctrl+Alt+S)';
+  String get mpSaveAllTooltip => 'Tout enregistrer';
 
   @override
   String get mpScrapFreeText => 'Texte libre';
@@ -1587,8 +1775,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatique';
 
   @override
-  String get mpSettingsEnumTextEditorAutocompleteManual =>
-      'Seulement avec Ctrl+Espace';
+  String mpSettingsEnumTextEditorAutocompleteManual(String shortcut) {
+    return 'Seulement avec $shortcut';
+  }
 
   @override
   String get mpSettingsEnumTextEditorAutocompleteOff => 'Désactivée';
@@ -1696,6 +1885,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Permettre de transformer les éléments';
 
   @override
+  String get mpSettingsSettingTH2EditEnableSnap => 'Activer l\'aimantation';
+
+  @override
   String get mpSettingsSettingTH2EditEnableSpecialBorderForIDSet =>
       'Signaler par une bordure les éléments qui ont un ID';
 
@@ -1707,6 +1899,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff =>
       'Signaler par une bordure les éléments non visibles';
+
+  @override
+  String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements =>
+      'Déplier dans l\'arbre du projet les scraps des éléments sélectionnés';
+
+  @override
+  String get mpSettingsSettingTH2EditKeepJunkLines =>
+      'Garder les lignes inutiles';
 
   @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
@@ -1771,6 +1971,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>
       'Mode d\'affichage des symboles';
+
+  @override
+  String get mpSettingsSettingTH2EditWriteScrapIDOnEndscrap =>
+      'Écrire l\'ID du scrap sur endscrap';
 
   @override
   String get mpSettingsSettingTextEditorAutocomplete =>
@@ -2064,6 +2268,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cliquez pour entrer un pourcentage de zoom';
 
   @override
+  String get multiWindowSingleWindowDialogTitle =>
+      'Affichage sur plusieurs fenêtres indisponible';
+
+  @override
+  String get multiWindowSingleWindowNotice =>
+      'Mapiah Multiwindow n\'a ici qu\'une seule fenêtre : il faut une session Wayland pour en avoir plusieurs.';
+
+  @override
   String get noCoincidingLineExtremitiesFound =>
       'Aucune extrémité commune entre les lignes sélectionnées';
 
@@ -2106,6 +2318,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get parsingWarnings => 'Avertissements d\'analyse';
 
   @override
+  String projectFileLeftRenamedMessage(String oldName, String newName) {
+    return '$oldName s\'appelle maintenant $newName sur le disque, mais le projet lit encore l\'ancien nom. Redonnez au fichier son ancien nom, en dehors de Mapiah.';
+  }
+
+  @override
+  String projectRedoDialogAll(int count) {
+    return 'Rétablir dans les $count fichiers';
+  }
+
+  @override
+  String get projectRedoDialogNextChange => 'Rétablir la modification suivante';
+
+  @override
+  String projectRedoDialogTitle(String command) {
+    return 'Rétablir « $command » dans tous ses fichiers ?';
+  }
+
+  @override
+  String projectRedoKeepsFileNameMessage(String fileName) {
+    return 'Seule la modification du texte de ce fichier a été rétablie : $fileName garde son nom sur le disque.';
+  }
+
+  @override
+  String projectRedoOnlyHereMessage(String command, String files) {
+    return 'La commande « $command » a été rétablie seulement dans ce fichier. Ces fichiers ont changé depuis, ou n\'ont plus leur historique d\'annulation : $files.';
+  }
+
+  @override
+  String get projectRedoRenameFileDialogButton =>
+      'Rétablir le changement de nom';
+
+  @override
+  String projectRedoRenameFileDialogTitle(String command) {
+    return 'Rétablir « $command » ?';
+  }
+
+  @override
   String get projectSearchBackToTreeTooltip => 'Revenir à l\'arbre du projet';
 
   @override
@@ -2143,8 +2392,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez un projet pour chercher dans ses fichiers.';
 
   @override
-  String get projectSearchOpenTooltip =>
-      'Chercher dans les fichiers (Ctrl/Cmd+Maj+F)';
+  String get projectSearchOpenTooltip => 'Chercher dans les fichiers';
 
   @override
   String get projectSearchQueryHint => 'Chercher';
@@ -2256,7 +2504,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$fileCount fichiers',
       one: '$fileCount fichier',
     );
-    return 'Remplacer $_temp0 dans $_temp1 ? Les fichiers concernés du projet seront enregistrés. Vous ne pourrez pas annuler le tout en une seule action.';
+    return 'Remplacer $_temp0 dans $_temp1 ? Les fichiers concernés du projet seront enregistrés. Pour revenir en arrière, utilisez « Annuler » dans l\'un de ces fichiers.';
   }
 
   @override
@@ -2476,10 +2724,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectTreeJoin => 'Join…';
+  String get projectTreeJoin => 'Raccorder…';
 
   @override
-  String get projectTreeJoins => 'Joins…';
+  String get projectTreeJoins => 'Raccords…';
 
   @override
   String get projectTreeNewFileAlreadyIncluded =>
@@ -2540,7 +2788,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeNewFileToBeCreated => 'Fichier à créer :';
 
   @override
-  String get projectTreeNewProjectBrowse => 'Parcourir...';
+  String get projectTreeNewProjectBrowse => 'Parcourir…';
 
   @override
   String get projectTreeNewProjectButton => 'Nouveau projet';
@@ -2613,7 +2861,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get projectTreeNewProjectNoFolder =>
-      'Aucun dossier choisi. Choisissez-en un avec « Parcourir... » ou « Créer un dossier ».';
+      'Aucun dossier choisi. Choisissez-en un avec « Parcourir… » ou « Créer un dossier ».';
 
   @override
   String get projectTreeNewTH2File => 'Fichier .th2…';
@@ -2636,6 +2884,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get projectTreeRecentProjectsTooltip =>
       'Ouvrir un projet/fichier récent';
+
+  @override
+  String projectTreeRedoCommand(String command) {
+    return 'Rétablir « $command »';
+  }
 
   @override
   String get projectTreeRefreshProjectTooltip => 'Actualiser le projet';
@@ -2688,6 +2941,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectTreeRenameFile => 'Renommer un fichier…';
+
+  @override
+  String get projectTreeRenameScrap => 'Renommer un scrap…';
+
+  @override
   String get projectTreeRenameStation => 'Renommer une station…';
 
   @override
@@ -2707,6 +2966,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeTitle => 'Projet';
 
   @override
+  String projectTreeUndoCommand(String command) {
+    return 'Annuler « $command »';
+  }
+
+  @override
   String projectTreeUnincludedHeader(int count) {
     return 'Non inclus dans le projet ($count)';
   }
@@ -2721,6 +2985,189 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get projectTreeUnincludedTruncated =>
       'Certains dossiers n\'ont pas été parcourus';
+
+  @override
+  String projectUndoBlockedMessage(String files) {
+    return 'Aucun fichier n\'a été modifié. Ces fichiers ont changé depuis, ou n\'ont plus leur historique d\'annulation : $files.';
+  }
+
+  @override
+  String projectUndoDialogAll(int count) {
+    return 'Annuler dans les $count fichiers';
+  }
+
+  @override
+  String projectUndoDialogFileRename(String oldName, String newName) {
+    return '$oldName sera renommé aussitôt en $newName sur le disque.';
+  }
+
+  @override
+  String projectUndoDialogFiles(int count) {
+    return 'Cette commande a modifié $count fichiers :';
+  }
+
+  @override
+  String get projectUndoDialogOnlyHere => 'Seulement dans ce fichier';
+
+  @override
+  String get projectUndoDialogPreviousChange =>
+      'Annuler la modification précédente';
+
+  @override
+  String projectUndoDialogTitle(String command) {
+    return 'Revenir sur « $command » dans tous ses fichiers ?';
+  }
+
+  @override
+  String get projectUndoDialogUnsavedFiles =>
+      'Ces fichiers changent aussi, sans être enregistrés :';
+
+  @override
+  String projectUndoFileKeepsNameMessage(String fileName) {
+    return '$fileName garde son nom : un fichier qui le lit a changé depuis, ou son autre nom est déjà pris.';
+  }
+
+  @override
+  String projectUndoFileNotRenamedMessage(String fileName) {
+    return 'Rien n\'a été modifié, car $fileName n\'a pas pu être renommé sur le disque.';
+  }
+
+  @override
+  String projectUndoKeepsFileNameMessage(String fileName) {
+    return 'Seule la modification du texte de ce fichier a été annulée : $fileName garde son nom sur le disque.';
+  }
+
+  @override
+  String get projectUndoNotNowMessage =>
+      'Aucun fichier n\'a été modifié, car un fichier était en cours d\'utilisation. Réessayez.';
+
+  @override
+  String projectUndoOnlyHereMessage(String command, String files) {
+    return 'La commande « $command » a été annulée seulement dans ce fichier. Ces fichiers ont changé depuis, ou n\'ont plus leur historique d\'annulation : $files.';
+  }
+
+  @override
+  String get projectUndoRenameFileDialogButton =>
+      'Annuler le changement de nom';
+
+  @override
+  String projectUndoRenameFileDialogTitle(String command) {
+    return 'Revenir sur « $command » ?';
+  }
+
+  @override
+  String get renameFileBusy =>
+      'Le fichier n\'a pas été renommé, car Therion est en cours d\'exécution, ou un fichier est en cours de lecture ou d\'enregistrement. Réessayez ensuite.';
+
+  @override
+  String renameFileDialogTitle(String fileName) {
+    return 'Renommer $fileName';
+  }
+
+  @override
+  String get renameFileEmptyName => 'Entrez un nom.';
+
+  @override
+  String get renameFileInvalidName => 'Un fichier ne peut pas porter ce nom.';
+
+  @override
+  String renameFileLineNotUnderstood(String place) {
+    return 'Mapiah ne peut pas modifier la ligne qui lit le fichier : $place.';
+  }
+
+  @override
+  String get renameFileNameTaken =>
+      'Ce dossier, ou le projet, a déjà un fichier ou un dossier de ce nom.';
+
+  @override
+  String get renameFileNewNameLabel => 'Nouveau nom';
+
+  @override
+  String renameFileNotInEncoding(String place) {
+    return 'L\'encodage du fichier qui lit celui-ci ne permet pas d\'écrire ce nom : $place.';
+  }
+
+  @override
+  String get renameFileNotParsed =>
+      'Le fichier n\'a pas été renommé, car le projet n\'a pas pu être lu avec le nouveau nom.';
+
+  @override
+  String get renameFileNotRenameable =>
+      'Ce fichier ne fait plus partie du projet.';
+
+  @override
+  String renameFileNotRenamedOnDisk(String error) {
+    return 'Le fichier n\'a pas pu être renommé sur le disque : $error';
+  }
+
+  @override
+  String get renameFileOtherKind =>
+      'Le nom d\'un fichier de configuration ne peut pas finir par .th ou .th2 : Mapiah le prendrait pour un fichier d\'une autre nature.';
+
+  @override
+  String renameFileReadsAnotherFile(String place) {
+    return 'Avec ce nom, Therion lirait le mauvais fichier dans $place, à cause des dossiers où il cherche.';
+  }
+
+  @override
+  String get renameFileSameName => 'Le fichier porte déjà ce nom.';
+
+  @override
+  String get renameFileUnsaved =>
+      'Les fichiers modifiés restent à enregistrer. Enregistrez-les : d\'ici là, le projet sur le disque lit encore l\'ancien nom, et Therion ne trouvera pas le fichier.';
+
+  @override
+  String get renameLookingForChanges => 'Recherche des modifications…';
+
+  @override
+  String get renameScrapDialogTitle => 'Renommer un scrap';
+
+  @override
+  String get renameScrapEndscrapWarning =>
+      'Therion n\'accepte pas cet ID sur la ligne endscrap : il en sera retiré. Rien d\'autre n\'en dépend.';
+
+  @override
+  String get renameScrapFailed => 'Le scrap n\'a pas pu être renommé.';
+
+  @override
+  String renameScrapIDTaken(String kind, String place) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'area': 'Une aire',
+      'centreline': 'Une centreline',
+      'line': 'Une ligne',
+      'map': 'Une map',
+      'point': 'Un point',
+      'scrap': 'Un scrap',
+      'station': 'Une station',
+      'survey': 'Un survey',
+      'other': 'Un autre objet',
+    });
+    return '$_temp0 du même survey a déjà cet ID : $place.';
+  }
+
+  @override
+  String get renameScrapInvalidID =>
+      'Therion n\'accepte pas cet ID : utilisez des lettres sans accents, des chiffres, _, - et /, et, après le premier caractère, aussi \', *, +, la virgule et le point.';
+
+  @override
+  String get renameScrapNewIDHelper =>
+      'Seulement l\'ID du scrap lui-même : le scrap reste à sa place.';
+
+  @override
+  String get renameScrapNewIDLabel => 'Nouvel ID';
+
+  @override
+  String get renameScrapNoReferences =>
+      'Les fichiers du projet ne contiennent pas ce scrap.';
+
+  @override
+  String get renameScrapSameID => 'Le scrap a déjà cet ID.';
+
+  @override
+  String get renameScrapScrapLabel => 'Scrap';
+
+  @override
+  String get renameScrapUnknownScrap => 'Aucun scrap du projet n\'a cet ID.';
 
   @override
   String get renameStationConfirmMerge => 'Renommer quand même';
@@ -2861,7 +3308,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindFile => 'fichier';
 
   @override
-  String get textEditorCompletionKindFirstLinePoint => 'first point';
+  String get textEditorCompletionKindFirstLinePoint => 'premier point';
 
   @override
   String get textEditorCompletionKindFolder => 'dossier';
@@ -2870,7 +3317,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindKeyword => 'mot-clé';
 
   @override
-  String get textEditorCompletionKindLastLinePoint => 'last point';
+  String get textEditorCompletionKindLastLinePoint => 'dernier point';
 
   @override
   String get textEditorCompletionKindLayout => 'layout';
@@ -2879,7 +3326,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindLineId => 'ID de ligne';
 
   @override
-  String get textEditorCompletionKindLineMark => 'mark';
+  String get textEditorCompletionKindLineMark => 'repère';
 
   @override
   String get textEditorCompletionKindLineType => 'type de ligne';
@@ -2891,7 +3338,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindOption => 'option';
 
   @override
-  String get textEditorCompletionKindPointId => 'point ID';
+  String get textEditorCompletionKindPointId => 'ID de point';
 
   @override
   String get textEditorCompletionKindPointType => 'type de point';
@@ -2939,7 +3386,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorFindTooltip => 'Chercher';
 
   @override
-  String get textEditorRedoTooltip => 'Rétablir (Ctrl+Maj+Z)';
+  String get textEditorRedoTooltip => 'Rétablir';
 
   @override
   String get textEditorReplaceAllButton => 'Tout remplacer';
@@ -2962,7 +3409,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger le fichier';
 
   @override
-  String get textEditorTabSaveAs => 'Enregistrer sous (Maj+Ctrl+S)';
+  String get textEditorTabSaveAs => 'Enregistrer sous';
 
   @override
   String get textEditorTabSaveAsDestinationCollision =>
@@ -2975,7 +3422,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorToggleComment => 'Mettre en commentaire ou rétablir';
 
   @override
-  String get textEditorUndoTooltip => 'Annuler (Ctrl+Z)';
+  String get textEditorUndoTooltip => 'Annuler';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
@@ -2991,7 +3438,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2BrokenFileEditAsText => 'Modifier comme texte';
 
   @override
-  String get th2BrokenFileEditAsTextTooltip => 'Modifier comme texte (F2)';
+  String get th2BrokenFileEditAsTextTooltip => 'Modifier comme texte';
 
   @override
   String get th2BrokenFileExplanation =>
@@ -3030,10 +3477,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2EditModeCanvasTooltip => 'Canevas (F2)';
+  String get th2EditModeCanvasTooltip => 'Canevas';
 
   @override
-  String get th2EditModeTextTooltip => 'Texte (F2)';
+  String get th2EditModeTextTooltip => 'Texte';
 
   @override
   String get th2ElementTreeAddScrap => 'Ajouter un scrap';
@@ -3132,7 +3579,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2ElementTreeReload => 'Recharger';
 
   @override
-  String get th2ElementTreeRenameStation => 'Renommer la station…';
+  String get th2ElementTreeRenameStation => 'Renommer une station…';
 
   @override
   String get th2ElementTreeScrapContainsSelection =>
@@ -3171,7 +3618,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Faites glisser pour déplacer la loupe. Double-cliquez pour la remettre dans le coin.';
 
   @override
-  String get th2FileEditPageAddArea => 'Ajouter une aire (A)';
+  String get th2FileEditPageAddArea => 'Ajouter une aire';
 
   @override
   String th2FileEditPageAddAreaStatusBarMessage(Object type) {
@@ -3182,8 +3629,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageAddElementOptions => 'Ajouter un élément';
 
   @override
-  String get th2FileEditPageAddFreehandLine =>
-      'Ajouter une ligne à main levée (F)';
+  String get th2FileEditPageAddFreehandLine => 'Ajouter une ligne à main levée';
 
   @override
   String th2FileEditPageAddFreehandLineStatusBarMessage(Object type) {
@@ -3191,14 +3637,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddImageButton => 'Ajouter une image (I)';
+  String get th2FileEditPageAddImageButton => 'Ajouter une image';
 
   @override
-  String get th2FileEditPageAddLine => 'Ajouter une ligne (L)';
+  String get th2FileEditPageAddLine => 'Ajouter une ligne';
 
   @override
   String get th2FileEditPageAddLineSegments =>
-      'Ajouter des segments entre les segments sélectionnés (/)';
+      'Ajouter des segments entre les segments sélectionnés';
 
   @override
   String th2FileEditPageAddLineStatusBarMessage(Object type) {
@@ -3211,7 +3657,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddPoint => 'Ajouter un point (P)';
+  String get th2FileEditPageAddPoint => 'Ajouter un point';
 
   @override
   String th2FileEditPageAddPointStatusBarMessage(Object type) {
@@ -3219,24 +3665,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddScrapButton => 'Ajouter un scrap (K)';
+  String get th2FileEditPageAddScrapButton => 'Ajouter un scrap';
 
   @override
   String get th2FileEditPageChangeImageTitle => 'Modifier les images';
 
   @override
-  String get th2FileEditPageChangeImageTool => 'Modifier l\'image (Alt+I)';
+  String get th2FileEditPageChangeImageTool => 'Images';
 
   @override
   String get th2FileEditPageConvertLineSegmentsToBezier =>
-      'Convertir les segments en courbes de Bézier (J)';
+      'Convertir les segments en courbes de Bézier';
 
   @override
   String get th2FileEditPageConvertLineSegmentsToStraight =>
-      'Convertir les segments en segments droits (Maj+J)';
+      'Convertir les segments en segments droits';
 
   @override
-  String get th2FileEditPageCopyElements => 'Copier les éléments (Ctrl+C)';
+  String get th2FileEditPageCopyElements => 'Copier les éléments';
 
   @override
   String get th2FileEditPageCopyScrapButton => 'Copier le scrap';
@@ -3246,26 +3692,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Créer des lignes de raccord de carte';
 
   @override
-  String get th2FileEditPageCutElements => 'Couper les éléments (Ctrl+X)';
+  String get th2FileEditPageCutElements => 'Couper les éléments';
 
   @override
   String get th2FileEditPageCutScrapButton => 'Couper le scrap';
 
   @override
   String get th2FileEditPageDeselectAllElements =>
-      'Désélectionner tous les éléments (Échap)';
+      'Désélectionner tous les éléments';
 
   @override
   String get th2FileEditPageDeselectAllEndPoints =>
-      'Désélectionner tous les points d\'extrémité (Échap)';
+      'Désélectionner tous les points de ligne';
 
   @override
   String get th2FileEditPageDisableImageEditModeButton =>
       'Arrêter de modifier l\'image';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Dupliquer les éléments (Ctrl+D)';
+  String get th2FileEditPageDuplicateElements => 'Dupliquer les éléments';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Dupliquer le scrap';
@@ -3282,11 +3727,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageEnableImageEditModeButton => 'Modifier l\'image';
 
   @override
-  String get th2FileEditPageHelpDialogTitle => 'Aide de l\'édition TH2';
+  String get th2FileEditPageHelpDialogTitle => 'Aide de l\'éditeur de dessin';
 
   @override
   String get th2FileEditPageHideSelectedElements =>
-      'Masquer les éléments sélectionnés (Ctrl+H)';
+      'Masquer les éléments sélectionnés';
 
   @override
   String get th2FileEditPageImageGridVisibilityTooltip =>
@@ -3319,7 +3764,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageInteractiveSimplifyLines =>
-      'Simplifier des lignes avec aperçu (Ctrl+Alt+Maj+L)';
+      'Simplifier des lignes avec aperçu';
 
   @override
   String get th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel =>
@@ -3380,34 +3825,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageJoinLinesAtCoincidingExtremities =>
-      'Joindre les lignes aux extrémités communes (Ctrl+J)';
+      'Joindre les lignes aux extrémités communes';
 
   @override
   String get th2FileEditPageLoadImageButton => 'Charger une image';
 
   @override
   String th2FileEditPageLoadingFile(Object filename) {
-    return 'Chargement du fichier $filename ...';
+    return 'Chargement du fichier $filename…';
   }
 
   @override
-  String get th2FileEditPageMergeAreas => 'Fusionner les aires (Ctrl+Alt+M)';
+  String get th2FileEditPageMergeAreas => 'Fusionner les aires';
 
   @override
   String get th2FileEditPageMirrorElementsHorizontally =>
-      'Retourner les éléments horizontalement (Alt+M)';
+      'Retourner les éléments horizontalement';
 
   @override
   String get th2FileEditPageMirrorElementsVertically =>
-      'Retourner les éléments verticalement (Ctrl+M)';
+      'Retourner les éléments verticalement';
 
   @override
   String get th2FileEditPageMirrorImageHorizontally =>
-      'Retourner l\'image horizontalement (Alt+M)';
+      'Retourner l\'image horizontalement';
 
   @override
   String get th2FileEditPageMirrorImageVertically =>
-      'Retourner l\'image verticalement (Ctrl+M)';
+      'Retourner l\'image verticalement';
 
   @override
   String get th2FileEditPageNoRedoAvailable => 'Rien à rétablir';
@@ -3416,32 +3861,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageNoUndoAvailable => 'Rien à annuler';
 
   @override
-  String get th2FileEditPageNodeEditTool => 'Modifier les nœuds/la ligne (N)';
+  String get th2FileEditPageNodeEditTool => 'Modifier la ligne';
 
   @override
-  String get th2FileEditPageOpenOptionWindow =>
-      'Ouvrir la fenêtre des options (O)';
+  String get th2FileEditPageOpenOptionWindow => 'Ouvrir la fenêtre des options';
 
   @override
-  String get th2FileEditPageOptionTool => 'Modifier les options (O)';
+  String get th2FileEditPageOptionTool => 'Modifier les options';
 
   @override
   String get th2FileEditPagePanToOtherLineEnd =>
-      'Aller à l\'autre bout de la ligne (E)';
+      'Aller à l\'autre bout de la ligne';
 
   @override
   String get th2FileEditPagePanTool => 'Déplacer la vue';
 
   @override
-  String get th2FileEditPagePasteElements => 'Coller les éléments (Ctrl+V)';
+  String get th2FileEditPagePasteElements => 'Coller les éléments';
 
   @override
   String th2FileEditPageRedo(Object redoDescription) {
-    return 'Rétablir « $redoDescription » (Ctrl+Maj+Z)';
+    return 'Rétablir « $redoDescription »';
   }
 
   @override
-  String get th2FileEditPageRemoveButton => 'Supprimer (Suppr)';
+  String get th2FileEditPageRemoveButton => 'Supprimer';
 
   @override
   String get th2FileEditPageRemoveImageButton => 'Supprimer l\'image';
@@ -3450,21 +3894,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageRemoveScrapButton => 'Supprimer le scrap';
 
   @override
-  String get th2FileEditPageResetImageButton =>
-      'Annuler la transformation de l\'image';
+  String get th2FileEditPageResetImageButton => 'Réinitialiser l\'image';
 
   @override
-  String get th2FileEditPageReverseLine => 'Inverser le sens de la ligne (R)';
+  String get th2FileEditPageReverseLine => 'Inverser le sens de la ligne';
 
   @override
-  String get th2FileEditPageSave => 'Enregistrer (Ctrl+S)';
+  String get th2FileEditPageSave => 'Enregistrer';
 
   @override
-  String get th2FileEditPageSaveAs => 'Enregistrer sous (Maj+Ctrl+S)';
+  String get th2FileEditPageSaveAs => 'Enregistrer sous';
 
   @override
   String get th2FileEditPageSaveAsDialogTitle =>
-      'Enregistrer le fichier TH2 sous';
+      'Enregistrer le fichier .th2 sous';
 
   @override
   String get th2FileEditPageSearchSelectAddToSelection =>
@@ -3534,64 +3977,64 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectAllElements =>
-      'Sélectionner tous les éléments (Ctrl+A)';
+      'Sélectionner tous les éléments';
 
   @override
   String get th2FileEditPageSelectAllEndPoints =>
-      'Sélectionner tous les points d\'extrémité (Ctrl+A)';
+      'Sélectionner tous les points de ligne';
 
   @override
-  String get th2FileEditPageSelectTool => 'Sélectionner (C)';
+  String get th2FileEditPageSelectTool => 'Sélectionner';
 
   @override
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage =>
-      'Sélectionnez la zone à agrandir';
+      'Faites glisser pour tracer le rectangle de zoom';
 
   @override
   String get th2FileEditPageShowAllHiddenElements =>
-      'Afficher tous les éléments masqués (Ctrl+H)';
+      'Afficher tous les éléments masqués';
 
   @override
-  String get th2FileEditPageSimplifyLines => 'Simplifier les lignes (Ctrl+L)';
+  String get th2FileEditPageSimplifyLines => 'Simplifier les lignes';
 
   @override
   String get th2FileEditPageSimplifyLinesForcingBezier =>
-      'Simplifier les lignes en courbes de Bézier (Ctrl+Alt+L)';
+      'Simplifier les lignes en courbes de Bézier';
 
   @override
   String get th2FileEditPageSimplifyLinesForcingStraight =>
-      'Simplifier les lignes en segments droits (Ctrl+Maj+L)';
+      'Simplifier les lignes en segments droits';
 
   @override
   String get th2FileEditPageSmoothLineSegments =>
-      'Activer le lissage des segments de ligne (S)';
+      'Changer l\'option de lissage des segments de ligne';
 
   @override
   String get th2FileEditPageSnapButton => 'Aimantation';
 
   @override
   String get th2FileEditPageSplitLineAtSelectedEndPoints =>
-      'Couper la ligne aux points d\'extrémité sélectionnés (Ctrl+P)';
+      'Couper aux points de ligne sélectionnés';
 
   @override
   String get th2FileEditPageSplitLinesAtCrossings =>
-      'Couper les lignes sélectionnées à leurs croisements (Ctrl+Maj+X)';
+      'Couper les lignes sélectionnées à leurs croisements';
 
   @override
   String get th2FileEditPageToggleAllGridsVisibilityHideAllTooltip =>
-      'Masquer toutes les grilles (Ctrl+G)';
+      'Masquer toutes les grilles';
 
   @override
   String get th2FileEditPageToggleAllGridsVisibilityShowAllTooltip =>
-      'Afficher toutes les grilles (Ctrl+G)';
+      'Afficher toutes les grilles';
 
   @override
   String get th2FileEditPageToggleAllImagesVisibilityHideAllTooltip =>
-      'Masquer toutes les images (Ctrl+I)';
+      'Masquer toutes les images';
 
   @override
   String get th2FileEditPageToggleAllImagesVisibilityShowAllTooltip =>
-      'Afficher toutes les images (Ctrl+I)';
+      'Afficher toutes les images';
 
   @override
   String get th2FileEditPageToggleAllScrapsVisibilityHideOthersTooltip =>
@@ -3602,12 +4045,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher tous les scraps';
 
   @override
-  String get th2FileEditPageToggleDirectionTicks =>
-      'Afficher ou masquer le sens des lignes non sélectionnées (Ctrl+Alt+R)';
+  String get th2FileEditPageToggleCloseOption =>
+      'Changer l\'option de fermeture des lignes sélectionnées';
 
   @override
-  String get th2FileEditPageToggleLoupe =>
-      'Afficher ou masquer la loupe (Ctrl+Alt+Z)';
+  String get th2FileEditPageToggleDirectionTicks =>
+      'Afficher ou masquer le sens des lignes non sélectionnées';
+
+  @override
+  String get th2FileEditPageToggleLoupe => 'Afficher ou masquer la loupe';
 
   @override
   String get th2FileEditPageToggleScrapVisibilityTooltip =>
@@ -3615,40 +4061,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageToggleSlopeBorderOption =>
-      'Changer l\'option de bordure des lignes de talus sélectionnées (B)';
+      'Changer l\'option de bordure des lignes de talus sélectionnées';
+
+  @override
+  String get th2FileEditPageToggleSnap =>
+      'Activer ou désactiver l\'aimantation';
 
   @override
   String get th2FileEditPageToggleVisibilityOption =>
-      'Changer l\'option de visibilité des éléments sélectionnés (V)';
+      'Changer l\'option de visibilité des éléments sélectionnés';
 
   @override
   String th2FileEditPageUndo(Object undoDescription) {
-    return 'Annuler « $undoDescription » (Ctrl+Z)';
+    return 'Annuler « $undoDescription »';
   }
 
   @override
-  String get th2FileEditPageZoomIn => 'Agrandir (=)';
+  String get th2FileEditPageZoomIn => 'Agrandir';
 
   @override
-  String get th2FileEditPageZoomOneToOne => 'Zoom 1:1 (1)';
+  String get th2FileEditPageZoomOneToOne => 'Zoom 1:1';
 
   @override
   String get th2FileEditPageZoomOptions => 'Options de zoom';
 
   @override
-  String get th2FileEditPageZoomOut => 'Réduire (-)';
+  String get th2FileEditPageZoomOut => 'Réduire';
 
   @override
-  String get th2FileEditPageZoomOutFile => 'Voir tout le fichier (4)';
+  String get th2FileEditPageZoomOutFile => 'Voir tout le fichier';
 
   @override
-  String get th2FileEditPageZoomOutScrap => 'Voir tout le scrap (3)';
+  String get th2FileEditPageZoomOutScrap => 'Voir tout le scrap';
 
   @override
-  String get th2FileEditPageZoomToSelection => 'Agrandir la sélection (2)';
+  String get th2FileEditPageZoomToSelection => 'Agrandir la sélection';
 
   @override
-  String get th2FileEditPageZoomToSelectionWindow => 'Agrandir une zone (5)';
+  String get th2FileEditPageZoomToSelectionWindow =>
+      'Tracer un rectangle de zoom';
 
   @override
   String get th2FilePickSVGHeightLabel => 'Hauteur';
@@ -3702,6 +4153,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Point, ligne ou aire hors d\'un scrap';
 
   @override
+  String get th2FileProblemRepeatedID =>
+      'Cet ID est déjà utilisé dans le fichier';
+
+  @override
   String get th2FileProblemScrapInsideScrap =>
       'Scrap à l\'intérieur d\'un autre scrap';
 
@@ -3730,6 +4185,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get th2FileWarningCommentStart =>
       'Therion lit autrement le commentaire de cette ligne : un commentaire commence seulement à un # placé au début d\'un mot, hors des guillemets et des crochets.';
+
+  @override
+  String get th2FileWarningEndscrapID =>
+      'Therion n\'accepte pas l\'ID de cette ligne endscrap : ce doit être l\'ID de son scrap, avec seulement des lettres sans accents, des chiffres, _, / et -. Vous pouvez aussi l\'omettre.';
 
   @override
   String get th2FileWarningNameCase =>
@@ -3868,7 +4327,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2TextKeepEditingButton => 'Continuer à modifier';
 
   @override
-  String get th2TextLeaveBrokenFileTooltip => 'Quitter le mode texte (F2)';
+  String get th2TextLeaveBrokenFileTooltip => 'Quitter le mode texte';
+
+  @override
+  String get th2TextShownByHistoryMessage =>
+      'Cette étape du texte contient des erreurs : Mapiah affiche donc le texte au lieu du dessin. Continuez à annuler ou à rétablir : le dessin revient dès que le texte n\'a plus d\'erreurs.';
 
   @override
   String get th2TextUnsupportedLineEndingMessage =>
@@ -4010,7 +4473,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thCommandOptionId => 'ID';
 
   @override
-  String get thCommandOptionLSize => 'L-Size';
+  String get thCommandOptionLSize => 'L-size';
 
   @override
   String get thCommandOptionLengthUnit => 'Unité';
@@ -4130,7 +4593,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thElementEndScrap => 'Fin de scrap';
 
   @override
-  String get thElementJoin => 'Join';
+  String get thElementJoin => 'Raccord';
 
   @override
   String get thElementLine => 'Ligne';

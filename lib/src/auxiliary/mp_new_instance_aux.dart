@@ -35,8 +35,8 @@ class MPNewInstanceAux {
   /// Where the Flatpak manifest installs Mapiah.
   static const String flatpakMapiahExecutable = '/app/bin/mapiah';
 
-  /// Whether this platform can start a second Mapiah. Not macOS: a second
-  /// copy of a sandboxed Mac app can't read the file Finder gave the first.
+  /// Whether this platform can start a second Mapiah. Not macOS: Mac
+  /// apps are expected to run once.
   static bool get isSupported => MPPlatform.isLinux || MPPlatform.isWindows;
 
   /// Starts the command detached, so the new Mapiah outlives this one.

@@ -319,8 +319,14 @@ abstract class THXTherionImageInsertConfig extends THElement
       th2FileEditController.th2File.filename,
       filename,
     );
-    final (XVIFile? xviFile, bool isSuccessful, List<String> _) =
-        XVIFileParser().parse(resolvedPath);
+    final (
+      XVIFile? xviFile,
+      bool isSuccessful,
+      List<String> _,
+    ) = XVIFileParser().parse(
+      resolvedPath,
+      fileSystem: th2FileEditController.fileSystem,
+    );
 
     return isSuccessful ? xviFile : null;
   }

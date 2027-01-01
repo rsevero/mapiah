@@ -221,6 +221,25 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   }
 
   @override
+  void _toggleTH2ScrapsExpanded({
+    required TH2FileEditController controller,
+    required List<int> scrapMPIDs,
+  }) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(
+          name: 'THProjectTreeUIControllerBase._toggleTH2ScrapsExpanded',
+        );
+    try {
+      return super._toggleTH2ScrapsExpanded(
+        controller: controller,
+        scrapMPIDs: scrapMPIDs,
+      );
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void expandAncestorsOf(THProjectNode node) {
     final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
         .startAction(name: 'THProjectTreeUIControllerBase.expandAncestorsOf');
@@ -279,6 +298,17 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
         .startAction(name: 'THProjectTreeUIControllerBase.renameFileRows');
     try {
       return super.renameFileRows(oldKey, newKey, oldProjectId, newProjectId);
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void moveFileRows(String oldPath, String newPath) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(name: 'THProjectTreeUIControllerBase.moveFileRows');
+    try {
+      return super.moveFileRows(oldPath, newPath);
     } finally {
       _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
     }

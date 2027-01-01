@@ -201,18 +201,17 @@ void main() {
     final MPRuntimeRasterImageInsertConfigMixin image = addImage(controller);
     final int mpID = controller.th2FileMPID;
 
-    Iterable<MPRasterImagePainter> rasterPainters() =>
-        (tester
-                    .widget<CustomPaint>(
-                      find.descendant(
-                        of: find.byKey(ValueKey('MPBaseLayersWidget|$mpID')),
-                        matching: find.byType(CustomPaint),
-                      ),
-                    )
-                    .painter!
-                as THElementsPainter)
-            .painters
-            .whereType<MPRasterImagePainter>();
+    Iterable<MPRasterImagePainter> rasterPainters() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byKey(ValueKey('MPBaseLayersWidget|$mpID')),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .expand(
+          (CustomPaint paint) => (paint.painter! as THElementsPainter).painters,
+        )
+        .whereType<MPRasterImagePainter>();
 
     await tester.pumpWidget(
       buildTH2FileTabsPageTestApp(th2FileEditController: controller),

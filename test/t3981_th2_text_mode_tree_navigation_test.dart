@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -223,7 +224,11 @@ void main() {
       expect(find.byType(TH2FileEditBottomStatusBarWidget), findsOneWidget);
 
       await tester.tap(
-        find.byTooltip(locator.appLocalizations.th2EditModeTextTooltip),
+        find.byTooltip(
+          MPShortcut.toggleTextMode.tooltip(
+            locator.appLocalizations.th2EditModeTextTooltip,
+          ),
+        ),
       );
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();

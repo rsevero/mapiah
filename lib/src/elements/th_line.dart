@@ -30,8 +30,8 @@ class THLine extends THElement
     required this.lineType,
     required String unknownPLAType,
     required List<int> childrenMPIDs,
-    required SplayTreeMap<THCommandOptionType, THCommandOption> optionsMap,
-    required SplayTreeMap<String, THAttrCommandOption> attrOptionsMap,
+    required LinkedHashMap<THCommandOptionType, THCommandOption> optionsMap,
+    required LinkedHashMap<String, THAttrCommandOption> attrOptionsMap,
     required super.originalLineInTH2File,
   }) : super.forCWJM() {
     _unknownPLAType = unknownPLAType;
@@ -45,8 +45,8 @@ class THLine extends THElement
     required this.lineType,
     required String unknownPLAType,
     super.sameLineComment,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : super.getMPID() {
     _unknownPLAType = unknownPLAType;
@@ -62,8 +62,8 @@ class THLine extends THElement
     required super.parentMPID,
     required String lineTypeString,
     super.sameLineComment,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
     super.originalLineInTH2File = '',
   }) : lineType = THLineType.fromString(lineTypeString),
 
@@ -125,8 +125,8 @@ class THLine extends THElement
     THLineType? lineType,
     String? unknownPLAType,
     List<int>? childrenMPIDs,
-    SplayTreeMap<THCommandOptionType, THCommandOption>? optionsMap,
-    SplayTreeMap<String, THAttrCommandOption>? attrOptionsMap,
+    LinkedHashMap<THCommandOptionType, THCommandOption>? optionsMap,
+    LinkedHashMap<String, THAttrCommandOption>? attrOptionsMap,
   }) {
     return THLine.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -141,12 +141,12 @@ class THLine extends THElement
       childrenMPIDs: childrenMPIDs ?? this.childrenMPIDs.toList(),
       optionsMap:
           optionsMap ??
-          SplayTreeMap<THCommandOptionType, THCommandOption>.from(
+          LinkedHashMap<THCommandOptionType, THCommandOption>.from(
             this.optionsMap,
           ),
       attrOptionsMap:
           attrOptionsMap ??
-          SplayTreeMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
+          LinkedHashMap<String, THAttrCommandOption>.from(this.attrOptionsMap),
     );
   }
 

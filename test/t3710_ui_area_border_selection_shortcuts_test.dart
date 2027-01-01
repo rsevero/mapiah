@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
@@ -10,6 +11,7 @@ import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -32,9 +34,21 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    testWidgets('Ctrl-click cycles multi-line area border selection', (
-      WidgetTester tester,
-    ) async {
+    tearDown(() {
+      MPInteractionAux.debugPressedKeysOverride = null;
+    });
+
+    /// Opens an area with two border lines, and gives where both of them are
+    /// clicked alone.
+    Future<
+      ({
+        TH2FileEditController controller,
+        int areaMPID,
+        List<int> lineMPIDs,
+        Offset position,
+      })
+    >
+    openArea(WidgetTester tester) async {
       await _configureTestSurface(tester);
 
       final ({TH2File th2File, TH2FileEditController th2Controller}) editor =
@@ -43,188 +57,90 @@ void main() {
             mpLocator,
             filename: '2025-10-14-001-area_with_2_lines.th2',
           );
-      final TH2FileEditSelectionController selectionController =
-          editor.th2Controller.selectionController;
       final THArea area = editor.th2File.getAreas().first;
-      final List<int> areaLineMPIDs = area.getLineMPIDs(editor.th2File);
-      final THLine clickedLine = editor.th2File.lineByMPID(areaLineMPIDs.last);
-      final Offset clickPosition = _getLineClickPosition(
-        line: clickedLine,
-        th2File: editor.th2File,
-        th2Controller: editor.th2Controller,
-      );
+      final List<int> lineMPIDs = area.getLineMPIDs(editor.th2File);
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
-
-      final Map<int, THElement> firstClick = Map<int, THElement>.from(
-        selectionController.getSelectableElementsClickedWithoutDialog(
-          screenCoordinates: clickPosition,
-          selectionType: THSelectionType.pla,
+      return (
+        controller: editor.th2Controller,
+        areaMPID: area.mpID,
+        lineMPIDs: lineMPIDs,
+        position: _getLineClickPosition(
+          line: editor.th2File.lineByMPID(lineMPIDs.last),
+          th2File: editor.th2File,
+          th2Controller: editor.th2Controller,
         ),
       );
-      final Map<int, THElement> secondClick = Map<int, THElement>.from(
-        selectionController.getSelectableElementsClickedWithoutDialog(
-          screenCoordinates: clickPosition,
-          selectionType: THSelectionType.pla,
-        ),
-      );
-      final Map<int, THElement> thirdClick = Map<int, THElement>.from(
-        selectionController.getSelectableElementsClickedWithoutDialog(
-          screenCoordinates: clickPosition,
-          selectionType: THSelectionType.pla,
-        ),
-      );
-      final Map<int, THElement> fourthClick = Map<int, THElement>.from(
-        selectionController.getSelectableElementsClickedWithoutDialog(
-          screenCoordinates: clickPosition,
-          selectionType: THSelectionType.pla,
-        ),
-      );
+    }
 
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
+    Set<int> clickedAt(TH2FileEditController controller, Offset position) =>
+        controller.selectionController
+            .getSelectableElementsClickedWithoutDialog(
+              screenCoordinates: position,
+              selectionType: THSelectionType.pla,
+            )
+            .keys
+            .toSet();
 
-      expect(firstClick.keys.toSet(), equals(areaLineMPIDs.toSet()));
-      expect(firstClick.containsKey(area.mpID), isFalse);
-      expect(secondClick.keys, orderedEquals(<int>[areaLineMPIDs.first]));
-      expect(thirdClick.keys, orderedEquals(<int>[areaLineMPIDs.last]));
-      expect(fourthClick.keys.toSet(), equals(areaLineMPIDs.toSet()));
-    });
-
-    testWidgets('Ctrl+Alt-click on area-border line selects area only', (
-      WidgetTester tester,
-    ) async {
-      await _configureTestSurface(tester);
-
-      final ({TH2File th2File, TH2FileEditController th2Controller}) editor =
-          await _pumpExistingEditor(
+    for (final bool withMainModifier in <bool>[false, true]) {
+      testWidgets(
+        '${withMainModifier ? 'the main modifier+' : ''}Shift-click goes '
+        'through the area, its border lines and each one of them',
+        (WidgetTester tester) async {
+          final (
+            :TH2FileEditController controller,
+            :int areaMPID,
+            :List<int> lineMPIDs,
+            :Offset position,
+          ) = await openArea(
             tester,
-            mpLocator,
-            filename: '2025-10-14-001-area_with_2_lines.th2',
           );
-      final TH2FileEditSelectionController selectionController =
-          editor.th2Controller.selectionController;
-      final THArea area = editor.th2File.getAreas().first;
-      final THLine clickedLine = editor.th2File.lineByMPID(
-        area.getLineMPIDs(editor.th2File).first,
+
+          MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
+            LogicalKeyboardKey.shiftLeft,
+            if (withMainModifier) MPShortcutTestAux.mainModifier,
+          };
+
+          for (final Set<int> expected in <Set<int>>[
+            <int>{areaMPID},
+            lineMPIDs.toSet(),
+            for (final int lineMPID in lineMPIDs) <int>{lineMPID},
+            <int>{areaMPID},
+          ]) {
+            expect(clickedAt(controller, position), expected);
+          }
+        },
+        variant: TargetPlatformVariant.desktop(),
       );
-      final Offset clickPosition = _getLineClickPosition(
-        line: clickedLine,
-        th2File: editor.th2File,
-        th2Controller: editor.th2Controller,
-      );
-
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.pump();
-
-      final Map<int, THElement> clickedElements = Map<int, THElement>.from(
-        selectionController.getSelectableElementsClickedWithoutDialog(
-          screenCoordinates: clickPosition,
-          selectionType: THSelectionType.pla,
-        ),
-      );
-
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-      await tester.pump();
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
-
-      expect(clickedElements.keys, orderedEquals(<int>[area.mpID]));
-    });
+    }
 
     testWidgets(
-      'Ctrl+Shift-click on area-border line is not area-only selection',
+      'without Shift, or with Alt, a click finds the area and the line',
       (WidgetTester tester) async {
-        await _configureTestSurface(tester);
-
-        final ({TH2File th2File, TH2FileEditController th2Controller}) editor =
-            await _pumpExistingEditor(
-              tester,
-              mpLocator,
-              filename: '2025-10-14-001-area_with_2_lines.th2',
-            );
-        final TH2FileEditSelectionController selectionController =
-            editor.th2Controller.selectionController;
-        final THArea area = editor.th2File.getAreas().first;
-        final THLine clickedLine = editor.th2File.lineByMPID(
-          area.getLineMPIDs(editor.th2File).first,
-        );
-        final Offset clickPosition = _getLineClickPosition(
-          line: clickedLine,
-          th2File: editor.th2File,
-          th2Controller: editor.th2Controller,
+        final (
+          :TH2FileEditController controller,
+          :int areaMPID,
+          :List<int> lineMPIDs,
+          :Offset position,
+        ) = await openArea(
+          tester,
         );
 
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-        await tester.pump();
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.pump();
-
-        final Map<int, THElement> clickedElements = Map<int, THElement>.from(
-          selectionController.getSelectableElementsClickedWithoutDialog(
-            screenCoordinates: clickPosition,
-            selectionType: THSelectionType.pla,
-          ),
-        );
-
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.pump();
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-        await tester.pump();
-
-        expect(clickedElements.containsKey(area.mpID), isTrue);
-        expect(clickedElements.containsKey(clickedLine.mpID), isTrue);
-        expect(clickedElements.keys.length, greaterThan(1));
+        for (final Set<LogicalKeyboardKey> keys in <Set<LogicalKeyboardKey>>[
+          <LogicalKeyboardKey>{},
+          <LogicalKeyboardKey>{MPShortcutTestAux.mainModifier},
+          <LogicalKeyboardKey>{
+            MPShortcutTestAux.mainModifier,
+            LogicalKeyboardKey.altLeft,
+          },
+        ]) {
+          MPInteractionAux.debugPressedKeysOverride = keys;
+          expect(
+            clickedAt(controller, position),
+            containsAll(<int>[areaMPID, lineMPIDs.last]),
+          );
+        }
       },
-    );
-
-    testWidgets(
-      'Meta+Shift-click on area-border line is not area-only selection',
-      (WidgetTester tester) async {
-        await _configureTestSurface(tester);
-
-        final ({TH2File th2File, TH2FileEditController th2Controller}) editor =
-            await _pumpExistingEditor(
-              tester,
-              mpLocator,
-              filename: '2025-10-14-001-area_with_2_lines.th2',
-            );
-        final TH2FileEditSelectionController selectionController =
-            editor.th2Controller.selectionController;
-        final THArea area = editor.th2File.getAreas().first;
-        final THLine clickedLine = editor.th2File.lineByMPID(
-          area.getLineMPIDs(editor.th2File).first,
-        );
-        final Offset clickPosition = _getLineClickPosition(
-          line: clickedLine,
-          th2File: editor.th2File,
-          th2Controller: editor.th2Controller,
-        );
-
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
-        await tester.pump();
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.pump();
-
-        final Map<int, THElement> clickedElements = Map<int, THElement>.from(
-          selectionController.getSelectableElementsClickedWithoutDialog(
-            screenCoordinates: clickPosition,
-            selectionType: THSelectionType.pla,
-          ),
-        );
-
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.pump();
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
-        await tester.pump();
-
-        expect(clickedElements.containsKey(area.mpID), isTrue);
-        expect(clickedElements.containsKey(clickedLine.mpID), isTrue);
-        expect(clickedElements.keys.length, greaterThan(1));
-      },
+      variant: TargetPlatformVariant.desktop(),
     );
   });
 }

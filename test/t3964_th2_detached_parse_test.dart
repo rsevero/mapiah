@@ -13,8 +13,10 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_parser_line_start.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_text_apply_test_aux.dart';
 import 'th2_text_line_map_test_aux.dart';
 import 'th_test_aux.dart';
@@ -25,13 +27,7 @@ const String _validText =
     '  point 1 1 station -id p1\n'
     'endscrap\n';
 
-/// A duplicated scrap id makes the parser throw.
-const String _throwingText =
-    'encoding utf-8\n'
-    'scrap repeated\n'
-    'endscrap\n'
-    'scrap repeated\n'
-    'endscrap\n';
+const String _throwingText = TH2UnreadableFileTestAux.contents;
 
 const String _problemText =
     'encoding utf-8\n'
@@ -45,6 +41,7 @@ void main() {
   final MPLocator mpLocator = MPLocator();
 
   setUp(() async {
+    TH2UnreadableFileTestAux.install();
     mpLocator.appLocalizations = AppLocalizationsEn();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpGeneralController.reset();
@@ -270,11 +267,11 @@ void main() {
             ),
             '##XTHERION## xth_me_area_adjust 0 0 1 1\n': (
               encoding: mpDefaultEncoding,
-              lineEnding: null,
+              lineEnding: mpUnixLineBreak,
             ),
             'scrap s1 -title "a very long scrap title"\n': (
               encoding: mpDefaultEncoding,
-              lineEnding: null,
+              lineEnding: mpUnixLineBreak,
             ),
             '': (encoding: mpDefaultEncoding, lineEnding: null),
           };
@@ -293,6 +290,47 @@ void main() {
           entry.value,
           reason: jsonEncode(entry.key),
         );
+      }
+    });
+
+    test('a file keeps its line ending whatever its first line is', () async {
+      const Map<String, String> firstLines = <String, String>{
+        'comment': '# a comment',
+        'encoding with a comment': 'encoding utf-8 # a comment',
+        'XTherion setting': '##XTHERION## xth_me_area_adjust 0 0 1 1',
+        'long line': 'scrap s0 -projection plan\nendscrap',
+        'line break at the window end': 'scrap s0 -walls off\nendscrap',
+        'blank line': '\n# a comment',
+      };
+
+      for (final MapEntry<String, String> entry in firstLines.entries) {
+        for (final String lineEnding in <String>[
+          mpUnixLineBreak,
+          mpWindowsLineBreak,
+        ]) {
+          final String text =
+              '${entry.value}\nscrap s1\n  point 1 1 station\nendscrap\n'
+                  .replaceAll(mpUnixLineBreak, lineEnding);
+          final TH2TextParsed parsed = await TH2TextLineMapTestAux.parseText(
+            text,
+          );
+          final String reason = '${entry.key}, ${jsonEncode(lineEnding)}';
+
+          expect(parsed.isSuccessful, isTrue, reason: reason);
+          expect(parsed.file.lineEnding, lineEnding, reason: reason);
+
+          final String saved = TH2FileWriter().serialize(
+            parsed.file,
+            useOriginalRepresentation: false,
+          );
+
+          expect(
+            saved.replaceAll(lineEnding, ''),
+            isNot(matches(RegExp(r'[\r\n]'))),
+            reason: reason,
+          );
+          mpLocator.mpGeneralController.reset();
+        }
       }
     });
 

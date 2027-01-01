@@ -6,6 +6,7 @@ import 'dart:ui' show TextRange;
 import 'package:flutter/widgets.dart'
     show FocusNode, WidgetsBinding, visibleForTesting;
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
@@ -93,6 +94,11 @@ abstract class TH2TextEditControllerBase
   @observable
   String _initialContent = '';
 
+  /// The file's text as last saved. Unlike [_initialContent], it lacks the
+  /// changes made on the canvas, or by a project command, before the session.
+  @observable
+  String _savedContent = '';
+
   TH2TextLineMap? _initialLineMap;
 
   @observable
@@ -157,7 +163,7 @@ abstract class TH2TextEditControllerBase
   String get initialContent => _initialContent;
 
   @override
-  String get savedContent => _initialContent;
+  String get savedContent => _savedContent;
 
   @override
   bool get isOpen => _isOpen;
@@ -263,12 +269,16 @@ abstract class TH2TextEditControllerBase
     _idleTimer = null;
     _content = baseline.content;
     _initialContent = baseline.content;
+    _savedContent = _owner.savedTextFor(baseline.content);
     _initialLineMap = baseline.lineMap;
     _lineTracker = baseline._lineTracker;
     _validationCache = baseline._validationCache;
     _diagnostics = const <THTextEditorDiagnostic>[];
     _hasTextEdits = false;
     _undoHistory.clear();
+    _loadedSteps = const <MPTextUndoStep>[];
+    isShownByHistory = false;
+    isPendingEntryReveal = false;
     _cursorLine = baseline.cursorLine;
     _cursorColumn = baseline.cursorColumn;
     _pendingScrollToLine = null;
@@ -291,6 +301,7 @@ abstract class TH2TextEditControllerBase
     _isOpen = false;
     _content = '';
     _initialContent = '';
+    _savedContent = '';
     _initialLineMap = null;
     _lineTracker = null;
     _validationCache.clear();
@@ -298,6 +309,7 @@ abstract class TH2TextEditControllerBase
     _diagnostics = const <THTextEditorDiagnostic>[];
     _hasTextEdits = false;
     _undoHistory.clear();
+    _loadedSteps = const <MPTextUndoStep>[];
     _editGeneration = 0;
     _cursorLine = 0;
     _cursorColumn = 0;
@@ -324,9 +336,18 @@ abstract class TH2TextEditControllerBase
 
   /// The text history of the session (decision 6 of
   /// `docs/plans/2026-12-16-text-file-undo-history.md`): it starts empty with
-  /// each baseline, and the drawing's history answers undo until the first
-  /// text edit.
+  /// each baseline. When undo or redo reaches a text edit of the drawing's
+  /// history, its steps are loaded here
+  /// (`docs/plans/2026-12-26-drawing-undo-history.md`).
   final MPTextUndoHistory _undoHistory = MPTextUndoHistory();
+
+  /// The steps of the text edit loaded from the drawing's history, oldest
+  /// first; empty when none is.
+  List<MPTextUndoStep> _loadedSteps = const <MPTextUndoStep>[];
+
+  /// Whether [_loadedSteps] came from the drawing's redo steps: the
+  /// session's initial text is then the one before them, not after.
+  bool _isLoadedForRedo = false;
 
   @override
   bool get canUndo => _undoHistory.canUndo;
@@ -334,11 +355,258 @@ abstract class TH2TextEditControllerBase
   @override
   bool get canRedo => _undoHistory.canRedo;
 
-  @override
-  MPTextUndoResult? undo() => _applyHistory(redo: false);
+  /// The step [undo] would undo; null when there is none.
+  MPTextUndoStep? get lastUndoStep => _undoHistory.undoSteps.lastOrNull;
+
+  /// The step [redo] would redo; null when there is none.
+  MPTextUndoStep? get nextRedoStep => _undoHistory.redoSteps.firstOrNull;
 
   @override
-  MPTextUndoResult? redo() => _applyHistory(redo: true);
+  List<MPTextUndoStep> get undoneTextSteps => _isLoadedHistoryIntact
+      ? const <MPTextUndoStep>[]
+      : _undoHistory.redoSteps;
+
+  /// Whether the history still is the loaded text edit, which the drawing's
+  /// history keeps: nothing was typed since.
+  bool get _isLoadedHistoryIntact {
+    if (_loadedSteps.isEmpty) {
+      return false;
+    }
+
+    final List<MPTextUndoStep> steps = <MPTextUndoStep>[
+      ..._undoHistory.undoSteps,
+      ..._undoHistory.redoSteps,
+    ];
+
+    return (steps.length == _loadedSteps.length) &&
+        (_countKept(steps) == steps.length);
+  }
+
+  /// How many of the first [steps] are the loaded ones.
+  int _countKept(List<MPTextUndoStep> steps) {
+    int kept = 0;
+
+    while ((kept < _loadedSteps.length) &&
+        (kept < steps.length) &&
+        identical(_loadedSteps[kept], steps[kept])) {
+      kept++;
+    }
+
+    return kept;
+  }
+
+  @override
+  TH2LoadedTextEdit? get loadedTextEdit {
+    if (_loadedSteps.isEmpty) {
+      return null;
+    }
+
+    final List<MPTextUndoStep> undoSteps = _undoHistory.undoSteps;
+    final int kept = _countKept(undoSteps);
+
+    /// All of it is in the text: what was typed is an edit after it.
+    if (kept == _loadedSteps.length) {
+      return null;
+    }
+
+    final String? otherEndText = MPTextUndoStepsAux.apply(
+      _initialContent,
+      _isLoadedForRedo
+          ? _loadedSteps
+          : MPTextUndoStepsAux.inverseOfAll(_loadedSteps),
+    );
+    final String? firstText = _isLoadedForRedo ? _initialContent : otherEndText;
+
+    if ((otherEndText == null) ||
+        (firstText == null) ||
+        (MPTextUndoStepsAux.apply(firstText, undoSteps) != _content)) {
+      return null;
+    }
+
+    return TH2LoadedTextEdit(
+      isRedo: _isLoadedForRedo,
+      keptSteps: _loadedSteps.sublist(0, kept),
+      undoneSteps: _loadedSteps.sublist(kept),
+      typedSteps: undoSteps.sublist(kept),
+      otherEndText: otherEndText,
+    );
+  }
+
+  /// Whether an undo or redo on the canvas opened this text because it has
+  /// errors: undo and redo then go back to the canvas once it has none.
+  /// Typing makes it ordinary text mode.
+  bool isShownByHistory = false;
+
+  /// Whether [pendingSelectionRange] is the one text mode was entered with, so
+  /// it is shown with the lines around it.
+  bool isPendingEntryReveal = false;
+
+  @override
+  int get contextLinesAroundChange =>
+      (isShownByHistory || isPendingEntryReveal) ? mpTextEditorContextLines : 0;
+
+  @override
+  bool hasHistory({required bool redo}) => wantsCanvasHistory(redo: redo)
+      ? _owner.hasCanvasHistory(redo: redo)
+      : (redo ? canRedo : canUndo);
+
+  @override
+  bool wantsCanvasHistory({required bool redo}) =>
+      (_content == _initialContent) && !(redo ? canRedo : canUndo);
+
+  @override
+  List<MPTextUndoStep> get textSteps {
+    final List<MPTextUndoStep> undoSteps = _undoHistory.undoSteps;
+    List<MPTextUndoStep> steps = undoSteps;
+
+    if (_loadedSteps.isNotEmpty && !_isLoadedForRedo) {
+      /// The initial text is the one after the loaded steps: back through the
+      /// undone ones, then what was typed since.
+      final int kept = _countKept(undoSteps);
+
+      steps = <MPTextUndoStep>[
+        ...MPTextUndoStepsAux.inverseOfAll(_loadedSteps.sublist(kept)),
+        ...undoSteps.sublist(kept),
+      ];
+    }
+
+    /// A composition not finished, for instance, isn't in the steps.
+    return (MPTextUndoStepsAux.apply(_initialContent, steps) == _content)
+        ? steps
+        : const <MPTextUndoStep>[];
+  }
+
+  /// Loads the steps of a text edit of the drawing's history, [textSteps] as
+  /// `MPUndoStep.textSteps` has them, and undoes, or redoes, the first
+  /// [count]. Returns whether it could: the steps may not fit the text.
+  @action
+  bool stepIntoTextEdit(
+    List<MPTextUndoStep> textSteps, {
+    required bool redo,
+    int count = 1,
+  }) {
+    if (_isDisposed || !_isOpen || isReadOnly) {
+      return false;
+    }
+
+    _isLoadedForRedo = redo;
+
+    if (redo) {
+      _loadedSteps = MPTextUndoStepsAux.inverseOfAll(textSteps);
+      _undoHistory.load(redoSteps: _loadedSteps);
+    } else {
+      _loadedSteps = textSteps;
+      _undoHistory.load(undoSteps: _loadedSteps);
+    }
+
+    if (!_applyHistoryAndReveal(redo: redo, count: count)) {
+      _undoHistory.clear();
+      _loadedSteps = const <MPTextUndoStep>[];
+
+      return false;
+    }
+
+    return true;
+  }
+
+  /// Brings back [steps], once [undoneTextSteps] of a session with this
+  /// text, and redoes the first [count].
+  @action
+  void redoUndoneText(List<MPTextUndoStep> steps, {int count = 1}) {
+    if (_isDisposed || !_isOpen || isReadOnly) {
+      return;
+    }
+
+    _loadedSteps = const <MPTextUndoStep>[];
+    _undoHistory.load(redoSteps: steps);
+    _applyHistoryAndReveal(redo: true, count: count);
+  }
+
+  /// An undo or redo the text field didn't ask for: shows its selection.
+  bool _applyHistoryAndReveal({required bool redo, required int count}) {
+    MPTextUndoResult? result = _applyHistory(redo: redo);
+
+    for (int i = 1; (i < count) && (result != null); i++) {
+      result = _applyHistory(redo: redo);
+    }
+
+    if (result == null) {
+      return false;
+    }
+
+    final int start = result.selection.start.clamp(0, _content.length);
+    final int end = result.selection.end.clamp(0, _content.length);
+
+    revealRange(
+      TextRange(
+        start: (start < end) ? start : end,
+        end: (start < end) ? end : start,
+      ),
+      requestFocus: textFieldFocusNode.hasFocus,
+    );
+    _setCursorAt(end);
+
+    return true;
+  }
+
+  /// Whether the text went through all the loaded steps, in the direction
+  /// they were loaded for: the drawing must follow it.
+  bool isLoadedTextEditFinished({required bool redo}) {
+    if (_loadedSteps.isEmpty || (redo != _isLoadedForRedo)) {
+      return false;
+    }
+
+    if (!redo) {
+      return !canUndo && (_content != _initialContent);
+    }
+
+    final List<MPTextUndoStep> undoSteps = _undoHistory.undoSteps;
+
+    return !canRedo &&
+        undoSteps.isNotEmpty &&
+        identical(undoSteps.last, _loadedSteps.last);
+  }
+
+  void _setCursorAt(int offset) {
+    final String before = _content.substring(
+      0,
+      offset.clamp(0, _content.length),
+    );
+
+    setCursorPosition(
+      line: mpUnixLineBreak.allMatches(before).length,
+      column: before.length - before.lastIndexOf(mpUnixLineBreak) - 1,
+    );
+  }
+
+  @override
+  MPTextUndoResult? undo() => _applyHistoryAndFollow(redo: false);
+
+  @override
+  MPTextUndoResult? redo() => _applyHistoryAndFollow(redo: true);
+
+  MPTextUndoResult? _applyHistoryAndFollow({required bool redo}) {
+    final MPTextUndoResult? result = _applyHistory(redo: redo);
+
+    if (isShownByHistory) {
+      if (result != null) {
+        _setCursorAt(result.selection.end);
+        unawaited(_owner.followTextHistory(redo: redo));
+      }
+
+      return result;
+    }
+
+    if (isLoadedTextEditFinished(redo: redo)) {
+      if (result != null) {
+        _setCursorAt(result.selection.end);
+      }
+
+      unawaited(_owner.finishLoadedTextEdit(redo: redo));
+    }
+
+    return result;
+  }
 
   MPTextUndoResult? _applyHistory({required bool redo}) {
     if (_isDisposed || !_isOpen || isReadOnly) {
@@ -373,6 +641,10 @@ abstract class TH2TextEditControllerBase
 
     if (newContent == _content) {
       return true;
+    }
+
+    if (undoMode != MPTextUndoMode.none) {
+      isShownByHistory = false;
     }
 
     if (undoMode != MPTextUndoMode.none) {
@@ -425,6 +697,7 @@ abstract class TH2TextEditControllerBase
 
   @action
   void revealRange(TextRange range, {bool requestFocus = true}) {
+    isPendingEntryReveal = false;
     _pendingSelectionRange = range;
     _pendingSelectionRequestsFocus = requestFocus;
   }
@@ -432,6 +705,7 @@ abstract class TH2TextEditControllerBase
   @override
   @action
   void clearPendingSelectionRange() {
+    isPendingEntryReveal = false;
     _pendingSelectionRange = null;
     _pendingSelectionRequestsFocus = true;
   }
@@ -465,10 +739,11 @@ abstract class TH2TextEditControllerBase
     await _owner.discardTextEdits();
   }
 
-  /// Canvas history is reachable only before the first text edit.
+  /// The drawing's history is reachable only while the text is the
+  /// drawing's.
   @override
   Future<void> requestCanvasHistory({required bool redo}) async {
-    if (isReadOnly || _hasTextEdits || !_isOpen) {
+    if (isReadOnly || !_isOpen || !wantsCanvasHistory(redo: redo)) {
       return;
     }
 

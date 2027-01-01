@@ -17,10 +17,10 @@ class MPSelectedArea extends MPSelectedElement {
     THArea originalArea,
     TH2FileEditController th2FileEditController,
   ) {
-    final SplayTreeMap<THCommandOptionType, THCommandOption> optionsMapClone =
-        SplayTreeMap<THCommandOptionType, THCommandOption>();
-    final SplayTreeMap<String, THAttrCommandOption> attrOptionsMapClone =
-        SplayTreeMap<String, THAttrCommandOption>();
+    final LinkedHashMap<THCommandOptionType, THCommandOption> optionsMapClone =
+        LinkedHashMap<THCommandOptionType, THCommandOption>();
+    final LinkedHashMap<String, THAttrCommandOption> attrOptionsMapClone =
+        LinkedHashMap<String, THAttrCommandOption>();
 
     originalArea.optionsMap.forEach((key, value) {
       optionsMapClone[key] = value.copyWith();

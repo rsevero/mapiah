@@ -18,7 +18,9 @@ import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_state_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
+import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/mixins/mp_bounding_box_mixin.dart';
@@ -76,11 +78,21 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
   int? _interactiveLineSimplificationUndoCountAtStart;
 
+  /// The tolerance of intensity 1 while the interactive simplification is
+  /// open: that of the zoom it was opened with, so zooming to look at the
+  /// result doesn't change it.
+  double? _interactiveLineSimplifyEpsilonOnCanvasIncrease;
+
   @readonly
   double? _linePointOrientation;
 
   @readonly
   double? _linePointLSize;
+
+  /// The line segment of the line point whose `l-size` and `orientation` arrow
+  /// is under the pointer or being dragged, or null when there isn't one.
+  @readonly
+  int? _highlightedLinePointArrowMPID;
 
   @readonly
   String _lastUsedStationName = '';
@@ -551,6 +563,22 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }
   }
 
+  /// Replaces a scrap whose ID changed and, unless null, its `endscrap`.
+  @action
+  void executeEditScrapTHID({
+    required THScrap newScrap,
+    required THEndscrap? newEndscrap,
+  }) {
+    substituteElement(newScrap);
+
+    if (newEndscrap != null) {
+      substituteElementWithoutAddSelectableElement(newEndscrap);
+    }
+
+    _th2FileEditController.updateCurrentScrapName();
+    _th2FileEditController.bumpStructureRevision();
+  }
+
   void substituteElementWithoutAddSelectableElement(THElement modifiedElement) {
     _th2File.substituteElement(modifiedElement);
   }
@@ -886,6 +914,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   void executeSetOptionToElement({
     required THCommandOption option,
     required String plaOriginalLineInTH2File,
+    int? position,
   }) {
     final THElement? originalParentElement = _th2File.tryElementByMPID(
       option.parentMPID,
@@ -909,6 +938,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }
 
     parentElement.addUpdateOption(option);
+
+    if (position != null) {
+      parentElement.moveOption(option.type, position);
+    }
 
     if (parentMPID >= 0) {
       _th2File.substituteElement(parentElement);
@@ -1178,7 +1211,12 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   /// edited. This method should be called only once at the end of the action
   /// that modified the elements (e.g., at the end of a drag) as it affects
   /// objects related to all elements (e.g., snap targets).
-  void updateControllersAfterElementEditFinal() {
+  ///
+  /// With [redrawsNonSelectedElements] false, the caller takes care of the
+  /// elements drawn under the selected ones.
+  void updateControllersAfterElementEditFinal({
+    bool redrawsNonSelectedElements = true,
+  }) {
     _th2FileEditController.selectionController
         .updateSelectableEndAndControlPoints();
 
@@ -1187,7 +1225,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     _th2FileEditController.updateEnableSelectButton();
     _th2FileEditController.triggerEditLineRedraw();
     _th2FileEditController.triggerSelectedElementsRedraw();
-    _th2FileEditController.triggerNonSelectedElementsRedraw();
+
+    if (redrawsNonSelectedElements) {
+      _th2FileEditController.triggerNonSelectedElementsRedraw();
+    }
   }
 
   void clearAddedLineSegmentsToIncludeInSelectedEndPoints() {
@@ -1355,14 +1396,17 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   /// Gives each element of [planned] its id, as [prepareCreateTHIDs] does.
-  void prepareCreatePlannedTHIDs(List<MPPlannedTHID> planned) {
+  void prepareCreatePlannedTHIDs(
+    List<MPPlannedTHID> planned, {
+    int? undoGroupID,
+  }) {
     final MPCommand? command = MPCommandFactory.createTHIDs(planned: planned);
 
     if (command == null) {
       return;
     }
 
-    _th2FileEditController.execute(command);
+    _th2FileEditController.execute(command, undoGroupID: undoGroupID);
     _th2FileEditController.showUserMessage(
       mpLocator.appLocalizations.th2CreateTHIDsDoneMessage(planned.length),
     );
@@ -1444,6 +1488,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
     controller.execute(addImageCommand);
     controller.triggerImagesRedraw();
+
+    /// The image may be out of the screen, or show only a blank corner.
+    controller.requestZoomToFit(MPZoomToFitType.file);
   }
 
   Future<void> _warmAddedImageBounds(THElement newImageInsertConfig) async {
@@ -1455,6 +1502,14 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   void removeImage(int mpID) {
+    final TH2FileEditStateController stateController =
+        _th2FileEditController.stateController;
+
+    /// The edit mode of the image looks for it at each move of the mouse.
+    if (stateController.isImageOperationActiveForImage(mpID)) {
+      stateController.clearImageOperationState();
+    }
+
     final MPRemoveImageInsertConfigCommand removeImageCommand =
         MPCommandFactory.removeImageInsertConfigFromExisting(
           existingImageInsertConfigMPID: mpID,
@@ -1989,6 +2044,97 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     return null;
   }
 
+  /// The command that adds the line segment that closes [line], or null if the
+  /// line is already closed or has no line segment.
+  MPCommand? getCloseLineCommand(THLine line) {
+    final TH2File th2File = _th2FileEditController.th2File;
+    final THLine currentLine = th2File.lineByMPID(line.mpID);
+    final List<THLineSegment> lineSegments = currentLine.getLineSegments(
+      th2File,
+    );
+    final THLineSegment? closingLineSegment =
+        MPElementEditAux.createClosingLineSegment(
+          lineMPID: currentLine.mpID,
+          lineSegments: lineSegments,
+        );
+
+    if (closingLineSegment == null) {
+      return null;
+    }
+
+    return MPAddLineSegmentCommand(
+      newLineSegment: closingLineSegment,
+      lineSegmentPositionInParent:
+          currentLine.getChildPosition(lineSegments.last) + 1,
+      posCommand: null,
+    );
+  }
+
+  /// Sets the close option of all the selected lines to the same value: off
+  /// if it is on in all of them, and otherwise on.
+  ///
+  /// The lines that get it on are closed, as in the options window. Turning it
+  /// off keeps their line segments.
+  @action
+  void toggleSelectedLinesCloseOption() {
+    final TH2File th2File = _th2FileEditController.th2File;
+    final List<THLine> lines = _th2FileEditController
+        .selectionController
+        .mpSelectedElementsLogical
+        .values
+        .whereType<MPSelectedLine>()
+        .map((MPSelectedLine selected) => th2File.lineByMPID(selected.mpID))
+        .toList();
+
+    if (lines.isEmpty) {
+      return;
+    }
+
+    final List<THLine> openLines = lines
+        .where(
+          (THLine line) =>
+              !MPCommandOptionAux.hasCloseOn(line.optionsMap.values),
+        )
+        .toList();
+    final bool isTurningOn = openLines.isNotEmpty;
+    final List<MPCommand> toggleCommands = <MPCommand>[];
+
+    for (final THLine line in isTurningOn ? openLines : lines) {
+      toggleCommands.add(
+        MPSetOptionToElementCommand(
+          toOption: THCloseCommandOption(
+            parentMPID: line.mpID,
+            choice: isTurningOn
+                ? THOptionChoicesOnOffAutoType.on
+                : THOptionChoicesOnOffAutoType.off,
+          ),
+          descriptionType: MPCommandDescriptionType.toggleCloseOption,
+        ),
+      );
+
+      final MPCommand? closeLineCommand = isTurningOn
+          ? getCloseLineCommand(line)
+          : null;
+
+      if (closeLineCommand != null) {
+        toggleCommands.add(closeLineCommand);
+      }
+    }
+
+    _th2FileEditController.execute(
+      MPCommandFactory.multipleCommandsFromList(
+        commandsList: toggleCommands,
+        completionType: MPMultipleElementsCommandCompletionType.optionsEdited,
+        descriptionType: MPCommandDescriptionType.toggleCloseOption,
+      ),
+    );
+    _th2FileEditController.optionEditController.updateOptionStateMap();
+    updateControllersAfterElementEditPartial();
+    updateControllersAfterElementEditFinal();
+    _th2FileEditController.triggerSelectedElementsRedraw();
+    _th2FileEditController.triggerEditLineRedraw();
+  }
+
   @action
   void toggleSelectedLinesReverseOption() {
     final TH2FileEditSelectionController selectionController =
@@ -2347,6 +2493,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   void startInteractiveLineSimplification() {
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease =
+        getLineSimplifyEpsilonOnCanvasIncrease();
     _originalFileForLineSimplification = _th2File.copyWith();
     _isFirstLineSimplification = true;
     _interactiveLineSimplificationUndoCountAtStart =
@@ -2399,6 +2548,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   void finishInteractiveLineSimplification() {
     _lineSimplificationMethod = _interactiveLineSimplificationMethod;
     _interactiveLineSimplificationUndoCountAtStart = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
     resetOriginalFileForLineSimplification();
   }
 
@@ -2412,6 +2562,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }
 
     _interactiveLineSimplificationUndoCountAtStart = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
     resetOriginalFileForLineSimplification();
     _th2FileEditController.stateController.state.updateStatusBarMessage();
   }
@@ -2755,7 +2906,8 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   double getLineSimplifyEpsilonOnCanvasIncrease() {
-    return mpLineSimplifyEpsilonOnScreen / _th2FileEditController.canvasScale;
+    return _interactiveLineSimplifyEpsilonOnCanvasIncrease ??
+        (mpLineSimplifyEpsilonOnScreen / _th2FileEditController.canvasScale);
   }
 
   void _markStationCacheDirtyForAddedElement(THElement newElement) {
@@ -2980,6 +3132,11 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
     _linePointOrientation = orientation;
     _linePointLSize = lSize;
+  }
+
+  @action
+  void setHighlightedLinePointArrowMPID(int? lineSegmentMPID) {
+    _highlightedLinePointArrowMPID = lineSegmentMPID;
   }
 
   void setCommandOptionTypeBeingEdited(THCommandOptionType? value) {

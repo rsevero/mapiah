@@ -5,6 +5,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks whether to save one file's unsaved changes before they would be
@@ -73,67 +74,74 @@ class MPUnsavedChangesDialog extends StatelessWidget {
       Navigator.of(context).pop(decision);
     }
 
-    return AlertDialog(
-      contentPadding: EdgeInsets.zero,
-      content: SizedBox(
-        width: 480,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    appLocalizations.unsavedChangesDialogTitle(
-                      file.displayName,
-                    ),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: mpButtonSpace),
-                  Text(appLocalizations.unsavedChangesDialogMessage),
-                ],
-              ),
-            ),
-            MPDialogBottomWidget(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: mpButtonSpace,
-                runSpacing: mpButtonSpace,
-                children: [
-                  TextButton(
-                    key: const ValueKey<String>(
-                      'MPUnsavedChangesDialogDontSave',
-                    ),
-                    onPressed: () => answer(MPUnsavedChangesDecision.discard),
-                    child: Text(appLocalizations.unsavedChangesDialogDontSave),
-                  ),
-                  TextButton(
-                    key: const ValueKey<String>('MPUnsavedChangesDialogCancel'),
-                    onPressed: () => answer(MPUnsavedChangesDecision.cancel),
-                    child: Text(appLocalizations.mpButtonCancel),
-                  ),
-                  if (offerSaveAll)
-                    ElevatedButton(
-                      key: const ValueKey<String>(
-                        'MPUnsavedChangesDialogSaveAll',
+    return MPDialogKeysWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      appLocalizations.unsavedChangesDialogTitle(
+                        file.displayName,
                       ),
-                      onPressed: () => answer(MPUnsavedChangesDecision.saveAll),
-                      child: Text(appLocalizations.unsavedChangesDialogSaveAll),
+                      style: theme.textTheme.titleMedium,
                     ),
-                  ElevatedButton(
-                    key: const ValueKey<String>('MPUnsavedChangesDialogSave'),
-                    autofocus: true,
-                    onPressed: () => answer(MPUnsavedChangesDecision.save),
-                    child: Text(appLocalizations.mpButtonSave),
-                  ),
-                ],
+                    const SizedBox(height: mpButtonSpace),
+                    Text(appLocalizations.unsavedChangesDialogMessage),
+                  ],
+                ),
               ),
-            ),
-          ],
+              MPDialogBottomWidget(
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      key: const ValueKey<String>(
+                        'MPUnsavedChangesDialogDontSave',
+                      ),
+                      label: appLocalizations.unsavedChangesDialogDontSave,
+                      onPressed: () => answer(MPUnsavedChangesDecision.discard),
+                      role: MPDialogButtonRole.discard,
+                    ),
+                    MPDialogButton(
+                      key: const ValueKey<String>(
+                        'MPUnsavedChangesDialogCancel',
+                      ),
+                      label: appLocalizations.mpButtonCancel,
+                      onPressed: () => answer(MPUnsavedChangesDecision.cancel),
+                      role: MPDialogButtonRole.cancel,
+                    ),
+                    if (offerSaveAll)
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPUnsavedChangesDialogSaveAll',
+                        ),
+                        label: appLocalizations.unsavedChangesDialogSaveAll,
+                        onPressed: () =>
+                            answer(MPUnsavedChangesDecision.saveAll),
+                        role: MPDialogButtonRole.other,
+                        style: MPDialogButtonStyle.elevated,
+                      ),
+                    MPDialogButton(
+                      key: const ValueKey<String>('MPUnsavedChangesDialogSave'),
+                      label: appLocalizations.mpButtonSave,
+                      onPressed: () => answer(MPUnsavedChangesDecision.save),
+                      role: MPDialogButtonRole.main,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -13,6 +13,7 @@ import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPSearchSelectDialogWidget extends StatefulWidget {
@@ -266,41 +267,38 @@ class _MPSearchSelectDialogWidgetState
 
           // Action buttons — always visible
           MPDialogBottomWidget(
-            child: Wrap(
-              spacing: mpButtonSpace,
-              runSpacing: mpButtonSpace,
-              alignment: WrapAlignment.end,
-              children: [
-                TextButton(
+            child: MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  label: _appLocalizations.th2FileEditPageSearchSelectReset,
                   onPressed: _criteria.hasAnyConfiguration ? _onReset : null,
-                  child: Text(
-                    _appLocalizations.th2FileEditPageSearchSelectReset,
-                  ),
+                  role: MPDialogButtonRole.apart,
                 ),
-                TextButton(
+                MPDialogButton(
+                  label: _appLocalizations.th2FileEditPageSearchSelectCancel,
                   onPressed: _onCancel,
-                  child: Text(
-                    _appLocalizations.th2FileEditPageSearchSelectCancel,
-                  ),
+                  role: MPDialogButtonRole.cancel,
                 ),
-                ElevatedButton(
+                MPDialogButton(
+                  label: _appLocalizations
+                      .th2FileEditPageSearchSelectRemoveFromSelection,
                   onPressed: matchingCount > 0 ? _onRemoveFromSelection : null,
-                  child: Text(
-                    _appLocalizations
-                        .th2FileEditPageSearchSelectRemoveFromSelection,
-                  ),
+                  role: MPDialogButtonRole.other,
+                  style: MPDialogButtonStyle.elevated,
                 ),
-                ElevatedButton(
+                MPDialogButton(
+                  label: _appLocalizations
+                      .th2FileEditPageSearchSelectAddToSelection,
                   onPressed: matchingCount > 0 ? _onAddToSelection : null,
-                  child: Text(
-                    _appLocalizations.th2FileEditPageSearchSelectAddToSelection,
-                  ),
+                  role: MPDialogButtonRole.other,
+                  style: MPDialogButtonStyle.elevated,
                 ),
-                ElevatedButton(
+                MPDialogButton(
+                  label:
+                      _appLocalizations.th2FileEditPageSearchSelectSetSelection,
                   onPressed: matchingCount > 0 ? _onSetSelection : null,
-                  child: Text(
-                    _appLocalizations.th2FileEditPageSearchSelectSetSelection,
-                  ),
+                  role: MPDialogButtonRole.main,
+                  style: MPDialogButtonStyle.elevated,
                 ),
               ],
             ),

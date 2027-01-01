@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lists every file the project doesn't read, with a filter and a checkbox
@@ -105,115 +106,114 @@ class _MPUnincludedFilePickerDialogWidgetState
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(),
-        const SingleActivator(LogicalKeyboardKey.enter): _include,
-        const SingleActivator(LogicalKeyboardKey.numpadEnter): _include,
       },
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpProjectUnincludedPickerWidth,
-          height: mpProjectUnincludedPickerHeight,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      appLocalizations.projectTreeIncludeExistingPickerTitle,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: mpButtonSpace),
-                    Row(
-                      children: <Widget>[
-                        Tooltip(
-                          message: appLocalizations
-                              .projectTreeIncludeExistingPickerSelectAll,
-                          child: Checkbox(
-                            key: const ValueKey<String>(
-                              'MPUnincludedFilePickerSelectAll',
+      child: MPDialogKeysWidget(
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpProjectUnincludedPickerWidth,
+            height: mpProjectUnincludedPickerHeight,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        appLocalizations.projectTreeIncludeExistingPickerTitle,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: mpButtonSpace),
+                      Row(
+                        children: <Widget>[
+                          Tooltip(
+                            message: appLocalizations
+                                .projectTreeIncludeExistingPickerSelectAll,
+                            child: Checkbox(
+                              key: const ValueKey<String>(
+                                'MPUnincludedFilePickerSelectAll',
+                              ),
+                              tristate: true,
+                              value: allShownChecked,
+                              onChanged: shown.isEmpty
+                                  ? null
+                                  : (bool? _) => _toggleAllShown(shown),
                             ),
-                            tristate: true,
-                            value: allShownChecked,
-                            onChanged: shown.isEmpty
-                                ? null
-                                : (bool? _) => _toggleAllShown(shown),
                           ),
-                        ),
-                        Expanded(
-                          child: TextField(
-                            key: const ValueKey<String>(
-                              'MPUnincludedFilePickerFilter',
+                          Expanded(
+                            child: TextField(
+                              key: const ValueKey<String>(
+                                'MPUnincludedFilePickerFilter',
+                              ),
+                              autofocus: true,
+                              decoration: InputDecoration(
+                                hintText: appLocalizations
+                                    .projectTreeIncludeExistingPickerFilterHint,
+                                prefixIcon: const Icon(Icons.search),
+                                isDense: true,
+                              ),
+                              onChanged: (String value) =>
+                                  setState(() => _filter = value),
+                              onSubmitted: (String _) => _include(),
                             ),
-                            autofocus: true,
-                            decoration: InputDecoration(
-                              hintText: appLocalizations
-                                  .projectTreeIncludeExistingPickerFilterHint,
-                              prefixIcon: const Icon(Icons.search),
-                              isDense: true,
-                            ),
-                            onChanged: (String value) =>
-                                setState(() => _filter = value),
-                            onSubmitted: (String _) => _include(),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: shown.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final String path = shown[index];
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: shown.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final String path = shown[index];
 
-                    return CheckboxListTile(
-                      key: ValueKey<String>('MPUnincludedFilePicker|$path'),
-                      dense: true,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: _checked.contains(path),
-                      title: Text(
-                        THProjectUnincludedFilesAux.relativeLabel(
-                          widget.projectFolder,
-                          path,
+                      return CheckboxListTile(
+                        key: ValueKey<String>('MPUnincludedFilePicker|$path'),
+                        dense: true,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _checked.contains(path),
+                        title: Text(
+                          THProjectUnincludedFilesAux.relativeLabel(
+                            widget.projectFolder,
+                            path,
+                          ),
                         ),
-                      ),
-                      onChanged: (bool? _) => _toggle(path),
-                    );
-                  },
+                        onChanged: (bool? _) => _toggle(path),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              MPDialogBottomWidget(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    TextButton(
-                      key: const ValueKey<String>(
-                        'MPUnincludedFilePickerCancel',
+                MPDialogBottomWidget(
+                  child: MPDialogButtonsWidget(
+                    buttons: <MPDialogButton>[
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPUnincludedFilePickerCancel',
+                        ),
+                        label: appLocalizations.mpButtonCancel,
+                        onPressed: () => Navigator.of(context).pop(),
+                        role: MPDialogButtonRole.cancel,
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    const SizedBox(width: mpButtonSpace),
-                    ElevatedButton(
-                      key: const ValueKey<String>(
-                        'MPUnincludedFilePickerInclude',
-                      ),
-                      onPressed: _checked.isEmpty ? null : _include,
-                      child: Text(
-                        appLocalizations
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPUnincludedFilePickerInclude',
+                        ),
+                        label: appLocalizations
                             .projectTreeIncludeExistingPickerInclude(
                               _checked.length,
                             ),
+                        onPressed: _checked.isEmpty ? null : _include,
+                        role: MPDialogButtonRole.main,
+                        style: MPDialogButtonStyle.elevated,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

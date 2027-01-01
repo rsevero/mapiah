@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -176,24 +177,36 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               Expanded(
                 child: SizedBox(
                   key: _scrollViewportKey,
-                  child: ListView.builder(
+
+                  /// Lists of rows of the same height, which Flutter
+                  /// scrolls to any row of without building the ones in
+                  /// between.
+                  child: CustomScrollView(
                     controller: _scrollController,
-                    itemCount: visibleRows.length + (root == null ? 1 : 0),
-                    itemBuilder: (BuildContext context, int index) {
-                      if (root == null && index == 0) {
-                        return KeyedSubtree(
-                          key: _emptyStateKey,
-                          child: _buildEmptyState(context, appLocalizations),
-                        );
-                      }
-                      return _buildRow(
-                        visibleRows[index - (root == null ? 1 : 0)],
-                        activeSelectedNodeId: activeSelectedNodeId,
-                        dirtyFilePaths: dirtyFilePaths,
-                        unincludedSelection: unincludedSelection,
-                        shownUnincludedPaths: shownUnincludedPaths,
-                      );
-                    },
+                    slivers: <Widget>[
+                      if (root == null)
+                        SliverToBoxAdapter(
+                          child: KeyedSubtree(
+                            key: _emptyStateKey,
+                            child: _buildEmptyState(context, appLocalizations),
+                          ),
+                        ),
+                      for (final THProjectTreeRowRun run in projectTreeRowRuns(
+                        visibleRows,
+                      ))
+                        SliverFixedExtentList.builder(
+                          itemExtent: run.extent,
+                          itemCount: run.count,
+                          itemBuilder: (BuildContext context, int index) =>
+                              _buildRow(
+                                visibleRows[run.firstIndex + index],
+                                activeSelectedNodeId: activeSelectedNodeId,
+                                dirtyFilePaths: dirtyFilePaths,
+                                unincludedSelection: unincludedSelection,
+                                shownUnincludedPaths: shownUnincludedPaths,
+                              ),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -605,7 +618,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               context,
               listen: false,
             ).showProjectSearch(),
-            tooltip: appLocalizations.projectSearchOpenTooltip,
+            tooltip: MPShortcut.searchInFiles.tooltip(
+              appLocalizations.projectSearchOpenTooltip,
+            ),
           ),
           if (hasProject)
             IconButton(
@@ -653,33 +668,48 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           children: <Widget>[
             Text(appLocalizations.projectTreeEmptyState),
             const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeOpenProjectButton'),
-              icon: const Icon(Icons.folder_open_outlined),
-              label: Text(appLocalizations.projectTreeOpenProjectButton),
-              onPressed: () => MPDialogAux.pickProjectFile(context),
-            ),
-            const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeNewProjectButton'),
-              icon: const Icon(Icons.create_new_folder_outlined),
-              label: Text(appLocalizations.projectTreeNewProjectButton),
-              onPressed: () => unawaited(
-                (widget.newProject ?? MPDialogAux.newProject)(context),
+            Tooltip(
+              message: MPShortcut.openProject.tooltip(
+                appLocalizations.projectTreeOpenProjectButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeOpenProjectButton'),
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(appLocalizations.projectTreeOpenProjectButton),
+                onPressed: () => MPDialogAux.pickProjectFile(context),
               ),
             ),
             const SizedBox(height: mpButtonSpace),
-            OutlinedButton.icon(
-              key: const ValueKey('THProjectTreeRunTherionButton'),
-              icon: const Icon(Icons.playlist_add_check_outlined),
-              label: Text(appLocalizations.projectTreeRunTherionButton),
-              onPressed: () {
-                final MPPickProjectAndRunTherion openProjectAndRunTherion =
-                    widget.pickProjectAndRunTherion ??
-                    MPDialogAux.pickProjectFileAndRunTherion;
+            Tooltip(
+              message: MPShortcut.newProject.tooltip(
+                appLocalizations.projectTreeNewProjectButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeNewProjectButton'),
+                icon: const Icon(Icons.create_new_folder_outlined),
+                label: Text(appLocalizations.projectTreeNewProjectButton),
+                onPressed: () => unawaited(
+                  (widget.newProject ?? MPDialogAux.newProject)(context),
+                ),
+              ),
+            ),
+            const SizedBox(height: mpButtonSpace),
+            Tooltip(
+              message: MPShortcut.openProjectAndRunTherion.tooltip(
+                appLocalizations.projectTreeRunTherionButton,
+              ),
+              child: OutlinedButton.icon(
+                key: const ValueKey('THProjectTreeRunTherionButton'),
+                icon: const Icon(Icons.playlist_add_check_outlined),
+                label: Text(appLocalizations.projectTreeRunTherionButton),
+                onPressed: () {
+                  final MPPickProjectAndRunTherion openProjectAndRunTherion =
+                      widget.pickProjectAndRunTherion ??
+                      MPDialogAux.pickProjectFileAndRunTherion;
 
-                openProjectAndRunTherion(context);
-              },
+                  openProjectAndRunTherion(context);
+                },
+              ),
             ),
             THProjectTreeRecentProjectsList(
               openRecentProject: widget.openRecentProject,

@@ -85,7 +85,7 @@ components:
         date:
           type: string
           format: date
-          description: UTC date (YYYY-MM-DD)
+          description: Date of the day of use, in the user's local time (YYYY-MM-DD)
         osType:
           type: string
           enum: [linux, macos, windows]
@@ -101,7 +101,7 @@ components:
           type: string
         buildType:
           type: string
-          enum: [AppImage, Flatpak, Other]
+          enum: [AppImage, Flatpak, aur, deb, rpm, Other]
         th2DifferentFilesCount:
           type: integer
           minimum: 0

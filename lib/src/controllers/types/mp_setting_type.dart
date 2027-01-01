@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 // ignore_for_file: constant_identifier_names
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_new_line_creation_method.dart';
 import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
@@ -13,6 +14,7 @@ enum MPSettingID {
   Internal_DefaultLineOptions,
   Internal_DefaultPointOptions,
   Internal_LastNewVersionReportMS,
+  Internal_LastSingleWindowDialogMS,
   Internal_LastUpdateCheckMS,
   Internal_LastUpdateCheckFailureReportMS,
   Internal_LoupePosition,
@@ -34,9 +36,12 @@ enum MPSettingID {
   TH2Edit_AreaPatternOpacityPercent,
   TH2Edit_AreaSymbolUnit,
   TH2Edit_EnableElementTransforms,
+  TH2Edit_EnableSnap,
   TH2Edit_EnableSpecialBorderForIDSet,
   TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize,
   TH2Edit_EnableSpecialBorderForVisibilityOff,
+  TH2Edit_ExpandScrapsOfSelectedElements,
+  TH2Edit_KeepJunkLines,
   TH2Edit_LineSymbolUnit,
   TH2Edit_LineThickness,
   TH2Edit_LoupeMagnification,
@@ -54,6 +59,7 @@ enum MPSettingID {
   TH2Edit_SnapAngle,
   TH2Edit_TwoFingerDragSpeed,
   TH2Edit_VisualizationMethod,
+  TH2Edit_WriteScrapIDOnEndscrap,
   TextEditor_Autocomplete,
   TextEditor_AutocompleteBlockEnds,
   TextEditor_FontFamily,
@@ -68,6 +74,7 @@ enum MPSettingID {
     MPSettingID.Internal_DefaultLineOptions: MPSettingType.stringList,
     MPSettingID.Internal_DefaultPointOptions: MPSettingType.stringList,
     MPSettingID.Internal_LastNewVersionReportMS: MPSettingType.int,
+    MPSettingID.Internal_LastSingleWindowDialogMS: MPSettingType.int,
     MPSettingID.Internal_LastUpdateCheckMS: MPSettingType.int,
     MPSettingID.Internal_LastUpdateCheckFailureReportMS: MPSettingType.int,
     MPSettingID.Internal_LoupePosition: MPSettingType.string,
@@ -90,10 +97,13 @@ enum MPSettingID {
     MPSettingID.TH2Edit_AreaPatternOpacityPercent: MPSettingType.int,
     MPSettingID.TH2Edit_AreaSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_EnableElementTransforms: MPSettingType.bool,
+    MPSettingID.TH2Edit_EnableSnap: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize:
         MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: MPSettingType.bool,
+    MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements: MPSettingType.bool,
+    MPSettingID.TH2Edit_KeepJunkLines: MPSettingType.bool,
     MPSettingID.TH2Edit_LineSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_LineThickness: MPSettingType.double,
     MPSettingID.TH2Edit_LoupeMagnification: MPSettingType.double,
@@ -112,6 +122,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_SnapAngle: MPSettingType.double,
     MPSettingID.TH2Edit_TwoFingerDragSpeed: MPSettingType.double,
     MPSettingID.TH2Edit_VisualizationMethod: MPSettingType.enumeration,
+    MPSettingID.TH2Edit_WriteScrapIDOnEndscrap: MPSettingType.bool,
     MPSettingID.TextEditor_Autocomplete: MPSettingType.enumeration,
     MPSettingID.TextEditor_AutocompleteBlockEnds: MPSettingType.bool,
     MPSettingID.TextEditor_FontFamily: MPSettingType.string,
@@ -187,7 +198,9 @@ enum MPSettingID {
                         .mpSettingsEnumTextEditorAutocompleteAutomatic;
                   case MPTextEditorAutocomplete.manual:
                     return appLocalizations
-                        .mpSettingsEnumTextEditorAutocompleteManual;
+                        .mpSettingsEnumTextEditorAutocompleteManual(
+                          MPShortcut.autocomplete.label,
+                        );
                   case MPTextEditorAutocomplete.off:
                     return appLocalizations
                         .mpSettingsEnumTextEditorAutocompleteOff;

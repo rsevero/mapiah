@@ -137,7 +137,7 @@ void main() {
     expect(result.status, THProjectAddFileStatus.added);
     expect(
       File(inTemp(<String>['north.th2'])).readAsStringSync(),
-      'encoding UTF-8\nscrap north-s1\nendscrap\n',
+      'encoding UTF-8\nscrap north-s1\nendscrap north-s1\n',
     );
     expect(
       projectContent(<String>['cave.th']),
@@ -465,7 +465,7 @@ void main() {
     expect(result.status, THProjectAddFileStatus.added);
     expect(
       File(inTemp(<String>['parts', 'missing.th2'])).readAsStringSync(),
-      'encoding UTF-8\nscrap missing-s1\nendscrap\n',
+      'encoding UTF-8\nscrap missing-s1\nendscrap missing-s1\n',
     );
     expect(
       controller.nodeByCanonicalPath(inTemp(<String>['parts', 'missing.th2'])),

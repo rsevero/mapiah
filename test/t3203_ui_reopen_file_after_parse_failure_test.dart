@@ -15,6 +15,7 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/widgets/th2_file_widget.dart';
 import 'package:mapiah/src/widgets/th2_broken_file_body_widget.dart';
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th_test_aux.dart';
 
 void main() {
@@ -144,20 +145,16 @@ void main() {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
 
+    TH2UnreadableFileTestAux.install();
+
     const String filename = '/tmp/mapiah-reopen-after-thrown-parse-failure.th2';
-    final Uint8List duplicateScrapFileBytes = Uint8List.fromList(
-      utf8.encode(
-        'encoding utf-8\n'
-        'scrap repeated\n'
-        'endscrap\n'
-        'scrap repeated\n'
-        'endscrap\n',
-      ),
+    final Uint8List unreadableFileBytes = Uint8List.fromList(
+      utf8.encode(TH2UnreadableFileTestAux.contents),
     );
     final Uint8List correctedFileBytes = Uint8List.fromList(
       utf8.encode(
         'encoding utf-8\n'
-        'scrap repeated\n'
+        'scrap corrected\n'
         'endscrap\n',
       ),
     );
@@ -177,7 +174,7 @@ void main() {
     try {
       mpLocator.mpGeneralController.getTH2FileEditController(
         filename: filename,
-        fileBytes: duplicateScrapFileBytes,
+        fileBytes: unreadableFileBytes,
       );
     } catch (e) {
       // Expected exception.
@@ -224,6 +221,6 @@ void main() {
 
     expect(find.byType(MPErrorDialog), findsNothing);
     expect(correctedController.isFileLoaded, isTrue);
-    expect(correctedController.currentScrapName, 'repeated');
+    expect(correctedController.currentScrapName, 'corrected');
   });
 }

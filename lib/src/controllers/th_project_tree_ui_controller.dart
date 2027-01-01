@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -98,8 +99,10 @@ abstract class THProjectTreeUIControllerBase with Store {
   /// Shows the selection of the TH2 file at [th2FilePath] in the tree: its
   /// selected points, lines and areas or, when there are none, its selected
   /// scraps. Expands only what is needed (the file row, the project nodes
-  /// above it and the scraps holding selected elements), never collapses
-  /// anything, and publishes a [treeRevealRequest] for the rows.
+  /// above it and, unless the user's settings say otherwise, the scraps
+  /// holding selected elements), never collapses anything, and publishes a
+  /// [treeRevealRequest] for the rows. A scrap that stays collapsed is shown
+  /// in place of its selected elements.
   @action
   void revealTH2Selection(String th2FilePath) {
     final TH2FileEditController? controller = _revealableController(
@@ -116,8 +119,10 @@ abstract class THProjectTreeUIControllerBase with Store {
         .mpSelectedElementsLogical
         .keys
         .toSet();
+    final bool expandsScraps =
+        MPLocator().mpSettingsController.expandScrapsOfSelectedElements;
     final List<String> rowIds = <String>[];
-    final List<int> scrapsToExpand = <int>[];
+    final List<String> scrapRowIdsToExpand = <String>[];
 
     for (final int scrapMPID in th2File.childrenMPIDs) {
       final THElement? scrap = th2File.tryElementByMPID(scrapMPID);
@@ -126,7 +131,11 @@ abstract class THProjectTreeUIControllerBase with Store {
         continue;
       }
 
-      bool hasSelectedChild = false;
+      final String scrapRowId = th2ElementTreeRowId(
+        th2FilePath: th2FilePath,
+        elementMPID: scrapMPID,
+      );
+      final List<String> selectedChildRowIds = <String>[];
 
       for (final int childMPID in scrap.childrenMPIDs) {
         if (!selectedMPIDs.contains(childMPID)) {
@@ -136,18 +145,27 @@ abstract class THProjectTreeUIControllerBase with Store {
         final THElement? child = th2File.tryElementByMPID(childMPID);
 
         if ((child is THPoint) || (child is THLine) || (child is THArea)) {
-          rowIds.add(
+          selectedChildRowIds.add(
             th2ElementTreeRowId(
               th2FilePath: th2FilePath,
               elementMPID: childMPID,
             ),
           );
-          hasSelectedChild = true;
         }
       }
 
-      if (hasSelectedChild) {
-        scrapsToExpand.add(scrapMPID);
+      if (selectedChildRowIds.isEmpty) {
+        continue;
+      }
+
+      if (expandsScraps) {
+        scrapRowIdsToExpand.add(scrapRowId);
+      }
+
+      if (expandsScraps || !isTH2ScrapCollapsed(scrapRowId)) {
+        rowIds.addAll(selectedChildRowIds);
+      } else {
+        rowIds.add(scrapRowId);
       }
     }
 
@@ -166,17 +184,8 @@ abstract class THProjectTreeUIControllerBase with Store {
 
     _expandTH2FileRow(th2FilePath);
 
-    for (final int scrapMPID in scrapsToExpand) {
-      expandedTH2ScrapIds.add(
-        th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: scrapMPID),
-      );
-    }
-
-    _treeRevealGeneration++;
-    treeRevealRequest = THProjectTreeRevealRequest(
-      rowIds: rowIds,
-      generation: _treeRevealGeneration,
-    );
+    expandedTH2ScrapIds.addAll(scrapRowIdsToExpand);
+    revealRows(rowIds);
   }
 
   /// Asks the tree to scroll to the first of [rowIds] it shows.
@@ -322,6 +331,99 @@ abstract class THProjectTreeUIControllerBase with Store {
     }
   }
 
+  /// Expands or collapses the active scrap of the TH2 file at [th2FilePath].
+  void toggleActiveTH2ScrapExpanded(String th2FilePath) {
+    final TH2FileEditController? controller = _revealableController(
+      th2FilePath,
+    );
+
+    if (controller == null) {
+      return;
+    }
+
+    _toggleTH2ScrapsExpanded(
+      controller: controller,
+      scrapMPIDs: controller.th2File.scrapMPIDs
+          .where((int mpID) => mpID == controller.activeScrapID)
+          .toList(),
+    );
+  }
+
+  /// Expands every scrap of the TH2 file at [th2FilePath] or, when all of
+  /// them are expanded already, collapses them.
+  void toggleAllTH2ScrapsExpanded(String th2FilePath) {
+    final TH2FileEditController? controller = _revealableController(
+      th2FilePath,
+    );
+
+    if (controller == null) {
+      return;
+    }
+
+    _toggleTH2ScrapsExpanded(
+      controller: controller,
+      scrapMPIDs: controller.th2File.scrapMPIDs.toList(),
+    );
+  }
+
+  /// Collapses the scraps [scrapMPIDs] when the tree shows all of them
+  /// expanded. Otherwise expands them, with their file's row, as scraps under
+  /// a collapsed file row look collapsed to the user. Then asks the tree to
+  /// show the active scrap's row. Does nothing while the tree is filtered, as
+  /// the filter decides then which rows show.
+  @action
+  void _toggleTH2ScrapsExpanded({
+    required TH2FileEditController controller,
+    required List<int> scrapMPIDs,
+  }) {
+    if (scrapMPIDs.isEmpty || filterText.isNotEmpty) {
+      return;
+    }
+
+    final String th2FilePath = controller.th2File.filename;
+    final List<String> scrapRowIds = scrapMPIDs
+        .map(
+          (int mpID) =>
+              th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: mpID),
+        )
+        .toList();
+    final bool areAllShownExpanded =
+        _isTH2FileRowShownExpanded(th2FilePath) &&
+        !scrapRowIds.any(isTH2ScrapCollapsed);
+
+    if (areAllShownExpanded) {
+      expandedTH2ScrapIds.removeAll(scrapRowIds);
+    } else {
+      _expandTH2FileRow(th2FilePath);
+      expandedTH2ScrapIds.addAll(scrapRowIds);
+    }
+
+    revealRows(<String>[
+      th2ElementTreeRowId(
+        th2FilePath: th2FilePath,
+        elementMPID: controller.activeScrapID,
+      ),
+    ]);
+  }
+
+  /// Whether the row of the TH2 file at [th2FilePath], in the project or
+  /// outside it, is expanded and under no collapsed project node.
+  bool _isTH2FileRowShownExpanded(String th2FilePath) {
+    final THProjectFileNode? node = _projectController.nodeByCanonicalPath(
+      th2FilePath,
+    );
+
+    if (node != null) {
+      return isTH2FileRowExpanded(th2FilePath) && _areAncestorsExpanded(node);
+    }
+
+    return isExpanded(
+      MPLocator().thProjectUnincludedFilesController.rowIdForFileOutsideTree(
+        th2FilePath,
+      ),
+    );
+  }
+
   bool isTH2ScrapCollapsed(String scrapRowId) =>
       !expandedTH2ScrapIds.contains(scrapRowId);
 
@@ -453,6 +555,26 @@ abstract class THProjectTreeUIControllerBase with Store {
       expandedTH2ScrapIds.add(
         'th2el:$newKey:${id.substring('th2el:$oldKey:'.length)}',
       );
+    }
+  }
+
+  /// The expanded rows of the project file [oldPath], and those of what is
+  /// in it, stay expanded once it is [newPath]. The selected row is
+  /// `THProjectController`'s.
+  @action
+  void moveFileRows(String oldPath, String newPath) {
+    for (final ObservableSet<String> rowIds in <ObservableSet<String>>[
+      expandedNodeIds,
+      expandedStandaloneTH2FileIds,
+      expandedTH2ScrapIds,
+    ]) {
+      for (final String rowId in rowIds.toList()) {
+        THFileMoveAux.movePath(
+          rowIds,
+          rowId,
+          THFileMoveAux.movedRowId(rowId, oldPath, newPath),
+        );
+      }
     }
   }
 

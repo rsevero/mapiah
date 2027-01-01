@@ -126,7 +126,7 @@ void main() {
         final MPTileWidget mpTileWidgetPos = tester.widget<MPTileWidget>(
           editPLATypeWidgetFinder,
         );
-        expect(mpTileWidgetPos.title, 'Passage Height');
+        expect(mpTileWidgetPos.title, 'Passage height');
 
         /// Final check
       },

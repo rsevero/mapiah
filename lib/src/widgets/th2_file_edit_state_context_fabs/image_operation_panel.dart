@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -34,7 +35,9 @@ class TH2FileEditImageOperationContextFABsPanel extends StatelessWidget {
                   _onButtonPressed(MPButtonType.mirrorImageHorizontally),
               category: TH2FileEditStateContextFABCategory.editTools,
               icon: Icons.flip,
-              tooltip: appLocalizations.th2FileEditPageMirrorImageHorizontally,
+              tooltip: MPShortcut.mirrorHorizontally.tooltip(
+                appLocalizations.th2FileEditPageMirrorImageHorizontally,
+              ),
             ),
             TH2FileEditStateContextFABButton(
               context: context,
@@ -44,7 +47,9 @@ class TH2FileEditImageOperationContextFABsPanel extends StatelessWidget {
               category: TH2FileEditStateContextFABCategory.editTools,
               icon: Icons.flip_camera_android,
               child: const TH2FileEditVerticalMirrorFABIcon(),
-              tooltip: appLocalizations.th2FileEditPageMirrorImageVertically,
+              tooltip: MPShortcut.mirrorVertically.tooltip(
+                appLocalizations.th2FileEditPageMirrorImageVertically,
+              ),
             ),
           ],
         ),

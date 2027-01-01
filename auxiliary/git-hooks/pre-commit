@@ -14,6 +14,25 @@ DART_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.dart$' ||
 MD_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.md$' || true)
 ARB_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.arb$' || true)
 
+# Files the steps below change and stage again, whole. A staged ARB file makes
+# them stage the three of them.
+RESTAGED_FILES="$DART_FILES $MD_FILES"
+if [[ -n "$ARB_FILES" ]]; then
+  RESTAGED_FILES="$RESTAGED_FILES lib/l10n/intl_en.arb lib/l10n/intl_fr.arb lib/l10n/intl_pt.arb"
+fi
+
+# Step 0: Stop, before changing anything, if any of those files also has
+# unstaged changes: staging it again would add them to the commit
+if [[ -n "${RESTAGED_FILES// /}" ]]; then
+  PARTLY_STAGED_FILES=$(git diff --name-only -- $RESTAGED_FILES)
+
+  if [[ -n "$PARTLY_STAGED_FILES" ]]; then
+    echo "Commit stopped: these files have unstaged changes, which the hook would add to the commit. Stage or stash them first:" >&2
+    echo "$PARTLY_STAGED_FILES" >&2
+    exit 1
+  fi
+fi
+
 # Function to add SPDX headers to Dart files
 add_dart_headers() {
   local file="$1"

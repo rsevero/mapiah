@@ -36,6 +36,14 @@ Every commit then prints `Running pre-commit hook...`.
 
 The pre-commit hook automatically performs the following steps **in order**:
 
+### 0. Check for Partly Staged Files
+
+**What**: Stops the commit, before changing anything, when a file the hook would stage again also has unstaged changes
+
+**Why**: The hook stages whole files (step 5). Without this check, changes deliberately left out of the commit, for instance with `git add -p`, would silently go into it.
+
+**Checks**: The staged Dart and Markdown files. When any ARB file is staged, also `intl_en.arb`, `intl_fr.arb` and `intl_pt.arb`, since step 3 stages the three of them.
+
 ### 1. Add SPDX License Headers to Dart Files
 
 **What**: Adds SPDX identifier and copyright headers to any Dart files (`.dart`) being committed
@@ -114,6 +122,9 @@ The hook uses `set -e`, which means it **stops and fails** if any step errors:
 - **The commit is NOT created** until all steps succeed
 
 ### Common Issues
+
+**Issue**: `Commit stopped: these files have unstaged changes`
+- **Solution**: To include all the changes, stage the listed files with `git add` and commit again. To commit only what is staged, run `git stash push --keep-index`, commit, and then run `git stash pop`
 
 **Issue**: Commit fails with formatting errors
 - **Solution**: Fix the formatting issues that `dart format` reports and try again

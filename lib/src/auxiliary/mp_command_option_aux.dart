@@ -394,6 +394,15 @@ class MPCommandOptionAux {
             THOptionChoicesOnOffAutoType.on;
   }
 
+  /// Whether [options] have `-close on`.
+  static bool hasCloseOn(Iterable<THCommandOption> options) {
+    return options.any(
+      (THCommandOption option) =>
+          (option is THCloseCommandOption) &&
+          (option.choice == THOptionChoicesOnOffAutoType.on),
+    );
+  }
+
   static bool isReversed(THElement element) {
     return (element is THHasOptionsMixin) &&
         element.hasOption(THCommandOptionType.reverse) &&

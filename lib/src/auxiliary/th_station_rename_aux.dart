@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/auxiliary/th_name_rename_aux.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
-import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 
 /// Plans renaming a station: the new text of each reference
 /// `THStationReferencesAux.findAll` found, the checks of the new name, and
@@ -12,8 +13,6 @@ class THStationRenameAux {
   const THStationRenameAux._();
 
   static const String _surveySeparator = '@';
-
-  static const String _quote = '"';
 
   /// Characters Therion accepts anywhere in a station name, as its
   /// `th_is_extkeyword` does: letters, digits, `_`, `-` and `/`.
@@ -68,7 +67,7 @@ class THStationRenameAux {
   static THStationRenamePlan plan({
     required String fullName,
     required String newName,
-    required THStationReferences references,
+    required THNameReferences references,
     required Map<String, String> contents,
     required Set<String> existingFullNames,
   }) {
@@ -91,167 +90,58 @@ class THStationRenameAux {
       );
     }
 
-    final Map<THStationReference, String> newWords =
-        <THStationReference, String>{};
-
-    for (final THStationReference reference in references.th) {
-      final String? word = _newWord(
-        reference.word,
-        name,
-        reference.prefix,
-        reference.suffix,
-      );
-
-      if (word == null) {
+    for (final ({String filePath, THNameAffixes affixes}) place
+        in <({String filePath, THNameAffixes affixes})>[
+          for (final THNameReference reference in references.th)
+            (filePath: reference.filePath, affixes: reference.affixes),
+          for (final TH2NameReference reference in references.th2)
+            (filePath: reference.filePath, affixes: reference.affixes),
+        ]) {
+      if (!_hasAffixes(name, place.affixes)) {
         return THStationRenamePlan.failed(
           THStationRenameProblem.prefixMismatch,
-          problemFilePath: reference.filePath,
+          problemFilePath: place.filePath,
         );
       }
-
-      newWords[reference] = word;
     }
 
-    final List<TH2StationRenameEdit> th2Edits = <TH2StationRenameEdit>[];
-
-    for (final TH2StationReference reference in references.th2) {
-      final String? word = _newWord(
-        reference.word,
-        name,
-        reference.prefix,
-        reference.suffix,
-      );
-
-      if (word == null) {
-        return THStationRenamePlan.failed(
-          THStationRenameProblem.prefixMismatch,
-          problemFilePath: reference.filePath,
-        );
-      }
-
-      th2Edits.add(TH2StationRenameEdit(reference: reference, newWord: word));
-    }
-
-    final ({
-      List<THStationRenameTextEdit> edits,
-      Map<String, String> newContents,
-    })
-    text = _textEdits(newWords, contents);
+    final ({List<THNameRenameTextEdit> edits, Map<String, String> newContents})
+    text = THNameRenameAux.textEdits(
+      references: references.th,
+      contents: contents,
+      changeOf: (THNameReference reference, String line) => (
+        start: reference.start,
+        end: reference.end,
+        text: _withoutAffixes(name, reference.affixes),
+      ),
+    );
     final String newFullName = renamedFullName(fullName, name);
 
     return THStationRenamePlan(
       textEdits: text.edits,
-      th2Edits: th2Edits,
+      th2Edits: <TH2NameRenameEdit>[
+        for (final TH2NameReference reference in references.th2)
+          TH2NameRenameEdit(
+            reference: reference,
+            newWord: reference.word.replaceRange(
+              reference.start,
+              reference.end,
+              _withoutAffixes(name, reference.affixes),
+            ),
+          ),
+      ],
       newContents: text.newContents,
       mergesWith: existingFullNames.contains(newFullName) ? newFullName : null,
     );
   }
 
-  /// [word] (a reference as written, maybe quoted and with `@survey`) with
-  /// its station renamed to [newName] as Therion reads it: without the
-  /// [prefix] and [suffix] Therion adds, keeping its survey part and its
-  /// quotes. Null when [newName] lacks the prefix or the suffix.
-  static String? _newWord(
-    String word,
-    String newName,
-    String prefix,
-    String suffix,
-  ) {
-    if ((newName.length <= (prefix.length + suffix.length)) ||
-        !newName.startsWith(prefix) ||
-        !newName.endsWith(suffix)) {
-      return null;
-    }
+  /// Whether [name] can be written where Therion adds [affixes]: it has
+  /// them, and something more.
+  static bool _hasAffixes(String name, THNameAffixes affixes) =>
+      (name.length > (affixes.prefix.length + affixes.suffix.length)) &&
+      name.startsWith(affixes.prefix) &&
+      name.endsWith(affixes.suffix);
 
-    final String written = newName.substring(
-      prefix.length,
-      newName.length - suffix.length,
-    );
-    final String value = GrammarUtils.argumentValue(word);
-    final int separator = value.indexOf(_surveySeparator);
-    final String surveyPart = (separator < 0) ? '' : value.substring(separator);
-    final String renamed = '$written$surveyPart';
-
-    return word.startsWith(_quote) ? '$_quote$renamed$_quote' : renamed;
-  }
-
-  /// The edits of the `.th` files, each with its line before and after every
-  /// edit on it, and the files' new contents, line endings kept.
-  static ({
-    List<THStationRenameTextEdit> edits,
-    Map<String, String> newContents,
-  })
-  _textEdits(
-    Map<THStationReference, String> newWords,
-    Map<String, String> contents,
-  ) {
-    final Map<String, List<THStationReference>> byFile =
-        <String, List<THStationReference>>{};
-
-    for (final THStationReference reference in newWords.keys) {
-      byFile.putIfAbsent(reference.filePath, () => <THStationReference>[]);
-      byFile[reference.filePath]!.add(reference);
-    }
-
-    final List<THStationRenameTextEdit> edits = <THStationRenameTextEdit>[];
-    final Map<String, String> newContents = <String, String>{};
-
-    for (final MapEntry<String, List<THStationReference>> file
-        in byFile.entries) {
-      final String content = contents[file.key] ?? '';
-      final List<String> lines = content.split('\n');
-      final Map<int, String> newLines = <int, String>{};
-      final List<THStationReference> ordered =
-          List<THStationReference>.of(file.value)..sort(
-            (THStationReference a, THStationReference b) =>
-                (a.lineNumber != b.lineNumber)
-                ? a.lineNumber.compareTo(b.lineNumber)
-                : b.start.compareTo(a.start),
-          );
-
-      for (final THStationReference reference in ordered) {
-        final int index = reference.lineNumber - 1;
-
-        if ((index < 0) || (index >= lines.length)) {
-          continue;
-        }
-
-        final String line = newLines[index] ?? lines[index];
-
-        newLines[index] = line.replaceRange(
-          reference.start,
-          reference.end,
-          newWords[reference]!,
-        );
-      }
-
-      for (final THStationReference reference in file.value) {
-        final int index = reference.lineNumber - 1;
-
-        if (!newLines.containsKey(index)) {
-          continue;
-        }
-
-        edits.add(
-          THStationRenameTextEdit(
-            reference: reference,
-            newWord: newWords[reference]!,
-            oldLine: _withoutCarriageReturn(lines[index]),
-            newLine: _withoutCarriageReturn(newLines[index]!),
-          ),
-        );
-      }
-
-      for (final MapEntry<int, String> line in newLines.entries) {
-        lines[line.key] = line.value;
-      }
-
-      newContents[file.key] = lines.join('\n');
-    }
-
-    return (edits: edits, newContents: newContents);
-  }
-
-  static String _withoutCarriageReturn(String line) =>
-      line.endsWith('\r') ? line.substring(0, line.length - 1) : line;
+  static String _withoutAffixes(String name, THNameAffixes affixes) => name
+      .substring(affixes.prefix.length, name.length - affixes.suffix.length);
 }

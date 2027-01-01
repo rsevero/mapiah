@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
+import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
@@ -36,6 +39,11 @@ enum TH2FileWarningKind {
   /// holds a double quote, which Therion rejects in a name. Mapiah keeps it,
   /// so the warning stays after Mapiah writes the line anew.
   quoteInName,
+
+  /// The ID on an `endscrap` isn't its scrap's, or has a character Therion
+  /// accepts on the `scrap` line but not there, as in `endscrap x.s`:
+  /// Therion stops at it. The ID isn't needed.
+  endscrapID,
 }
 
 /// A line of a `.th2` file that Mapiah accepts but Therion reads
@@ -63,8 +71,54 @@ class TH2FileWarning {
       'TH2FileWarning(kind: $kind, mpID: $mpID, sourceLine: $sourceLine)';
 }
 
+/// What the warnings say of a line of a `.th2` file, from its text only. Each
+/// one is worked out when it is first needed.
+class _TH2LineCheck {
+  /// The line as Therion reads it.
+  final String line;
+
+  _TH2LineCheck(String originalLine)
+    : line = TH2FileWarningAux.therionLine(originalLine);
+
+  late final bool readsCommentDifferently =
+      TH2FileWarningAux._readsCommentDifferently(line);
+  late final bool hasNameNotInLowercase =
+      TH2FileWarningAux._hasNameNotInLowercase(line);
+  late final bool hasChoiceValueNotInLowercase =
+      TH2FileWarningAux._hasChoiceValueNotInLowercase(line);
+  late final bool hasNonAsciiSpaceInWord =
+      TH2FileWarningAux._hasNonAsciiSpaceInWord(line);
+}
+
 class TH2FileWarningAux {
   const TH2FileWarningAux._();
+
+  /// The checks made, by the text of the lines: the warnings of all the
+  /// elements are asked for again after each edit, which leaves most lines as
+  /// they were. Emptied when it has [mpTH2LineChecksMaxCount].
+  static final Map<String, _TH2LineCheck> _lineChecks =
+      <String, _TH2LineCheck>{};
+
+  static int _lineChecksMadeCount = 0;
+
+  /// How many lines were checked, other than those whose check was kept.
+  @visibleForTesting
+  static int get debugLineChecksMadeCount => _lineChecksMadeCount;
+
+  static _TH2LineCheck _checkOf(String originalLine) {
+    final _TH2LineCheck? kept = _lineChecks[originalLine];
+
+    if (kept != null) {
+      return kept;
+    }
+
+    if (_lineChecks.length >= mpTH2LineChecksMaxCount) {
+      _lineChecks.clear();
+    }
+    _lineChecksMadeCount++;
+
+    return _lineChecks[originalLine] = _TH2LineCheck(originalLine);
+  }
 
   /// After the command word, as Therion's `thsplit_args` reads it: the
   /// arguments as written, then the comment's text, or null when there is
@@ -107,17 +161,52 @@ class TH2FileWarningAux {
 
     for (final THElement element in th2File.elements.values) {
       warnings.addAll(warningsOfElement(element));
+
+      if (element is THEndscrap) {
+        final TH2FileWarning? warning = _endscrapIDWarning(element, th2File);
+
+        if (warning != null) {
+          warnings.add(warning);
+        }
+      }
     }
 
     return warnings;
   }
 
-  /// The warnings on [element]'s line.
+  static TH2FileWarning? _endscrapIDWarning(
+    THEndscrap endscrap,
+    TH2File th2File,
+  ) {
+    final String id = endscrap.scrapTHID;
+
+    if (id.isEmpty) {
+      return null;
+    }
+
+    final THIsParentMixin parent = endscrap.parent(th2File: th2File);
+
+    if ((parent is THScrap) && (parent.thID == id) && THIDAux.isKeyword(id)) {
+      return null;
+    }
+
+    return TH2FileWarning(
+      kind: TH2FileWarningKind.endscrapID,
+      mpID: endscrap.mpID,
+      sourceLine: endscrap.originalLineInTH2File.isEmpty
+          ? 'endscrap $id'
+          : therionLine(endscrap.originalLineInTH2File),
+    );
+  }
+
+  /// The warnings on [element]'s line. An `endscrap`'s ID, which depends on
+  /// its scrap, is checked by [warningsOf].
   static List<TH2FileWarning> warningsOfElement(THElement element) {
     if ((element is TH2File) ||
         (element is THComment) ||
         (element is THEmptyLine) ||
         (element is THMultilineCommentContent) ||
+        (element is THUnrecognizedCommand) ||
         (element is THXTherionConfig) ||
         (element is THXTherionImageInsertConfig)) {
       return const <TH2FileWarning>[];
@@ -125,9 +214,10 @@ class TH2FileWarningAux {
 
     final List<TH2FileWarning> warnings = <TH2FileWarning>[];
     final bool hasLine = element.originalLineInTH2File.isNotEmpty;
-    final String line = hasLine
-        ? therionLine(element.originalLineInTH2File)
-        : '';
+    final _TH2LineCheck? check = hasLine
+        ? _checkOf(element.originalLineInTH2File)
+        : null;
+    final String line = check?.line ?? '';
     final THCommandOption? quotedNameOption = _quotedNameOption(element);
 
     if (quotedNameOption != null) {
@@ -143,11 +233,11 @@ class TH2FileWarningAux {
       );
     }
 
-    if (!hasLine) {
+    if (check == null) {
       return warnings;
     }
 
-    if (_readsCommentDifferently(line)) {
+    if (check.readsCommentDifferently) {
       warnings.add(
         TH2FileWarning(
           kind: TH2FileWarningKind.commentStart,
@@ -157,7 +247,7 @@ class TH2FileWarningAux {
       );
     }
 
-    if (_hasNameNotInLowercase(line)) {
+    if (check.hasNameNotInLowercase) {
       warnings.add(
         TH2FileWarning(
           kind: TH2FileWarningKind.nameCase,
@@ -167,7 +257,7 @@ class TH2FileWarningAux {
       );
     }
 
-    if (_hasChoiceValueNotInLowercase(line)) {
+    if (check.hasChoiceValueNotInLowercase) {
       warnings.add(
         TH2FileWarning(
           kind: TH2FileWarningKind.valueCase,
@@ -185,13 +275,16 @@ class TH2FileWarningAux {
           continue;
         }
 
-        final String optionLine = therionLine(option.originalLineInTH2File);
+        final _TH2LineCheck optionCheck = _checkOf(
+          option.originalLineInTH2File,
+        );
+        final String optionLine = optionCheck.line;
 
         if (optionLine == line) {
           continue;
         }
 
-        if (_hasNameNotInLowercase(optionLine)) {
+        if (optionCheck.hasNameNotInLowercase) {
           warnings.add(
             TH2FileWarning(
               kind: TH2FileWarningKind.nameCase,
@@ -201,7 +294,7 @@ class TH2FileWarningAux {
           );
         }
 
-        if (_hasChoiceValueNotInLowercase(optionLine)) {
+        if (optionCheck.hasChoiceValueNotInLowercase) {
           warnings.add(
             TH2FileWarning(
               kind: TH2FileWarningKind.valueCase,
@@ -213,7 +306,7 @@ class TH2FileWarningAux {
       }
     }
 
-    if (_hasNonAsciiSpaceInWord(line)) {
+    if (check.hasNonAsciiSpaceInWord) {
       warnings.add(
         TH2FileWarning(
           kind: TH2FileWarningKind.nonAsciiSpace,

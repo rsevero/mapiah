@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 
 import 'dart:async';
@@ -82,6 +83,10 @@ abstract class MPGeneralControllerBase with Store {
   /// rename, reset and Reload replacement.
   @readonly
   int _th2ControllersRevision = 0;
+
+  /// The same for the text editor controllers.
+  @readonly
+  int _textEditorControllersRevision = 0;
 
   final HashMap<String, THTextEditorController> _textEditorControllers =
       HashMap<String, THTextEditorController>();
@@ -274,6 +279,33 @@ abstract class MPGeneralControllerBase with Store {
     _th2ControllersRevision++;
   }
 
+  @action
+  void _bumpTextEditorControllersRevision() {
+    _textEditorControllersRevision++;
+  }
+
+  /// Whether any file of [window] has unsaved changes. The files without a
+  /// tab, such as those a project command changed, count as the main
+  /// window's. Tracked by MobX.
+  bool hasUnsavedFilesIn(MPWorkspaceWindowController window) {
+    // Tracked reads: registry changes must rerun observers of this.
+    _th2ControllersRevision;
+    _textEditorControllersRevision;
+
+    bool isInWindow(String filename) =>
+        (windowForFile(filename) ?? _mainWindow) == window;
+
+    return _t2hFileEditControllers.entries.any(
+          (MapEntry<String, TH2FileEditController> entry) =>
+              entry.value.hasUnsavedChanges && isInWindow(entry.key),
+        ) ||
+        _textEditorControllers.entries.any(
+          (MapEntry<String, THTextEditorController> entry) =>
+              entry.value.isDirty && isInWindow(entry.key),
+        ) ||
+        MPLocator().thProjectController.dirtyFilePaths.any(isInWindow);
+  }
+
   /// Whether [filename] has an open tab.
   bool hasOpenTab(String filename) =>
       allOpenFiles.contains(_normalizeFilename(filename));
@@ -444,9 +476,21 @@ abstract class MPGeneralControllerBase with Store {
     }
 
     targetWindow.setActiveFilename(normalizedFilename);
-    _activeWindow = targetWindow;
+    _activateWindowIfInactive(targetWindow);
     _syncProjectTreeSelectionToActiveTab(normalizedFilename);
     targetWindow.requestTabFocus();
+  }
+
+  /// Makes [window] the active window and, when it wasn't, asks the host to
+  /// bring it to the front: a click on a file or tab shown in another window
+  /// activates that window (phase 3A, decision 7).
+  void _activateWindowIfInactive(MPWorkspaceWindowController window) {
+    if (window == _activeWindow) {
+      return;
+    }
+
+    _activeWindow = window;
+    MPLocator().mpWindowHost.activate(window);
   }
 
   @action
@@ -562,7 +606,7 @@ abstract class MPGeneralControllerBase with Store {
     }
 
     targetWindow.setActiveTabIndex(index);
-    _activeWindow = targetWindow;
+    _activateWindowIfInactive(targetWindow);
     _syncProjectTreeSelectionToActiveTab(targetWindow.activeFilename!);
     targetWindow.requestTabFocus();
   }
@@ -704,6 +748,7 @@ abstract class MPGeneralControllerBase with Store {
       controller.dispose();
     }
     _textEditorControllers.clear();
+    _bumpTextEditorControllersRevision();
 
     _windows
       ..clear()
@@ -739,10 +784,19 @@ abstract class MPGeneralControllerBase with Store {
       _textEditorControllers.remove(normalizedFilename);
     }
 
-    return _textEditorControllers.putIfAbsent(
-      normalizedFilename,
-      () => THTextEditorController(),
-    );
+    final THTextEditorController? current =
+        _textEditorControllers[normalizedFilename];
+
+    if (current != null) {
+      return current;
+    }
+
+    final THTextEditorController created = THTextEditorController();
+
+    _textEditorControllers[normalizedFilename] = created;
+    _bumpTextEditorControllersRevision();
+
+    return created;
   }
 
   /// Removes and disposes every open canvas/text tab whose canonical path is
@@ -895,7 +949,10 @@ abstract class MPGeneralControllerBase with Store {
     );
     final THScrap thScrap = THScrap(parentMPID: thFileMPID, thID: scrapTHID);
     final int thScrapMPID = thScrap.mpID;
-    final THEndscrap thEndscrap = THEndscrap(parentMPID: thScrapMPID);
+    final THEndscrap thEndscrap = THEndscrap(
+      parentMPID: thScrapMPID,
+      scrapTHID: THIDAux.newEndscrapID(scrapTHID),
+    );
 
     th2File.isNewFile = true;
     th2File.filename = filename;
@@ -932,6 +989,46 @@ abstract class MPGeneralControllerBase with Store {
     _bumpTH2ControllersRevision();
 
     return createdController;
+  }
+
+  /// Tells the open files that the project file [oldPath] is now [newPath],
+  /// and the project's root [oldRootPath], [newRootPath], as every text tab
+  /// of the project keeps its root. [renameFileController] then moves the
+  /// file's own tab.
+  @action
+  void moveFileInControllers({
+    required String oldPath,
+    required String newPath,
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    for (final THTextEditorController controller
+        in _textEditorControllers.values) {
+      controller.followFileMove(
+        oldPath: oldPath,
+        newPath: newPath,
+        oldRootPath: oldRootPath,
+        newRootPath: newRootPath,
+      );
+    }
+
+    _t2hFileEditControllers[oldPath]?.setFilename(newPath);
+  }
+
+  /// Tells the open text tabs that the project's root [oldRootPath] is now
+  /// [newRootPath], as each keeps the root of its project.
+  @action
+  void moveProjectRootInControllers({
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    for (final THTextEditorController controller
+        in _textEditorControllers.values) {
+      controller.followRootMove(
+        oldRootPath: oldRootPath,
+        newRootPath: newRootPath,
+      );
+    }
   }
 
   /// Migrates a tab's registry entry (and, in its window's tab list, its
@@ -977,6 +1074,10 @@ abstract class MPGeneralControllerBase with Store {
 
       _t2hFileEditControllers[normalizedNewFilename] = controller;
       _bumpTH2ControllersRevision();
+      project.renameFileInUndoGroups(
+        normalizedOldFilename,
+        normalizedNewFilename,
+      );
 
       // The dirty-mirroring reaction only fires when `canSave`
       // changes, and then uses the current filename, so it would never
@@ -992,6 +1093,7 @@ abstract class MPGeneralControllerBase with Store {
       )!;
 
       _textEditorControllers[normalizedNewFilename] = controller;
+      _bumpTextEditorControllersRevision();
     }
 
     final MPWorkspaceWindowController? window = windowForFile(
@@ -1024,7 +1126,13 @@ abstract class MPGeneralControllerBase with Store {
       _bumpTH2ControllersRevision();
     }
 
-    _textEditorControllers.remove(normalizedFilename)?.dispose();
+    final THTextEditorController? textController = _textEditorControllers
+        .remove(normalizedFilename);
+
+    if (textController != null) {
+      textController.dispose();
+      _bumpTextEditorControllersRevision();
+    }
   }
 
   @action

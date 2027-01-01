@@ -1,0 +1,43 @@
+name: Pack an AppImage
+description: Packs the Linux bundle already built into an AppImage, and sets APPIMAGE to its file name.
+
+inputs:
+  version:
+    description: The version in the file name, without the "v"
+    required: true
+  multiwindow:
+    description: Whether to pack the Mapiah Multiwindow build
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Install appimage-builder
+      shell: bash
+      run: |
+        set -ex
+        sudo apt-get install -y fuse
+        curl -fL -o appimage-builder-x86_64.AppImage https://github.com/AppImageCrafters/appimage-builder/releases/download/v1.1.0/appimage-builder-1.1.0-x86_64.AppImage
+        chmod +x appimage-builder-x86_64.AppImage
+        sudo mv appimage-builder-x86_64.AppImage /usr/local/bin/appimage-builder
+
+    - name: Build the AppImage
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        MULTIWINDOW: ${{ inputs.multiwindow }}
+      run: |
+        set -ex
+        sed -i "/^AppDir:/,/^[^ ]/s/^\( *version: *\).*/\1$VERSION/" AppImageBuilder.yml
+        NAME=Mapiah
+        RECIPE=AppImageBuilder.yml
+        if [[ "$MULTIWINDOW" == true ]]; then
+          packaging/linux/appimage/make_multiwindow_recipe.sh
+          NAME=Mapiah-multiwindow
+          RECIPE=AppImageBuilder-multiwindow.yml
+        fi
+        appimage-builder --recipe "$RECIPE" --skip-test
+        # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
+        APPIMAGE="$NAME-$VERSION-linux-x86_64.AppImage"
+        mv "$NAME-$VERSION-x86_64.AppImage" "$APPIMAGE"
+        echo "APPIMAGE=$APPIMAGE" >> "$GITHUB_ENV"

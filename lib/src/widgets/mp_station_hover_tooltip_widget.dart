@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/foundation.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_user_interaction_controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 
-class MPStationHoverTooltipWidget extends StatelessWidget {
+class MPStationHoverTooltipWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
 
   const MPStationHoverTooltipWidget({
@@ -16,27 +18,55 @@ class MPStationHoverTooltipWidget extends StatelessWidget {
   });
 
   @override
+  State<MPStationHoverTooltipWidget> createState() =>
+      _MPStationHoverTooltipWidgetState();
+}
+
+class _MPStationHoverTooltipWidgetState
+    extends State<MPStationHoverTooltipWidget> {
+  late final TH2FileEditController th2FileEditController =
+      widget.th2FileEditController;
+
+  /// The stations under the mouse pointer. It is worked out at each move of
+  /// the pointer, but only a change in it rebuilds the tooltip: any rebuild
+  /// makes Flutter draw the whole window again, even if nothing changed.
+  late final Computed<List<MPStationPointNameCoordinateRecord>>
+  _stationsUnderPointer = Computed<List<MPStationPointNameCoordinateRecord>>(
+    () {
+      final Offset screenPosition = th2FileEditController.mousePosition;
+
+      th2FileEditController.redrawTriggerAllElements;
+      th2FileEditController.redrawTriggerImages;
+      th2FileEditController.redrawTriggerNonSelectedElements;
+
+      /// A move of the selected elements only asks to draw those again.
+      th2FileEditController.modelRevision;
+
+      return th2FileEditController.screenBoundingBox.contains(screenPosition)
+          ? _getStationsUnderCursor(screenPosition)
+          : const <MPStationPointNameCoordinateRecord>[];
+    },
+    equals: (
+      List<MPStationPointNameCoordinateRecord>? a,
+      List<MPStationPointNameCoordinateRecord>? b,
+    ) => listEquals(a, b),
+  );
+
+  @override
   Widget build(BuildContext context) {
     return Observer(
       builder: (_) {
-        final Offset screenPosition = th2FileEditController.mousePosition;
-
-        th2FileEditController.redrawTriggerAllElements;
-        th2FileEditController.redrawTriggerImages;
-        th2FileEditController.redrawTriggerNonSelectedElements;
-
-        if (!th2FileEditController.screenBoundingBox.contains(screenPosition)) {
-          return const SizedBox.shrink();
-        }
-
         final List<MPStationPointNameCoordinateRecord> stations =
-            _getStationsUnderCursor(screenPosition);
+            _stationsUnderPointer.value;
 
         if (stations.isEmpty) {
           return const SizedBox.shrink();
         }
 
-        final Offset tooltipPosition = _getTooltipPosition(screenPosition);
+        /// Only now, so the pointer's moves rebuild only a visible tooltip.
+        final Offset tooltipPosition = _getTooltipPosition(
+          th2FileEditController.mousePosition,
+        );
         final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
         return Positioned(

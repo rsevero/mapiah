@@ -37,8 +37,8 @@ class MPTextUndoStep {
 
   MPTextSelection? selectionAfter;
 
-  /// The project command run the step belongs to, for undoing it across
-  /// files later (decision 7); null for other changes.
+  /// The project command run the step belongs to, for undoing it in all its
+  /// files (`docs/plans/2026-12-26-project-undo.md`); null for other changes.
   final int? groupID;
 
   /// Whether the step takes no later change: a command's change.
@@ -103,6 +103,27 @@ class MPTextUndoHistory {
   /// The steps that can be undone, oldest first.
   List<MPTextUndoStep> get undoSteps =>
       List<MPTextUndoStep>.unmodifiable(_undoSteps);
+
+  /// The steps that can be redone, the next one first.
+  List<MPTextUndoStep> get redoSteps =>
+      List<MPTextUndoStep>.unmodifiable(_redoSteps.reversed);
+
+  /// Replaces the history: [undoSteps] oldest first, [redoSteps] with the
+  /// next one first.
+  void load({
+    List<MPTextUndoStep> undoSteps = const <MPTextUndoStep>[],
+    List<MPTextUndoStep> redoSteps = const <MPTextUndoStep>[],
+  }) {
+    clear();
+    _undoSteps.addAll(undoSteps);
+    _redoSteps.addAll(redoSteps.reversed);
+    _isSealed = true;
+  }
+
+  /// The next change starts a step of its own.
+  void seal() {
+    _isSealed = true;
+  }
 
   void clear() {
     _undoSteps.clear();
@@ -256,6 +277,39 @@ class MPTextUndoHistory {
     last.time = now;
 
     return true;
+  }
+
+  /// The step [undo], or with [redo] [redo], would apply to [currentText];
+  /// null when there is none or it doesn't fit. Changes nothing.
+  MPTextUndoStep? nextStep(String currentText, {required bool redo}) {
+    final MPTextUndoStep? step = (redo ? _redoSteps : _undoSteps).lastOrNull;
+
+    return ((step != null) &&
+            _holds(
+              currentText,
+              step.offset,
+              redo ? step.removed : step.inserted,
+            ))
+        ? step
+        : null;
+  }
+
+  /// The text [undo], or with [redo] [redo], would give from [currentText],
+  /// without doing it; null when there is no step to undo or redo on it.
+  String? textAfterNextStep(String currentText, {required bool redo}) {
+    final MPTextUndoStep? step = nextStep(currentText, redo: redo);
+
+    if (step == null) {
+      return null;
+    }
+
+    final String old = redo ? step.removed : step.inserted;
+
+    return currentText.replaceRange(
+      step.offset,
+      step.offset + old.length,
+      redo ? step.inserted : step.removed,
+    );
   }
 
   /// Undoes the last step on [currentText]; null when there is none, or

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -11,6 +14,7 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
@@ -58,61 +62,70 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
     final List<String> sections = _sortedSections(appLocalizations);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(appLocalizations.mpSettingsPageTitle),
-        actions: [
-          MPHelpButtonWidget(
-            context,
-            mpHelpPageSettings,
-            appLocalizations.mpSettingsPageHelpDialogTitle,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(mpSettingsPageOuterPadding),
-              children: [
-                for (final String section in sections) ...[
-                  _buildSectionCard(
-                    appLocalizations: appLocalizations,
-                    section: section,
-                  ),
-                  const SizedBox(height: mpSettingsPageSectionSpacing),
-                ],
-              ],
+    return MPDialogKeysWidget(
+      handlesEscape: true,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(appLocalizations.mpSettingsPageTitle),
+          actions: [
+            MPHelpButtonWidget(
+              context,
+              mpHelpPageSettings,
+              appLocalizations.mpSettingsPageHelpDialogTitle,
             ),
-          ),
-          MPDialogBottomWidget(
-            child: SafeArea(
-              top: false,
-              child: Wrap(
-                spacing: mpSettingsPageButtonSpacing,
-                runSpacing: mpSettingsPageButtonSpacing,
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(mpSettingsPageOuterPadding),
                 children: [
-                  ElevatedButton(
-                    onPressed: _closeAndSave,
-                    child: Text(appLocalizations.mpButtonSaveAndClose),
-                  ),
-                  ElevatedButton(
-                    onPressed: _applyChanges,
-                    child: Text(appLocalizations.mpButtonApply),
-                  ),
-                  ElevatedButton(
-                    onPressed: _cancelChanges,
-                    child: Text(appLocalizations.mpButtonCancel),
-                  ),
-                  ElevatedButton(
-                    onPressed: _resetAllSettings,
-                    child: Text(appLocalizations.mpButtonResetAllSettings),
-                  ),
+                  for (final String section in sections) ...[
+                    _buildSectionCard(
+                      appLocalizations: appLocalizations,
+                      section: section,
+                    ),
+                    const SizedBox(height: mpSettingsPageSectionSpacing),
+                  ],
                 ],
               ),
             ),
-          ),
-        ],
+            MPDialogBottomWidget(
+              child: SafeArea(
+                top: false,
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonSaveAndClose,
+                      onPressed: _closeAndSave,
+                      role: MPDialogButtonRole.main,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonApply,
+                      onPressed: _applyChanges,
+                      role: MPDialogButtonRole.apply,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonCancel,
+                      onPressed: _cancelChanges,
+                      role: MPDialogButtonRole.cancel,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonResetAllSettings,
+                      onPressed: _resetAllSettings,
+                      role: MPDialogButtonRole.apart,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -142,7 +155,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
               const SizedBox(height: mpSettingsPageFieldSpacing),
               if (type == MPSettingID.Main_TelemetryConsent) ...[
                 TextButton(
-                  onPressed: () => MPTelemetryConsentDialog.show(context),
+                  onPressed: _reviewTelemetryConsent,
                   child: Text(appLocalizations.telemetrySettingsReviewLink),
                 ),
                 const SizedBox(height: mpSettingsPageFieldSpacing),
@@ -152,6 +165,22 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         ),
       ),
     );
+  }
+
+  /// Asks for the telemetry consent again. The answer is saved at once, so the
+  /// draft follows it: saving the settings must not bring the old one back.
+  Future<void> _reviewTelemetryConsent() async {
+    await MPTelemetryConsentDialog.show(context);
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _draftValues[MPSettingID.Main_TelemetryConsent] = mpLocator
+          .mpSettingsController
+          .getBoolWithDefault(MPSettingID.Main_TelemetryConsent);
+    });
   }
 
   /// Whether [type] can't be changed, since another setting being changed
@@ -357,6 +386,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
                 labelText: settingLabel,
                 errorText: _errors[type],
               ),
+              inputFormatters: (type.type() == MPSettingType.double)
+                  ? const <TextInputFormatter>[MPDecimalSeparatorFormatter()]
+                  : null,
               onChanged: (String value) {
                 setState(() {
                   _draftValues[type] = value;
@@ -781,7 +813,11 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
           final bool boolValue = (_draftValues[type] as bool?) ?? false;
 
           if (type == MPSettingID.Main_TelemetryConsent) {
-            mpLocator.mpTelemetryController.setConsent(boolValue);
+            /// Only a changed choice is an answer: each one is sent to the
+            /// server, and the first question is asked until it has one.
+            if (boolValue != settingsController.getBoolWithDefault(type)) {
+              mpLocator.mpTelemetryController.setConsent(boolValue);
+            }
           } else {
             settingsController.setBool(type, boolValue);
           }
@@ -967,6 +1003,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditAreaSymbolUnit;
       case MPSettingID.TH2Edit_EnableElementTransforms:
         return appLocalizations.mpSettingsSettingTH2EditEnableElementTransforms;
+      case MPSettingID.TH2Edit_EnableSnap:
+        return appLocalizations.mpSettingsSettingTH2EditEnableSnap;
       case MPSettingID.TH2Edit_EnableSpecialBorderForIDSet:
         return appLocalizations
             .mpSettingsSettingTH2EditEnableSpecialBorderForIDSet;
@@ -976,6 +1014,11 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff:
         return appLocalizations
             .mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff;
+      case MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements:
+        return appLocalizations
+            .mpSettingsSettingTH2EditExpandScrapsOfSelectedElements;
+      case MPSettingID.TH2Edit_KeepJunkLines:
+        return appLocalizations.mpSettingsSettingTH2EditKeepJunkLines;
       case MPSettingID.TH2Edit_LineThickness:
         return appLocalizations.mpSettingsSettingTH2EditLineThickness;
       case MPSettingID.TH2Edit_LoupeMagnification:
@@ -1013,6 +1056,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditLineSymbolUnit;
       case MPSettingID.TH2Edit_VisualizationMethod:
         return appLocalizations.mpSettingsSettingTH2EditVisualizationMethod;
+      case MPSettingID.TH2Edit_WriteScrapIDOnEndscrap:
+        return appLocalizations.mpSettingsSettingTH2EditWriteScrapIDOnEndscrap;
       case MPSettingID.TextEditor_Autocomplete:
         return appLocalizations.mpSettingsSettingTextEditorAutocomplete;
       case MPSettingID.TextEditor_AutocompleteBlockEnds:

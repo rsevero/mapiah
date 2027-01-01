@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_physical_lines_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_station_index/th_line_edit.dart';
 
@@ -71,7 +72,7 @@ class THProjectTextEditAux {
       return null;
     }
 
-    return _withoutCarriageReturn(lines[lineNumber - 1]);
+    return THPhysicalLinesAux.withoutCarriageReturn(lines[lineNumber - 1]);
   }
 
   /// [content] with every one of [edits] applied, each by its line number in
@@ -153,9 +154,6 @@ class THProjectTextEditAux {
 
     return lines;
   }
-
-  static String _withoutCarriageReturn(String line) =>
-      line.endsWith('\r') ? line.substring(0, line.length - 1) : line;
 
   /// The offset where the 1-based [lineNumber] starts in [content], or null
   /// when [content] has fewer lines.

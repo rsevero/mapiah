@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -20,7 +21,7 @@ import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:mapiah/src/widgets/auxiliary/th_line_painter_line_info.dart';
 import 'package:material_ui/material_ui.dart';
 
-class THLinePainter extends CustomPainter implements MPCullablePainter {
+class THLinePainter extends CustomPainter implements MPElementPainter {
   final THLinePainterLineInfo lineInfo;
   final LinkedHashMap<int, THLinePainterLineSegment> lineSegmentsMap;
   final THLinePaint linePaint;
@@ -99,7 +100,9 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
               (i % mpLineSegmentsPerDirectionTick == 0)) ||
           (i == lineSegmentsCount)) {
         points.add(Offset(lineSegment.x, lineSegment.y));
-        distances.add(path.computeMetrics().first.length);
+
+        /// A path whose points so far are all at the same place has no metric.
+        distances.add(path.computeMetrics().firstOrNull?.length ?? 0.0);
       }
     }
 
@@ -131,7 +134,8 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
             th2FileEditController.selectionController.isSelected.contains(
               lineInfo.mpID,
             )
-            ? th2FileEditController.lineDirectionTickLengthOnCanvas * 1.5
+            ? th2FileEditController.lineDirectionTickLengthOnCanvas *
+                  mpLongLineDirectionTickFactor
             : th2FileEditController.lineDirectionTickLengthOnCanvas;
 
         for (int i = 0; i < points.length; i++) {
@@ -195,9 +199,12 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
 
           // Draw the tick
           final Offset normal = Offset(-tangentAtPoint.dy, tangentAtPoint.dx);
+          final double currentTickLength = (i == 0)
+              ? tickLength * mpLongLineDirectionTickFactor
+              : tickLength;
           final Offset tickEnd = lineInfo.isReversed
-              ? point - (normal * ((i == 0) ? tickLength * 1.5 : tickLength))
-              : point + (normal * ((i == 0) ? tickLength * 1.5 : tickLength));
+              ? point - (normal * currentTickLength)
+              : point + (normal * currentTickLength);
 
           lineDirectionTicksPath.moveTo(point.dx, point.dy);
           lineDirectionTicksPath.lineTo(tickEnd.dx, tickEnd.dy);
@@ -205,12 +212,7 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
       }
     }
 
-    final MPSymbolUnit symbolUnit = MPSymbolUnit(
-      canvasScale: th2FileEditController.canvasScale,
-      devicePixelRatio: th2FileEditController.devicePixelRatio,
-      scrapLengthUnitsPerPoint: th2FileEditController.scrapLengthUnitsPerPoint,
-      scrapLengthUnitType: th2FileEditController.scrapLengthUnitType,
-    );
+    final MPSymbolUnit symbolUnit = _symbolUnit;
     final MPLinePathPainter pathPainter = MPLinePathPainter(
       path: path,
       vertices: vertices,
@@ -272,6 +274,13 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
     }
   }
 
+  MPSymbolUnit get _symbolUnit => MPSymbolUnit(
+    canvasScale: th2FileEditController.canvasScale,
+    devicePixelRatio: th2FileEditController.devicePixelRatio,
+    scrapLengthUnitsPerPoint: th2FileEditController.scrapLengthUnitsPerPoint,
+    scrapLengthUnitType: th2FileEditController.scrapLengthUnitType,
+  );
+
   /// Black line points don't show on a dark line: they get a lighter color
   /// there.
   Color _linePointColor() {
@@ -287,18 +296,20 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
 
   @override
   void paintWithin(Canvas canvas, Size size, Rect cullArea) {
-    if (!_bounds.overlaps(cullArea)) {
+    if (!cullBounds.overlaps(cullArea)) {
       return;
     }
 
     paint(canvas, size);
   }
 
-  /// The area of the line's points and control points, widened by the
-  /// largest `l-size` a slope may draw at.
-  late final Rect _bounds = _getBounds();
+  /// The area of the line's points and control points, widened by what its
+  /// strokes and marks reach and, only when it has symbols, by the largest
+  /// `l-size` a slope may draw at and by what the symbols reach.
+  @override
+  late final Rect cullBounds = _getCullBounds();
 
-  Rect _getBounds() {
+  Rect _getCullBounds() {
     double left = double.infinity;
     double top = double.infinity;
     double right = double.negativeInfinity;
@@ -330,8 +341,73 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
       return Rect.zero;
     }
 
-    return Rect.fromLTRB(left, top, right, bottom).inflate(largestLSize);
+    final Rect pointsBounds = Rect.fromLTRB(left, top, right, bottom);
+    final double plainReach = _plainReach;
+
+    if (!_hasSymbols) {
+      return pointsBounds.inflate(plainReach);
+    }
+
+    final MPSymbolUnit symbolUnit = _symbolUnit;
+    final double symbolReach =
+        math.max(symbolUnit.canvasValue, symbolUnit.areaCanvasValue) *
+        (lineDecorator?.reachInSymbolUnits ?? mpLineSymbolReachInSymbolUnits);
+    final double lSizeReach = (lineDecorator?.drawsUpToLSize ?? false)
+        ? largestLSize
+        : 0;
+
+    return pointsBounds.inflate(lSizeReach + math.max(symbolReach, plainReach));
   }
+
+  /// How far its strokes reach from the line and, only when it draws them, its
+  /// points, marks and direction ticks. Most lines of a big drawing are plain:
+  /// a wide margin would make them seem to reach places far from them.
+  double get _plainReach {
+    double reach = MPInteractionAux.strokesReach(
+      strokes: <Paint?>[
+        linePaint.primaryPaint,
+        linePaint.secondaryPaint,
+        linePaint.fillPaint,
+      ],
+      highlightBorders: linePaint.highlightBorders,
+    );
+
+    if (showLinePoints) {
+      reach = math.max(
+        reach,
+        th2FileEditController.lineThicknessOnCanvas *
+            mpLinePointRadiusToLineThicknessFactor,
+      );
+    }
+    if (lineInfo.showMarksOnLineSegments &&
+        lineInfo.lineSegmentsWithMark.isNotEmpty) {
+      reach = math.max(
+        reach,
+        MPInteractionAux.pointShapeReach(
+          th2FileEditController.visualController.getLineSegmentMarkPointPaint(),
+        ),
+      );
+    }
+    if (lineInfo.addLineDirectionTicks) {
+      /// The first tick of a selected line is the longest one.
+      reach = math.max(
+        reach,
+        (th2FileEditController.lineDirectionTickLengthOnCanvas *
+                mpLongLineDirectionTickFactor *
+                mpLongLineDirectionTickFactor) +
+            (lineInfo.lineDirectionTicksPaint.primaryPaint!.strokeWidth *
+                mpSqrt2 /
+                2),
+      );
+    }
+
+    return reach;
+  }
+
+  /// Whether it draws a decoration or an area's symbols, which reach as far as
+  /// the symbol unit or the `l-size` say. Fills stay inside the line.
+  bool get _hasSymbols =>
+      (lineDecorator != null) || (linePaint.areaPainter != null);
 
   @override
   bool shouldRepaint(covariant THLinePainter oldDelegate) {

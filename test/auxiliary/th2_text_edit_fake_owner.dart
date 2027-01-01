@@ -24,6 +24,9 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
   @override
   bool isDisposed = false;
 
+  @override
+  String savedTextFor(String sessionContent) => sessionContent;
+
   final Observable<bool> canSaveObservable;
 
   final Observable<bool> isBufferLockedObservable = Observable<bool>(false);
@@ -37,6 +40,10 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
   int discardCalls = 0;
 
   final List<bool> canvasHistoryRequests = <bool>[];
+
+  final List<bool> finishedTextEdits = <bool>[];
+
+  final List<bool> followedTextHistory = <bool>[];
 
   Future<void> Function()? onSave;
 
@@ -106,6 +113,19 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
   Future<void> requestCanvasHistory({required bool redo}) async {
     canvasHistoryRequests.add(redo);
     await onCanvasHistory?.call(redo);
+  }
+
+  @override
+  bool hasCanvasHistory({required bool redo}) => false;
+
+  @override
+  Future<void> followTextHistory({required bool redo}) async {
+    followedTextHistory.add(redo);
+  }
+
+  @override
+  Future<void> finishLoadedTextEdit({required bool redo}) async {
+    finishedTextEdits.add(redo);
   }
 }
 

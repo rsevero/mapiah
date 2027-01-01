@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -567,6 +568,35 @@ void main() {
     });
   });
 
+  test('the window has a minimum size, also for a smaller saved one', () async {
+    final _FakeNativeWindow window = _FakeNativeWindow();
+    final MPWindowManagerPlatform platformWindow = MPWindowManagerPlatform(
+      currentWindowProvider: () => window,
+      exitApplication: () async {},
+    );
+
+    await platformWindow.ensureInitialized();
+
+    expect(
+      window.received[const Symbol('minimumSize=')],
+      mpMinWindowSize.toNative(),
+    );
+
+    await platformWindow.setBounds(const Rect.fromLTWH(10, 20, 900, 150));
+
+    expect(
+      window.received[const Symbol('bounds=')],
+      Rect.fromLTWH(10, 20, 900, mpMinWindowSize.height).toNative(),
+    );
+
+    await platformWindow.setSize(const Size(100, 700));
+
+    expect(
+      window.received[#setSize],
+      Size(mpMinWindowSize.width, 700).toNative(),
+    );
+  });
+
   test('initialization fails without a native window', () async {
     final MPWindowManagerPlatform platformWindow = MPWindowManagerPlatform(
       currentWindowProvider: () => null,
@@ -582,6 +612,9 @@ class _FakeNativeWindow implements Window {
       <FutureOr<void> Function(WindowEvent)>[];
   bool closes = true;
   int closeCount = 0;
+
+  /// The value each other member was last set to, or called with first.
+  final Map<Symbol, Object?> received = <Symbol, Object?>{};
 
   void emit(WindowEvent event) {
     for (final FutureOr<void> Function(WindowEvent) listener in _listeners) {
@@ -604,7 +637,15 @@ class _FakeNativeWindow implements Window {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.isSetter || (invocation.memberName == #setSize)) {
+      received[invocation.memberName] = invocation.positionalArguments.first;
+
+      return null;
+    }
+
+    return super.noSuchMethod(invocation);
+  }
 }
 
 class _FakeEventRequest implements EventRequest {

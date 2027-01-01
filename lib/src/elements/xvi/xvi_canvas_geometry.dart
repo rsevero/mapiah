@@ -50,6 +50,13 @@ class XVICanvasGeometry {
   final XVICanvasGeometryKey key;
   final Float32List gridSegments;
   final Float32List shotSegments;
+
+  /// The sides of the passage outlines of the shots that have one.
+  final Float32List outlineSegments;
+
+  /// The passage outlines as closed shapes, or null without any. They all
+  /// turn the same way, so where they overlap they are filled only once.
+  final Path? outlinesPath;
   final List<Offset> stationPositions;
   final List<XVISketchLineRun> sketchLineRuns;
 
@@ -57,6 +64,8 @@ class XVICanvasGeometry {
     required this.key,
     required this.gridSegments,
     required this.shotSegments,
+    required this.outlineSegments,
+    required this.outlinesPath,
     required this.stationPositions,
     required this.sketchLineRuns,
   });
@@ -122,6 +131,10 @@ class XVICanvasGeometry {
       );
     }
 
+    final List<List<Offset>> outlines = [
+      for (final XVIShot shot in xviFile.shots)
+        if (shot.outline.isNotEmpty) shot.outline.map(toCanvas).toList(),
+    ];
     final List<Offset> stationPositions = [
       for (final XVIStation station in xviFile.stations)
         toCanvas(station.position),
@@ -134,9 +147,61 @@ class XVICanvasGeometry {
       ),
       gridSegments: gridSegments,
       shotSegments: shotSegments,
+      outlineSegments: _buildOutlineSegments(outlines),
+      outlinesPath: _buildOutlinesPath(outlines),
       stationPositions: stationPositions,
       sketchLineRuns: _buildSketchLineRuns(xviFile.sketchLines, toCanvas),
     );
+  }
+
+  static Float32List _buildOutlineSegments(List<List<Offset>> outlines) {
+    final int cornersCount = outlines.fold(
+      0,
+      (int count, List<Offset> outline) => count + outline.length,
+    );
+    final Float32List segments = Float32List(cornersCount * _floatsPerSegment);
+    int index = 0;
+
+    for (final List<Offset> outline in outlines) {
+      Offset previous = outline.last;
+
+      for (final Offset corner in outline) {
+        index = _addSegment(segments, index, previous, corner);
+        previous = corner;
+      }
+    }
+
+    return segments;
+  }
+
+  static Path? _buildOutlinesPath(List<List<Offset>> outlines) {
+    if (outlines.isEmpty) {
+      return null;
+    }
+
+    final Path path = Path()..fillType = PathFillType.nonZero;
+
+    for (final List<Offset> outline in outlines) {
+      path.addPolygon(
+        _isClockwise(outline) ? outline : outline.reversed.toList(),
+        true,
+      );
+    }
+
+    return path;
+  }
+
+  /// Whether the signed area of [polygon] isn't negative.
+  static bool _isClockwise(List<Offset> polygon) {
+    double doubleArea = 0.0;
+    Offset previous = polygon.last;
+
+    for (final Offset corner in polygon) {
+      doubleArea += (previous.dx * corner.dy) - (corner.dx * previous.dy);
+      previous = corner;
+    }
+
+    return doubleArea >= 0.0;
   }
 
   static List<XVISketchLineRun> _buildSketchLineRuns(

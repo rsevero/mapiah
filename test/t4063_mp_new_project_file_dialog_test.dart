@@ -143,7 +143,7 @@ void main() {
     expect(created.single.path, p.join(folder.path, 'north.th2'));
     expect(
       created.single.content,
-      'encoding UTF-8\nscrap north-s1\nendscrap\n',
+      'encoding UTF-8\nscrap north-s1\nendscrap north-s1\n',
     );
     expect(dialogResult, p.join(folder.path, 'north.th2'));
   });

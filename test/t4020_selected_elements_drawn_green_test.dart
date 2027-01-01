@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/auxiliary/th_point_paint.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -264,7 +265,7 @@ void main() {
           final int b = pixels.getUint8(center + 2);
           final int a = pixels.getUint8(center + 3);
 
-          expect(a, greaterThan(0));
+          expect(a, greaterThan(mpAreaFillTransparency));
           expect(a, lessThan(200));
           expect(_isSelectionTint(r, g, b), isTrue);
         });

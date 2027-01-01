@@ -2,20 +2,34 @@
 // Copyright (C) 2023- Mapiah Ltda
 part of 'th_element.dart';
 
+/// Source text Mapiah keeps and writes back as it was, without drawing it nor
+/// letting it be selected.
 class THUnrecognizedCommand extends THElement {
   final List<dynamic> value;
+
+  /// The Therion IDs the kept text defines. No element has them, but the file
+  /// does, so [TH2File.isTHIDTaken] counts them as taken.
+  final List<String> thIDs;
+
+  /// The type of the element the text describes; null when Mapiah doesn't know
+  /// it.
+  final THElementType? keptElementType;
 
   THUnrecognizedCommand.forCWJM({
     required super.mpID,
     required super.parentMPID,
     super.sameLineComment,
     required this.value,
+    this.thIDs = const <String>[],
+    this.keptElementType,
     required super.originalLineInTH2File,
   }) : super.forCWJM();
 
   THUnrecognizedCommand({
     required super.parentMPID,
     required this.value,
+    this.thIDs = const <String>[],
+    this.keptElementType,
     super.originalLineInTH2File = '',
   }) : super.getMPID();
 
@@ -26,7 +40,11 @@ class THUnrecognizedCommand extends THElement {
   Map<String, dynamic> toMap() {
     Map<String, dynamic> map = super.toMap();
 
-    map.addAll({'value': value});
+    map.addAll({
+      'value': value,
+      'thIDs': thIDs,
+      'keptElementType': keptElementType?.name,
+    });
 
     return map;
   }
@@ -38,6 +56,10 @@ class THUnrecognizedCommand extends THElement {
       sameLineComment: map['sameLineComment'],
       originalLineInTH2File: map['originalLineInTH2File'],
       value: List<dynamic>.from(map['value']),
+      thIDs: List<String>.from(map['thIDs'] ?? const <String>[]),
+      keptElementType: (map['keptElementType'] == null)
+          ? null
+          : THElementType.values.byName(map['keptElementType']),
     );
   }
 
@@ -53,6 +75,8 @@ class THUnrecognizedCommand extends THElement {
     bool makeSameLineCommentNull = false,
     String? originalLineInTH2File,
     List<dynamic>? value,
+    List<String>? thIDs,
+    THElementType? keptElementType,
   }) {
     return THUnrecognizedCommand.forCWJM(
       mpID: mpID ?? this.mpID,
@@ -63,6 +87,8 @@ class THUnrecognizedCommand extends THElement {
       originalLineInTH2File:
           originalLineInTH2File ?? this.originalLineInTH2File,
       value: value ?? this.value,
+      thIDs: thIDs ?? this.thIDs,
+      keptElementType: keptElementType ?? this.keptElementType,
     );
   }
 
@@ -72,11 +98,20 @@ class THUnrecognizedCommand extends THElement {
     if (other is! THUnrecognizedCommand) return false;
     if (!super.equalsBase(other)) return false;
 
-    return other.value == value;
+    const DeepCollectionEquality equality = DeepCollectionEquality();
+
+    return equality.equals(other.value, value) &&
+        equality.equals(other.thIDs, thIDs) &&
+        (other.keptElementType == keptElementType);
   }
 
   @override
-  int get hashCode => super.hashCode ^ value.hashCode;
+  int get hashCode => Object.hash(
+    super.hashCode,
+    const DeepCollectionEquality().hash(value),
+    const DeepCollectionEquality().hash(thIDs),
+    keptElementType,
+  );
 
   @override
   bool isSameClass(Object object) {

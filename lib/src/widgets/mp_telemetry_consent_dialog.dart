@@ -5,6 +5,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,59 +104,70 @@ class _MPTelemetryConsentDialogState extends State<MPTelemetryConsentDialog> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
-    return AlertDialog(
-      title: Text(mpLocator.appLocalizations.telemetryConsentDialogTitle),
-      content: FutureBuilder<String>(
-        future: _markdownFuture,
-        builder: (BuildContext ctx, AsyncSnapshot<String> snapshot) {
-          final Widget bodyWidget;
+    return MPDialogKeysWidget(
+      child: AlertDialog(
+        title: Text(mpLocator.appLocalizations.telemetryConsentDialogTitle),
+        content: FutureBuilder<String>(
+          future: _markdownFuture,
+          builder: (BuildContext ctx, AsyncSnapshot<String> snapshot) {
+            final Widget bodyWidget;
 
-          if (snapshot.connectionState != ConnectionState.done) {
-            bodyWidget = const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            bodyWidget = Text(
-              mpLocator.appLocalizations.telemetryConsentDialogBody,
-            );
-          } else {
-            bodyWidget = MarkdownBlock(
-              data: snapshot.data ?? '',
-              selectable: false,
-            );
-          }
+            if (snapshot.connectionState != ConnectionState.done) {
+              bodyWidget = const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              bodyWidget = Text(
+                mpLocator.appLocalizations.telemetryConsentDialogBody,
+              );
+            } else {
+              bodyWidget = MarkdownBlock(
+                data: snapshot.data ?? '',
+                selectable: false,
+              );
+            }
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              bodyWidget,
-              const SizedBox(height: 12),
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: () => _openLearnMore(context),
-                  child: Text(
-                    mpLocator.appLocalizations.telemetryConsentDialogLearnMore,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      decoration: TextDecoration.underline,
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                bodyWidget,
+                const SizedBox(height: 12),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => _openLearnMore(context),
+                    child: Text(
+                      mpLocator
+                          .appLocalizations
+                          .telemetryConsentDialogLearnMore,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),
+              ],
+            );
+          },
+        ),
+        actions: <Widget>[
+          MPDialogButtonsWidget(
+            buttons: <MPDialogButton>[
+              MPDialogButton(
+                label: mpLocator.appLocalizations.telemetryConsentDialogDecline,
+                onPressed: () => _decline(context),
+                role: MPDialogButtonRole.discard,
+              ),
+              MPDialogButton(
+                label: mpLocator.appLocalizations.telemetryConsentDialogAccept,
+                onPressed: () => _accept(context),
+                role: MPDialogButtonRole.main,
+                style: MPDialogButtonStyle.filled,
               ),
             ],
-          );
-        },
+          ),
+        ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => _decline(context),
-          child: Text(mpLocator.appLocalizations.telemetryConsentDialogDecline),
-        ),
-        FilledButton(
-          onPressed: () => _accept(context),
-          child: Text(mpLocator.appLocalizations.telemetryConsentDialogAccept),
-        ),
-      ],
     );
   }
 }

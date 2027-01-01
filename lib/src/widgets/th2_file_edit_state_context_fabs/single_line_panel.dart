@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -52,8 +53,12 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       ? Icons.deselect
                       : Icons.select_all,
                   tooltip: allEndPointsSelected
-                      ? appLocalizations.th2FileEditPageDeselectAllEndPoints
-                      : appLocalizations.th2FileEditPageSelectAllEndPoints,
+                      ? MPShortcut.close.tooltip(
+                          appLocalizations.th2FileEditPageDeselectAllEndPoints,
+                        )
+                      : MPShortcut.selectAll.tooltip(
+                          appLocalizations.th2FileEditPageSelectAllEndPoints,
+                        ),
                 ),
               ],
             ),
@@ -82,7 +87,9 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.add,
-                  tooltip: appLocalizations.th2FileEditPageAddLineSegments,
+                  tooltip: MPShortcut.addLinePoints.tooltip(
+                    appLocalizations.th2FileEditPageAddLineSegments,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -92,7 +99,9 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.tune,
-                  tooltip: appLocalizations.th2FileEditPageOpenOptionWindow,
+                  tooltip: MPShortcut.openOptions.tooltip(
+                    appLocalizations.th2FileEditPageOpenOptionWindow,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -100,7 +109,19 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                   onPressed: () => _onButtonPressed(MPButtonType.reverseLine),
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.compare_arrows,
-                  tooltip: appLocalizations.th2FileEditPageReverseLine,
+                  tooltip: MPShortcut.toggleReverse.tooltip(
+                    appLocalizations.th2FileEditPageReverseLine,
+                  ),
+                ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_toggle_close',
+                  onPressed: () => _onButtonPressed(MPButtonType.toggleClose),
+                  category: TH2FileEditStateContextFABCategory.editTools,
+                  icon: Icons.pentagon_outlined,
+                  tooltip: MPShortcut.toggleClose.tooltip(
+                    appLocalizations.th2FileEditPageToggleCloseOption,
+                  ),
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,
@@ -110,7 +131,9 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.blur_on,
-                  tooltip: appLocalizations.th2FileEditPageSmoothLineSegments,
+                  tooltip: MPShortcut.toggleSmooth.tooltip(
+                    appLocalizations.th2FileEditPageSmoothLineSegments,
+                  ),
                 ),
                 TH2FileEditSlopeBorderOptionFABButton(
                   heroPrefix: heroPrefix,
@@ -135,8 +158,10 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       : null,
                   category: TH2FileEditStateContextFABCategory.splitJoinMerge,
                   icon: Icons.call_split,
-                  tooltip: appLocalizations
-                      .th2FileEditPageSplitLineAtSelectedEndPoints,
+                  tooltip: MPShortcut.splitLineAtPoints.tooltip(
+                    appLocalizations
+                        .th2FileEditPageSplitLineAtSelectedEndPoints,
+                  ),
                 ),
               ],
             ),
@@ -149,7 +174,9 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                       _onButtonPressed(MPButtonType.panToOtherLineEnd),
                   category: TH2FileEditStateContextFABCategory.other,
                   icon: Icons.swap_horiz,
-                  tooltip: appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                  tooltip: MPShortcut.panToOtherLineEnd.tooltip(
+                    appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                  ),
                 ),
               ],
             ),

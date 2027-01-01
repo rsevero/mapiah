@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
@@ -23,7 +24,7 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
   }
 }
 
-/// The buttons that do what the B, V, Ctrl+H, Ctrl+Alt+Z and Ctrl+Alt+R
+/// The buttons that do what the B, V, Ctrl+H, Z and D
 /// shortcuts do.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -111,7 +112,11 @@ void main() {
       );
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleSlopeBorderOption),
+        find.byTooltip(
+          MPShortcut.toggleBorder.tooltip(
+            loc.th2FileEditPageToggleSlopeBorderOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -121,7 +126,11 @@ void main() {
       );
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleSlopeBorderOption),
+        find.byTooltip(
+          MPShortcut.toggleBorder.tooltip(
+            loc.th2FileEditPageToggleSlopeBorderOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -150,7 +159,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleSlopeBorderOption),
+        find.byTooltip(
+          MPShortcut.toggleBorder.tooltip(
+            loc.th2FileEditPageToggleSlopeBorderOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -160,7 +173,11 @@ void main() {
       );
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleVisibilityOption),
+        find.byTooltip(
+          MPShortcut.toggleVisibility.tooltip(
+            loc.th2FileEditPageToggleVisibilityOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -191,7 +208,11 @@ void main() {
       );
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleVisibilityOption),
+        find.byTooltip(
+          MPShortcut.toggleVisibility.tooltip(
+            loc.th2FileEditPageToggleVisibilityOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -201,7 +222,11 @@ void main() {
       );
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageToggleVisibilityOption),
+        find.byTooltip(
+          MPShortcut.toggleVisibility.tooltip(
+            loc.th2FileEditPageToggleVisibilityOption,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -227,7 +252,11 @@ void main() {
         tester
             .widget<FloatingActionButton>(
               find.ancestor(
-                of: find.byTooltip(loc.th2FileEditPageShowAllHiddenElements),
+                of: find.byTooltip(
+                  MPShortcut.toggleHidden.tooltip(
+                    loc.th2FileEditPageShowAllHiddenElements,
+                  ),
+                ),
                 matching: find.byType(FloatingActionButton),
               ),
             )
@@ -240,7 +269,13 @@ void main() {
       ], setState: true);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip(loc.th2FileEditPageHideSelectedElements));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.toggleHidden.tooltip(
+            loc.th2FileEditPageHideSelectedElements,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -250,7 +285,11 @@ void main() {
       expect(th2Controller.isInSelectEmptySelectionState, isTrue);
 
       await tester.tap(
-        find.byTooltip(loc.th2FileEditPageShowAllHiddenElements),
+        find.byTooltip(
+          MPShortcut.toggleHidden.tooltip(
+            loc.th2FileEditPageShowAllHiddenElements,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -271,12 +310,22 @@ void main() {
         MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
       );
 
-      await tester.tap(find.byTooltip(loc.th2FileEditPageToggleLoupe));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.toggleLoupe.tooltip(loc.th2FileEditPageToggleLoupe),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(settings().showLoupe, !loupeBefore);
 
-      await tester.tap(find.byTooltip(loc.th2FileEditPageToggleDirectionTicks));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.toggleDirectionTicks.tooltip(
+            loc.th2FileEditPageToggleDirectionTicks,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -286,8 +335,18 @@ void main() {
         !ticksBefore,
       );
 
-      await tester.tap(find.byTooltip(loc.th2FileEditPageToggleLoupe));
-      await tester.tap(find.byTooltip(loc.th2FileEditPageToggleDirectionTicks));
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.toggleLoupe.tooltip(loc.th2FileEditPageToggleLoupe),
+        ),
+      );
+      await tester.tap(
+        find.byTooltip(
+          MPShortcut.toggleDirectionTicks.tooltip(
+            loc.th2FileEditPageToggleDirectionTicks,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(settings().showLoupe, loupeBefore);

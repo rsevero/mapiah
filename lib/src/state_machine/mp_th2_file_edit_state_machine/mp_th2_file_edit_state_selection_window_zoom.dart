@@ -45,9 +45,27 @@ class MPTH2FileEditStateSelectionWindowZoom extends MPTH2FileEditState
     );
   }
 
+  /// A command leaves the state, as a key does, and acts in the next one.
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  VoidCallback? commandAction(MPShortcut command) {
+    if (super.commandAction(command) == null) {
+      return null;
+    }
+
+    return () {
+      _leaveState();
+      th2FileEditController.stateController.performCommand(command);
+    };
+  }
+
+  @override
+  bool onKeyDownEvent(KeyDownEvent event) {
     _leaveState();
+
+    /// Any key leaves the state, but only Esc is used up by it: the others
+    /// still do what they do elsewhere, such as Ctrl+S.
+    return (event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed();
   }
 
   @override

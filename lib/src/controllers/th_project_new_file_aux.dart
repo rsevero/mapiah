@@ -1,21 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
+import 'dart:io' show FileSystemException;
 
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_project_content_snapshot.dart';
-import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
-import 'package:mapiah/src/elements/th_config/th_config_input.dart';
-import 'package:mapiah/src/elements/th_config/th_config_source.dart';
-import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
-import 'package:mapiah/src/elements/th_data/th_data_input.dart';
-import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
@@ -24,9 +21,9 @@ import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
@@ -182,9 +179,6 @@ class THProjectRemovalPlan {
   });
 }
 
-/// The lines of one include directive.
-typedef THProjectIncludeSite = ({int firstLine, int lastLine});
-
 /// Where the include line of a new file goes for a project tree row and an
 /// anchor. See `docs/plans/2026-12-11-new-files-in-project.md`, decisions 1
 /// and 2.
@@ -239,7 +233,7 @@ class THProjectNewFileAux {
   ) {
     final String? including = _includingFilePath(controller, node, anchor);
 
-    return File(including ?? controller.rootConfigPath).parent.path;
+    return p.dirname(including ?? controller.rootConfigPath);
   }
 
   /// The include line for a new file at [newFilePath], next to or inside
@@ -322,13 +316,25 @@ class THProjectNewFileAux {
     } else if (node is THProjectFileNode) {
       /// A reused file node may keep the line number of an earlier version
       /// of the including file: find its include line by path instead.
-      elementLineNumber = _includeLineNumber(
-        node: node,
-        includingPath: includingPath,
-        rootConfigPath: controller.rootConfigPath,
-        configFile: configFile,
-        dataFile: dataFile,
-      );
+      final THIncludePathResolver resolver = controller.includePathResolver();
+      final List<THIncludeLine> includeLines = isConfig
+          ? THIncludeLinesAux.ofConfigFile(
+              configFile: configFile!,
+              canonicalPath: includingPath,
+              resolver: resolver,
+            )
+          : THIncludeLinesAux.ofDataFile(
+              dataFile: dataFile!,
+              canonicalPath: includingPath,
+              resolver: resolver,
+            );
+
+      elementLineNumber =
+          _preferredSite(
+            node,
+            _sitesReading(node.absolutePath, includeLines),
+          )?.firstLine ??
+          node.lineNumber;
     } else {
       elementLineNumber = node.lineNumber;
     }
@@ -386,40 +392,19 @@ class THProjectNewFileAux {
         beforeLine: beforeLine,
       ),
       includedCanonicalPaths: controller.dependenciesOf(includingPath),
-      takenScrapIDs: _takenScrapIDs(_scrapContainer(node, anchor)),
-    );
-  }
-
-  /// The line of the include that reads [node] in the including file: the
-  /// one at [node]'s line number when several read it, otherwise the first.
-  /// [node]'s line number when none is found.
-  static int _includeLineNumber({
-    required THProjectFileNode node,
-    required String includingPath,
-    required String rootConfigPath,
-    THConfigFile? configFile,
-    THDataFile? dataFile,
-  }) {
-    final THProjectIncludeSite? site = _preferredSite(
-      node,
-      _includeSites(
-        targetPath: node.absolutePath,
-        includingPath: includingPath,
-        rootConfigPath: rootConfigPath,
-        configFile: configFile,
-        dataFile: dataFile,
+      takenScrapIDs: _takenScrapIDs(
+        _scrapContainer(node, anchor),
+        fileSystem: controller.fileSystem,
       ),
     );
-
-    return site?.firstLine ?? node.lineNumber;
   }
 
   /// The site at [node]'s line number, otherwise the first one.
-  static THProjectIncludeSite? _preferredSite(
+  static THIncludeLine? _preferredSite(
     THProjectNode node,
-    List<THProjectIncludeSite> sites,
+    List<THIncludeLine> sites,
   ) {
-    for (final THProjectIncludeSite site in sites) {
+    for (final THIncludeLine site in sites) {
       if (site.firstLine == node.lineNumber) {
         return site;
       }
@@ -428,128 +413,32 @@ class THProjectNewFileAux {
     return sites.isEmpty ? null : sites.first;
   }
 
-  /// Every one-line or continued `source`/`input` directive of the including
-  /// file that reads [targetPath], in order. Lines of a multi-line `source`
-  /// block are not include lines and are left out.
-  static List<THProjectIncludeSite> _includeSites({
-    required String targetPath,
-    required String includingPath,
-    required String rootConfigPath,
-    THConfigFile? configFile,
-    THDataFile? dataFile,
-  }) {
-    final String target = THProjectPathResolver.canonicalize(targetPath);
-    final List<THProjectIncludeSite> found = <THProjectIncludeSite>[];
-
-    void check(
-      String rawPath,
-      String directory,
-      String? defaultExtension,
-      int line,
-      int endLine,
-    ) {
-      final String resolved = THProjectPathResolver.canonicalize(
-        THProjectPathResolver.resolveInDirectory(
-          rawPath: GrammarUtils.argumentValue(rawPath),
-          directory: directory,
-          defaultExtension: defaultExtension,
-        ),
-      );
-
-      if (resolved == target) {
-        found.add((
-          firstLine: line,
-          lastLine: (endLine < line) ? line : endLine,
-        ));
-      }
-    }
-
-    if (configFile != null) {
-      for (final THConfigElement element in configFile.elements) {
-        if ((element is THConfigSource) && !element.isMultiLine) {
-          check(
-            element.filePath,
-            p.dirname(rootConfigPath),
-            mpTherionDataFileExtension,
-            element.lineNumber,
-            element.endLineNumber,
-          );
-        } else if (element is THConfigInput) {
-          check(
-            element.filePath,
-            p.dirname(includingPath),
-            null,
-            element.lineNumber,
-            element.endLineNumber,
-          );
-        }
-      }
-    }
-
-    void visit(List<THDataElement> elements) {
-      for (final THDataElement element in elements) {
-        if (element is THDataInput) {
-          check(
-            element.rawPath,
-            p.dirname(includingPath),
-            mpTherionDataFileExtension,
-            element.lineNumber,
-            element.endLineNumber,
-          );
-        } else if (element is THSurvey) {
-          visit(element.children);
-        }
-      }
-    }
-
-    if (dataFile != null) {
-      visit(dataFile.elements);
-    }
-
-    return found;
-  }
-
   /// The include sites of [targetPath] in the project file [includingPath],
   /// parsed from its current content, unsaved edits included. Empty when
   /// the file isn't a configuration or `.th` file of the project.
-  static List<THProjectIncludeSite> includeSitesIn(
+  static List<THIncludeLine> includeSitesIn(
     THProjectController controller, {
     required String includingPath,
     required String targetPath,
   }) {
-    final String canonical = THProjectPathResolver.canonicalize(includingPath);
-    final THProjectFileNode? includingNode = controller.nodeByCanonicalPath(
-      canonical,
-    );
+    return _sitesReading(targetPath, controller.includeLinesOf(includingPath));
+  }
 
-    if ((includingNode is! THConfigFileNode) &&
-        (includingNode is! THDataFileNode)) {
-      return const <THProjectIncludeSite>[];
-    }
+  /// The lines of [includeLines] that read [targetPath]. Those of a
+  /// `source` block aren't include lines of the project tree's rows and are
+  /// left out.
+  static List<THIncludeLine> _sitesReading(
+    String targetPath,
+    List<THIncludeLine> includeLines,
+  ) {
+    final String target = THProjectPathResolver.canonicalize(targetPath);
 
-    final THTextProjectContentSnapshot snapshot = controller
-        .textContentSnapshot(canonical);
-
-    if (!snapshot.isProjectTracked) {
-      return const <THProjectIncludeSite>[];
-    }
-
-    final bool isConfig = includingNode is THConfigFileNode;
-
-    return _includeSites(
-      targetPath: targetPath,
-      includingPath: canonical,
-      rootConfigPath: controller.rootConfigPath,
-      configFile: isConfig
-          ? THConfigFileParser().parseString(
-              snapshot.content,
-              filename: canonical,
-            )
-          : null,
-      dataFile: isConfig
-          ? null
-          : THFileParser().parseString(snapshot.content, filename: canonical),
-    );
+    return includeLines
+        .where(
+          (THIncludeLine line) =>
+              !line.isInSourceBlock && (line.targetPath == target),
+        )
+        .toList();
   }
 
   /// The include line of [node]'s row, ready to be commented out, or null
@@ -578,12 +467,12 @@ class THProjectNewFileAux {
       return null;
     }
 
-    final List<THProjectIncludeSite> sites = includeSitesIn(
+    final List<THIncludeLine> sites = includeSitesIn(
       controller,
       includingPath: includingPath,
       targetPath: node.absolutePath,
     );
-    final THProjectIncludeSite? site = _preferredSite(node, sites);
+    final THIncludeLine? site = _preferredSite(node, sites);
 
     if (site == null) {
       return null;
@@ -654,9 +543,9 @@ class THProjectNewFileAux {
     return canonical;
   }
 
-  static String _probeFolder(THProjectNode node) => File(
+  static String _probeFolder(THProjectNode node) => p.dirname(
     (node is THProjectFileNode) ? node.absolutePath : node.sourceFilePath,
-  ).parent.path;
+  );
 
   /// The tree node whose children share a survey with the new file.
   static THProjectNode? _scrapContainer(
@@ -680,7 +569,10 @@ class THProjectNewFileAux {
     return node;
   }
 
-  static Set<String> _takenScrapIDs(THProjectNode? container) {
+  static Set<String> _takenScrapIDs(
+    THProjectNode? container, {
+    required MPFileSystem fileSystem,
+  }) {
     final Set<String> taken = <String>{};
 
     if (container == null) {
@@ -691,7 +583,7 @@ class THProjectNewFileAux {
       if (child is THScrapNode) {
         taken.add(child.scrapId);
       } else if (child is TH2FileNode) {
-        taken.addAll(scrapIDsIn(child.absolutePath));
+        taken.addAll(scrapIDsIn(child.absolutePath, fileSystem: fileSystem));
       }
     }
 
@@ -699,10 +591,13 @@ class THProjectNewFileAux {
   }
 
   /// The scrap ids of the `.th2` file at [path], as its `scrap` lines name
-  /// them; none when it can't be read as UTF-8.
-  static Set<String> scrapIDsIn(String path) {
+  /// them; none when it can't be read as UTF-8. [fileSystem] defaults to
+  /// `MPLocator().mpFileSystem`.
+  static Set<String> scrapIDsIn(String path, {MPFileSystem? fileSystem}) {
     try {
-      return scrapIDsInContent(File(path).readAsStringSync());
+      return scrapIDsInContent(
+        (fileSystem ?? MPLocator().mpFileSystem).readAsStringSync(path),
+      );
     } on FileSystemException {
       // An unreadable drawing has no ids to avoid.
     } on FormatException {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -134,7 +135,9 @@ class TH2FileEditSimplificationFABRow extends StatelessWidget {
               : null,
           category: TH2FileEditStateContextFABCategory.simplification,
           icon: Icons.auto_fix_normal,
-          tooltip: appLocalizations.th2FileEditPageSimplifyLines,
+          tooltip: MPShortcut.simplifyLines.tooltip(
+            appLocalizations.th2FileEditPageSimplifyLines,
+          ),
         ),
         TH2FileEditStateContextFABButton(
           context: context,
@@ -144,7 +147,9 @@ class TH2FileEditSimplificationFABRow extends StatelessWidget {
               : null,
           category: TH2FileEditStateContextFABCategory.simplification,
           icon: Icons.straighten,
-          tooltip: appLocalizations.th2FileEditPageSimplifyLinesForcingStraight,
+          tooltip: MPShortcut.simplifyLinesToStraight.tooltip(
+            appLocalizations.th2FileEditPageSimplifyLinesForcingStraight,
+          ),
         ),
         TH2FileEditStateContextFABButton(
           context: context,
@@ -154,7 +159,9 @@ class TH2FileEditSimplificationFABRow extends StatelessWidget {
               : null,
           category: TH2FileEditStateContextFABCategory.simplification,
           icon: Icons.gesture,
-          tooltip: appLocalizations.th2FileEditPageSimplifyLinesForcingBezier,
+          tooltip: MPShortcut.simplifyLinesToBezier.tooltip(
+            appLocalizations.th2FileEditPageSimplifyLinesForcingBezier,
+          ),
         ),
         TH2FileEditStateContextFABButton(
           context: context,
@@ -162,7 +169,9 @@ class TH2FileEditSimplificationFABRow extends StatelessWidget {
           onPressed: onPressedInteractiveSimplification,
           category: TH2FileEditStateContextFABCategory.simplification,
           icon: Icons.tune,
-          tooltip: appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          tooltip: MPShortcut.simplifyLinesInteractively.tooltip(
+            appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          ),
           isActive: isInteractiveButtonActive,
         ),
       ],
@@ -197,8 +206,9 @@ class TH2FileEditLineSegmentConversionFABRow extends StatelessWidget {
               : null,
           category: TH2FileEditStateContextFABCategory.lineSegmentConversion,
           icon: Icons.linear_scale,
-          tooltip:
-              appLocalizations.th2FileEditPageConvertLineSegmentsToStraight,
+          tooltip: MPShortcut.convertToStraight.tooltip(
+            appLocalizations.th2FileEditPageConvertLineSegmentsToStraight,
+          ),
         ),
         TH2FileEditStateContextFABButton(
           context: context,
@@ -208,7 +218,9 @@ class TH2FileEditLineSegmentConversionFABRow extends StatelessWidget {
               : null,
           category: TH2FileEditStateContextFABCategory.lineSegmentConversion,
           icon: Icons.draw,
-          tooltip: appLocalizations.th2FileEditPageConvertLineSegmentsToBezier,
+          tooltip: MPShortcut.convertToBezier.tooltip(
+            appLocalizations.th2FileEditPageConvertLineSegmentsToBezier,
+          ),
         ),
       ],
     );
@@ -241,8 +253,9 @@ class TH2FileEditSlopeBorderOptionFABButton extends StatelessWidget {
           : null,
       category: TH2FileEditStateContextFABCategory.editTools,
       icon: Icons.border_style,
-      tooltip:
-          mpLocator.appLocalizations.th2FileEditPageToggleSlopeBorderOption,
+      tooltip: MPShortcut.toggleBorder.tooltip(
+        mpLocator.appLocalizations.th2FileEditPageToggleSlopeBorderOption,
+      ),
     );
   }
 }
@@ -268,7 +281,9 @@ class TH2FileEditVisibilityOptionFABButton extends StatelessWidget {
           .toggleSelectedElementsVisibilityOption,
       category: TH2FileEditStateContextFABCategory.editTools,
       icon: Icons.disabled_visible,
-      tooltip: mpLocator.appLocalizations.th2FileEditPageToggleVisibilityOption,
+      tooltip: MPShortcut.toggleVisibility.tooltip(
+        mpLocator.appLocalizations.th2FileEditPageToggleVisibilityOption,
+      ),
     );
   }
 }

@@ -1,18 +1,29 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io';
-import 'dart:collection';
+import 'dart:io' show FileSystemException;
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
+import 'package:mapiah/src/auxiliary/th_file_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
+import 'package:mapiah/src/auxiliary/th_object_ids_aux.dart';
+import 'package:mapiah/src/auxiliary/th_parsed_text_cache.dart';
+import 'package:mapiah/src/auxiliary/th_scrap_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_scrap_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_references_search.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
@@ -21,28 +32,37 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_scrap_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_object_with_id.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
+import 'package:mapiah/src/elements/th_station_index/th_scrap_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_fix_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
+import 'package:mapiah/src/controllers/mp_undo_redo_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller_operations.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_flush_result.dart';
+import 'package:mapiah/src/controllers/th_project_undo_result.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_revert_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_as_result.dart';
@@ -52,6 +72,8 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_file_rename_plan.dart';
+import 'package:mapiah/src/elements/th_project/th_file_rename_result.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -62,10 +84,14 @@ import 'package:mapiah/src/elements/th_station_index/th_project_command_place.da
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:mobx/mobx.dart';
@@ -90,8 +116,23 @@ class THProjectController = THProjectControllerBase with _$THProjectController;
 /// either has moved on. [THProjectController] is the sole allocator of the
 /// monotonically increasing per-path content revision.
 abstract class THProjectControllerBase with Store {
-  THProjectControllerBase({THProjectControllerOperations? operations})
-    : _operations = operations ?? THProjectControllerOperations.defaults();
+  /// The files are read from and written to [fileSystem], which defaults to
+  /// `mpLocator.mpFileSystem`. [operations] replaces the default operations,
+  /// which use it.
+  THProjectControllerBase({
+    THProjectControllerOperations? operations,
+    MPFileSystem? fileSystem,
+  }) : _operations =
+           operations ??
+           THProjectControllerOperations.defaults(fileSystem: fileSystem),
+       _fileSystemOverride = fileSystem;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads and writes: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   THProjectControllerOperations _operations;
 
@@ -192,6 +233,10 @@ abstract class THProjectControllerBase with Store {
   /// ([THProjectLoadResult.searchFolders]), for incremental re-parses.
   List<String> _searchFolders = const <String>[];
 
+  /// The files whose name has a directory part
+  /// ([THProjectLoadResult.namesWithDirectory]), kept across re-parses.
+  Set<String> _namesWithDirectory = const <String>{};
+
   final Map<String, THProjectFileNode> _nodesByCanonicalPath =
       <String, THProjectFileNode>{};
 
@@ -233,6 +278,17 @@ abstract class THProjectControllerBase with Store {
       <String, MPTextUndoHistory>{};
 
   int _undoGroupCounter = 0;
+
+  final MPProjectUndoGroups _undoGroups = MPProjectUndoGroups();
+
+  /// Changes with what [nextFileRenameOf] gives, which isn't observable.
+  @observable
+  int _renamePositionsRevision = 0;
+
+  bool _isUndoingProjectCommand = false;
+
+  /// The last search for what names a station, a survey or a scrap.
+  THTextReferencesSearch? _referencesSearch;
 
   /// The shape the current project's root was opened with (`null`: detected
   /// from its content); carried into reloads and dirty-preserving full
@@ -394,6 +450,7 @@ abstract class THProjectControllerBase with Store {
     _fileDependencies.clear();
     _reverseDependencies.clear();
     _searchFolders = const <String>[];
+    _namesWithDirectory = const <String>{};
     _nodesByCanonicalPath.clear();
     _nodesById.clear();
     _looseProjectErrors.clear();
@@ -403,6 +460,9 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.clear();
     _savedContent.clear();
     _textUndoHistories.clear();
+    _undoGroups.clear();
+    _referencesSearch = null;
+    THParsedTextCache.clear();
     _rootShape = null;
     _updateIsParsing();
     _notifyProjectFilesChanged();
@@ -516,6 +576,527 @@ abstract class THProjectControllerBase with Store {
   /// A new id for the steps of one project command run, in every file it
   /// changes (decision 7).
   int nextUndoGroupID() => ++_undoGroupCounter;
+
+  /// The project commands that can be undone or redone in all their files,
+  /// the oldest first.
+  List<MPProjectUndoGroup> get undoGroups => _undoGroups.all;
+
+  /// The next command to undo, or to [redo], in all its files; null when
+  /// there is none. [filesBlockingUndoGroup] says whether it still can be.
+  MPProjectUndoGroup? nextUndoGroup({required bool redo}) =>
+      _undoGroups.next(redo: redo);
+
+  /// Registers the run [id] of a project command, once it changed its files:
+  /// those of [filePaths] whose last step it is. A run that changed only one
+  /// file isn't a group, unless it renamed a file ([fileRename]).
+  void registerUndoGroup(
+    int id,
+    MPProjectUndoGroupType type,
+    Iterable<String> filePaths, {
+    MPFileRename? fileRename,
+  }) {
+    final Set<String> changedPaths = <String>{
+      for (final String filePath in filePaths)
+        THProjectPathResolver.canonicalize(p.absolute(filePath)),
+    }..removeWhere((String path) => _nextUndoGroupIDOf(path) != id);
+
+    if ((changedPaths.length > 1) || (fileRename != null)) {
+      _undoGroups.add(
+        MPProjectUndoGroup(
+          id: id,
+          type: type,
+          filePaths: changedPaths,
+          fileRename: fileRename,
+        ),
+      );
+    }
+
+    if (fileRename != null) {
+      _keepRenamePosition(_undoGroups.byID(id)!, fileRename.newPath);
+    }
+  }
+
+  /// The file [group] renamed, now [path], has just got its name: undo and
+  /// redo in the file itself reach the rename at this point of its history.
+  /// When the rename also changed lines of the file, their step does it.
+  @action
+  void _keepRenamePosition(MPProjectUndoGroup group, String path) {
+    if (!isTH2Tab(path)) {
+      textUndoHistoryOf(path).seal();
+    }
+
+    group.renamePosition = group.filePaths.contains(path)
+        ? null
+        : _undoPositionOf(path);
+    _renamePositionsRevision++;
+  }
+
+  /// Where the own undo history of the file [canonicalPath] is.
+  MPFileUndoPosition _undoPositionOf(String canonicalPath) {
+    if (isTH2Tab(canonicalPath)) {
+      return mpLocator.mpGeneralController
+              .getTH2FileEditControllerIfExists(canonicalPath)
+              ?.undoPosition ??
+          const MPFileUndoPosition(drawingState: 0);
+    }
+
+    final MPTextUndoHistory? history = _textUndoHistories[canonicalPath];
+
+    return MPFileUndoPosition(
+      undoStep: history?.undoSteps.lastOrNull,
+      redoStep: history?.redoSteps.firstOrNull,
+    );
+  }
+
+  /// The rename of the file [filePath] itself, when it is the next thing to
+  /// undo, or to [redo], in that file; null when it isn't.
+  MPProjectUndoGroup? nextFileRenameOf(String filePath, {required bool redo}) {
+    /// Read first, so that what observes this is always told.
+    if ((_renamePositionsRevision == 0) || filePath.isEmpty) {
+      return null;
+    }
+
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    return _undoGroups.nextRenameOf(
+      path,
+      position: _undoPositionOf(path),
+      redo: redo,
+    );
+  }
+
+  /// Whether the file [filePath] has a change of its own to undo, or to
+  /// [redo], besides its rename.
+  bool hasOwnStepOf(String filePath, {required bool redo}) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    if (isTH2Tab(path)) {
+      return mpLocator.mpGeneralController
+              .getTH2FileEditControllerIfExists(path)
+              ?.hasOwnStep(redo: redo) ??
+          false;
+    }
+
+    final MPTextUndoHistory? history = _textUndoHistories[path];
+
+    return (history != null) && (redo ? history.canRedo : history.canUndo);
+  }
+
+  /// From now on, undo and redo in the file [filePath] itself pass over its
+  /// renames, which the menus of the project still undo.
+  @action
+  void passOverFileRenames(String filePath) {
+    _undoGroups.forgetRenamePositionsOf(
+      THProjectPathResolver.canonicalize(p.absolute(filePath)),
+    );
+    _renamePositionsRevision++;
+  }
+
+  /// The project command run the next step to undo, or to [redo], of the file
+  /// [canonicalPath] belongs to; null when it belongs to none, or when the
+  /// file has none.
+  int? _nextUndoGroupIDOf(String canonicalPath, {bool redo = false}) {
+    if (!isTH2Tab(canonicalPath)) {
+      final String? content = fileContentsCache[canonicalPath];
+
+      return (content == null)
+          ? null
+          : _textUndoHistories[canonicalPath]
+                ?.nextStep(content, redo: redo)
+                ?.groupID;
+    }
+
+    final TH2FileEditController? controller = mpLocator.mpGeneralController
+        .getTH2FileEditControllerIfExists(canonicalPath);
+
+    if ((controller == null) ||
+        !controller.isFileLoaded ||
+        controller.isBroken ||
+        (controller.textEditController?.isDirty ?? false)) {
+      return null;
+    }
+
+    final MPUndoRedoController undoRedoController =
+        controller.undoRedoController;
+
+    if (!redo) {
+      return undoRedoController.nextUndo?.groupID;
+    }
+
+    /// Text typed and undone is redone first.
+    return undoRedoController.undoneText.isEmpty
+        ? undoRedoController.nextRedo?.groupID
+        : null;
+  }
+
+  /// The project command that changed several files whose step is the next one
+  /// to undo, or to [redo], in the file [filePath]; null when there is none.
+  MPProjectUndoGroup? nextUndoGroupOf(String filePath, {required bool redo}) =>
+      _undoGroups.byID(
+        _nextUndoGroupIDOf(
+          THProjectPathResolver.canonicalize(p.absolute(filePath)),
+          redo: redo,
+        ),
+      );
+
+  /// The files that prevent [group] from being undone, or with [redo] redone,
+  /// in all its files: those that changed since, or whose undo history was
+  /// lost. For a file it renamed, also those that read it only since then:
+  /// they would read a name that is gone.
+  List<String> filesBlockingUndoGroup(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) => <String>[
+    for (final String path in group.filePaths)
+      if (_nextUndoGroupIDOf(path, redo: redo) != group.id) path,
+    if (group.fileRename != null)
+      ...dependentsOf(_undoRenameOf(group.fileRename!, redo: redo).oldPath)
+          .difference(group.filePaths),
+  ];
+
+  /// What undoing [rename], or with [redo] redoing it, renames.
+  static MPFileRename _undoRenameOf(
+    MPFileRename rename, {
+    required bool redo,
+  }) => redo ? rename : (oldPath: rename.newPath, newPath: rename.oldPath);
+
+  /// Whether [group] can be undone, or with [redo] redone, in all its files.
+  bool canUndoGroup(MPProjectUndoGroup group, {required bool redo}) =>
+      filesBlockingUndoGroup(group, redo: redo).isEmpty &&
+      _canUndoRenameOf(group, redo: redo);
+
+  /// Whether the file [group] renamed, if any, is there and can have its
+  /// other name.
+  bool _canUndoRenameOf(MPProjectUndoGroup group, {required bool redo}) {
+    final MPFileRename? fileRename = group.fileRename;
+
+    if (fileRename == null) {
+      return true;
+    }
+
+    final MPFileRename rename = _undoRenameOf(fileRename, redo: redo);
+    final THProjectFileNode? node = nodeByCanonicalPath(rename.oldPath);
+
+    return (node != null) &&
+        (node is! THMissingFileNode) &&
+        !_isFileNameTaken(rename.oldPath, rename.newPath);
+  }
+
+  /// Undoes [group], or with [redo] redoes it, in all its files, or in none
+  /// of them when one can't follow. The files change as unsaved edits, also
+  /// those without a tab. A drawing in text mode leaves it and goes back to
+  /// it after.
+  Future<THProjectUndoResult> undoProjectCommand(
+    MPProjectUndoGroup group, {
+    bool redo = false,
+  }) async {
+    const THProjectUndoResult notNow = THProjectUndoResult(
+      THProjectUndoStatus.notNow,
+    );
+
+    if (_isUndoingProjectCommand) {
+      return notNow;
+    }
+
+    if (group.fileRename != null) {
+      return _undoFileRename(group, redo: redo);
+    }
+
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+
+    /// Null when nothing prevents it.
+    THProjectUndoResult? refusal() {
+      if (!_isCurrent(epoch, rootPath) ||
+          !identical(_undoGroups.byID(group.id), group)) {
+        return notNow;
+      }
+
+      final List<String> blockingPaths = filesBlockingUndoGroup(
+        group,
+        redo: redo,
+      );
+
+      return blockingPaths.isEmpty
+          ? null
+          : THProjectUndoResult(
+              THProjectUndoStatus.blocked,
+              blockingPaths: blockingPaths,
+            );
+    }
+
+    final THProjectUndoResult? firstRefusal = refusal();
+
+    if (firstRefusal != null) {
+      return firstRefusal;
+    }
+
+    final List<TH2FileEditController> drawings = <TH2FileEditController>[
+      for (final String path in group.filePaths)
+        if (isTH2Tab(path))
+          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path)!,
+    ];
+    final List<TH2FileEditController> leftTextMode = <TH2FileEditController>[];
+
+    _isUndoingProjectCommand = true;
+
+    try {
+      for (final TH2FileEditController drawing in drawings) {
+        if (drawing.editMode != TH2EditMode.text) {
+          continue;
+        }
+
+        await drawing.leaveTextMode();
+
+        if (drawing.editMode == TH2EditMode.text) {
+          return notNow;
+        }
+
+        leftTextMode.add(drawing);
+      }
+
+      for (final TH2FileEditController drawing in drawings) {
+        if (!drawing.prepareForProjectUndo()) {
+          return notNow;
+        }
+      }
+
+      /// The files may have changed since the first check.
+      final THProjectUndoResult? lastRefusal = refusal();
+
+      if (lastRefusal != null) {
+        return lastRefusal;
+      }
+
+      /// No wait from here until every file changed.
+      group.isUndone = !redo;
+
+      for (final TH2FileEditController drawing in drawings) {
+        if (redo) {
+          drawing.redo();
+        } else {
+          drawing.undo();
+        }
+      }
+
+      final List<String> textPaths = <String>[
+        for (final String path in group.filePaths)
+          if (!isTH2Tab(path)) path,
+      ];
+
+      final Map<String, MPTextUndoResult> textResults =
+          <String, MPTextUndoResult>{};
+
+      for (final String path in textPaths) {
+        final MPTextUndoResult? textResult = _undoTextOf(path, redo: redo);
+
+        if (textResult != null) {
+          textResults[path] = textResult;
+        }
+      }
+
+      for (final String path in textPaths) {
+        await _flushTextOf(path, epoch: epoch, rootPath: rootPath);
+      }
+
+      return THProjectUndoResult(
+        THProjectUndoStatus.done,
+        textResults: textResults,
+      );
+    } finally {
+      await _reenterTextMode(leftTextMode);
+      _isUndoingProjectCommand = false;
+    }
+  }
+
+  /// Undoes, or redoes, the rename of a file: on disk at once, and as
+  /// unsaved edits in the files that read it. All or nothing, as
+  /// [undoProjectCommand].
+  Future<THProjectUndoResult> _undoFileRename(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) async {
+    const THProjectUndoResult notNow = THProjectUndoResult(
+      THProjectUndoStatus.notNow,
+    );
+
+    if (!identical(_undoGroups.byID(group.id), group)) {
+      return notNow;
+    }
+
+    _isUndoingProjectCommand = true;
+
+    try {
+      return await _whileRenamingFile(
+        _undoRenameOf(group.fileRename!, redo: redo).oldPath,
+        () => _undoFileRenameNow(group, redo: redo),
+        busy: notNow,
+      );
+    } finally {
+      _isUndoingProjectCommand = false;
+    }
+  }
+
+  Future<THProjectUndoResult> _undoFileRenameNow(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) async {
+    final List<String> blockingPaths = filesBlockingUndoGroup(
+      group,
+      redo: redo,
+    );
+
+    if (blockingPaths.isNotEmpty) {
+      return THProjectUndoResult(
+        THProjectUndoStatus.blocked,
+        blockingPaths: blockingPaths,
+      );
+    }
+
+    if (!_canUndoRenameOf(group, redo: redo)) {
+      return const THProjectUndoResult(THProjectUndoStatus.fileNotRenamed);
+    }
+
+    final MPFileRename rename = _undoRenameOf(group.fileRename!, redo: redo);
+    final _THFileRenameOutcome outcome = await _renameOnDiskAndParse(
+      rename: rename,
+      newContents: <String, String>{
+        for (final String path in group.filePaths)
+          path: textUndoHistoryOf(path)
+              .textAfterNextStep(fileContentsCache[path] ?? '', redo: redo)!,
+      },
+    );
+
+    switch (outcome.status) {
+      case THFileRenameStatus.renamed:
+        return THProjectUndoResult(
+          THProjectUndoStatus.done,
+          textResults: _applyFileRenameUndo(
+            group,
+            rename: rename,
+            outcome: outcome,
+            redo: redo,
+          ),
+        );
+      case THFileRenameStatus.notRenamedOnDisk:
+      case THFileRenameStatus.notParsed:
+      case THFileRenameStatus.refused:
+        return const THProjectUndoResult(THProjectUndoStatus.fileNotRenamed);
+      case THFileRenameStatus.notRenamedBack:
+        return const THProjectUndoResult(THProjectUndoStatus.fileLeftRenamed);
+      case THFileRenameStatus.busy:
+      case THFileRenameStatus.projectChanged:
+        return const THProjectUndoResult(THProjectUndoStatus.notNow);
+    }
+  }
+
+  @action
+  Map<String, MPTextUndoResult> _applyFileRenameUndo(
+    MPProjectUndoGroup group, {
+    required MPFileRename rename,
+    required _THFileRenameOutcome outcome,
+    required bool redo,
+  }) {
+    group.isUndone = !redo;
+    applyFileMove(
+      oldPath: rename.oldPath,
+      newPath: rename.newPath,
+      result: outcome.result!,
+      overrides: outcome.overrides,
+    );
+
+    final Map<String, MPTextUndoResult> textResults =
+        <String, MPTextUndoResult>{};
+
+    for (final String path in group.filePaths) {
+      final String currentPath = (path == rename.oldPath)
+          ? rename.newPath
+          : path;
+      final MPTextUndoResult? textResult = _undoTextOf(currentPath, redo: redo);
+
+      if (textResult != null) {
+        textResults[currentPath] = textResult;
+      }
+    }
+
+    _keepRenamePosition(_undoGroups.byID(group.id)!, rename.newPath);
+
+    return textResults;
+  }
+
+  /// The controller of the project file [path]'s text tab; null when it has
+  /// none.
+  THTextEditorController? _textTabOf(String path) {
+    final THTextEditorController? editor = mpLocator.mpGeneralController
+        .getTextEditorControllerIfExists(path);
+
+    return ((editor != null) && editor.matchesCurrentProject()) ? editor : null;
+  }
+
+  /// Undoes or redoes the last step of the project text file [path], through
+  /// its tab when it has one, without parsing the project again.
+  MPTextUndoResult? _undoTextOf(String path, {required bool redo}) {
+    final THTextEditorController? editor = _textTabOf(path);
+
+    if (editor != null) {
+      return redo ? editor.redo() : editor.undo();
+    }
+
+    final MPTextUndoHistory history = textUndoHistoryOf(path);
+    final String content = fileContentsCache[path] ?? '';
+    final MPTextUndoResult? result = redo
+        ? history.redo(content)
+        : history.undo(content);
+
+    if (result != null) {
+      registerTextContentChange(
+        canonicalPath: path,
+        content: result.text,
+        expectedProjectEpoch: _projectEpoch,
+        expectedRootPath: rootConfigPath,
+        undoMode: MPTextUndoMode.none,
+      );
+    }
+
+    return result;
+  }
+
+  /// Parses the project again with the current text of [path].
+  Future<void> _flushTextOf(
+    String path, {
+    required int epoch,
+    required String rootPath,
+  }) async {
+    final THTextEditorController? editor = _textTabOf(path);
+
+    if (editor != null) {
+      await editor.flushPendingReparse();
+    } else {
+      await flushPendingReparse(
+        canonicalPath: path,
+        expectedRevision: _currentRevision[path] ?? 0,
+        expectedProjectEpoch: epoch,
+        expectedRootPath: rootPath,
+      );
+    }
+  }
+
+  /// From now on, the steps of [group] are ordinary ones of their files.
+  @action
+  void splitUndoGroup(MPProjectUndoGroup group) {
+    _undoGroups.split(group.id);
+    _renamePositionsRevision++;
+  }
+
+  /// The undo history of a file went with it from [oldPath] to [newPath], in
+  /// a _Save as_.
+  void renameFileInUndoGroups(String oldPath, String newPath) {
+    _undoGroups.renameFile(oldPath, newPath);
+  }
 
   /// Undoes ([redo] false) or redoes the last step of the project text file
   /// [canonicalPath] without a tab: the text changes as an unsaved edit, and
@@ -710,6 +1291,12 @@ abstract class THProjectControllerBase with Store {
     required int expectedProjectEpoch,
     required String expectedRootPath,
   }) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
     final String path = THProjectPathResolver.canonicalize(
       p.absolute(canonicalPath),
     );
@@ -911,6 +1498,7 @@ abstract class THProjectControllerBase with Store {
           projectRootDirectory: projectRootDirectory,
           reuseByCanonicalPath: reuseCache,
           searchFolders: _searchFolders,
+          namesWithDirectory: _namesWithDirectory,
         );
 
     if (!_isCurrent(epoch, rootConfigPath)) {
@@ -926,6 +1514,7 @@ abstract class THProjectControllerBase with Store {
       return false;
     }
 
+    _namesWithDirectory = spliceResult.namesWithDirectory;
     parent.children[childIndex] = freshNode;
     freshNode.parent = parent;
 
@@ -1029,8 +1618,22 @@ abstract class THProjectControllerBase with Store {
   /// the captured epoch/root, and only publishes it as clean while
   /// [requestedRevision] is still current. Read/re-parse failure, project
   /// replacement, or a newer edit preserves the pending revision.
-  @action
   Future<THTextFileRevertResult> revertTextProjectFile({
+    required String canonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _revertTextProjectFile(
+      canonicalPath: canonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileRevertResult> _revertTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
@@ -1187,8 +1790,22 @@ abstract class THProjectControllerBase with Store {
   /// Typed, revision-aware persistence of one writable text (config/data)
   /// file. Callers consume the result directly and never infer success from
   /// observable state or diagnostics.
-  @action
   Future<THTextFileSaveResult> saveTextProjectFile({
+    required String canonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _saveTextProjectFile(
+      canonicalPath: canonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileSaveResult> _saveTextProjectFile({
     required String canonicalPath,
     required int requestedRevision,
     required int expectedProjectEpoch,
@@ -1339,8 +1956,24 @@ abstract class THProjectControllerBase with Store {
   /// normal Save/Save All path. Mirrors [saveTextProjectFile]'s validation
   /// discipline; does not itself flush pending edits (the caller must, per
   /// [saveTextProjectFile]'s own contract).
-  @action
   Future<THTextFileSaveAsResult> saveTextProjectFileAs({
+    required String oldCanonicalPath,
+    required String newCanonicalPath,
+    required int requestedRevision,
+    required int expectedProjectEpoch,
+    required String expectedRootPath,
+  }) => _asFileOperation(
+    () => _saveTextProjectFileAs(
+      oldCanonicalPath: oldCanonicalPath,
+      newCanonicalPath: newCanonicalPath,
+      requestedRevision: requestedRevision,
+      expectedProjectEpoch: expectedProjectEpoch,
+      expectedRootPath: expectedRootPath,
+    ),
+  );
+
+  @action
+  Future<THTextFileSaveAsResult> _saveTextProjectFileAs({
     required String oldCanonicalPath,
     required String newCanonicalPath,
     required int requestedRevision,
@@ -1471,10 +2104,7 @@ abstract class THProjectControllerBase with Store {
 
     for (final MapEntry<String, String> entry
         in plan.dependentRewrittenContent.entries) {
-      overrides[entry.key] = THProjectContentOverride(
-        content: entry.value,
-        revision: _currentRevision[entry.key] ?? 0,
-      );
+      overrides[entry.key] = _overrideOfNewText(entry.key, entry.value);
     }
 
     final THProjectLoadResult loadResult;
@@ -1520,6 +2150,10 @@ abstract class THProjectControllerBase with Store {
 
     if (isRootChange) {
       rootConfigPath = newPath;
+      mpLocator.mpGeneralController.moveProjectRootInControllers(
+        oldRootPath: oldPath,
+        newRootPath: newPath,
+      );
     }
 
     _applyDirtyPreservingReparseResult(loadResult, overridesUsed: overrides);
@@ -1537,6 +2171,11 @@ abstract class THProjectControllerBase with Store {
     fileContentsCache.remove(oldPath);
     _savedContent.remove(oldPath);
 
+    /// The rebuild caches only the texts it reads from the disk, and it got
+    /// this one as an override. The file's tab loads it from the cache.
+    fileContentsCache[newPath] = plan.destinationContent;
+    _savedContent[newPath] = plan.destinationContent;
+
     /// _Save as_ moves the history with the file (section 4 of
     /// `docs/plans/2026-12-16-text-file-undo-history.md`).
     final MPTextUndoHistory? movedHistory = _textUndoHistories.remove(oldPath);
@@ -1545,25 +2184,392 @@ abstract class THProjectControllerBase with Store {
       _textUndoHistories[newPath] = movedHistory;
     }
 
+    renameFileInUndoGroups(oldPath, newPath);
+
     // Make every rewritten dependent visibly dirty, exactly like a normal
     // edit; the user still saves it explicitly through Save/Save All.
-    final int dependentsGroupID = nextUndoGroupID();
-
-    for (final MapEntry<String, String> entry
-        in plan.dependentRewrittenContent.entries) {
-      registerTextContentChange(
-        canonicalPath: entry.key,
-        content: entry.value,
-        expectedProjectEpoch: _projectEpoch,
-        expectedRootPath: rootConfigPath,
-        undoMode: MPTextUndoMode.command,
-        undoGroupID: dependentsGroupID,
-      );
-    }
+    _setTextsByCommand(
+      plan.dependentRewrittenContent,
+      undoGroupID: nextUndoGroupID(),
+    );
 
     return make(
       THTextFileSaveAsStatus.saved,
       writtenRevision: requestedRevision,
+    );
+  }
+
+  /// The rename of a project file being done, if any: what reads or writes
+  /// the project's files waits for it.
+  Future<void>? _fileRename;
+
+  /// How many saves and reverts are being done.
+  int _fileOperationCount = 0;
+
+  /// Runs [operation], a save or a revert, once no file is being renamed.
+  Future<T> _asFileOperation<T>(Future<T> Function() operation) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
+    _fileOperationCount++;
+
+    try {
+      return await operation();
+    } finally {
+      _fileOperationCount--;
+    }
+  }
+
+  /// Renames the project file [filePath] to [newName], on disk at once, and
+  /// changes the lines that read it as unsaved edits, all in one command
+  /// run. See `docs/plans/2026-12-27-rename-project-file.md`, step 4.
+  ///
+  /// When it can't be done nothing changes: a file already renamed on disk
+  /// gets its old name back.
+  Future<THFileRenameResult> renameProjectFile({
+    required String filePath,
+    required String newName,
+  }) async {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    return _whileRenamingFile(
+      path,
+      () => _renameProjectFile(path, newName),
+      busy: const THFileRenameResult(THFileRenameStatus.busy),
+    );
+  }
+
+  /// Runs [rename], which renames the project file [path], while nothing
+  /// else reads or writes the project's files; gives [busy], without running
+  /// it, when something already does.
+  Future<T> _whileRenamingFile<T extends Object>(
+    String path,
+    Future<T> Function() rename, {
+    required T busy,
+  }) async {
+    final TH2FileEditController? drawing = mpLocator.mpGeneralController
+        .getTH2FileEditControllerIfExists(path);
+
+    if ((_fileRename != null) ||
+        isParsing ||
+        MPTherionRunner.isAnyRunning ||
+        (_fileOperationCount > 0) ||
+        (drawing?.isLoading ?? false)) {
+      return busy;
+    }
+
+    final int epoch = _projectEpoch;
+    final Completer<void> done = Completer<void>();
+
+    _fileRename = done.future;
+    _beginActivity(epoch);
+
+    try {
+      /// The drawing isn't saved meanwhile either.
+      return (drawing == null)
+          ? await rename()
+          : (await drawing.runGatedOperation(rename) ?? busy);
+    } finally {
+      _endActivity(epoch);
+      _fileRename = null;
+      done.complete();
+    }
+  }
+
+  Future<THFileRenameResult> _renameProjectFile(
+    String path,
+    String newName,
+  ) async {
+    final THFileRenamePlan plan = planFileRename(
+      filePath: path,
+      newName: newName,
+    );
+
+    if (!plan.canRename) {
+      return THFileRenameResult(THFileRenameStatus.refused, plan: plan);
+    }
+
+    final _THFileRenameOutcome outcome = await _renameOnDiskAndParse(
+      rename: (oldPath: path, newPath: plan.newPath),
+      newContents: plan.newContents,
+    );
+
+    if (outcome.status == THFileRenameStatus.renamed) {
+      _applyFileRename(path: path, plan: plan, outcome: outcome);
+    }
+
+    return THFileRenameResult(
+      outcome.status,
+      plan: plan,
+      errorMessage: outcome.errorMessage,
+    );
+  }
+
+  /// Renames a file on disk and parses the project with it and
+  /// [newContents], the new texts of the files that read it. Nothing else
+  /// changes: the caller applies the outcome. When it isn't
+  /// [THFileRenameStatus.renamed], the file has its old name back, unless it
+  /// is [THFileRenameStatus.notRenamedBack].
+  Future<_THFileRenameOutcome> _renameOnDiskAndParse({
+    required MPFileRename rename,
+    required Map<String, String> newContents,
+  }) async {
+    final (:String oldPath, :String newPath) = rename;
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+
+    try {
+      fileSystem.renameFileSync(source: oldPath, destination: newPath);
+    } on FileSystemException catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] renaming $oldPath to $newPath failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return _THFileRenameOutcome(
+        THFileRenameStatus.notRenamedOnDisk,
+        errorMessage: error.osError?.message ?? error.message,
+      );
+    }
+
+    final Map<String, int> revisions = Map<String, int>.of(_currentRevision);
+    final Map<String, THProjectContentOverride> overrides = fileMoveOverrides(
+      oldPath: oldPath,
+      newPath: newPath,
+      newContents: newContents,
+    );
+    THProjectLoadResult? result;
+
+    try {
+      result = await _operations.loadProject(
+        (oldPath == rootPath) ? newPath : rootPath,
+        expectedShape: _rootShape,
+        contentOverrides: overrides,
+      );
+    } catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] parsing with $oldPath renamed to $newPath '
+        'failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    /// A text changed or the project closed while it was parsed: [result]
+    /// is outdated.
+    final bool isChanged =
+        !_isCurrent(epoch, rootPath) ||
+        !const MapEquality<String, int>().equals(revisions, _currentRevision);
+
+    if ((result == null) || isChanged) {
+      return _THFileRenameOutcome(
+        !_renameFileBack(oldPath, newPath)
+            ? THFileRenameStatus.notRenamedBack
+            : isChanged
+            ? THFileRenameStatus.projectChanged
+            : THFileRenameStatus.notParsed,
+      );
+    }
+
+    return _THFileRenameOutcome(
+      THFileRenameStatus.renamed,
+      result: result,
+      overrides: overrides,
+    );
+  }
+
+  /// The open file follows its new name and the lines that read it change,
+  /// in one action.
+  @action
+  void _applyFileRename({
+    required String path,
+    required THFileRenamePlan plan,
+    required _THFileRenameOutcome outcome,
+  }) {
+    final int undoGroupID = nextUndoGroupID();
+
+    applyFileMove(
+      oldPath: path,
+      newPath: plan.newPath,
+      result: outcome.result!,
+      overrides: outcome.overrides,
+    );
+
+    _setTextsByCommand(<String, String>{
+      for (final MapEntry<String, String> file in plan.newContents.entries)
+        ((file.key == path) ? plan.newPath : file.key): file.value,
+    }, undoGroupID: undoGroupID);
+
+    registerUndoGroup(
+      undoGroupID,
+      MPProjectUndoGroupType.renameFile,
+      <String>[
+        for (final String filePath in plan.newContents.keys)
+          (filePath == path) ? plan.newPath : filePath,
+      ],
+      fileRename: (oldPath: path, newPath: plan.newPath),
+    );
+  }
+
+  /// Gives each project file its new text in [contents], by canonical path,
+  /// as an unsaved edit of a command, through its tab when it has one. Each
+  /// gets the revision of [_overrideOfNewText], so a text the project was
+  /// parsed with isn't parsed again.
+  void _setTextsByCommand(
+    Map<String, String> contents, {
+    required int undoGroupID,
+  }) {
+    for (final MapEntry<String, String> file in contents.entries) {
+      final THTextEditorController? editor = _textTabOf(file.key);
+
+      if (editor != null) {
+        editor.setContent(
+          file.value,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      } else {
+        registerTextContentChange(
+          canonicalPath: file.key,
+          content: file.value,
+          expectedProjectEpoch: _projectEpoch,
+          expectedRootPath: rootConfigPath,
+          undoMode: MPTextUndoMode.command,
+          undoGroupID: undoGroupID,
+        );
+      }
+    }
+  }
+
+  /// Gives the file renamed to [newPath] its name [oldPath] back, unless
+  /// another file took it meanwhile, and returns whether it could.
+  bool _renameFileBack(String oldPath, String newPath) {
+    try {
+      if (_isTakenOnDisk(newPath, oldPath)) {
+        return false;
+      }
+
+      fileSystem.renameFileSync(source: newPath, destination: oldPath);
+
+      return true;
+    } on FileSystemException catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] renaming $newPath back to $oldPath failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return false;
+    }
+  }
+
+  /// How many project files changed their path while open
+  /// ([applyFileMove]).
+  @readonly
+  int _fileMoveCount = 0;
+
+  /// The texts to parse the project with once the file [oldPath] is
+  /// [newPath]: those with unsaved changes, and [newContents], the new ones
+  /// of the files that read it, with the revision they will have once
+  /// registered as edits. The paths are canonical ones.
+  Map<String, THProjectContentOverride> fileMoveOverrides({
+    required String oldPath,
+    required String newPath,
+    Map<String, String> newContents = const <String, String>{},
+  }) {
+    final Map<String, THProjectContentOverride> overrides =
+        Map<String, THProjectContentOverride>.of(_buildOverrideMap());
+
+    for (final MapEntry<String, String> entry in newContents.entries) {
+      overrides[entry.key] = _overrideOfNewText(entry.key, entry.value);
+    }
+
+    THFileMoveAux.moveKey(overrides, oldPath, newPath);
+
+    return Map<String, THProjectContentOverride>.unmodifiable(overrides);
+  }
+
+  /// The override of [content], the new text of the file at [path], with the
+  /// revision it gets once registered as an edit.
+  THProjectContentOverride _overrideOfNewText(String path, String content) =>
+      THProjectContentOverride(
+        content: content,
+        revision: (_allocationCounter[path] ?? 0) + 1,
+      );
+
+  /// The project file [oldPath] is now [newPath], in the same folder, on
+  /// disk too: everything kept by its path goes to the new one, with its
+  /// unsaved changes, undo history and tab, and the project's tree becomes
+  /// [result], parsed with [overrides] ([fileMoveOverrides]). The paths are
+  /// canonical ones. See `docs/plans/2026-12-27-rename-project-file.md`,
+  /// step 3.
+  ///
+  /// The caller checks that nothing changed since [overrides] was made.
+  @action
+  void applyFileMove({
+    required String oldPath,
+    required String newPath,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final String oldRootPath = rootConfigPath;
+    final String? selectedNodeId = activeSelectedNodeId;
+
+    if (oldPath == rootConfigPath) {
+      rootConfigPath = newPath;
+    }
+
+    _moveFileRecords(oldPath, newPath);
+    mpLocator.thProjectUnincludedFilesController.moveFile(oldPath, newPath);
+    mpLocator.thProjectTreeUIController.moveFileRows(oldPath, newPath);
+    _applyDirtyPreservingReparseResult(result, overridesUsed: overrides);
+
+    mpLocator.mpGeneralController
+      ..moveFileInControllers(
+        oldPath: oldPath,
+        newPath: newPath,
+        oldRootPath: oldRootPath,
+        newRootPath: rootConfigPath,
+      )
+      ..renameFileController(oldFilename: oldPath, newFilename: newPath);
+
+    /// Moving the tab selects the file's row: the row selected, such as a
+    /// survey of the file, stays.
+    if (selectedNodeId != null) {
+      selectNode(THFileMoveAux.movedRowId(selectedNodeId, oldPath, newPath));
+    }
+
+    mpLocator.mpRecentProjectsController.moveFile(oldPath, newPath);
+    mpLocator.thProjectSearchController.moveFile(oldPath, newPath);
+    _fileMoveCount++;
+  }
+
+  /// Moves what this controller keeps by the path [oldPath] to [newPath].
+  void _moveFileRecords(String oldPath, String newPath) {
+    /// The project was just parsed with the file's current text.
+    _reparseTimers.remove(oldPath)?.cancel();
+
+    THFileMoveAux.moveKey(fileContentsCache, oldPath, newPath);
+    THFileMoveAux.moveKey(_savedContent, oldPath, newPath);
+    THFileMoveAux.moveKey(_pendingContent, oldPath, newPath);
+    THFileMoveAux.moveKey(_allocationCounter, oldPath, newPath);
+    THFileMoveAux.moveKey(_currentRevision, oldPath, newPath);
+    THFileMoveAux.moveKey(_parsedRevision, oldPath, newPath);
+    THFileMoveAux.moveKey(_textUndoHistories, oldPath, newPath);
+    THFileMoveAux.movePath(dirtyFilePaths, oldPath, newPath);
+    _undoGroups.moveFile(oldPath, newPath);
+
+    compilerErrors = ObservableList<THProjectParseError>.of(
+      compilerErrors.map(
+        (THProjectParseError error) =>
+            (error.filePath == oldPath) ? error.withFilePath(newPath) : error,
+      ),
     );
   }
 
@@ -1589,10 +2595,12 @@ abstract class THProjectControllerBase with Store {
     return false;
   }
 
-  /// Builds the destination bytes/content for the moved file (its own
-  /// relative directives rewritten against its new directory) and the
-  /// rewritten content for every dependent that references [oldPath] (its
-  /// matching directive(s) retargeted at [newPath]). Operates on freshly
+  /// Builds the destination bytes/content for the moved file and the
+  /// rewritten content of every other file with lines that need it, so all
+  /// the lines keep reading the same files ([THDirectiveMove]). A moved
+  /// configuration file, the root above all, can change where the lines of
+  /// any file look for theirs; a moved data file, only those that read it.
+  /// Operates on freshly
   /// shallow-parsed copies of each file's *effective* (pending-if-dirty)
   /// content, never on the live tree's nodes, so nothing is mutated before
   /// the caller has decided to commit.
@@ -1604,6 +2612,23 @@ abstract class THProjectControllerBase with Store {
     final THProjectShape ownShape = (node is THConfigFileNode)
         ? THProjectShape.config
         : THProjectShape.data;
+
+    final THIncludePathResolver resolver = includePathResolver();
+    final String newRootPath = (oldPath == rootConfigPath)
+        ? newPath
+        : rootConfigPath;
+    final THDirectiveMove move = THDirectiveMove(
+      oldPath: oldPath,
+      newPath: newPath,
+      newRootPath: newRootPath,
+      oldResolver: resolver,
+      newResolver: resolver.afterMove(
+        oldPath: oldPath,
+        newPath: newPath,
+        isConfig: node is THConfigFileNode,
+        newProjectRootDirectory: p.dirname(newRootPath),
+      ),
+    );
 
     final THProjectFileNode ownParsedNode = await _operations.parseFileContent(
       canonicalPath: oldPath,
@@ -1617,10 +2642,10 @@ abstract class THProjectControllerBase with Store {
     final String destinationContent;
 
     if (ownParsedNode is THConfigFileNode) {
-      THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+      THDirectiveRewriteAux.rewriteConfigDirectives(
         configFile: ownParsedNode.configFile,
-        oldAbsolutePath: oldPath,
-        newAbsolutePath: newPath,
+        canonicalPath: oldPath,
+        move: move,
       );
 
       destinationContent = THConfigFileWriter().serialize(
@@ -1630,10 +2655,10 @@ abstract class THProjectControllerBase with Store {
         ownParsedNode.configFile,
       );
     } else if (ownParsedNode is THDataFileNode) {
-      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+      THDirectiveRewriteAux.rewriteDataDirectives(
         dataFile: ownParsedNode.dataFile,
-        oldAbsolutePath: oldPath,
-        newAbsolutePath: newPath,
+        canonicalPath: oldPath,
+        move: move,
       );
 
       destinationContent = THFileWriter().serialize(ownParsedNode.dataFile);
@@ -1649,7 +2674,12 @@ abstract class THProjectControllerBase with Store {
 
     final Map<String, String> dependentRewrittenContent = <String, String>{};
 
-    for (final String dependentPath in dependentsOf(oldPath)) {
+    final Set<String> dependentPaths = <String>{
+      if (node is THConfigFileNode) ...writableTextFileCanonicalPaths(),
+      ...dependentsOf(oldPath),
+    }..remove(oldPath);
+
+    for (final String dependentPath in dependentPaths) {
       final THProjectFileNode? dependentNode =
           _nodesByCanonicalPath[dependentPath];
 
@@ -1675,11 +2705,10 @@ abstract class THProjectControllerBase with Store {
       final String rewrittenContent;
 
       if (dependentParsedNode is THConfigFileNode) {
-        rewrittenCount = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
-          dependentConfigFile: dependentParsedNode.configFile,
-          dependentAbsolutePath: dependentPath,
-          oldTargetCanonicalPath: oldPath,
-          newTargetCanonicalPath: newPath,
+        rewrittenCount = THDirectiveRewriteAux.rewriteConfigDirectives(
+          configFile: dependentParsedNode.configFile,
+          canonicalPath: dependentPath,
+          move: move,
         );
         rewrittenContent = THConfigFileWriter().serialize(
           dependentParsedNode.configFile,
@@ -1688,11 +2717,10 @@ abstract class THProjectControllerBase with Store {
         final THDataFileNode dataDependentNode =
             dependentParsedNode as THDataFileNode;
 
-        rewrittenCount = THDirectiveRewriteAux.rewriteIncomingDataDirectives(
-          dependentDataFile: dataDependentNode.dataFile,
-          dependentAbsolutePath: dependentPath,
-          oldTargetCanonicalPath: oldPath,
-          newTargetCanonicalPath: newPath,
+        rewrittenCount = THDirectiveRewriteAux.rewriteDataDirectives(
+          dataFile: dataDependentNode.dataFile,
+          canonicalPath: dependentPath,
+          move: move,
         );
         rewrittenContent = THFileWriter().serialize(dataDependentNode.dataFile);
       }
@@ -1812,7 +2840,7 @@ abstract class THProjectControllerBase with Store {
         continue;
       }
 
-      if (File(path).existsSync()) {
+      if (fileSystem.fileExistsSync(path)) {
         existing.add(path);
       } else {
         missing.add(path);
@@ -1967,6 +2995,40 @@ abstract class THProjectControllerBase with Store {
     return true;
   }
 
+  /// Applies [newContents], the new content of each file by its path, in
+  /// their order, as [_applyIncludingFileEdit] does, all in the command run
+  /// [undoGroupID].
+  /// False when the project changed meanwhile: the files already changed keep
+  /// their changes.
+  Future<bool> _applyFileEdits(
+    Map<String, String> newContents, {
+    required int epoch,
+    required String rootPath,
+    required int undoGroupID,
+  }) async {
+    for (final MapEntry<String, String> file in newContents.entries) {
+      if (!await _applyIncludingFileEdit(
+        file.key,
+        file.value,
+        epoch: epoch,
+        rootPath: rootPath,
+        undoGroupID: undoGroupID,
+      )) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /// The current text of the file at [path], pending edits included; null
+  /// when it isn't a text file of the project.
+  String? _projectTextOf(String path) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(path);
+
+    return snapshot.isProjectTracked ? snapshot.content : null;
+  }
+
   // ---------------------------------------------------------------------------
   // Equate stations (docs/plans/2026-12-13-project-commands-equate-and-cs.md)
   // ---------------------------------------------------------------------------
@@ -1978,19 +3040,13 @@ abstract class THProjectControllerBase with Store {
     required List<THEquateStation> stations,
     required THProjectCommandPlace place,
   }) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      place.filePath,
-    );
+    final String? content = _projectTextOf(place.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
-    return THEquateAux.plan(
-      stations: stations,
-      place: place,
-      content: snapshot.content,
-    );
+    return THEquateAux.plan(stations: stations, place: place, content: content);
   }
 
   /// Adds the `equate` line of [stations] at [place] as an unsaved edit of
@@ -2066,18 +3122,16 @@ abstract class THProjectControllerBase with Store {
     bool isSmooth = true,
     int? count,
   }) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      place.filePath,
-    );
+    final String? content = _projectTextOf(place.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
     return THJoinAux.plan(
       entries: entries,
       place: place,
-      content: snapshot.content,
+      content: content,
       isSmooth: isSmooth,
       count: count,
     );
@@ -2100,20 +3154,31 @@ abstract class THProjectControllerBase with Store {
       return THProjectCommandStatus.projectChanged;
     }
 
+    final THProjectCommandPlan? plan = planJoin(
+      entries: entries,
+      place: place,
+      isSmooth: isSmooth,
+      count: count,
+    );
+    final int undoGroupID = nextUndoGroupID();
     final THProjectCommandStatus status = await _addPlannedLine(
-      planJoin(
-        entries: entries,
-        place: place,
-        isSmooth: isSmooth,
-        count: count,
-      ),
+      plan,
+      undoGroupID: undoGroupID,
     );
 
     if (status == THProjectCommandStatus.added) {
       newTHIDs.forEach(
         (TH2FileEditController controller, List<MPPlannedTHID> planned) =>
-            controller.elementEditController.prepareCreatePlannedTHIDs(planned),
+            controller.elementEditController.prepareCreatePlannedTHIDs(
+              planned,
+              undoGroupID: undoGroupID,
+            ),
       );
+      registerUndoGroup(undoGroupID, MPProjectUndoGroupType.join, <String>[
+        plan!.filePath,
+        for (final TH2FileEditController controller in newTHIDs.keys)
+          controller.th2File.filename,
+      ]);
     }
 
     return status;
@@ -2148,7 +3213,7 @@ abstract class THProjectControllerBase with Store {
           !controller.elementEditController.canCreateTHIDs(
             mpIDs: <int>[mpID],
           ) ||
-          controller.th2File.hasElementByTHID(object.name)) {
+          controller.th2File.isTHIDTaken(object.name)) {
         return null;
       }
 
@@ -2214,32 +3279,12 @@ abstract class THProjectControllerBase with Store {
       return projectRootNode;
     }
 
-    THSurveyNode? found;
-
-    void visit(THProjectNode node) {
-      if (found != null) {
-        return;
-      }
-
-      if ((node is THSurveyNode) &&
+    return _projectNodes().whereType<THSurveyNode>().firstWhereOrNull(
+      (THSurveyNode node) =>
           (node.sourceFilePath == survey.sourceFilePath) &&
           (node.fullNamespace == survey.fullNamespace) &&
-          (node.survey.surveyId == survey.survey.surveyId)) {
-        found = node;
-
-        return;
-      }
-
-      node.children.forEach(visit);
-    }
-
-    final THProjectFileNode? root = projectRootNode;
-
-    if (root != null) {
-      visit(root);
-    }
-
-    return found;
+          (node.survey.surveyId == survey.survey.surveyId),
+    );
   }
 
   /// [written]'s line changed to join [entries], on the current content of
@@ -2253,13 +3298,7 @@ abstract class THProjectControllerBase with Store {
     written: written,
     entries: entries,
     root: projectRootNode,
-    contentOf: (String filePath) {
-      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-        filePath,
-      );
-
-      return snapshot.isProjectTracked ? snapshot.content : null;
-    },
+    contentOf: _projectTextOf,
     isSmooth: isSmooth,
     count: count,
   );
@@ -2286,36 +3325,39 @@ abstract class THProjectControllerBase with Store {
       return THProjectCommandStatus.failed;
     }
 
+    final ({String filePath, String newContent})? leftFile = plan.leftFile;
+    final Map<String, String> newContents = <String, String>{
+      plan.filePath: plan.newContent,
+      if (leftFile != null) leftFile.filePath: leftFile.newContent,
+    };
     final int undoGroupID = nextUndoGroupID();
+    final bool isApplied = await _applyFileEdits(
+      newContents,
+      epoch: epoch,
+      rootPath: rootPath,
+      undoGroupID: undoGroupID,
+    );
 
-    for (final ({String filePath, String newContent}) file
-        in <({String filePath, String newContent})>[
-          (filePath: plan.filePath, newContent: plan.newContent),
-          ?plan.leftFile,
-        ]) {
-      if (!await _applyIncludingFileEdit(
-        file.filePath,
-        file.newContent,
-        epoch: epoch,
-        rootPath: rootPath,
-        undoGroupID: undoGroupID,
-      )) {
-        return THProjectCommandStatus.projectChanged;
-      }
+    if (isApplied) {
+      registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.editJoin,
+        newContents.keys,
+      );
     }
 
-    return THProjectCommandStatus.added;
+    return isApplied
+        ? THProjectCommandStatus.added
+        : THProjectCommandStatus.projectChanged;
   }
 
   /// Removes [written]'s line, as an unsaved edit of its file. False,
   /// changing nothing, when the file no longer has it as it was read.
   Future<bool> removeJoin(THWrittenJoin written) async {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      written.filePath,
-    );
-    final String? newContent = snapshot.isProjectTracked
-        ? THWrittenJoinAux.contentWithout(written, snapshot.content)
-        : null;
+    final String? content = _projectTextOf(written.filePath);
+    final String? newContent = (content == null)
+        ? null
+        : THWrittenJoinAux.contentWithout(written, content);
 
     return (newContent != null) &&
         await _applyIncludingFileEdit(
@@ -2328,8 +3370,9 @@ abstract class THProjectControllerBase with Store {
 
   /// Writes [plan] as an unsaved edit of its file, right after it was made.
   Future<THProjectCommandStatus> _addPlannedLine(
-    THProjectCommandPlan? plan,
-  ) async {
+    THProjectCommandPlan? plan, {
+    int? undoGroupID,
+  }) async {
     if (plan == null) {
       return THProjectCommandStatus.failed;
     }
@@ -2339,6 +3382,7 @@ abstract class THProjectControllerBase with Store {
       plan.newContent,
       epoch: _projectEpoch,
       rootPath: rootConfigPath,
+      undoGroupID: undoGroupID,
     );
 
     return isApplied
@@ -2384,18 +3428,16 @@ abstract class THProjectControllerBase with Store {
   /// What [station]'s centreline says about fixing it, on the current
   /// content of its file; null when the file isn't a project text file.
   THFixStationInfo? fixInfo(THStationIndexEntry station) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      station.filePath,
-    );
+    final String? content = _projectTextOf(station.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
     return THFixAux.info(
       centreline: station.centreline.centreline,
       station: station.name,
-      content: snapshot.content,
+      content: content,
     );
   }
 
@@ -2440,37 +3482,6 @@ abstract class THProjectControllerBase with Store {
   // ---------------------------------------------------------------------------
   // Rename station (docs/plans/2026-12-16-rename-station.md)
   // ---------------------------------------------------------------------------
-
-  /// The `.th` files of the project, each once, with their current content
-  /// (pending edits included) and namespace.
-  List<THStationReferenceFile> _stationReferenceTHFiles() {
-    final List<THStationReferenceFile> files = <THStationReferenceFile>[];
-
-    for (final MapEntry<String, THProjectFileNode> entry
-        in _nodesByCanonicalPath.entries) {
-      if (entry.value is! THDataFileNode) {
-        continue;
-      }
-
-      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-        entry.key,
-      );
-
-      if (!snapshot.isProjectTracked) {
-        continue;
-      }
-
-      files.add(
-        THStationReferenceFile(
-          filePath: snapshot.canonicalPath,
-          content: snapshot.content,
-          namespace: THStationIndexAux.namespaceOf(entry.value),
-        ),
-      );
-    }
-
-    return files;
-  }
 
   /// The `.th2` files of the project with their edit controllers, loading
   /// those not loaded yet, as opening a tab does. A file that can't be read
@@ -2548,57 +3559,54 @@ abstract class THProjectControllerBase with Store {
   /// Every place of the project that names [station], in `.th` and `.th2`
   /// files. Loads the `.th2` files not loaded yet; null when one of them
   /// can't be read.
-  Future<THStationReferences?> stationReferences(
+  Future<THNameReferences?> stationReferences(
     THStationIndexEntry station,
   ) async {
-    final ({
-      List<(TH2FileNode, TH2FileEditController)> files,
-      String? failedPath,
-    })
-    th2 = await _loadedTH2Files();
+    final _THFoundReferences found = await _findStationReferences(station);
 
-    if (th2.failedPath != null) {
-      return null;
-    }
+    return (found.files.failedPath == null) ? found.references : null;
+  }
 
-    return THStationReferencesAux.findAll(
+  Future<_THFoundReferences> _findStationReferences(
+    THStationIndexEntry station,
+  ) {
+    final THStationReferencesAux aux = THStationReferencesAux(
       fullName: station.fullName,
-      thFiles: _stationReferenceTHFiles(),
-      th2Files: <TH2StationReferenceFile>[
-        for (final (TH2FileNode node, TH2FileEditController controller)
-            in th2.files)
-          TH2StationReferenceFile(
-            filePath: node.absolutePath,
-            th2File: controller.th2File,
-            namespace: THStationIndexAux.namespaceOf(node),
-          ),
+      surveysWithoutNamespace: _surveysWithoutNamespace(),
+    );
+
+    return _findReferences(
+      target: <Object>[
+        'station',
+        station.fullName,
+        aux.surveysWithoutNamespace,
       ],
+      find: THStationReferencesAux.finderOf(aux),
+      findInTH2: aux.findInAllTH2,
     );
   }
 
   /// What renaming [station] to [newName] changes, on the current content
-  /// of the project's files; failed with [THStationRenameProblem.noReferences]
-  /// when a `.th2` file can't be read.
+  /// of the project's files.
   Future<THStationRenamePlan> planStationRename({
     required THStationIndexEntry station,
     required String newName,
   }) async {
-    final THStationReferences? references = await stationReferences(station);
+    final _THFoundReferences found = await _findStationReferences(station);
+    final _THReferenceFiles files = found.files;
 
-    if (references == null) {
-      return const THStationRenamePlan.failed(
-        THStationRenameProblem.noReferences,
+    if (files.failedPath != null) {
+      return THStationRenamePlan.failed(
+        THStationRenameProblem.th2NotLoaded,
+        problemFilePath: files.failedPath,
       );
     }
 
     return THStationRenameAux.plan(
       fullName: station.fullName,
       newName: newName,
-      references: references,
-      contents: <String, String>{
-        for (final THStationReferenceFile file in _stationReferenceTHFiles())
-          file.filePath: file.content,
-      },
+      references: found.references,
+      contents: files.contents,
       existingFullNames: <String>{
         for (final THStationIndexEntry entry in stationIndex.stations)
           entry.fullName,
@@ -2616,78 +3624,31 @@ abstract class THProjectControllerBase with Store {
     required THStationIndexEntry station,
     required String newName,
   }) async {
-    final int epoch = _projectEpoch;
-    final String rootPath = rootConfigPath;
-    final ({
-      List<(TH2FileNode, TH2FileEditController)> files,
-      String? failedPath,
-    })
-    th2 = await _loadedTH2Files();
+    THStationRenameProblem? problem;
 
-    if (th2.failedPath != null) {
-      return THStationRenameResult(
-        THStationRenameStatus.th2NotLoaded,
-        filePath: th2.failedPath,
-      );
-    }
+    final ({THNameRenameStatus status, String? filePath}) result =
+        await _applyNameRename(
+          descriptionType: MPCommandDescriptionType.renameStation,
+          undoGroupType: MPProjectUndoGroupType.renameStation,
+          planOf: () async {
+            final THStationRenamePlan plan = await planStationRename(
+              station: station,
+              newName: newName,
+            );
 
-    final ({List<TH2FileEditController> left, String? failedPath}) textMode =
-        await _leaveTH2TextMode(th2.files);
+            problem = plan.problem;
 
-    if (textMode.failedPath != null) {
-      return THStationRenameResult(
-        THStationRenameStatus.th2TextHasProblems,
-        filePath: textMode.failedPath,
-      );
-    }
+            return plan.canRename
+                ? (newContents: plan.newContents, th2Edits: plan.th2Edits)
+                : null;
+          },
+        );
 
-    final List<TH2FileEditController> leftTextMode = textMode.left;
-
-    try {
-      final THStationRenamePlan plan = await planStationRename(
-        station: station,
-        newName: newName,
-      );
-
-      if (!plan.canRename) {
-        return const THStationRenameResult(THStationRenameStatus.failed);
-      }
-
-      final int undoGroupID = nextUndoGroupID();
-
-      for (final MapEntry<String, String> file in plan.newContents.entries) {
-        if (!await _applyIncludingFileEdit(
-          file.key,
-          file.value,
-          epoch: epoch,
-          rootPath: rootPath,
-          undoGroupID: undoGroupID,
-        )) {
-          return const THStationRenameResult(
-            THStationRenameStatus.projectChanged,
-          );
-        }
-      }
-
-      _applyTH2Renames(
-        <_TH2OptionRename>[
-          for (final TH2StationRenameEdit edit in plan.th2Edits)
-            (
-              filePath: edit.reference.filePath,
-              elementMPID: edit.reference.elementMPID,
-              optionType: edit.reference.optionType,
-              index: edit.reference.index,
-              newWord: edit.newWord,
-            ),
-        ],
-        th2.files,
-        MPCommandDescriptionType.renameStation,
-      );
-
-      return const THStationRenameResult(THStationRenameStatus.renamed);
-    } finally {
-      await _reenterTextMode(leftTextMode);
-    }
+    return THStationRenameResult(
+      result.status,
+      filePath: result.filePath,
+      problem: problem,
+    );
   }
 
   /// Takes the `.th2` [files] in text mode out of it, applying their text,
@@ -2727,36 +3688,37 @@ abstract class THProjectControllerBase with Store {
   /// [descriptionType]: the options of each element changed together,
   /// `-stations` lists with every renamed entry.
   void _applyTH2Renames(
-    List<_TH2OptionRename> edits,
+    List<TH2NameRenameEdit> edits,
     List<(TH2FileNode, TH2FileEditController)> files,
-    MPCommandDescriptionType descriptionType,
-  ) {
+    MPCommandDescriptionType descriptionType, {
+    required int undoGroupID,
+  }) {
     final Map<String, TH2FileEditController> controllers =
         <String, TH2FileEditController>{
           for (final (TH2FileNode node, TH2FileEditController controller)
               in files)
             node.absolutePath: controller,
         };
-    final Map<String, Map<(int, THCommandOptionType?), List<_TH2OptionRename>>>
+    final Map<String, Map<(int, THCommandOptionType?), List<TH2NameRenameEdit>>>
     byFile =
-        <String, Map<(int, THCommandOptionType?), List<_TH2OptionRename>>>{};
+        <String, Map<(int, THCommandOptionType?), List<TH2NameRenameEdit>>>{};
 
-    for (final _TH2OptionRename edit in edits) {
+    for (final TH2NameRenameEdit edit in edits) {
       byFile
           .putIfAbsent(
-            edit.filePath,
-            () => <(int, THCommandOptionType?), List<_TH2OptionRename>>{},
+            edit.reference.filePath,
+            () => <(int, THCommandOptionType?), List<TH2NameRenameEdit>>{},
           )
           .putIfAbsent((
-            edit.elementMPID,
-            edit.optionType,
-          ), () => <_TH2OptionRename>[])
+            edit.reference.elementMPID,
+            edit.reference.optionType,
+          ), () => <TH2NameRenameEdit>[])
           .add(edit);
     }
 
     for (final MapEntry<
           String,
-          Map<(int, THCommandOptionType?), List<_TH2OptionRename>>
+          Map<(int, THCommandOptionType?), List<TH2NameRenameEdit>>
         >
         file
         in byFile.entries) {
@@ -2768,7 +3730,7 @@ abstract class THProjectControllerBase with Store {
 
       final List<MPCommand> commands = <MPCommand>[];
 
-      for (final MapEntry<(int, THCommandOptionType?), List<_TH2OptionRename>>
+      for (final MapEntry<(int, THCommandOptionType?), List<TH2NameRenameEdit>>
           option
           in file.value.entries) {
         final THElement element = controller.th2File.elementByMPID(
@@ -2777,7 +3739,20 @@ abstract class THProjectControllerBase with Store {
         final THCommandOptionType? optionType = option.key.$2;
 
         if (optionType == null) {
-          if (element is TH2Join) {
+          if (element is THScrap) {
+            commands.add(
+              MPEditScrapTHIDCommand(
+                scrapMPID: element.mpID,
+                newTHID: option.value.single.newWord,
+                newEndscrapTHID: _newEndscrapTHID(
+                  element,
+                  edits: file.value,
+                  th2File: controller.th2File,
+                ),
+                descriptionType: descriptionType,
+              ),
+            );
+          } else if (element is TH2Join) {
             commands.addAll(
               _renamedJoinCommands(
                 element,
@@ -2825,15 +3800,32 @@ abstract class THProjectControllerBase with Store {
                     : MPMultipleElementsCommandCompletionType.optionsEdited,
                 descriptionType: descriptionType,
               ),
+        undoGroupID: undoGroupID,
       );
     }
+  }
+
+  /// The new ID of the `endscrap` of [scrap] in the [edits] of its file;
+  /// null when it stays as it is. It is changed together with the scrap.
+  String? _newEndscrapTHID(
+    THScrap scrap, {
+    required Map<(int, THCommandOptionType?), List<TH2NameRenameEdit>> edits,
+    required TH2File th2File,
+  }) {
+    for (final int childMPID in scrap.childrenMPIDs) {
+      if (th2File.elementByMPID(childMPID) is THEndscrap) {
+        return edits[(childMPID, null)]?.single.newWord;
+      }
+    }
+
+    return null;
   }
 
   /// The commands that put the `join` line [join] with the words of [edits]
   /// in its own place.
   List<MPCommand> _renamedJoinCommands(
     TH2Join join,
-    List<_TH2OptionRename> edits,
+    List<TH2NameRenameEdit> edits,
     TH2File th2File,
     MPCommandDescriptionType descriptionType,
   ) => <MPCommand>[
@@ -2844,7 +3836,8 @@ abstract class THProjectControllerBase with Store {
     ),
     MPAddElementCommand(
       newElement: join.withWords(<int, String>{
-        for (final _TH2OptionRename edit in edits) edit.index: edit.newWord,
+        for (final TH2NameRenameEdit edit in edits)
+          edit.reference.index: edit.newWord,
       }),
       elementPositionInParent: join
           .parent(th2File: th2File)
@@ -2861,7 +3854,7 @@ abstract class THProjectControllerBase with Store {
   THCommandOption? _renamedOption(
     THElement element,
     THCommandOptionType type,
-    List<_TH2OptionRename> edits,
+    List<TH2NameRenameEdit> edits,
   ) {
     if (element is! THHasOptionsMixin) {
       return null;
@@ -2870,7 +3863,7 @@ abstract class THProjectControllerBase with Store {
     final THCommandOption? option = element.getOption(type);
 
     String? newWordAt(int index) => edits
-        .where((_TH2OptionRename edit) => edit.index == index)
+        .where((TH2NameRenameEdit edit) => edit.reference.index == index)
         .firstOrNull
         ?.newWord;
 
@@ -2914,18 +3907,14 @@ abstract class THProjectControllerBase with Store {
     ...THStationIndexAux.surveyPathOf(node),
   ];
 
+  /// Every node of the project tree, each once, in its order.
+  List<THProjectNode> _projectNodes() =>
+      projectRootNode?.withDescendants() ?? const <THProjectNode>[];
+
   /// The surveys of the project, each once, by full name.
   List<THSurveyEntry> projectSurveys() {
     final Map<String, THSurveyEntry> surveys = <String, THSurveyEntry>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-    final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
-
-    while (pending.isNotEmpty) {
-      final THProjectNode node = pending.removeLast();
-
-      if (!visited.add(node)) {
-        continue;
-      }
+    for (final THProjectNode node in _projectNodes()) {
       if (node is THSurveyNode) {
         final THSurveyEntry entry = THSurveyEntry(
           fullPath: surveyFullPathOf(node),
@@ -2935,7 +3924,6 @@ abstract class THProjectControllerBase with Store {
 
         surveys.putIfAbsent(entry.fullName, () => entry);
       }
-      pending.addAll(node.children);
     }
 
     return surveys.values.toList()..sort(
@@ -2952,10 +3940,8 @@ abstract class THProjectControllerBase with Store {
   /// The project's `.th` files ([configFiles] false) or thconfig files
   /// ([configFiles] true), each once, with their current content (pending
   /// edits included) and the surveys around them.
-  List<THSurveyReferenceFile> _surveyReferenceFiles({
-    required bool configFiles,
-  }) {
-    final List<THSurveyReferenceFile> files = <THSurveyReferenceFile>[];
+  List<THNameReferenceFile> _nameReferenceFiles({required bool configFiles}) {
+    final List<THNameReferenceFile> files = <THNameReferenceFile>[];
 
     for (final MapEntry<String, THProjectFileNode> entry
         in _nodesByCanonicalPath.entries) {
@@ -2976,7 +3962,7 @@ abstract class THProjectControllerBase with Store {
       }
 
       files.add(
-        THSurveyReferenceFile(
+        THNameReferenceFile(
           filePath: snapshot.canonicalPath,
           content: snapshot.content,
           surveyPath: configFiles
@@ -2989,12 +3975,10 @@ abstract class THProjectControllerBase with Store {
     return files;
   }
 
-  /// Every place of the project that names the survey [surveyFullPath], in
-  /// `.th`, thconfig and `.th2` files. Loads the `.th2` files not loaded
-  /// yet; null when one of them can't be read.
-  Future<THSurveyReferences?> surveyReferences(
-    List<String> surveyFullPath,
-  ) async {
+  /// The files of the project the references to an object are looked for in,
+  /// loading the `.th2` files not loaded yet. One that can't be read gives its
+  /// path in `failedPath`, and then the lists are empty.
+  Future<_THReferenceFiles> _referenceFiles() async {
     final ({
       List<(TH2FileNode, TH2FileEditController)> files,
       String? failedPath,
@@ -3002,17 +3986,16 @@ abstract class THProjectControllerBase with Store {
     th2 = await _loadedTH2Files();
 
     if (th2.failedPath != null) {
-      return null;
+      return _THReferenceFiles(failedPath: th2.failedPath);
     }
 
-    return THSurveyReferencesAux.findAll(
-      surveyFullPath: surveyFullPath,
-      thFiles: _surveyReferenceFiles(configFiles: false),
-      configFiles: _surveyReferenceFiles(configFiles: true),
-      th2Files: <TH2SurveyReferenceFile>[
+    return _THReferenceFiles(
+      thFiles: _nameReferenceFiles(configFiles: false),
+      configFiles: _nameReferenceFiles(configFiles: true),
+      th2Files: <TH2NameReferenceFile>[
         for (final (TH2FileNode node, TH2FileEditController controller)
             in th2.files)
-          TH2SurveyReferenceFile(
+          TH2NameReferenceFile(
             filePath: node.absolutePath,
             th2File: controller.th2File,
             surveyPath: THStationIndexAux.surveyPathOf(node),
@@ -3021,34 +4004,120 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// What names [target] in the current content of the project's files: the
+  /// text files by [find], in another isolate when they are big, and the
+  /// `.th2` files by [findInTH2]. The last search of the text files is used
+  /// again while [target] and their content are the same.
+  Future<_THFoundReferences> _findReferences({
+    required List<Object> target,
+    required THTextReferencesFinder find,
+    required List<TH2NameReference> Function(List<TH2NameReferenceFile> files)
+    findInTH2,
+  }) async {
+    final String targetKey = target.toString();
+
+    while (true) {
+      final _THReferenceFiles files = await _referenceFiles();
+
+      if (files.failedPath != null) {
+        return _THFoundReferences(files: files);
+      }
+
+      THTextReferencesSearch? search = _referencesSearch;
+
+      if ((search == null) ||
+          !search.answers(
+            target: targetKey,
+            thFiles: files.thFiles,
+            configFiles: files.configFiles,
+          )) {
+        search = THTextReferencesSearch(
+          target: targetKey,
+          thFiles: files.thFiles,
+          configFiles: files.configFiles,
+          find: find,
+        );
+        _referencesSearch = search;
+      }
+
+      final THTextReferencesFound found;
+
+      try {
+        found = await search.found;
+      } on Object {
+        /// Not kept, so that the next plan searches again.
+        if (identical(_referencesSearch, search)) {
+          _referencesSearch = null;
+        }
+        rethrow;
+      }
+
+      /// The files may have changed during a search in another isolate.
+      if (search.answers(
+        target: targetKey,
+        thFiles: _nameReferenceFiles(configFiles: false),
+        configFiles: _nameReferenceFiles(configFiles: true),
+      )) {
+        return _THFoundReferences(
+          files: files,
+          references: THNameReferences(
+            th: found.references,
+            th2: findInTH2(files.th2Files),
+          ),
+          objectsByID: found.objectsByID,
+        );
+      }
+    }
+  }
+
+  /// Every place of the project that names the survey [surveyFullPath], in
+  /// `.th`, thconfig and `.th2` files. Loads the `.th2` files not loaded
+  /// yet; null when one of them can't be read.
+  Future<THNameReferences?> surveyReferences(
+    List<String> surveyFullPath,
+  ) async {
+    final _THFoundReferences found = await _findSurveyReferences(
+      surveyFullPath,
+    );
+
+    return (found.files.failedPath == null) ? found.references : null;
+  }
+
+  Future<_THFoundReferences> _findSurveyReferences(
+    List<String> surveyFullPath,
+  ) => _findReferences(
+    target: <Object>['survey', surveyFullPath],
+    find: THSurveyReferencesAux.finderOf(surveyFullPath),
+    findInTH2: (List<TH2NameReferenceFile> files) =>
+        THSurveyReferencesAux.findInAllTH2(
+          surveyFullPath: surveyFullPath,
+          files: files,
+        ),
+  );
+
   /// What renaming the survey [surveyFullPath] to [newName] changes, on the
-  /// current content of the project's files; failed with
-  /// [THSurveyRenameProblem.noReferences] when a `.th2` file can't be read.
+  /// current content of the project's files.
   Future<THSurveyRenamePlan> planSurveyRename({
     required List<String> surveyFullPath,
     required String newName,
   }) async {
-    final THSurveyReferences? references = await surveyReferences(
+    final _THFoundReferences found = await _findSurveyReferences(
       surveyFullPath,
     );
+    final _THReferenceFiles files = found.files;
 
-    if (references == null) {
-      return const THSurveyRenamePlan.failed(
-        THSurveyRenameProblem.noReferences,
+    if (files.failedPath != null) {
+      return THSurveyRenamePlan.failed(
+        THSurveyRenameProblem.th2NotLoaded,
+        filePath: files.failedPath,
       );
     }
 
     return THSurveyRenameAux.plan(
       surveyFullPath: surveyFullPath,
       newName: newName,
-      references: references,
-      contents: <String, String>{
-        for (final THSurveyReferenceFile file in <THSurveyReferenceFile>[
-          ..._surveyReferenceFiles(configFiles: false),
-          ..._surveyReferenceFiles(configFiles: true),
-        ])
-          file.filePath: file.content,
-      },
+      references: found.references,
+      contents: files.contents,
       existingFullNames: _surveyFullNames(),
     );
   }
@@ -3061,6 +4130,45 @@ abstract class THProjectControllerBase with Store {
     required List<String> surveyFullPath,
     required String newName,
   }) async {
+    THSurveyRenameProblem? problem;
+
+    final ({THNameRenameStatus status, String? filePath}) result =
+        await _applyNameRename(
+          descriptionType: MPCommandDescriptionType.renameSurvey,
+          undoGroupType: MPProjectUndoGroupType.renameSurvey,
+          planOf: () async {
+            final THSurveyRenamePlan plan = await planSurveyRename(
+              surveyFullPath: surveyFullPath,
+              newName: newName,
+            );
+
+            problem = plan.problem;
+
+            return plan.canRename
+                ? (newContents: plan.newContents, th2Edits: plan.th2Edits)
+                : null;
+          },
+        );
+
+    return THSurveyRenameResult(
+      result.status,
+      filePath: result.filePath,
+      problem: problem,
+    );
+  }
+
+  /// Applies to every file of the project the rename [planOf] gives, null
+  /// when it can't be done. The plan is made once the `.th2` files are
+  /// loaded and out of text mode, where they go back at the end.
+  Future<({THNameRenameStatus status, String? filePath})> _applyNameRename({
+    required MPCommandDescriptionType descriptionType,
+    required MPProjectUndoGroupType undoGroupType,
+    required Future<
+      ({Map<String, String> newContents, List<TH2NameRenameEdit> th2Edits})?
+    >
+    Function()
+    planOf,
+  }) async {
     final int epoch = _projectEpoch;
     final String rootPath = rootConfigPath;
     final ({
@@ -3070,8 +4178,8 @@ abstract class THProjectControllerBase with Store {
     th2 = await _loadedTH2Files();
 
     if (th2.failedPath != null) {
-      return THSurveyRenameResult(
-        THSurveyRenameStatus.th2NotLoaded,
+      return (
+        status: THNameRenameStatus.th2NotLoaded,
         filePath: th2.failedPath,
       );
     }
@@ -3080,60 +4188,224 @@ abstract class THProjectControllerBase with Store {
         await _leaveTH2TextMode(th2.files);
 
     if (textMode.failedPath != null) {
-      return THSurveyRenameResult(
-        THSurveyRenameStatus.th2TextHasProblems,
+      return (
+        status: THNameRenameStatus.th2TextHasProblems,
         filePath: textMode.failedPath,
       );
     }
 
     try {
-      final THSurveyRenamePlan plan = await planSurveyRename(
-        surveyFullPath: surveyFullPath,
-        newName: newName,
-      );
+      final ({
+        Map<String, String> newContents,
+        List<TH2NameRenameEdit> th2Edits,
+      })?
+      plan = await planOf();
 
-      if (!plan.canRename) {
-        return THSurveyRenameResult(
-          THSurveyRenameStatus.failed,
-          problem: plan.problem,
-        );
+      if (plan == null) {
+        return (status: THNameRenameStatus.failed, filePath: null);
       }
 
       final int undoGroupID = nextUndoGroupID();
 
-      for (final MapEntry<String, String> file in plan.newContents.entries) {
-        if (!await _applyIncludingFileEdit(
-          file.key,
-          file.value,
-          epoch: epoch,
-          rootPath: rootPath,
-          undoGroupID: undoGroupID,
-        )) {
-          return const THSurveyRenameResult(
-            THSurveyRenameStatus.projectChanged,
-          );
-        }
+      if (!await _applyFileEdits(
+        plan.newContents,
+        epoch: epoch,
+        rootPath: rootPath,
+        undoGroupID: undoGroupID,
+      )) {
+        return (status: THNameRenameStatus.projectChanged, filePath: null);
       }
 
       _applyTH2Renames(
-        <_TH2OptionRename>[
-          for (final TH2SurveyRenameEdit edit in plan.th2Edits)
-            (
-              filePath: edit.reference.filePath,
-              elementMPID: edit.reference.elementMPID,
-              optionType: edit.reference.optionType,
-              index: edit.reference.index,
-              newWord: edit.newWord,
-            ),
-        ],
+        plan.th2Edits,
         th2.files,
-        MPCommandDescriptionType.renameSurvey,
+        descriptionType,
+        undoGroupID: undoGroupID,
       );
+      registerUndoGroup(undoGroupID, undoGroupType, <String>[
+        ...plan.newContents.keys,
+        for (final (TH2FileNode node, _) in th2.files) node.absolutePath,
+      ]);
 
-      return const THSurveyRenameResult(THSurveyRenameStatus.renamed);
+      return (status: THNameRenameStatus.renamed, filePath: null);
     } finally {
       await _reenterTextMode(textMode.left);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rename scrap (docs/plans/2026-12-25-rename-scrap.md)
+  // ---------------------------------------------------------------------------
+
+  /// The full names (`off.cave`) of the project's surveys with
+  /// `-namespace off`, whose objects are in the namespace around them.
+  Set<String> _surveysWithoutNamespace() {
+    final Set<String> fullNames = <String>{};
+    for (final THProjectNode node in _projectNodes()) {
+      if ((node is THSurveyNode) && !node.survey.createsNamespace) {
+        fullNames.add(THSurveyRenameAux.fullNameOf(surveyFullPathOf(node)));
+      }
+    }
+
+    return fullNames;
+  }
+
+  /// The scraps of the project, by full name, in `.th` and `.th2` files.
+  /// Loads the `.th2` files not loaded yet, and leaves out those that can't
+  /// be read.
+  Future<List<THScrapEntry>> projectScraps() async {
+    final Set<String> surveysWithoutNamespace = _surveysWithoutNamespace();
+    final List<THScrapEntry> scraps = <THScrapEntry>[];
+
+    void add({
+      required String id,
+      required THProjectNode node,
+      required String filePath,
+      required int? lineNumber,
+      int? elementMPID,
+    }) {
+      final List<String> surveyPath = THStationIndexAux.surveyPathOf(node);
+
+      scraps.add(
+        THScrapEntry(
+          id: id,
+          surveyPath: surveyPath,
+          namespace: THScrapReferencesAux.namespaceOf(
+            surveyPath,
+            surveysWithoutNamespace,
+          ),
+          filePath: filePath,
+          lineNumber: lineNumber,
+          elementMPID: elementMPID,
+        ),
+      );
+    }
+
+    for (final THProjectNode node in _projectNodes()) {
+      if ((node is THScrapNode) && !node.isFromTH2File) {
+        add(
+          id: GrammarUtils.argumentValue(node.scrapId),
+          node: node,
+          filePath: node.sourceFilePath,
+          lineNumber: node.lineNumber,
+        );
+      }
+    }
+
+    for (final TH2FileNode node
+        in _nodesByCanonicalPath.values.whereType<TH2FileNode>().toList()) {
+      final TH2FileEditController? controller = await _loadedTH2File(node);
+
+      if (controller == null) {
+        continue;
+      }
+
+      final TH2TextLineMap? lineMap = controller.savedLineMap();
+
+      for (final THScrap scrap in controller.th2File.getScraps()) {
+        final int? line = lineMap?.firstOwnLineOf(scrap.mpID);
+
+        add(
+          id: scrap.thID,
+          node: node,
+          filePath: node.absolutePath,
+          lineNumber: (line == null) ? null : line + 1,
+          elementMPID: scrap.mpID,
+        );
+      }
+    }
+
+    return scraps..sort(
+      (THScrapEntry a, THScrapEntry b) => a.fullName.compareTo(b.fullName),
+    );
+  }
+
+  /// What renaming the scrap [scrapID], written inside the surveys
+  /// [surveyPath] (nearest first), to [newID] changes, on the current
+  /// content of the project's files.
+  Future<THScrapRenamePlan> planScrapRename({
+    required String scrapID,
+    required List<String> surveyPath,
+    required String newID,
+  }) async {
+    final THScrapReferencesAux aux = THScrapReferencesAux(
+      scrapID: scrapID,
+      surveyPath: surveyPath,
+      surveysWithoutNamespace: _surveysWithoutNamespace(),
+    );
+    final _THFoundReferences found = await _findReferences(
+      target: <Object>[
+        'scrap',
+        scrapID,
+        surveyPath,
+        aux.surveysWithoutNamespace,
+      ],
+      find: THScrapReferencesAux.finderOf(aux),
+      findInTH2: aux.findInAllTH2,
+    );
+    final _THReferenceFiles files = found.files;
+
+    if (files.failedPath != null) {
+      return THScrapRenamePlan.failed(
+        THScrapRenameProblem.th2NotLoaded,
+        filePath: files.failedPath,
+      );
+    }
+
+    final THObjectIDsAux objectIDs = THObjectIDsAux(
+      thFiles: files.thFiles,
+      th2Files: files.th2Files,
+      stationIndex: stationIndex,
+      surveysWithoutNamespace: aux.surveysWithoutNamespace,
+    );
+
+    return THScrapRenameAux.plan(
+      addsEndscrapID: mpLocator.mpSettingsController.writeScrapIDOnEndscrap,
+      scrapID: scrapID,
+      newID: newID,
+      references: found.references,
+      contents: files.contents,
+      objectWithID: (String id) => objectIDs.objectWithID(
+        id,
+        surveyPath,
+        objectsInData: found.objectsByID,
+      ),
+    );
+  }
+
+  /// Renames the scrap [scrapID], written inside the surveys [surveyPath],
+  /// to [newID] in every file of the project, as [renameSurvey] does.
+  Future<THScrapRenameResult> renameScrap({
+    required String scrapID,
+    required List<String> surveyPath,
+    required String newID,
+  }) async {
+    THScrapRenameProblem? problem;
+
+    final ({THNameRenameStatus status, String? filePath}) result =
+        await _applyNameRename(
+          descriptionType: MPCommandDescriptionType.renameScrap,
+          undoGroupType: MPProjectUndoGroupType.renameScrap,
+          planOf: () async {
+            final THScrapRenamePlan plan = await planScrapRename(
+              scrapID: scrapID,
+              surveyPath: surveyPath,
+              newID: newID,
+            );
+
+            problem = plan.problem;
+
+            return plan.canRename
+                ? (newContents: plan.newContents, th2Edits: plan.th2Edits)
+                : null;
+          },
+        );
+
+    return THScrapRenameResult(
+      result.status,
+      filePath: result.filePath,
+      problem: problem,
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -3155,13 +4427,7 @@ abstract class THProjectControllerBase with Store {
       outputCs: outputCs,
       rootConfigPath: rootConfigPath,
       inputCs: inputCs,
-      contentOf: (String filePath) {
-        final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-          filePath,
-        );
-
-        return snapshot.isProjectTracked ? snapshot.content : null;
-      },
+      contentOf: _projectTextOf,
     );
   }
 
@@ -3184,20 +4450,24 @@ abstract class THProjectControllerBase with Store {
     }
 
     final int undoGroupID = nextUndoGroupID();
+    final bool isApplied = await _applyFileEdits(
+      plan.newContents,
+      epoch: epoch,
+      rootPath: rootPath,
+      undoGroupID: undoGroupID,
+    );
 
-    for (final MapEntry<String, String> change in plan.newContents.entries) {
-      if (!await _applyIncludingFileEdit(
-        change.key,
-        change.value,
-        epoch: epoch,
-        rootPath: rootPath,
-        undoGroupID: undoGroupID,
-      )) {
-        return THCoordinateSystemsStatus.projectChanged;
-      }
+    if (isApplied) {
+      registerUndoGroup(
+        undoGroupID,
+        MPProjectUndoGroupType.coordinateSystems,
+        plan.newContents.keys,
+      );
     }
 
-    return THCoordinateSystemsStatus.applied;
+    return isApplied
+        ? THCoordinateSystemsStatus.applied
+        : THCoordinateSystemsStatus.projectChanged;
   }
 
   /// Comments out the `source` or `input` line of [node]'s row, as an
@@ -3239,12 +4509,11 @@ abstract class THProjectControllerBase with Store {
     }
 
     for (final String reader in (dependentsOf(targetPath).toList()..sort())) {
-      final List<THProjectIncludeSite> sites =
-          THProjectNewFileAux.includeSitesIn(
-            this as THProjectController,
-            includingPath: reader,
-            targetPath: targetPath,
-          );
+      final List<THIncludeLine> sites = THProjectNewFileAux.includeSitesIn(
+        this as THProjectController,
+        includingPath: reader,
+        targetPath: targetPath,
+      );
 
       if (sites.isNotEmpty) {
         return THProjectRemoveFileResult(
@@ -3347,7 +4616,8 @@ abstract class THProjectControllerBase with Store {
 
     final bool anyMissingFileAppeared = _nodesByCanonicalPath.values.any(
       (THProjectFileNode node) =>
-          (node is THMissingFileNode) && File(node.absolutePath).existsSync(),
+          (node is THMissingFileNode) &&
+          fileSystem.fileExistsSync(node.absolutePath),
     );
 
     if (!anyMissingFileAppeared) {
@@ -3360,6 +4630,12 @@ abstract class THProjectControllerBase with Store {
   /// Reparses the whole project with every unsaved edit as an override, as
   /// after a change on disk that no text edit stands for.
   Future<void> _reparsePreservingEdits(int epoch, String rootPath) async {
+    final Future<void>? fileRename = _fileRename;
+
+    if (fileRename != null) {
+      await fileRename;
+    }
+
     if (!_isCurrent(epoch, rootPath)) {
       return;
     }
@@ -3393,10 +4669,9 @@ abstract class THProjectControllerBase with Store {
   /// [starterContent]: nothing includes it.
   void _removeUnchangedNewFile(String path, String starterContent) {
     try {
-      final File file = File(path);
-
-      if (file.existsSync() && (file.readAsStringSync() == starterContent)) {
-        file.deleteSync();
+      if (fileSystem.fileExistsSync(path) &&
+          (fileSystem.readAsStringSync(path) == starterContent)) {
+        fileSystem.deleteFileSync(path);
       }
     } on FileSystemException {
       // The file stays; nothing reads it.
@@ -3744,6 +5019,144 @@ abstract class THProjectControllerBase with Store {
       .map((MapEntry<String, THProjectFileNode> entry) => entry.key)
       .toList(growable: false);
 
+  /// A resolver of the files the project's `source` and `input` lines read,
+  /// by the rules of the last parse. An unsaved file counts as existing.
+  THIncludePathResolver includePathResolver() => THIncludePathResolver(
+    projectRootDirectory: p.dirname(rootConfigPath),
+    fileExists: (String path) =>
+        _pendingContent.containsKey(
+          THProjectPathResolver.canonicalize(p.absolute(path)),
+        ) ||
+        fileSystem.fileExistsSync(path),
+    searchFolders: _searchFolders,
+    namesWithDirectory: _namesWithDirectory,
+  );
+
+  /// The lines of the project file [filePath] that read other files, in its
+  /// current text, unsaved edits included. Empty for a file that isn't a
+  /// configuration or `.th` file of the project.
+  List<THIncludeLine> includeLinesOf(String filePath) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+    final THProjectFileNode? node = nodeByCanonicalPath(path);
+    final String? content = _projectTextOf(path);
+
+    if (content == null) {
+      return const <THIncludeLine>[];
+    }
+
+    return (node is THConfigFileNode)
+        ? THIncludeLinesAux.ofConfigFile(
+            configFile: THConfigFileParser().parseString(
+              content,
+              filename: path,
+            ),
+            canonicalPath: path,
+            resolver: includePathResolver(),
+          )
+        : THIncludeLinesAux.ofDataFile(
+            dataFile: THFileParser().parseString(content, filename: path),
+            canonicalPath: path,
+            resolver: includePathResolver(),
+          );
+  }
+
+  /// Every line of the project that reads the file [targetPath], in the
+  /// current text of its files. It parses all of them: for one file, use
+  /// [includeLinesOf].
+  List<THIncludeLine> includeLinesReading(String targetPath) {
+    final String target = THProjectPathResolver.canonicalize(
+      p.absolute(targetPath),
+    );
+
+    return allIncludeLines()
+        .where((THIncludeLine line) => line.targetPath == target)
+        .toList();
+  }
+
+  /// Every line of the project that reads a file, in the current text of its
+  /// files. It parses all of them.
+  List<THIncludeLine> allIncludeLines() => <THIncludeLine>[
+    for (final String path in writableTextFileCanonicalPaths())
+      ...includeLinesOf(path),
+  ];
+
+  /// Whether [node] is a file _Rename file…_ works on: a configuration,
+  /// `.th` or `.th2` file that isn't missing.
+  static bool isRenameableNode(THProjectNode? node) =>
+      (node is THConfigFileNode) ||
+      (node is THDataFileNode) ||
+      (node is TH2FileNode);
+
+  /// What renaming the project file [filePath] to [newName] changes, or why
+  /// it can't be done. Changes nothing. [includeLines] are those of
+  /// [allIncludeLines], for a caller that plans again at each letter typed.
+  /// See `docs/plans/2026-12-27-rename-project-file.md`, step 2.
+  THFileRenamePlan planFileRename({
+    required String filePath,
+    required String newName,
+    List<THIncludeLine>? includeLines,
+  }) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+    final THProjectFileNode? node = nodeByCanonicalPath(path);
+
+    if (!isRenameableNode(node)) {
+      return const THFileRenamePlan.failed(THFileRenameProblem.notRenameable);
+    }
+
+    final List<String> textPaths = writableTextFileCanonicalPaths();
+
+    return THFileRenameAux.plan(
+      filePath: path,
+      isConfig: node is THConfigFileNode,
+      newName: newName,
+      includeLines: includeLines ?? allIncludeLines(),
+      resolver: includePathResolver(),
+      contents: <String, String>{
+        for (final String textPath in textPaths)
+          textPath: _projectTextOf(textPath) ?? '',
+      },
+      encodings: <String, String>{
+        for (final String textPath in textPaths)
+          textPath: nodeByCanonicalPath(textPath)!.encoding,
+      },
+      isTaken: (String newPath) => _isFileNameTaken(path, newPath),
+      isWindows: MPPlatform.isWindows,
+    );
+  }
+
+  /// Whether another file has the path [newPath], which the file at
+  /// [oldPath] would get: a file of the project, missing ones included, an
+  /// open one, or anything on disk. Where file names ignore case, a name
+  /// that only changes the case of the file's own isn't taken.
+  bool _isFileNameTaken(String oldPath, String newPath) {
+    return _hasSaveAsDestinationCollision(newPath) ||
+        _isTakenOnDisk(oldPath, newPath);
+  }
+
+  /// Whether anything on disk, other than the file at [oldPath] itself, has
+  /// the path [newPath].
+  bool _isTakenOnDisk(String oldPath, String newPath) {
+    if (fileSystem.typeSync(newPath, followLinks: false) ==
+        MPFileSystemEntityType.notFound) {
+      return false;
+    }
+
+    if (newPath.toLowerCase() != oldPath.toLowerCase()) {
+      return true;
+    }
+
+    return fileSystem
+        .listDirectorySync(p.dirname(newPath), followLinks: false)
+        .any(
+          (MPFileSystemEntry entry) =>
+              p.basename(entry.path) == p.basename(newPath),
+        );
+  }
+
   Set<String> dependenciesOf(String canonicalPath) =>
       Set<String>.of(_fileDependencies[canonicalPath] ?? const <String>{});
 
@@ -3768,6 +5181,7 @@ abstract class THProjectControllerBase with Store {
   void _applyFreshLoadResult(THProjectLoadResult result) {
     projectRootNode = result.rootNode;
     _searchFolders = result.searchFolders;
+    _namesWithDirectory = result.namesWithDirectory;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);
@@ -3831,6 +5245,9 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.clear();
     _savedContent.clear();
     _textUndoHistories.clear();
+    _undoGroups.clear();
+    _referencesSearch = null;
+    THParsedTextCache.clear();
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {
@@ -3855,6 +5272,7 @@ abstract class THProjectControllerBase with Store {
   }) {
     projectRootNode = result.rootNode;
     _searchFolders = result.searchFolders;
+    _namesWithDirectory = result.namesWithDirectory;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);
@@ -4008,6 +5426,27 @@ abstract class THProjectControllerBase with Store {
   }
 }
 
+/// How [THProjectControllerBase._renameOnDiskAndParse] ended.
+class _THFileRenameOutcome {
+  final THFileRenameStatus status;
+
+  /// What the system says, for [THFileRenameStatus.notRenamedOnDisk].
+  final String? errorMessage;
+
+  /// The project with the new name, for [THFileRenameStatus.renamed].
+  final THProjectLoadResult? result;
+
+  /// The texts [result] was parsed with.
+  final Map<String, THProjectContentOverride> overrides;
+
+  const _THFileRenameOutcome(
+    this.status, {
+    this.errorMessage,
+    this.result,
+    this.overrides = const <String, THProjectContentOverride>{},
+  });
+}
+
 /// Staged, unmutated result of [THProjectControllerBase._buildSaveAsRewritePlan]:
 /// what to write to the destination, and what content each affected
 /// dependent should be rebuilt/registered with.
@@ -4054,10 +5493,50 @@ abstract class THTextEditorControllerHandle {
 /// A `.th2` option to rewrite in a rename: the [index]-th word of the
 /// option [optionType] of the element [elementMPID] becomes [newWord]. Without
 /// an option, the element is a `join` line.
-typedef _TH2OptionRename = ({
-  String filePath,
-  int elementMPID,
-  THCommandOptionType? optionType,
-  int index,
-  String newWord,
-});
+
+/// The files of the project the references to an object are looked for in.
+class _THReferenceFiles {
+  final List<THNameReferenceFile> thFiles;
+
+  final List<THNameReferenceFile> configFiles;
+
+  final List<TH2NameReferenceFile> th2Files;
+
+  /// The `.th2` file that couldn't be read.
+  final String? failedPath;
+
+  const _THReferenceFiles({
+    this.thFiles = const <THNameReferenceFile>[],
+    this.configFiles = const <THNameReferenceFile>[],
+    this.th2Files = const <TH2NameReferenceFile>[],
+    this.failedPath,
+  });
+
+  /// The current text of each `.th` and thconfig file, by path.
+  Map<String, String> get contents => <String, String>{
+    for (final THNameReferenceFile file in <THNameReferenceFile>[
+      ...thFiles,
+      ...configFiles,
+    ])
+      file.filePath: file.content,
+  };
+}
+
+/// What names a station, a survey or a scrap in [files].
+class _THFoundReferences {
+  final _THReferenceFiles files;
+
+  final THNameReferences references;
+
+  /// The objects of a scrap's namespace in the text files, by ID.
+  final Map<String, THObjectWithID> objectsByID;
+
+  const _THFoundReferences({
+    required this.files,
+    this.references = const THNameReferences(
+      th: <THNameReference>[],
+      th2: <TH2NameReference>[],
+    ),
+    this.objectsByID = const <String, THObjectWithID>{},
+  });
+}

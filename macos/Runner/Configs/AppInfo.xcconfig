@@ -12,3 +12,8 @@ PRODUCT_BUNDLE_IDENTIFIER = org.mapiah.mapiah
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2023- Mapiah developers
+
+// The main menu nib, named in Info.plist. The Multiwindow build's
+// configurations set MainMenuMultiWindow, which has no window: Dart creates
+// every window there.
+MAPIAH_MAIN_NIB = MainMenu

@@ -3,13 +3,17 @@
   <id>org.mapiah.mapiah</id>
 
   <name>Mapiah</name>
-  <summary>User friendly multiplatform Therion map editor</summary>
+  <summary>User friendly Therion map editor</summary>
+  <summary xml:lang="pt">Editor de mapas do Therion</summary>
 
   <developer id="org.mapiah">
     <name>Mapiah developers</name>
   </developer>
-  <url type="homepage">https://github.com/rsevero/mapiah</url>
+  <url type="homepage">https://mapiah.org</url>
   <url type="bugtracker">https://github.com/rsevero/mapiah/issues</url>
+  <url type="help">https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-User-Guide-en.pdf</url>
+  <url type="translate">https://github.com/rsevero/mapiah#translations</url>
+  <url type="contribute">https://github.com/rsevero/mapiah#contributing</url>
   <url type="vcs-browser">https://github.com/rsevero/mapiah</url>
 
   <metadata_license>MIT</metadata_license>
@@ -19,13 +23,22 @@
 
   <description>
     <p>
-      User-friendly multiplatform interface to the powerful Therion mapping software.
+      Mapiah is a graphical editor for cave maps made with Therion. It opens the drawings, the survey files and the configuration files of a Therion project, on Linux, macOS and Windows.
+    </p>
+    <p xml:lang="pt">
+      O Mapiah é um editor gráfico de mapas de cavernas feitos com o Therion. Ele abre os desenhos, os arquivos de topografia e os arquivos de configuração de um projeto do Therion, no Linux, no macOS e no Windows.
     </p>
     <p>
-      As an intended side effect, it aims to completely replace xTherion, the venerable but ostensibly ancient Therion graphical interface.
+      Draw points, lines and areas over your sketches, edit the text of the files, and run Therion to make the map, all in the same window. Mapiah aims to replace xTherion, Therion's own graphical interface.
+    </p>
+    <p xml:lang="pt">
+      Desenhe pontos, linhas e áreas sobre os seus croquis, edite o texto dos arquivos e execute o Therion para gerar o mapa, tudo na mesma janela. O Mapiah pretende substituir o xTherion, a interface gráfica do próprio Therion.
     </p>
     <p>
-      Also create a thriving community of users and developers to make it as powerful and user friendly as such community needs and creates.
+      To make maps, Therion must be installed too.
+    </p>
+    <p xml:lang="pt">
+      Para gerar os mapas, o Therion também precisa estar instalado.
     </p>
   </description>
 
@@ -44,17 +57,35 @@
     <screenshot type="default">
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-initial.png</image>
       <caption>Initial window</caption>
+      <caption xml:lang="pt">Janela inicial</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-single_scrap.png</image>
       <caption>Editing a single scrap TH2 file</caption>
+      <caption xml:lang="pt">Edição de um arquivo TH2 com um só croqui</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-options.png</image>
       <caption>Options dialog</caption>
+      <caption xml:lang="pt">Janela de opções</caption>
     </screenshot>
   </screenshots>
-    <releases>
-    <release version="0.2.5" date="2025-06-21" />
+  <releases>
+    <release version="2.0.0" date="2026-12-31">
+      <url type="details">https://github.com/rsevero/mapiah/releases/tag/v2.0.0</url>
+      <description>
+        <ul>
+          <li>Some keys and mouse gestures changed, to work as in the other programs of your system: for example, Ctrl+click (⌘+click on macOS) now adds to the selection, instead of Shift+click. Keyboard Shortcuts (Ctrl+K, or ⌘K) shows the current keys.</li>
+          <li>Undo goes much further: it still works after you save, also undoes edits made in the text of a drawing, and can undo a change to the whole project in all its files at once.</li>
+          <li>Big drawings are much faster to zoom, select and edit, and moving the mouse over a drawing no longer keeps the processor busy.</li>
+          <li>New Rename scrap… and Rename file… also change every line of the project that names the scrap or reads the file.</li>
+          <li>On macOS, Mapiah has its own menu bar, with its commands and their keys.</li>
+          <li>On Linux, Mapiah can also be installed from deb and rpm packages, and from the AUR on Arch Linux.</li>
+          <li>Shift+C turns the Close option of the selected lines on or off, and turning it on now really closes the line, adding a line segment if needed. Shift+S turns all snapping on or off.</li>
+          <li>The help is easier to read, and Ctrl+F, or ⌘F on macOS, searches in its pages.</li>
+          <li>Mapiah 1.7.0 and earlier can't open drawings with scraps created or renamed in this version. If you share files with someone who uses them, either ask them to upgrade Mapiah (recommended) or turn off the new Write the scrap ID on endscrap setting first.</li>
+        </ul>
+      </description>
+    </release>
   </releases>
 </component>

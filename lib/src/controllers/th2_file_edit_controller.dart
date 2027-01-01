@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:mapiah/src/painters/helpers/mp_base_layers_recording_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_command_changed_elements_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_canvas_mouse_cursor.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_canvas_text_step.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
@@ -21,6 +31,7 @@ import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
+import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_default_options_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -43,6 +54,7 @@ import 'package:mapiah/src/controllers/th2_file_hide_element_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_operation_gate.dart';
 import 'package:mapiah/src/controllers/th2_file_properties_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_owner.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
@@ -69,14 +81,35 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
+import 'package:mapiah/src/widgets/mp_detached_line_simplification_widget.dart';
 import 'package:mapiah/src/widgets/mp_interactive_line_simplification_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
+import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
 part 'th2_file_edit_controller.g.dart';
+
+/// What an undo or a redo changes, and the line being edited before it, if
+/// any, with copies of its line segments and the types of its selected end and
+/// control points by the MPID of their line segments.
+typedef _TH2HistoryChange = ({
+  Set<int> changedMPIDs,
+  int? editedLineMPID,
+  List<THLineSegment> lineSegments,
+  Map<int, MPEndControlPointType> endControlPointTypes,
+});
+
+/// The states in which something is being dragged: an undo or a redo selects
+/// nothing then, as the drag would go on with the new selection.
+const Set<MPTH2FileEditStateType> _draggingStates = <MPTH2FileEditStateType>{
+  MPTH2FileEditStateType.movingBezierCurve,
+  MPTH2FileEditStateType.movingElements,
+  MPTH2FileEditStateType.movingEndControlPoints,
+  MPTH2FileEditStateType.movingSingleControlPoint,
+};
 
 class TH2FileEditController = TH2FileEditControllerBase
     with _$TH2FileEditController;
@@ -201,6 +234,10 @@ abstract class TH2FileEditControllerBase
 
   bool get isMousePositionOutsideCanvas => _isMousePositionOutsideCanvas;
 
+  /// Whether the mouse pointer will be worked out again after this frame.
+  /// Plain state: nothing is drawn from it.
+  bool _isCursorRefreshScheduled = false;
+
   @readonly
   Rect _canvasBoundingBox = Rect.zero;
 
@@ -290,17 +327,70 @@ abstract class TH2FileEditControllerBase
   @override
   int get th2FileMPID => _th2FileMPID;
 
+  /// Whether the drawing's own history has a step to undo.
   @readonly
-  bool _hasUndo = false;
+  bool _hasUndoStep = false;
 
   @readonly
-  bool _hasRedo = false;
+  bool _hasRedoStep = false;
+
+  /// Whether there is something to undo: a step of the drawing, or the rename
+  /// of its file.
+  bool get hasUndo => _hasUndoStep || _isFileRenameNext(redo: false);
+
+  bool get hasRedo => _hasRedoStep || _isFileRenameNext(redo: true);
+
+  bool _isFileRenameNext({required bool redo}) =>
+      mpLocator.thProjectController.nextFileRenameOf(filename, redo: redo) !=
+      null;
+
+  /// Where the undo history is: the drawing's, and the one of the text in
+  /// text mode.
+  MPFileUndoPosition get undoPosition {
+    final TH2TextEditController? session = _openTextSession;
+
+    return MPFileUndoPosition(
+      drawingState: undoRedoController.currentState,
+      undoStep: session?.lastUndoStep,
+      redoStep: session?.nextRedoStep ?? undoRedoController.nextRedo?.toState,
+    );
+  }
+
+  /// Whether the drawing, or its text in text mode, has a step of its own to
+  /// undo, or to [redo], besides the rename of the file.
+  bool hasOwnStep({required bool redo}) {
+    final TH2TextEditController? session = _openTextSession;
+
+    return (redo ? _hasRedoStep : _hasUndoStep) ||
+        ((session != null) && (redo ? session.canRedo : session.canUndo));
+  }
+
+  /// Whether the drawing isn't at the saved point of its undo history.
+  @readonly
+  bool _hasUnsavedSteps = false;
 
   @readonly
-  String _undoDescription = '';
+  String _undoStepDescription = '';
 
   @readonly
-  String _redoDescription = '';
+  String _redoStepDescription = '';
+
+  /// What undo does now, for its button.
+  String get undoDescription => _isFileRenameNext(redo: false)
+      ? MPShortcut.undo.tooltip(
+          mpLocator.appLocalizations.th2FileEditPageUndo(
+            mpLocator.appLocalizations.mpCommandDescriptionRenameFile,
+          ),
+        )
+      : _undoStepDescription;
+
+  String get redoDescription => _isFileRenameNext(redo: true)
+      ? MPShortcut.redo.tooltip(
+          mpLocator.appLocalizations.th2FileEditPageRedo(
+            mpLocator.appLocalizations.mpCommandDescriptionRenameFile,
+          ),
+        )
+      : _redoStepDescription;
 
   @readonly
   String _currentScrapName = '';
@@ -331,6 +421,16 @@ abstract class TH2FileEditControllerBase
 
   @readonly
   MouseCursor _canvasCursor = SystemMouseCursors.basic;
+
+  /// The recording of the base layers that the canvas and the zoom loupe
+  /// share.
+  late final MPBaseLayersRecordingAux baseLayersRecordingAux =
+      MPBaseLayersRecordingAux(
+        th2FileEditController: this as TH2FileEditController,
+      );
+
+  /// Shows [_canvasCursor] over the drawing area.
+  final MPCanvasMouseCursor canvasMouseCursor = MPCanvasMouseCursor();
 
   @computed
   MPButtonType get activeAddElementButton {
@@ -414,7 +514,7 @@ abstract class TH2FileEditControllerBase
 
   @computed
   Paint get selectionWindowBorderPaintComplete =>
-      _selectionWindowBorderPaint
+      Paint.from(_selectionWindowBorderPaint)
         ..strokeWidth = mpSelectionWindowBorderPaintStrokeWidth / _canvasScale;
 
   @readonly
@@ -439,7 +539,7 @@ abstract class TH2FileEditControllerBase
 
   @computed
   Paint get selectionHandlePaint =>
-      mpSelectionHandleFillPaint
+      Paint.from(mpSelectionHandleFillPaint)
         ..strokeWidth = _selectionHandleLineThicknessOnCanvas;
 
   @computed
@@ -678,7 +778,9 @@ abstract class TH2FileEditControllerBase
 
   @computed
   bool get enableSaveButton =>
-      !_isBroken && (_hasUndo || _hasUnsavedBaseline) && !_th2File.isNewFile;
+      !_isBroken &&
+      (_hasUnsavedSteps || _hasUnsavedBaseline) &&
+      !_th2File.isNewFile;
 
   /// Whether the model or the text buffer has changes that closing the file
   /// would lose, in named and new files alike. A broken file counts only
@@ -686,7 +788,7 @@ abstract class TH2FileEditControllerBase
   /// encoding change, which can't be saved and which the text fix drops.
   @computed
   bool get hasUnsavedChanges =>
-      (!_isBroken && (_hasUndo || _hasUnsavedBaseline)) ||
+      (!_isBroken && (_hasUnsavedSteps || _hasUnsavedBaseline)) ||
       (_textEditController?.isDirty ?? false);
 
   /// Whether Save can run: unsaved changes in a file that has a name. Not
@@ -849,6 +951,18 @@ abstract class TH2FileEditControllerBase
     );
   }
 
+  /// Turns all snapping on or off, in every file. The snap targets chosen in
+  /// each file stay as they are.
+  void toggleEnableSnapSetting() {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.setBool(
+      MPSettingID.TH2Edit_EnableSnap,
+      !settingsController.isSnapEnabled,
+    );
+  }
+
   /// Turns on or off the setting that shows direction ticks on non-selected
   /// lines, and redraws every open drawing, as the setting is app-wide.
   void toggleShowDirectionTicksOnNonSelectedLinesSetting() {
@@ -905,9 +1019,16 @@ abstract class TH2FileEditControllerBase
 
   /// This is a factory constructor that creates a new instance of
   /// TH2FileEditController with an empty TH2File.
-  static TH2FileEditController create(String filename, {Uint8List? fileBytes}) {
+  ///
+  /// The files are read from and written to [fileSystem], which defaults to
+  /// `mpLocator.mpFileSystem`.
+  static TH2FileEditController create(
+    String filename, {
+    Uint8List? fileBytes,
+    MPFileSystem? fileSystem,
+  }) {
     final TH2FileEditController th2FileEditController =
-        TH2FileEditController._create();
+        TH2FileEditController._create(fileSystem: fileSystem);
     final TH2File th2File = TH2File();
 
     th2File.filename = filename;
@@ -918,10 +1039,14 @@ abstract class TH2FileEditControllerBase
   }
 
   /// This is a factory constructor that creates a new instance of
-  /// TH2FileEditController with an newly created TH2File.
-  static TH2FileEditController createFromNewTH2File(TH2File th2File) {
+  /// TH2FileEditController with an newly created TH2File. See [create] for
+  /// [fileSystem].
+  static TH2FileEditController createFromNewTH2File(
+    TH2File th2File, {
+    MPFileSystem? fileSystem,
+  }) {
     final TH2FileEditController th2FileEditController =
-        TH2FileEditController._create();
+        TH2FileEditController._create(fileSystem: fileSystem);
 
     th2FileEditController._basicInitialization(th2File);
 
@@ -956,7 +1081,15 @@ abstract class TH2FileEditControllerBase
     return th2FileEditController;
   }
 
-  TH2FileEditControllerBase._create();
+  TH2FileEditControllerBase._create({MPFileSystem? fileSystem})
+    : _fileSystemOverride = fileSystem;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads and writes: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   void _basicInitialization(TH2File file) {
     _th2File = file;
@@ -1058,7 +1191,7 @@ abstract class TH2FileEditControllerBase
     /// broken load.
     if (fileBytes == null) {
       try {
-        fileBytes = await File(_th2File.filename).readAsBytes();
+        fileBytes = await fileSystem.readAsBytes(_th2File.filename);
       } catch (_) {
         fileBytes = null;
       }
@@ -1072,6 +1205,7 @@ abstract class TH2FileEditControllerBase
       _th2File.filename,
       fileBytes: fileBytes,
       targetController: this as TH2FileEditController,
+      fileSystem: fileSystem,
     );
 
     /// The XVI files load in background isolates. Waiting for them here
@@ -1199,7 +1333,7 @@ abstract class TH2FileEditControllerBase
     selectionController.resetSelectableElements();
     selectionController.updateSelectableEndAndControlPoints();
     updateHasMultipleScraps();
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
 
     /// 4. Snap targets. A load computes them once.
     if (initialSetup && _th2File.scrapMPIDs.isNotEmpty) {
@@ -1382,6 +1516,9 @@ abstract class TH2FileEditControllerBase
       autorun((_) {
         _selectionToleranceSquaredOnCanvas =
             (_selectionToleranceOnCanvas * _selectionToleranceOnCanvas);
+
+        /// Also when only the setting changes, without a zoom.
+        untracked(selectionController.warmSelectableElementsCanvasScaleChanged);
       }),
     );
 
@@ -1404,6 +1541,20 @@ abstract class TH2FileEditControllerBase
         _selectionHandleLineThicknessOnCanvas =
             mpSelectionHandleLineThickness / (_canvasScale * devicePixelRatio);
       }),
+    );
+
+    /// What is under the mouse pointer may change without moving it.
+    _disposers.add(
+      reaction(
+        (_) => (
+          _redrawTriggerAllElements,
+          _redrawTriggerSelectedElements,
+          _redrawTriggerNonSelectedElements,
+          _redrawTriggerSelectedElementsListChanged,
+          _redrawTriggerEditLine,
+        ),
+        (_) => _scheduleCursorRefresh(),
+      ),
     );
 
     /// The insertion anchor follows the selection: see
@@ -1504,6 +1655,7 @@ abstract class TH2FileEditControllerBase
   @action
   void setCanvasCursor(MouseCursor cursor) {
     _canvasCursor = cursor;
+    canvasMouseCursor.cursor = cursor;
   }
 
   @action
@@ -1550,7 +1702,7 @@ abstract class TH2FileEditControllerBase
 
     _activeScrapID = scrapMPID;
     elementEditController.setInsertionAnchor(null);
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
     selectionController.resetSelectableElements();
     final bool stateChanged = stateController.setState(
       MPTH2FileEditStateType.selectEmptySelection,
@@ -1844,6 +1996,12 @@ abstract class TH2FileEditControllerBase
     _isTrackpadZooming = false;
   }
 
+  /// How many of the changes of [redrawTriggerAllElementsExceptPan] are zooms,
+  /// which keep the drawing itself as it is.
+  int _zoomsCount = 0;
+
+  int get zoomsCount => _zoomsCount;
+
   /// Redraws all elements. [isPan] is true for a canvas move that keeps the
   /// zoom: it leaves [redrawTriggerAllElementsExceptPan] as it is.
   @action
@@ -1865,6 +2023,19 @@ abstract class TH2FileEditControllerBase
     if (setState) {
       selectionController.setSelectionState();
     }
+  }
+
+  /// How many of the changes of [redrawTriggerSelectedElements] only moved all
+  /// the selected elements by the same distance, or not at all.
+  int _selectionMovesCount = 0;
+
+  int get selectionMovesCount => _selectionMovesCount;
+
+  /// Redraws the selected elements after all of them moved by the same
+  /// distance: what was drawn of them is only moved.
+  void triggerSelectedElementsMoveRedraw() {
+    _selectionMovesCount++;
+    triggerSelectedElementsRedraw();
   }
 
   @action
@@ -2072,11 +2243,16 @@ abstract class TH2FileEditControllerBase
     _calculateCanvasOffset();
     _canvasScaleTranslationUndefined = false;
     userInteractionController.markStationPointNameCoordinateCacheDirty();
-    selectionController.warmSelectableElementsCanvasScaleChanged();
-    selectionController
-        .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
 
     final bool isPan = (_canvasScale == _lastTransformCanvasScale);
+
+    if (!isPan) {
+      _zoomsCount++;
+      selectionController.warmSelectableElementsCanvasScaleChanged();
+    }
+
+    selectionController
+        .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
 
     _lastTransformCanvasScale = _canvasScale;
     triggerAllElementsRedraw(isPan: isPan);
@@ -2330,6 +2506,9 @@ abstract class TH2FileEditControllerBase
 
     return session;
   }
+
+  /// The text shown in text mode, when it has one open.
+  THTextEditorBuffer? get openTextBuffer => _openTextSession;
 
   /// The focus node a tab activation focuses: the text field while text
   /// mode has an open session, the canvas otherwise.
@@ -2607,9 +2786,36 @@ abstract class TH2FileEditControllerBase
   /// file's encoding, and the read's exception when the file can't be read.
   Future<String> _readBrokenFileSource() async {
     final Uint8List bytes =
-        _th2File.fileBytes ?? await File(_th2File.filename).readAsBytes();
+        _th2File.fileBytes ?? await fileSystem.readAsBytes(_th2File.filename);
 
     return TH2FileParser.decodeSourceBytes(bytes);
+  }
+
+  /// Read from disk only when the drawing has unsaved changes: otherwise the
+  /// session's text is the saved one. A broken file's session starts with the
+  /// text on disk.
+  @override
+  String savedTextFor(String sessionContent) {
+    if (_isBroken ||
+        _th2File.isNewFile ||
+        (!_hasUnsavedSteps && !_hasUnsavedBaseline)) {
+      return sessionContent;
+    }
+
+    try {
+      return TH2FileParser.decodeSourceBytes(
+        fileSystem.readAsBytesSync(_th2File.filename),
+      );
+    } on Object catch (error, stackTrace) {
+      mpLocator.mpLog.w(
+        "Can't read the saved text of ${_th2File.filename} to mark its "
+        'changed lines',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return sessionContent;
+    }
   }
 
   /// The message shown when a broken file's text can't be read.
@@ -2641,6 +2847,7 @@ abstract class TH2FileEditControllerBase
     _textEditController = textEditController;
     _textApplyRejection = null;
     textEditController.installBaseline(baseline);
+    textEditController.isPendingEntryReveal = true;
     _editMode = TH2EditMode.text;
   }
 
@@ -2816,6 +3023,7 @@ abstract class TH2FileEditControllerBase
     acquireBufferLock();
 
     try {
+      undoRedoController.dropUndoneText();
       _returnToCanvas();
       _focusActiveNodeAfterFrame(TH2EditMode.canvas);
     } finally {
@@ -2840,6 +3048,7 @@ abstract class TH2FileEditControllerBase
       session.endSession();
     }
     _textApplyRejection = null;
+    undoRedoController.dropUndoneText();
     _editMode = TH2EditMode.canvas;
   }
 
@@ -2848,6 +3057,9 @@ abstract class TH2FileEditControllerBase
     _textEditController?.endSession();
     _textApplyRejection = null;
     _editMode = TH2EditMode.canvas;
+
+    /// Text typed and undone can be redone on the canvas too.
+    updateUndoRedoStatus();
   }
 
   @action
@@ -3313,8 +3525,8 @@ abstract class TH2FileEditControllerBase
     _focusActiveNodeAfterFrame(TH2EditMode.canvas);
   }
 
-  /// The canvas undo or redo of a session before its first text edit, as
-  /// a gated operation.
+  /// The undo or redo of the drawing's history in text mode, as a gated
+  /// operation: a text edit by its small steps, any other change whole.
   @override
   Future<void> requestCanvasHistory({required bool redo}) async {
     await _operationGate.run<void>(
@@ -3325,24 +3537,382 @@ abstract class TH2FileEditControllerBase
   Future<void> _requestCanvasHistoryGated({required bool redo}) async {
     final TH2TextEditController? session = _openTextSession;
 
-    if ((session == null) || session.hasTextEdits || _isBroken) {
+    if ((session == null) ||
+        !session.wantsCanvasHistory(redo: redo) ||
+        _isBroken) {
       return;
     }
 
-    if (redo ? !undoRedoController.hasRedo : !undoRedoController.hasUndo) {
+    if (redo) {
+      final List<MPTextUndoStep> undoneText = undoRedoController.undoneText;
+
+      if (undoneText.isNotEmpty) {
+        undoRedoController.dropUndoneText();
+        session.redoUndoneText(undoneText);
+
+        return;
+      }
+    }
+
+    final MPUndoStep? step = redo
+        ? undoRedoController.nextRedo
+        : undoRedoController.nextUndo;
+
+    if (step == null) {
       return;
+    }
+
+    if (!redo) {
+      undoRedoController.keepUndoneText(session.undoneTextSteps);
+    }
+
+    if (step.textSteps.isEmpty ||
+        !session.stepIntoTextEdit(step.textSteps, redo: redo)) {
+      _traverseHistoryInTextMode(session, redo: redo, followsText: false);
+    } else if (session.isLoadedTextEditFinished(redo: redo)) {
+      _traverseHistoryInTextMode(session, redo: redo, followsText: true);
+    }
+  }
+
+  @override
+  bool hasCanvasHistory({required bool redo}) =>
+      !_isBroken && (redo ? hasRedo : hasUndo);
+
+  /// The canvas' undo, for its key and button: a text edit by its small
+  /// steps, any other change whole.
+  void requestUndo() => _requestCanvasStep(redo: false);
+
+  /// The canvas' redo, as [requestUndo].
+  void requestRedo() => _requestCanvasStep(redo: true);
+
+  void _requestCanvasStep({required bool redo}) {
+    /// Ignored, not queued, while a text is being read.
+    if (_operationGate.isBusy) {
+      return;
+    }
+
+    if ((_editMode == TH2EditMode.canvas) &&
+        !_isFileRenameNext(redo: redo) &&
+        _isNextStepInText(redo: redo)) {
+      _runLoggedUIOperation(
+        () => stepTextHistoryOnCanvas(redo: redo),
+        'undo or redo a text edit',
+      );
+    } else {
+      MPProjectUndoAux.undoOrRedo(
+        filePath: filename,
+        redo: redo,
+        onlyHere: () => _isNextStepInText(redo: redo)
+            ? _requestCanvasStep(redo: redo)
+            : _undoOrRedoWhole(redo: redo),
+      );
+    }
+  }
+
+  void _undoOrRedoWhole({required bool redo}) {
+    if (redo) {
+      this.redo();
+    } else {
+      undo();
+    }
+  }
+
+  bool _isNextStepInText({required bool redo}) {
+    if (redo && undoRedoController.undoneText.isNotEmpty) {
+      return true;
+    }
+
+    final MPUndoStep? step = redo
+        ? undoRedoController.nextRedo
+        : undoRedoController.nextUndo;
+
+    return (step != null) && step.textSteps.isNotEmpty;
+  }
+
+  /// Goes back to selecting. Finishing a line or area being drawn may change
+  /// the history.
+  void _finishCanvasTool() {
+    if (_isEditLineMode) {
+      stateController.setState(MPTH2FileEditStateType.selectEmptySelection);
+    } else {
+      stateController.onButtonPressed(MPButtonType.select);
+    }
+  }
+
+  /// Gets the drawing ready for an undo or redo in several files of the
+  /// project. False when its history can't change now, as during a save.
+  bool prepareForProjectUndo() {
+    if (_disposed ||
+        _isBroken ||
+        _operationGate.isBusy ||
+        (_editMode != TH2EditMode.canvas)) {
+      return false;
+    }
+
+    _finishCanvasTool();
+
+    return true;
+  }
+
+  /// Undoes or redoes one small step of a text edit on the canvas, as a gated
+  /// operation. When the text it leads to has errors, shows it in text mode.
+  Future<void> stepTextHistoryOnCanvas({required bool redo}) async {
+    await _operationGate.run<void>(() async {
+      await _stepTextHistoryOnCanvasGated(redo: redo);
+      await _dropQueuedHistoryKeys();
+    });
+  }
+
+  /// Reading a text blocks the app, and the keys pressed meanwhile arrive
+  /// when it ends: the operation stays open until they were ignored.
+  Future<void> _dropQueuedHistoryKeys() => Future<void>.delayed(
+    const Duration(milliseconds: mpTextHistoryQueuedKeysMilliseconds),
+  );
+
+  Future<void> _stepTextHistoryOnCanvasGated({required bool redo}) async {
+    if (_disposed || _isBroken || (_editMode != TH2EditMode.canvas)) {
+      return;
+    }
+
+    _finishCanvasTool();
+
+    if (!_isNextStepInText(redo: redo)) {
+      _undoOrRedoWhole(redo: redo);
+
+      return;
+    }
+
+    final String content;
+    final TH2TextLineMap lineMap;
+
+    try {
+      (content, lineMap) = serializeForTextMode();
+    } on TH2UnsupportedLineEndingException {
+      _undoOrRedoWhole(redo: redo);
+
+      return;
+    }
+
+    final int state = undoRedoController.currentState;
+    final List<MPTextUndoStep> undoneText = redo
+        ? undoRedoController.undoneText
+        : const <MPTextUndoStep>[];
+    final List<MPTextUndoStep> editSteps = undoneText.isNotEmpty
+        ? undoneText
+        : redo
+        ? MPTextUndoStepsAux.inverseOfAll(
+            undoRedoController.nextRedo!.textSteps,
+          )
+        : undoRedoController.nextUndo!.textSteps;
+
+    bool isCurrent() =>
+        !_disposed &&
+        (_editMode == TH2EditMode.canvas) &&
+        (undoRedoController.currentState == state);
+
+    /// More than one step only while the text says the same drawing, as when
+    /// a step only is what Mapiah tidied.
+    for (int count = 1; count <= editSteps.length; count++) {
+      /// The other end of a text edit is a drawing of the history.
+      if (undoneText.isEmpty && (count == editSteps.length)) {
+        break;
+      }
+
+      final TH2CanvasTextStep? step = undoneText.isNotEmpty
+          ? TH2CanvasTextStep.intoUndoneText(
+              initialContent: content,
+              initialLineMap: lineMap,
+              undoneText: undoneText,
+              count: count,
+              isCurrent: isCurrent,
+            )
+          : TH2CanvasTextStep.intoTextEdit(
+              initialContent: content,
+              initialLineMap: lineMap,
+              editSteps: editSteps,
+              count: count,
+              redo: redo,
+              isCurrent: isCurrent,
+            );
+
+      if (step == null) {
+        break;
+      }
+
+      final TH2TextApplyResult result = await applyTextContent(
+        step.content,
+        session: step,
+      );
+
+      switch (result) {
+        case TH2TextApplyUnchanged():
+          continue;
+        case TH2TextApplyCancelled():
+          return;
+        case TH2TextApplyApplied():
+          _undoRedoDone();
+          _selectChangedElements(undoRedoController.lastTextEditMPIDs);
+          triggerAllElementsRedraw();
+
+          return;
+        case TH2TextApplyRejected():
+          _undoRedoDone();
+          _showTextOfHistoryStep(
+            baseline: TH2TextEditBaseline(content: content, lineMap: lineMap),
+            undoneText: undoneText,
+            redo: redo,
+            count: count,
+            rejected: result,
+          );
+
+          return;
+      }
+    }
+
+    if (undoneText.isNotEmpty) {
+      undoRedoController.dropUndoneText();
+      updateUndoRedoStatus();
+    } else {
+      _undoOrRedoWhole(redo: redo);
+    }
+  }
+
+  /// Opens text mode on a text of the history that has errors, [count] steps
+  /// away from the drawing's.
+  void _showTextOfHistoryStep({
+    required TH2TextEditBaseline baseline,
+    required List<MPTextUndoStep> undoneText,
+    required bool redo,
+    required int count,
+    required TH2TextApplyRejected rejected,
+  }) {
+    _installTextSessionOnEntry(baseline);
+
+    final TH2TextEditController session = _textEditController!;
+
+    if (undoneText.isNotEmpty) {
+      undoRedoController.dropUndoneText();
+      session.redoUndoneText(undoneText, count: count);
+    } else {
+      session.stepIntoTextEdit(
+        (redo ? undoRedoController.nextRedo : undoRedoController.nextUndo)!
+            .textSteps,
+        redo: redo,
+        count: count,
+      );
+    }
+
+    session.isShownByHistory = true;
+    session.showDiagnostics(rejected.diagnostics, content: rejected.content);
+    _showUserMessage(mpLocator.appLocalizations.th2TextShownByHistoryMessage);
+    _focusActiveNodeAfterFrame(TH2EditMode.text);
+  }
+
+  @override
+  Future<void> followTextHistory({required bool redo}) async {
+    await _operationGate.run<void>(() async {
+      await _followTextHistoryGated(redo: redo);
+      await _dropQueuedHistoryKeys();
+    });
+  }
+
+  Future<void> _followTextHistoryGated({required bool redo}) async {
+    final TH2TextEditController? session = _openTextSession;
+
+    if ((session == null) || !session.isShownByHistory) {
+      return;
+    }
+
+    final Set<int> changedMPIDs = <int>{};
+
+    if (session.isLoadedTextEditFinished(redo: redo)) {
+      final MPUndoStep? step = redo
+          ? undoRedoController.nextRedo
+          : undoRedoController.nextUndo;
+
+      if (step != null) {
+        changedMPIDs.addAll(
+          MPCommandChangedElementsAux.changedElementMPIDs(
+            step.command.undoCommand,
+            th2File: _th2File,
+          ),
+        );
+      }
+
+      _traverseHistoryInTextMode(session, redo: redo, followsText: true);
+
+      if (!session.isOpen) {
+        return;
+      }
     }
 
     acquireBufferLock();
 
     try {
+      final TH2TextApplyResult result = await applyTextContent(
+        session.content,
+        session: session,
+        lockBufferOnAccept: true,
+      );
+
+      if (_disposed || !session.isOpen) {
+        return;
+      }
+
+      switch (result) {
+        case TH2TextApplyRejected():
+          session.showDiagnostics(result.diagnostics, content: result.content);
+        case TH2TextApplyCancelled():
+          return;
+        case TH2TextApplyApplied():
+        case TH2TextApplyUnchanged():
+          if (result is TH2TextApplyApplied) {
+            changedMPIDs.addAll(undoRedoController.lastTextEditMPIDs);
+          }
+
+          _returnToCanvas();
+          _undoRedoDone();
+          _selectChangedElements(changedMPIDs);
+          triggerAllElementsRedraw();
+          _focusActiveNodeAfterFrame(TH2EditMode.canvas);
+      }
+    } finally {
+      releaseBufferLock();
+    }
+  }
+
+  @override
+  Future<void> finishLoadedTextEdit({required bool redo}) async {
+    await _operationGate.run<void>(() async {
+      final TH2TextEditController? session = _openTextSession;
+
+      /// The text may have changed while the operation waited.
+      if ((session != null) && session.isLoadedTextEditFinished(redo: redo)) {
+        _traverseHistoryInTextMode(session, redo: redo, followsText: true);
+      }
+    });
+  }
+
+  /// Undoes or redoes the drawing's next step in text mode, inside a gated
+  /// operation, and starts [session] again from the drawing. With
+  /// [followsText], the session's text already is the resulting one.
+  void _traverseHistoryInTextMode(
+    TH2TextEditController session, {
+    required bool redo,
+    required bool followsText,
+  }) {
+    acquireBufferLock();
+
+    try {
       final int cursorLine = session.cursorLine;
       final int cursorColumn = session.cursorColumn;
+      final List<MPTextUndoStep> undoneText = session.undoneTextSteps;
       final TH2TextLineMap lineMap = session.initialLineMap;
       final int? ownerMPID = lineMap.ownerOfLine(cursorLine);
       ({int mpID, int ownLineIndex})? anchor;
 
-      if ((ownerMPID != null) && (ownerMPID != _th2File.mpID)) {
+      /// After a loaded text edit, the cursor is already at its change.
+      if (!followsText && (ownerMPID != null) && (ownerMPID != _th2File.mpID)) {
         final int ownLineIndex = lineMap
             .ownLinesOf(ownerMPID)
             .indexOf(cursorLine);
@@ -3359,6 +3929,10 @@ abstract class TH2FileEditControllerBase
           }
         });
         syncControllersWithModel(initialSetup: false);
+
+        if (followsText && !redo) {
+          undoRedoController.keepUndoneText(undoneText);
+        }
 
         final TH2TextEditBaseline baseline = _prepareTextSession(
           cursorLine: cursorLine,
@@ -3514,6 +4088,8 @@ abstract class TH2FileEditControllerBase
     while (true) {
       /// Unchanged text.
       if (!isRawSession && (content == session.initialContent)) {
+        undoRedoController.keepUndoneText(session.undoneTextSteps);
+
         if (lockBufferOnAccept) {
           session.lockBuffer();
         }
@@ -3571,8 +4147,42 @@ abstract class TH2FileEditControllerBase
 
     /// The text normalizes back to the live text: the line numbers carry
     /// over.
+    /// What Mapiah tidies in the text is a step of its own.
+    final List<MPTextUndoStep> tidySteps = MPTextUndoStepsAux.between(
+      session.content,
+      result.normalizedText,
+    );
+    final List<MPTextUndoStep> sessionUndoneSteps = session.undoneTextSteps;
+    final List<MPTextUndoStep> undoneText = sessionUndoneSteps.isEmpty
+        ? sessionUndoneSteps
+        : <MPTextUndoStep>[
+            ...MPTextUndoStepsAux.inverseOfAll(tidySteps),
+            ...sessionUndoneSteps,
+          ];
+
     if (result.normalizedText == session.initialContent) {
+      undoRedoController.keepUndoneText(undoneText);
+
       return TH2TextApplyUnchanged(session.initialLineMap, cursorLine);
+    }
+
+    final TH2LoadedTextEdit? loadedEdit = session.loadedTextEdit;
+
+    /// Halfway through a text edit, but the drawing is the one of its other
+    /// end: the edit is undone or redone.
+    if ((loadedEdit != null) &&
+        (result.normalizedText == loadedEdit.otherEndText)) {
+      runAuthorizedMutation<void>(() {
+        if (loadedEdit.isRedo) {
+          redo();
+        } else {
+          undo();
+        }
+      });
+      syncControllersWithModel(initialSetup: false);
+      undoRedoController.keepUndoneText(undoneText);
+
+      return TH2TextApplyApplied(serializeForTextMode().$2, cursorLine);
     }
 
     final Map<String, dynamic> before = _th2File.toMap();
@@ -3600,11 +4210,23 @@ abstract class TH2FileEditControllerBase
       'The remapped snapshot does not write the normalized text.',
     );
 
+    final List<MPTextUndoStep> sessionSteps = session.textSteps;
+
     runAuthorizedMutation<void>(
-      () => execute(
-        MPReplaceTH2FileContentsCommand(before: before, after: after),
+      () => _executeTextEdit(
+        before: before,
+        after: after,
+        text: result.normalizedText,
+
+        /// Unknown steps: the edit is undone whole.
+        textSteps: sessionSteps.isEmpty
+            ? sessionSteps
+            : <MPTextUndoStep>[...sessionSteps, ...tidySteps],
+        tidySteps: tidySteps,
+        loadedEdit: loadedEdit,
       ),
     );
+    undoRedoController.keepUndoneText(undoneText);
 
     final (String liveText, TH2TextLineMap liveMap) = serializeForTextMode();
 
@@ -3713,7 +4335,7 @@ abstract class TH2FileEditControllerBase
       }
 
       try {
-        _writeFile(_localFile());
+        _writeFile(_th2File.filename);
         _commitSave();
         _th2File.isNewFile = false;
         overlayWindowController.closeAutoDismissOverlayWindows();
@@ -3872,15 +4494,14 @@ abstract class TH2FileEditControllerBase
     /// From here to the end of the write everything is synchronous.
     final String previousFilename = _th2File.isNewFile ? '' : originalFilename;
     final List<THElement> replacedImages = <THElement>[];
+    final ({List<MPUndoStep> undos, List<MPUndoStep> redos}) rebasedSteps;
 
     try {
       if (appendsExtension) {
         beforeSaveAsExtensionRenameForTesting?.call();
 
-        final File selectedFile = File(pickedPath);
-
-        if (selectedFile.existsSync()) {
-          selectedFile.renameSync(filePath);
+        if (fileSystem.fileExistsSync(pickedPath)) {
+          fileSystem.renameFileSync(source: pickedPath, destination: filePath);
         }
       }
 
@@ -3891,7 +4512,20 @@ abstract class TH2FileEditControllerBase
         newTH2Filename: filePath,
         replacedImages: replacedImages,
       );
-      _writeFile(File(filePath));
+      rebasedSteps = undoRedoController.stepsWithImagePaths(
+        newPathOf: (String imageFilename) => _rebasedImagePath(
+          imageFilename,
+          oldTH2Filename: previousFilename,
+          newTH2Filename: filePath,
+        ),
+        changedImageMPIDs: replacedImages.map((THElement image) => image.mpID),
+        textOf: (Map<String, dynamic> contents) => TH2FileWriter().serialize(
+          TH2File.fromMap(contents),
+          includeEmptyLines: _savedIncludeEmptyLines,
+          useOriginalRepresentation: _savedUseOriginalRepresentation,
+        ),
+      );
+      _writeFile(filePath);
     } catch (_) {
       _restoreAfterFailedSaveAs(
         originalFilename: originalFilename,
@@ -3908,6 +4542,7 @@ abstract class TH2FileEditControllerBase
       oldFilename: originalFilename,
       newFilename: filePath,
     );
+    undoRedoController.installSteps(rebasedSteps);
     _commitSave();
 
     if (acceptedCursorLine != null) {
@@ -3945,8 +4580,11 @@ abstract class TH2FileEditControllerBase
       /// raw session, if any, is left as it is.
       if (!appendsExtension && (otherBrokenSourceBytes != null)) {
         try {
-          File(other.th2File.filename)
-              .writeAsBytesSync(otherBrokenSourceBytes, flush: true);
+          other.fileSystem.writeAsBytesSync(
+            other.th2File.filename,
+            otherBrokenSourceBytes,
+            flush: true,
+          );
           restored = true;
         } catch (error, stackTrace) {
           mpLocator.mpLog.e(
@@ -3961,7 +4599,7 @@ abstract class TH2FileEditControllerBase
         (other.loadError == null) &&
         !other.hasUnsavedChanges) {
       try {
-        other._writeFile(File(other.th2File.filename));
+        other._writeFile(other.th2File.filename);
         restored = true;
       } catch (error, stackTrace) {
         mpLocator.mpLog.e(
@@ -4032,6 +4670,23 @@ abstract class TH2FileEditControllerBase
     setFilename(_th2File.filename);
   }
 
+  /// The path of the image [imageFilename] of the file [oldTH2Filename],
+  /// empty for a new file, once the file is [newTH2Filename].
+  static String _rebasedImagePath(
+    String imageFilename, {
+    required String oldTH2Filename,
+    required String newTH2Filename,
+  }) => oldTH2Filename.isEmpty
+      ? MPDirectoryAux.relativePathFromReferencePath(
+          referencePath: newTH2Filename,
+          targetPath: imageFilename,
+        )
+      : MPDirectoryAux.rebaseRelativePath(
+          oldReferencePath: oldTH2Filename,
+          newReferencePath: newTH2Filename,
+          filename: imageFilename,
+        );
+
   /// Rebases the image paths for the new file name, adding each replaced
   /// image object to [replacedImages].
   void _rebaseImportedImagePathsForSaveAs({
@@ -4044,16 +4699,11 @@ abstract class TH2FileEditControllerBase
         .toList();
 
     for (final MPRuntimeImageInsertConfigMixin image in images) {
-      final String rebasedFilename = oldTH2Filename.isEmpty
-          ? MPDirectoryAux.relativePathFromReferencePath(
-              referencePath: newTH2Filename,
-              targetPath: image.filename,
-            )
-          : MPDirectoryAux.rebaseRelativePath(
-              oldReferencePath: oldTH2Filename,
-              newReferencePath: newTH2Filename,
-              filename: image.filename,
-            );
+      final String rebasedFilename = _rebasedImagePath(
+        image.filename,
+        oldTH2Filename: oldTH2Filename,
+        newTH2Filename: newTH2Filename,
+      );
 
       if (rebasedFilename == image.filename) {
         continue;
@@ -4075,10 +4725,11 @@ abstract class TH2FileEditControllerBase
     }
   }
 
-  /// Encodes the model and writes it to [file]. Changes nothing else.
-  void _writeFile(File file) {
+  /// Encodes the model and writes it to the file at [path]. Changes nothing
+  /// else.
+  void _writeFile(String path) {
     if (keepsDiskLineMaps) {
-      _writeFileKeepingLineMap(file);
+      _writeFileKeepingLineMap(path);
 
       return;
     }
@@ -4086,13 +4737,13 @@ abstract class TH2FileEditControllerBase
     final Uint8List encodedContent = _encodedFileContents();
 
     beforeWriteFileForTesting?.call();
-    file.writeAsBytesSync(encodedContent, flush: true);
+    fileSystem.writeAsBytesSync(path, encodedContent, flush: true);
   }
 
   /// Writes the file as [_writeFile] does and keeps the writer's map of the
   /// written text as [diskLineMap]. A text that can't have a line map (a
   /// lone `\r` line ending) is written all the same, without a map.
-  void _writeFileKeepingLineMap(File file) {
+  void _writeFileKeepingLineMap(String path) {
     final String lineEnding = _th2File.lineEnding;
     final bool canMapLines =
         (lineEnding == mpUnixLineBreak) || (lineEnding == mpWindowsLineBreak);
@@ -4112,23 +4763,17 @@ abstract class TH2FileEditControllerBase
         : MPEncodingAux.encode(text, _th2File.encoding);
 
     beforeWriteFileForTesting?.call();
-    file.writeAsBytesSync(encodedContent, flush: true);
+    fileSystem.writeAsBytesSync(path, encodedContent, flush: true);
     _diskLineMap = lineMap;
   }
 
-  /// The bookkeeping of a successful write.
+  /// The bookkeeping of a successful write. The undo history is kept.
   @action
   void _commitSave() {
-    undoRedoController.clearUndoRedoStack();
+    undoRedoController.markSaved();
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
     _diskTextRevision++;
-  }
-
-  File _localFile() {
-    final String filename = _th2File.filename;
-
-    return File(filename);
   }
 
   @action
@@ -4137,10 +4782,52 @@ abstract class TH2FileEditControllerBase
   }
 
   @action
-  void execute(MPCommand command) {
-    undoRedoController.execute(command);
+  void _executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
+  }) {
+    undoRedoController.executeTextEdit(
+      before: before,
+      after: after,
+      text: text,
+      textSteps: textSteps,
+      tidySteps: tidySteps,
+      loadedEdit: loadedEdit,
+    );
     elementEditController.updateControllersAfterElementEditPartial();
     elementEditController.updateControllersAfterElementEditFinal();
+    updateUndoRedoStatus();
+  }
+
+  /// [undoGroupID] is the run of the project command [command] is part of.
+  @action
+  void execute(MPCommand command, {int? undoGroupID}) {
+    final int revisionBefore = _modelRevision;
+
+    undoRedoController.execute(command, groupID: undoGroupID);
+    elementEditController.updateControllersAfterElementEditPartial();
+
+    /// What a move changes is known, and is usually only what is selected:
+    /// the rest of the drawing isn't drawn again.
+    final Set<int>? movedMPIDs =
+        MPCommandChangedElementsAux.movedPointAndLineMPIDs(
+          command,
+          th2File: _th2File,
+        );
+    final bool isMoveHandled =
+        (movedMPIDs != null) &&
+        baseLayersRecordingAux.updateAfterMove(
+          movedMPIDs,
+          revisionBefore: revisionBefore,
+        );
+
+    elementEditController.updateControllersAfterElementEditFinal(
+      redrawsNonSelectedElements: !isMoveHandled,
+    );
     updateUndoRedoStatus();
   }
 
@@ -4156,13 +4843,15 @@ abstract class TH2FileEditControllerBase
 
     _autosaveModelRevision++;
 
-    _hasUndo = undoRedoController.hasUndo;
-    _hasRedo = undoRedoController.hasRedo;
-    _undoDescription = appLocalizations.th2FileEditPageUndo(
-      undoRedoController.undoDescription,
+    _hasUndoStep = undoRedoController.hasUndo;
+    _hasRedoStep =
+        undoRedoController.hasRedo || undoRedoController.undoneText.isNotEmpty;
+    _hasUnsavedSteps = undoRedoController.hasUnsavedSteps;
+    _undoStepDescription = MPShortcut.undo.tooltip(
+      appLocalizations.th2FileEditPageUndo(undoRedoController.undoDescription),
     );
-    _redoDescription = appLocalizations.th2FileEditPageRedo(
-      undoRedoController.redoDescription,
+    _redoStepDescription = MPShortcut.redo.tooltip(
+      appLocalizations.th2FileEditPageRedo(undoRedoController.redoDescription),
     );
   }
 
@@ -4173,14 +4862,167 @@ abstract class TH2FileEditControllerBase
     overlayWindowController.clearOverlayWindows();
   }
 
+  /// What undoing or redoing [step] will change. Null when nothing should be
+  /// selected after it.
+  _TH2HistoryChange? _changeOfStep(MPUndoStep? step) {
+    final MPTH2FileEditStateType stateType = stateController.state.type;
+
+    if ((step == null) ||
+        (_editMode != TH2EditMode.canvas) ||
+        _draggingStates.contains(stateType)) {
+      return null;
+    }
+
+    final bool isEditingLine =
+        (stateType == MPTH2FileEditStateType.editSingleLine) &&
+        selectionController.isSingleLineSelected();
+
+    return (
+      changedMPIDs: MPCommandChangedElementsAux.changedElementMPIDs(
+        step.command.undoCommand,
+        th2File: _th2File,
+      ),
+      editedLineMPID: isEditingLine
+          ? selectionController.mpSelectedElementsLogical.keys.first
+          : null,
+      lineSegments: isEditingLine
+          ? selectionController
+                .getSelectedLine()
+                .getLineSegments(_th2File)
+                .map((THLineSegment lineSegment) => lineSegment.copyWith())
+                .toList()
+          : const <THLineSegment>[],
+      endControlPointTypes: selectionController.selectedEndControlPoints.map(
+        (int mpID, MPSelectedEndControlPoint point) =>
+            MapEntry<int, MPEndControlPointType>(mpID, point.type),
+      ),
+    );
+  }
+
+  /// Selects what an undo or a redo changed. Goes on editing a line when it is
+  /// all that changed.
+  void _selectChange(_TH2HistoryChange? change) {
+    if (change == null) {
+      return;
+    }
+
+    _selectChangedElements(change.changedMPIDs);
+
+    if ((change.editedLineMPID != null) &&
+        selectionController.isSingleLineSelected() &&
+        selectionController.isElementSelectedByMPID(change.editedLineMPID!)) {
+      final Map<int, MPEndControlPointType> changedPoints =
+          MPCommandChangedElementsAux.changedLinePoints(
+            before: change.lineSegments,
+            after: selectionController.getSelectedLine().getLineSegments(
+              _th2File,
+            ),
+            selected: change.endControlPointTypes,
+          );
+
+      _editSelectedLineAgain(
+        changedPoints.isEmpty ? change.endControlPointTypes : changedPoints,
+      );
+    }
+  }
+
+  /// Selects the visible elements of [mpIDs] that are still in the drawing.
+  /// Only the elements of the active scrap can be selected: when none of them
+  /// is in it, the scrap of the first one becomes the active one. Without
+  /// points, lines and areas, selects the scraps.
+  @action
+  void _selectChangedElements(Set<int> mpIDs) {
+    final List<THElement> scraps = <THElement>[];
+    final List<THElement> elements = <THElement>[];
+
+    for (final THElement element
+        in MPCommandChangedElementsAux.selectableElements(
+          mpIDs,
+          th2File: _th2File,
+        )) {
+      if (element is THScrap) {
+        scraps.add(element);
+      } else if (hideElementController.isElementVisible(element.mpID) &&
+          hideElementController.isScrapVisible(element.parentMPID)) {
+        elements.add(element);
+      }
+    }
+
+    if (elements.isEmpty) {
+      if (scraps.isNotEmpty) {
+        selectionController.clearSelectedScraps();
+        for (final THElement scrap in scraps) {
+          selectionController.toggleSelectedScrap(scrap.mpID);
+        }
+      }
+
+      return;
+    }
+
+    elementEditController.updateControllersAfterElementEditPartial();
+
+    if (!elements.any(isFromActiveScrap)) {
+      setActiveScrap(elements.first.parentMPID);
+    }
+
+    selectionController.setSelectedElements(
+      elements.where(isFromActiveScrap).toList(),
+      setState: true,
+    );
+  }
+
+  /// Goes back to editing the selected line, and selects the end and control
+  /// points of [endControlPointTypes] that it still has.
+  @action
+  void _editSelectedLineAgain(
+    Map<int, MPEndControlPointType> endControlPointTypes,
+  ) {
+    stateController.setState(MPTH2FileEditStateType.editSingleLine);
+
+    for (final THLineSegment lineSegment
+        in selectionController.getSelectedLine().getLineSegments(_th2File)) {
+      final MPEndControlPointType? type =
+          endControlPointTypes[lineSegment.mpID];
+
+      if (type == null) {
+        continue;
+      }
+
+      /// An end point stays selected when its line segment changes between
+      /// straight and Bézier curve.
+      if (MPElementEditAux.isEndPoint(type)) {
+        selectionController.addSelectedEndPoints(<THLineSegment>[lineSegment]);
+      } else if (lineSegment is THBezierCurveLineSegment) {
+        selectionController.addSelectedEndControlPoint(
+          MPSelectableEndControlPoint(
+            lineSegment: lineSegment,
+            position: (type == MPEndControlPointType.controlPoint1)
+                ? lineSegment.controlPoint1.coordinates
+                : lineSegment.controlPoint2.coordinates,
+            type: type,
+            th2fileEditController: this as TH2FileEditController,
+          ),
+        );
+      }
+    }
+
+    selectionController.updateSelectableEndAndControlPoints();
+    triggerEditLineRedraw();
+  }
+
   /// Does nothing in text mode, outside an authorized canvas traversal.
   void undo() {
     if (!isModelMutationAllowed) {
       return;
     }
 
+    final _TH2HistoryChange? change = _changeOfStep(
+      undoRedoController.nextUndo,
+    );
+
     undoRedoController.undo();
     _undoRedoDone();
+    _selectChange(change);
   }
 
   /// Does nothing in text mode, outside an authorized canvas traversal.
@@ -4189,8 +5031,13 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
+    final _TH2HistoryChange? change = _changeOfStep(
+      undoRedoController.nextRedo,
+    );
+
     undoRedoController.redo();
     _undoRedoDone();
+    _selectChange(change);
   }
 
   int get undoCount => undoRedoController.undoCount;
@@ -4219,14 +5066,22 @@ abstract class TH2FileEditControllerBase
     isInteractiveLineSimplificationDialogOpen.value = true;
 
     final BuildContext context = getTH2FileWidgetBuildContext();
+    final bool opensInPanel = mpLocator.mpWindowHost.supportsDetachedPanels;
     final MPInteractiveLineSimplificationDialogResult? result =
         await showDialog<MPInteractiveLineSimplificationDialogResult>(
           context: context,
-          barrierDismissible: true,
+          barrierDismissible: !opensInPanel,
+          barrierColor: opensInPanel ? Colors.transparent : null,
+          useSafeArea: !opensInPanel,
           builder: (BuildContext dialogContext) {
-            return MPInteractiveLineSimplificationDialogWidget(
-              th2FileEditController: this as TH2FileEditController,
-            );
+            return opensInPanel
+                ? MPDetachedLineSimplificationWidget(
+                    th2FileEditController: this as TH2FileEditController,
+                  )
+                : MPInteractiveLineSimplificationDialogWidget(
+                    th2FileEditController: this as TH2FileEditController,
+                    onResult: Navigator.of(dialogContext).pop,
+                  );
           },
         );
 
@@ -4304,6 +5159,33 @@ abstract class TH2FileEditControllerBase
     stateController.state.setCursor();
   }
 
+  /// Works out the mouse pointer again after the frame, once for all the
+  /// changes made until then.
+  void _scheduleCursorRefresh() {
+    if (_isCursorRefreshScheduled || !_isMousePositionOnCanvas) {
+      return;
+    }
+
+    _isCursorRefreshScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _isCursorRefreshScheduled = false;
+
+      if (_disposed || !_isMousePositionOnCanvas) {
+        return;
+      }
+
+      stateController.state.setCursor();
+    });
+  }
+
+  /// The mouse position isn't updated during a drag: this is where it ends.
+  /// Outside the drawing area, the last position remains.
+  void performSetMousePositionAfterDrag(Offset position) {
+    if (_isMousePositionOnCanvas && _screenBoundingBox.contains(position)) {
+      performSetMousePosition(position);
+    }
+  }
+
   @action
   void executeMPCommandList(
     List<MPCommand> commandList,
@@ -4326,11 +5208,12 @@ abstract class TH2FileEditControllerBase
   void setFilename(String filename) {
     _th2File.filename = filename;
 
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
   }
 
   /// Updates the displayed scrap name to match the active scrap.
-  void _updateCurrentScrapName() {
+  @action
+  void updateCurrentScrapName() {
     if (_activeScrapID > 0) {
       final THScrap scrap = _th2File.scrapByMPID(_activeScrapID);
 
@@ -4382,6 +5265,23 @@ abstract class TH2FileEditControllerBase
 
     return overlayWindowController
         .globalKeyWidgetKeyByType[MPGlobalKeyWidgetType.th2FileWidget]!;
+  }
+
+  /// Moves the mouse pointer to [canvasPosition], unless it is outside the
+  /// visible part of the canvas.
+  void movePointerToCanvasPosition(Offset canvasPosition) {
+    final RenderObject? canvasRenderObject = overlayWindowController
+        .globalKeyWidgetKeyByType[MPGlobalKeyWidgetType.th2FileWidget]
+        ?.currentContext
+        ?.findRenderObject();
+    final Offset screenPosition = offsetCanvasToScreen(canvasPosition);
+
+    if ((canvasRenderObject is! RenderBox) ||
+        !canvasRenderObject.size.contains(screenPosition)) {
+      return;
+    }
+
+    MPDesktopAux.movePointer(canvasRenderObject.localToGlobal(screenPosition));
   }
 
   BuildContext getTH2FileWidgetBuildContext() {

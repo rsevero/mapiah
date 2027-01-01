@@ -65,7 +65,7 @@ void main() {
     addTearDown(project.delete);
   });
 
-  testWidgets('Ctrl+] brings the selected point forward', (
+  testWidgets('the keys change the order of the selected point', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1600, 1000);
@@ -112,6 +112,30 @@ void main() {
     expect(movableOrder(), <String>['p1', 'p3', 'l1']);
     controller.undo();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
+
+    // An undo clears the selection.
+    await tester.tap(row('p3'));
+    await tester.pump();
+    controller.th2FileFocusNode.requestFocus();
+    await tester.pump();
+
+    for (final (LogicalKeyboardKey key, bool isShift, List<String> order)
+        in <(LogicalKeyboardKey, bool, List<String>)>[
+          (LogicalKeyboardKey.pageUp, false, <String>['p1', 'p3', 'l1']),
+          (LogicalKeyboardKey.pageDown, false, <String>['p1', 'l1', 'p3']),
+          (LogicalKeyboardKey.pageUp, true, <String>['p3', 'p1', 'l1']),
+          (LogicalKeyboardKey.pageDown, true, <String>['p1', 'l1', 'p3']),
+        ]) {
+      if (isShift) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.sendKeyEvent(key);
+      if (isShift) {
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.pump();
+      expect(movableOrder(), order, reason: '${key.keyLabel}, $isShift');
+    }
   });
   testWidgets(
     'Ctrl+] reorders a selected scrap without changing active scrap',

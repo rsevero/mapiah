@@ -1,118 +1,792 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Página inicial do espaço de trabalho, onde são apresentados a árvore do projeto, as abas de arquivos e as ações principais.
+Esta é a página principal do Mapiah. A árvore do projeto fica à esquerda, e os arquivos abertos ficam em abas ao lado dela.
+
+É novo no Mapiah? Comece por [Abrir um projeto ou um arquivo](#abrir-um-projeto-ou-um-arquivo) ou [Novo projeto](#novo-projeto).
+
+<!-- keys-note -->
+
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
+
+<!-- /keys-note -->
+
+No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o Mapiah. Para selecionar várias linhas, use Command+clique.
 
 A documentação completa para impressão, incluindo instruções de instalação, páginas de ajuda e atalhos de teclado, está em `Mapiah-Guia_do_usuario-pt.pdf` na raiz do [repositório do Mapiah](https://github.com/rsevero/mapiah). Uma cópia acompanha cada versão lançada.
 
-_Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nas menções de atalhos abaixo usa-se "Ctrl" por brevidade._
+## Índice
+- [Índice](#índice)
+- [Abrir arquivos](#abrir-arquivos)
+  - [Abrir um projeto ou um arquivo](#abrir-um-projeto-ou-um-arquivo)
+  - [Projetos e arquivos recentes](#projetos-e-arquivos-recentes)
+- [Novo projeto](#novo-projeto)
+- [Árvore do projeto](#árvore-do-projeto)
+  - [Abrir arquivos pela árvore](#abrir-arquivos-pela-árvore)
+  - [Encontrar uma linha da árvore](#encontrar-uma-linha-da-árvore)
+  - [Erros e avisos](#erros-e-avisos)
+  - [Onde os arquivos são procurados](#onde-os-arquivos-são-procurados)
+- [Arquivos do projeto](#arquivos-do-projeto)
+  - [Adicionar um novo arquivo](#adicionar-um-novo-arquivo)
+  - [Criar um arquivo ausente](#criar-um-arquivo-ausente)
+  - [Arquivos não incluídos no projeto](#arquivos-não-incluídos-no-projeto)
+  - [Incluir vários arquivos de uma vez](#incluir-vários-arquivos-de-uma-vez)
+  - [Remover um arquivo do projeto](#remover-um-arquivo-do-projeto)
+- [Comandos do projeto](#comandos-do-projeto)
+  - [Equiparar bases](#equiparar-bases)
+  - [Fixar uma base](#fixar-uma-base)
+  - [Sistemas de coordenadas](#sistemas-de-coordenadas)
+  - [Juntar](#juntar)
+  - [Listar e editar joins](#listar-e-editar-joins)
+  - [Renomear uma base](#renomear-uma-base)
+  - [Renomear um croqui](#renomear-um-croqui)
+  - [Renomear uma topografia](#renomear-uma-topografia)
+  - [Renomear um arquivo](#renomear-um-arquivo)
+  - [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto)
+- [Executar Therion](#executar-therion)
+- [Salvar, atualizar e fechar](#salvar-atualizar-e-fechar)
+  - [Salvar todos](#salvar-todos)
+  - [Atualizar projeto](#atualizar-projeto)
+  - [Alterações não salvas](#alterações-não-salvas)
+- [Barra superior](#barra-superior)
+  - [Localizar em uma página de ajuda](#localizar-em-uma-página-de-ajuda)
+- [Tamanho e posição da janela](#tamanho-e-posição-da-janela)
+- [Recuperação após travamento](#recuperação-após-travamento)
+  - [Como o trabalho volta](#como-o-trabalho-volta)
+  - [Vários projetos](#vários-projetos)
+  - [Onde ficam os backups](#onde-ficam-os-backups)
+- [Abrir arquivos pelo gerenciador de arquivos](#abrir-arquivos-pelo-gerenciador-de-arquivos)
+- [Argumentos de linha de comando](#argumentos-de-linha-de-comando)
+  - [Argumentos posicionais](#argumentos-posicionais)
+  - [Argumentos nomeados](#argumentos-nomeados)
 
-## Fluxo do projeto
+## Abrir arquivos
 
-**Abrir projeto/arquivo** é o ponto de entrada normal para um projeto Therion. Selecione qualquer arquivo de configuração raiz, inclusive um arquivo sem a extensão `.thconfig`. O Mapiah carrega esse arquivo e segue recursivamente suas referências `source`, `input` e relacionadas na árvore do projeto. Abrir outro projeto substitui a árvore carregada; o ciclo de vida habitual das abas de arquivo é preservado.
+### Abrir um projeto ou um arquivo
 
-**Abrir projeto/arquivo** também abre arquivos Therion avulsos, pela extensão:
-* um arquivo `.th` abre como um projeto sem arquivo de configuração: a árvore do projeto mostra seus surveys, centrelines e os arquivos que ele inclui com `input`, e abri-lo substitui o projeto carregado, como para uma configuração;
-* um arquivo `.th2` abre numa aba para desenho, listado em _Arquivos abertos fora do projeto_, e o projeto carregado continua aberto. Um `.th2` do projeto carregado abre a sua aba, como quando você clica nele na árvore do projeto.
+Para abrir um projeto Therion, pressione Ctrl+O e escolha o arquivo de configuração dele. Sem projeto aberto, você também pode clicar em _Abrir projeto/arquivo_ na árvore do projeto. O Mapiah carrega esse arquivo e todos os arquivos que ele lê, e os mostra na árvore do projeto.
 
-Qualquer outro arquivo é lido como arquivo de configuração, seja qual for o nome ou a extensão. O Therion precisa de um arquivo de configuração para executar, por isso **Executar Therion** fica desabilitado enquanto a aba ativa for um `.th2` fora do projeto carregado, ou qualquer arquivo de um projeto aberto a partir de um `.th`.
+O que abre depende do arquivo:
 
-**Projetos/arquivos recentes**: o Mapiah lembra os projetos que você abre, seja como for que os abra, e os arquivos `.th` e `.th2` que você abre avulsos (com **Abrir projeto/arquivo**, por esta lista ou pela linha de comando), cada um uma vez, do aberto mais recentemente ao mais antigo, tantos quantos a configuração _Projetos/arquivos recentes_ indicar (5 por padrão). Um `.th2` aberto clicando nele na árvore do projeto não é lembrado: o seu projeto é. Um projeto cujo arquivo raiz não existe, ou que não pôde ser carregado, não é lembrado, nem um `.th2` que não existe. O ícone de cada item diz o que ele é: um relógio para um projeto, uma folha de texto para um `.th` e uma caneta para um `.th2`. Quando nenhum projeto está aberto, a árvore do projeto os lista abaixo dos seus botões; clique em um para abri-lo. Com um projeto aberto, o botão _Abrir projeto/arquivo recente_ (ícone de relógio) na linha de cima da árvore do projeto também os lista; o projeto aberto fica marcado e não pode ser escolhido, enquanto um `.th2` aberto pode, para mostrar a sua aba. Abrir um projeto ou `.th` recente pergunta primeiro sobre os arquivos não salvos do projeto aberto, como faz **Abrir projeto/arquivo**; abrir um `.th2` não pergunta, já que o projeto aberto continua aberto. Um projeto cujo arquivo não é mais encontrado, por exemplo num disco que não está conectado, continua na lista, mas aparece desabilitado, com "Não encontrado" abaixo do nome. _Limpar lista_, no fim do menu do botão, esvazia a lista.
+* **Um arquivo `.th2`** abre numa aba para desenho. O projeto aberto continua aberto. Um arquivo que não faz parte dele aparece em _Arquivos abertos fora do projeto_.
+* **Um arquivo `.th`** abre como um projeto sem arquivo de configuração. A árvore do projeto mostra as topografias e poligonais dele e os arquivos que ele lê com `input`.
+* **Qualquer outro arquivo** abre como o arquivo de configuração de um projeto, seja qual for o nome ou a extensão.
 
-**Novo projeto**, na árvore do projeto quando nenhum projeto está aberto, cria um pequeno projeto Therion e o abre. Escolha a _Pasta do projeto_: _Procurar..._ escolhe uma pasta que já existe, e _Criar pasta_ pede um nome e cria uma nova pasta dentro da escolhida (ou, antes de escolher alguma, dentro da última pasta que você usou), e a escolhe. Nenhuma pasta está escolhida quando a caixa de diálogo abre. O Mapiah nunca cria a pasta do projeto por conta própria: o projeto vai na pasta escolhida, e o nome da pasta é o nome do projeto. Ele dá nome aos arquivos e é o id da topografia, por isso precisa ser um id válido do Therion: apenas letras sem acento, dígitos, `_` e `-`, sem começar com `-`, com no máximo 64 caracteres. A caixa de diálogo mostra o nome do projeto e lista os arquivos antes de criá-los:
+Só um projeto pode estar aberto. Abrir outro substitui o atual.
 
-* `<nome>.thconfig`: `source <nome>.th` e `export map -output <nome>.pdf`;
-* `<nome>.th`: a topografia vazia `<nome>`.
+O Therion precisa de um arquivo de configuração, por isso _Executar Therion_ fica desabilitado num projeto aberto a partir de um arquivo `.th`. Também fica desabilitado enquanto a aba ativa for um arquivo `.th2` fora do projeto.
 
-Cada arquivo começa com `encoding UTF-8`. Nenhum arquivo `.th2` é criado: para começar a desenhar, clique com o botão direito na topografia `<nome>` na árvore do projeto e escolha _Incluir novo arquivo dentro_ › _Arquivo .th2…_ (veja **Adicionar arquivos ao projeto** abaixo). A pasta pode já ter outros arquivos e subpastas, que são mantidos; ela só não pode ser usada quando já tem algo com o nome de um desses dois arquivos, e a caixa de diálogo diz qual. Nada que já existe é sobrescrito. Executar Therion funciona no projeto quando ele tiver um desenho com conteúdo.
+### Projetos e arquivos recentes
 
-**Adicionar arquivos ao projeto**: clique com o botão direito em uma linha da árvore do projeto para criar um novo arquivo `.th` ou `.th2` e adicionar a linha que faz o Therion lê-lo. O menu tem até três submenus, cada um com _Arquivo .th…_ e _Arquivo .th2…_:
-* _Incluir novo arquivo antes_ e _Incluir novo arquivo depois_ põem a linha logo antes ou logo depois do elemento da linha da árvore (um bloco de topografia, poligonal, mapa ou croqui, ou a linha `source` ou `input` de um arquivo incluído), no mesmo nível: depois de uma topografia, o novo arquivo fica ao lado dela, não dentro dela. São oferecidos em toda linha da árvore que representa uma linha de um arquivo de configuração ou `.th`.
-* _Incluir novo arquivo dentro_ põe a linha dentro do elemento, de modo que o novo arquivo pertença a ele. É oferecido no arquivo de configuração, nos arquivos `.th` e nas topografias. A linha vai logo depois da última linha `source` ou `input` do elemento, de modo que os arquivos incluídos fiquem juntos; sem nenhuma, ela vai no topo: logo depois da linha `survey` numa topografia, e no início do arquivo num arquivo de configuração ou `.th`, depois da sua linha `encoding`, já que o Therion exige que ela venha primeiro. Num arquivo `.th` que é uma única topografia, a linha vai dentro dessa topografia.
+O Mapiah lembra os projetos e arquivos que você abre, do mais recente ao mais antigo. No macOS, eles também estão em _Arquivo → Abrir recente_, na barra de menus.
 
-Num arquivo de configuração a linha é `source <caminho>`, num arquivo `.th` é `input <caminho>`, com o caminho relativo à pasta de onde o Therion o lê. Um arquivo `.th2` nunca vai num arquivo de configuração: ele é lido por um arquivo `.th`, então onde a sua linha ficaria num arquivo de configuração o submenu oferece só _Arquivo .th…_. Um bloco sem a sua linha de fechamento, como uma topografia sem `endsurvey`, não oferece nem _depois_ nem _dentro_.
+* **Sem projeto aberto**, eles aparecem na árvore do projeto, abaixo dos botões dela.
+* **Com um projeto aberto**, clique em _Abrir projeto/arquivo recente_ (ícone de relógio), no topo da árvore do projeto.
 
-A caixa de diálogo _Novo arquivo .th_ ou _Novo arquivo .th2_ pede o nome do arquivo, sem extensão, e a _Pasta_, que começa na pasta do arquivo que o inclui (_Procurar..._ escolhe outra). O nome segue as regras do **Novo projeto**, já que também é um id: um novo arquivo `.th` contém a topografia `<nome>`, e um novo arquivo `.th2` um croqui vazio, `<nome>-s1`, ou o próximo livre, `<nome>-s2`, `<nome>-s3`…, quando a topografia onde ele entra já tem esse croqui. Cada um começa com `encoding UTF-8`. A caixa de diálogo mostra o arquivo e a linha que ele adiciona, com o arquivo e o número da linha onde ela entra. Um arquivo que já existe nunca é sobrescrito.
+O ícone diz o que cada um é: um relógio para um projeto, uma folha de texto para um arquivo `.th` e uma caneta para um arquivo `.th2`.
 
-O novo arquivo é gravado na hora e aberto. A linha é uma alteração não salva do arquivo que o inclui, feita no seu texto atual, alterações não salvas incluídas, e aparece na sua aba se ela estiver aberta: salve esse arquivo para que o Therion leia o novo arquivo.
+O projeto aberto fica marcado e não pode ser escolhido. Um arquivo `.th2` aberto pode, e a aba dele é então mostrada.
 
-Um arquivo `.th` ou `.th2` ausente, que uma linha `source` ou `input` menciona mas que não existe, tem _Criar arquivo_ no menu do botão direito da sua linha: cria o arquivo com o mesmo conteúdo inicial, com o nome dele, e as pastas no caminho, e não muda nenhum outro arquivo.
+Abrir um projeto ou arquivo `.th` recente pergunta antes sobre as alterações não salvas do projeto aberto. Abrir um arquivo `.th2` não pergunta, já que o projeto aberto continua aberto.
 
-**Arquivos não incluídos no projeto**: os arquivos `.th` e `.th2` na pasta do projeto e nas suas subpastas que o projeto não lê aparecem no fim da árvore do projeto, sob _Não incluídos no projeto_, pelo caminho relativo à pasta do projeto, esmaecidos e em itálico. O Therion os ignora até que uma linha `source` ou `input` os leia. Pastas cujo nome começa com `.` (como `.git`) não são examinadas, nem links para pastas, nem pastas fora da pasta do projeto. Clique no título para recolher ou expandir a seção. A lista acompanha as mudanças do projeto; arquivos criados por outros programas aparecem depois da próxima mudança do projeto ou com _Atualizar_ no menu do botão direito do título. Numa pasta muito grande o Mapiah para de examinar depois de 10.000 entradas e avisa _Nem todas as pastas foram examinadas_.
+Um arquivo que não é encontrado, por exemplo num disco que não está conectado, continua na lista. Ele fica desabilitado, com "Não encontrado" abaixo do nome.
 
-Clique num arquivo `.th2` ali para abri-lo para desenho; um arquivo `.th` só abre depois de incluído. Para incluir um arquivo, clique no botão _+_ que aparece quando o ponteiro está sobre a sua linha, ou em _Incluir em <arquivo>_ no menu do botão direito: a linha vai dentro do arquivo `.th` do projeto na mesma pasta (para um arquivo `.th2`) ou na pasta mais próxima acima dele. Sem nenhum, um arquivo `.th` vai dentro do arquivo de configuração, enquanto um arquivo `.th2`, que nunca vai num arquivo de configuração, não tem lugar padrão: use _Incluir em…_. A entrada mostra o nome do arquivo antes de qualquer mudança. _Incluir em…_ no mesmo menu lista todos os outros arquivos de configuração (só para arquivos `.th`), arquivos `.th` e topografias em que ele pode entrar. As linhas do projeto também têm _Incluir arquivo existente antes_, _Incluir arquivo existente dentro_ e _Incluir arquivo existente depois_ ao lado dos submenus _Incluir novo arquivo_, com esses arquivos; a última entrada deles, _Escolher vários…_ (ou _Mais…_ quando a lista é cortada), abre a lista completa, com um filtro e uma caixa de seleção para cada arquivo: marque os arquivos a incluir, ou use a caixa acima da lista para marcar todos os arquivos mostrados, e clique em _Incluir_. Incluir um arquivo funciona como adicionar um novo, sem escrever o arquivo: a linha é uma mudança não salva do arquivo que o inclui. Quando um arquivo `.th2` tem um id de croqui já usado onde ele seria incluído, o Mapiah pergunta antes; o Therion reporta um erro até que os croquis sejam renomeados.
+Algumas coisas não são lembradas:
 
-**Incluir vários arquivos de uma vez**: Ctrl+clique (Cmd+clique no macOS) numa linha de _Não incluídos no projeto_ a acrescenta à seleção ou a tira dela, e Shift+clique numa linha seleciona todas as linhas desde a última clicada até ela; nenhum dos dois abre arquivos. O botão _+_ e o menu do botão direito de uma linha selecionada passam a agir sobre todos os arquivos selecionados: quando todos têm o mesmo lugar padrão, _Incluir 2 arquivos em <arquivo>_ põe as linhas deles ali, uma depois da outra; senão, _Incluir 2 arquivos, cada um em seu lugar padrão_ põe cada um no seu, e diz quais arquivos não têm um. _Incluir em…_ lista os lugares em que todos os arquivos selecionados podem entrar. Os arquivos que vão para um mesmo lugar são incluídos numa única mudança do arquivo que os inclui. O menu de uma linha fora da seleção age só sobre essa linha.
+* um arquivo `.th2` aberto pela árvore do projeto, já que o projeto dele é lembrado;
+* um projeto que não pôde ser carregado;
+* um arquivo que não existe.
 
-_Remover do projeto_, no menu do botão direito de um arquivo `.th` ou `.th2` incluído ou de um arquivo ausente, comenta a linha `source` ou `input` que o lê, pondo `#` no início de cada uma das suas linhas. O arquivo continua no disco e passa para _Não incluídos no projeto_. Como ao incluir, a mudança é uma edição não salva do arquivo que o inclui: salve-o para mantê-la, ou desfaça-a com Ctrl+Z na aba desse arquivo, ou com _Alternar comentário_ (Ctrl+/) na linha. Remover um arquivo `.th` também tira os arquivos que só ele lê, então o Mapiah pergunta antes, dizendo quantos; quando algum deles tem mudanças não salvas, _Salvar e remover_ os salva antes. Se outra linha ainda lê o arquivo, o Mapiah diz onde.
+A configuração _Projetos/arquivos recentes_ diz quantos são guardados (5 por padrão). Para esvaziar a lista, escolha _Limpar lista_ no fim do menu do botão.
 
-_Equiparar bases…_, no menu do botão direito de uma topografia, de uma poligonal, de um arquivo `.th` ou do arquivo raiz do projeto, escreve uma linha `equate`, que diz ao Therion que duas ou mais bases, geralmente de topografias diferentes, são o mesmo ponto. Digite cada base no seu campo (_Adicionar base_ adiciona mais): as sugestões listam as bases do projeto pelo nome completo, como `2@first.main`, com seu arquivo e linha, primeiro as com o nome digitado e depois as da topografia clicada (num arquivo `.th`, a primeira topografia dele), e basta parte do nome quando só uma base corresponde. Um campo vazio já lista as bases que podem ir nele, primeiro as de topografias ainda não citadas; _Esc_ fecha a lista, e depois o diálogo. Para cima e Para baixo percorrem as sugestões, e Enter escolhe a destacada, como nos campos de _Sistemas de coordenadas…_. Escolher uma base, com clique ou Enter, leva o cursor ao campo de base seguinte, ou do último a _Equiparar_ quando ele pode ser pressionado. Um nome que não corresponde a nenhuma base do projeto é escrito como digitado, com um aviso, e lido como nome completo a partir do topo, então a linha vai para o nível principal de um arquivo `.th`. O Mapiah põe a linha logo antes do `endsurvey` da topografia em que você clicou com o botão direito, quando ela contém todas as bases, senão da topografia mais interna que contém todas elas, e nomeia cada base relativamente a ela (`equate 2@first 1@second` dentro de `main`); bases de topografias diferentes do nível principal recebem nomes completos no nível principal do arquivo `.th` que lê todas elas. _Local_ escolhe outra topografia que as contém, ou o nível principal de outro arquivo `.th`, e o diálogo mostra a linha e onde ela vai antes de escrever qualquer coisa. Como ao incluir, a linha é uma edição não salva do seu arquivo: salve-o para mantê-la.
+No Linux e no macOS, o Mapiah também os adiciona aos arquivos recentes do sistema. _Limpar lista_ não esvazia essa lista.
 
-_Sistemas de coordenadas…_, no menu do botão direito do arquivo raiz do projeto, mostra e define os sistemas de coordenadas (`cs`) do projeto. _Sistema de coordenadas de saída_, mostrado quando a raiz é um arquivo de configuração, é o `cs` em que o Therion gera seus mapas: vazio, o Therion usa o primeiro de entrada que encontrar. Abaixo, cada poligonal com linhas `fix` tem uma linha com suas bases fixas, onde está o primeiro `fix` e o `cs` em que elas são lidas: vazio significa _local_, sem sistema de coordenadas. _Definir todos como_ preenche todas as linhas de uma vez. Os campos sugerem os sistemas que o Therion conhece (`UTM33S`, `EPSG:32733`, `lat-long`, `OSGB:SK`…), e um sistema que o Therion não conhece é recusado, assim como, para a saída, um em que ele não consegue gerar saída (`lat-long`, `long-lat`, `ETRS`, `JTSK`, `JTSK03`). Os `cs` de layouts, superfícies e importações aparecem só para leitura. O diálogo avisa quando alguns dados de localização têm `cs` e outros não, o que o Therion recusa, e quando o arquivo de configuração tem várias linhas `cs` no nível principal. O Mapiah edita no lugar a linha `cs` já em vigor, acrescenta `cs` antes do primeiro `fix` de uma poligonal que não tem, remove-o para _local_ e comenta a linha `cs` de saída quando esvaziada. Como ao incluir, as mudanças são edições não salvas dos seus arquivos: salve-os para mantê-las.
+## Novo projeto
 
-_Fixar base…_, no menu do botão direito de uma topografia, de uma poligonal, de um arquivo `.th` ou do arquivo raiz do projeto, escreve a linha `fix` de uma base, que dá ao Therion a posição dela, com uma linha `cs` logo antes. Digite a base, com as mesmas sugestões de _Equiparar bases…_; ela precisa ser uma base do projeto, já que o `fix` vai na poligonal que a nomeia. Escolhê-la nas sugestões, com clique ou Enter, leva o cursor a _X (leste)_. Depois digite _X (leste)_, _Y (norte)_ e _Z (altitude)_, nas unidades de comprimento da poligonal, metros a não ser que o comando `units` dela diga outra coisa, e o _Sistema de coordenadas_, com as mesmas sugestões dos campos de _Sistemas de coordenadas…_. Ele começa com o `cs` já em vigor onde a linha vai, senão com o que todas as linhas `fix` do projeto compartilham, senão `local`, e não pode ficar vazio. O Mapiah escreve `cs` e `fix` logo depois do último `fix` da poligonal, ou antes da primeira linha de dados dela, sempre com o `cs`, mesmo quando repete o que está em vigor, de modo que todo `fix` escrito pelo Mapiah tem o seu `cs` na linha anterior. Para uma base já fixa, o diálogo diz onde está a linha `fix` dela, preenche os campos com ela, e _Atualizar_ edita essa linha no lugar, mantendo os desvios padrão e o comentário dela, e a linha `cs` antes dela; um `fix` que vem depois mantém o próprio sistema. O diálogo avisa quando outras linhas `fix` não têm `cs`, ou quando um sistema local se mistura com geográficos, e mostra as linhas e onde elas vão antes de escrever qualquer coisa. Como ao incluir, as linhas são uma alteração não salva do arquivo: salve-o para mantê-las.
+Cria um pequeno projeto Therion e o abre. O botão fica na árvore do projeto quando nenhum projeto está aberto.
 
-_Juntar…_ escreve uma linha `join`, que diz ao Therion que dois croquis, ou duas ou mais linhas ou pontos, geralmente de croquis diferentes, se conectam. Ele está no menu do botão direito de uma topografia, de um arquivo `.th` ou do arquivo raiz do projeto, e dos croquis, pontos e linhas da árvore; no canvas, o botão _Juntar…_ o abre. A partir de croquis, pontos e linhas, o diálogo começa com eles. Os que não têm ID recebem um quando você juntar, que _Desfazer_ no arquivo `.th2` deles retira separadamente da linha `join`. Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J), que transforma linhas de um croqui numa única linha.
+Ctrl+N também funciona com um projeto aberto. O novo projeto então toma o lugar dele, e o Mapiah pergunta antes sobre as alterações não salvas.
 
-O Mapiah primeiro lê os arquivos `.th2` do projeto, e diz quais não conseguiu ler. Digite cada item no seu campo (_Adicionar item_ adiciona mais), com o mesmo tipo de sugestões de _Equiparar bases…_. Um campo vazio já lista o que pode ser juntado aos itens preenchidos, primeiro os de outros croquis; _Esc_ fecha a lista. Para uma linha, _Ponto de linha_ escolhe o que é juntado: a ponta mais próxima, que o Therion encontra sozinho, o primeiro ou o último ponto, na ordem em que estão no arquivo, ou uma das marcas dela. _Juntar as linhas suavemente_ faz as linhas se encontrarem sem formar um canto. _Número de conexões_, só para croquis, diz em quantos lugares os dois croquis se conectam.
+1. Clique em _Novo projeto_, ou pressione Ctrl+N.
+2. Clique em _Procurar…_ para escolher uma pasta que já existe, ou em _Criar pasta_ para criar uma nova.
+3. Confira o nome do projeto e os arquivos listados.
+4. Clique em _Criar_.
 
-Um croqui só pode ser juntado a um outro croqui, e todos os itens precisam ter a mesma projeção: o diálogo diz por que um `join` não pode ser escrito. Um item não encontrado nos desenhos é escrito como digitado, com um aviso. O diálogo também avisa sobre pontos de linha que o Therion 6.3.4 e as versões anteriores interpretam errado em linhas invertidas e croquis espelhados, e diz quando o Therion já junta as linhas sozinho. A linha vai para onde iria uma linha `equate`, _Local_ funciona do mesmo jeito, e a linha é uma edição não salva do seu arquivo: salve-o para mantê-la.
+_Criar pasta_ cria a nova pasta dentro da escolhida. Se nenhuma foi escolhida ainda, usa a última pasta que você usou.
 
-_Joins…_, no menu do botão direito do arquivo raiz do projeto e das topografias, lista as linhas `join` do projeto, ou só as escritas naquela topografia, cada uma com sua topografia, arquivo e linha. Clicar numa delas abre o arquivo naquele ponto. _Editar_ abre o mesmo diálogo de _Juntar…_ com os itens e opções da linha: _Aplicar_ muda a linha onde ela está, mantendo seu comentário e suas outras opções. Um item que o Mapiah não encontra fica como está escrito. Quando um item está fora da topografia em que a linha está, que não pode nomeá-lo, a linha vai para onde _Juntar…_ a escreveria, em outro arquivo se preciso, e o diálogo avisa antes. _Remover_ tira a linha do arquivo. As duas são edições não salvas do arquivo, que _Desfazer_ na aba dele reverte: salve-o para mantê-las. As linhas `join` dos arquivos `.th2` vêm por último e não podem ser editadas nem removidas ali: clique numa delas para mudá-la no texto do arquivo. A árvore também as mostra, dentro do arquivo ou croqui delas.
+O nome da pasta é o nome do projeto. É também o ID da topografia, por isso precisa seguir as regras do Therion:
 
-_Renomear base…_ renomeia uma base no projeto inteiro: suas linhas de dados, as linhas `fix`, `equate`, `station`, `extend` e `mark`, e os pontos de base (`-name`, `-from`) e os `-stations` dos croquis nos desenhos. Ele está no menu do botão direito de uma topografia, de uma poligonal, de um arquivo `.th` ou `.th2` ou do arquivo raiz do projeto, no menu do botão direito de um ponto de base na árvore de elementos e, no desenho, na janela de opções de um único ponto de base selecionado (botão direito, ou O): a partir de um ponto, o diálogo começa com a base dele. Digite a base, com as mesmas sugestões de _Equiparar bases…_ (escolher uma, com clique ou Enter, leva o cursor ao novo nome), e o novo nome, sem a topografia: a base continua na sua topografia, e cada referência mantém a própria forma (`2@cave` vira `20@cave`). Um nome que o Therion não aceita é recusado, com o motivo, assim como um sem o prefixo ou sufixo que uma poligonal ou croqui acrescenta com `station-names`. Quando o novo nome já pertence a outra base, renomear faz das duas uma só base: o diálogo avisa, e _Renomear_ precisa de _Renomear mesmo assim_ marcado. O diálogo lista todas as mudanças antes de escrever qualquer coisa, e Enter no novo nome renomeia. Os arquivos `.th` recebem alterações não salvas, pela aba quando há uma aberta; cada arquivo `.th2` recebe uma alteração, desfeita com o seu próprio Desfazer (os desenhos não abertos são carregados, e as alterações deles também ficam sem salvar). Um arquivo `.th2` no modo texto sai dele, é renomeado e volta a ele; se o texto tiver problemas, nada é renomeado até que sejam corrigidos. Renomear de volta desfaz a renomeação inteira de uma vez.
+* só letras sem acento, dígitos, `_` e `-`;
+* não pode começar com `-`;
+* no máximo 64 caracteres.
 
-_Renomear topografia…_ renomeia uma topografia no projeto inteiro: sua linha `survey`, sua linha `endsurvey` quando ela repete o nome, e toda referência cujo caminho de topografias passa por ela. São as bases citadas com `@` (`1@main`) em poligonais, linhas `equate` e no `-entrance` de topografias, os sufixos de `station-names` como `@main`, os itens de `map` e as opções `-survey` e `-preview` deles, as linhas `join`, as linhas `select` e `unselect` dos arquivos `thconfig` e, nos desenhos, o `-scrap` de pontos `section`, o `-name` e o `-from` de pontos, e os `-stations` e `-station-names` de croquis. Ele está no menu do botão direito de uma topografia, de um arquivo `.th` ou do arquivo raiz do projeto: a partir de uma topografia, o diálogo começa com ela. Digite a topografia, pelo nome completo (`main.cave`) ou, quando nenhuma outra topografia o tem, pelo próprio nome, com sugestões das topografias do projeto, todas elas enquanto o campo está vazio (escolher uma, com clique ou Enter, leva o cursor ao novo nome), e o novo nome dela. Só muda o nome da própria topografia, então ela continua onde está, e cada referência mantém a própria forma (`1@main.cave` vira `1@gallery.cave`). Uma referência escrita dentro da própria topografia não a cita, já que o Therion lê os caminhos a partir de onde estão escritos, e fica como está. Um nome que o Therion não aceita é recusado, com o motivo, assim como o nome de outra topografia no mesmo lugar. O diálogo lista todas as mudanças antes de escrever qualquer coisa, e Enter no novo nome renomeia. Os arquivos `.th` e `thconfig` recebem alterações não salvas, pela aba quando há uma aberta; cada arquivo `.th2` recebe uma alteração, desfeita com o seu próprio Desfazer, e os desenhos não abertos ou no modo texto são tratados como em _Renomear base…_. Renomear de volta desfaz a renomeação inteira de uma vez. Os nomes dos arquivos não mudam: uma topografia `main` em `main.th` mantém o nome do arquivo.
+Dois arquivos são criados, ambos começando com `encoding UTF-8`:
 
-**Atualizar projeto**: o botão _Atualizar projeto_ (seta circular) na linha superior da árvore do projeto, mostrado enquanto há um projeto aberto, lê o projeto novamente do disco, por exemplo depois que seus arquivos foram alterados por outro programa ou pelo Therion. As abas dos arquivos do projeto são fechadas, como quando o projeto é aberto de novo; os arquivos fora do projeto mantêm suas abas.
+* `<nome>.thconfig`, com `source <nome>.th` e `export map -output <nome>.pdf`;
+* `<nome>.th`, com a topografia vazia `<nome>`.
 
-Antes de abrir outro projeto, de atualizar o projeto carregado (_Atualizar projeto_) ou de fechá-lo (_Fechar projeto_), o Mapiah pergunta sobre cada arquivo do projeto com alterações não salvas, um de cada vez, na ordem da árvore do projeto. A aba de cada arquivo é mostrada enquanto se pergunta sobre ele; um arquivo editado pela árvore sem aba ganha uma. _Salvar_ salva o arquivo e segue, _Não salvar_ descarta suas alterações e segue, _Salvar todos_ salva esse e todos os arquivos restantes sem perguntar, e _Cancelar_ interrompe: o projeto e suas abas ficam como estavam e, ao abrir outro projeto, o diálogo de arquivo não abre. Se um salvamento falhar, o Mapiah interrompe como em _Cancelar_. Os arquivos fora do projeto não entram na pergunta, pois suas abas continuam abertas.
+A pasta pode já ter outros arquivos, que são mantidos. O Mapiah nunca sobrescreve um arquivo. Se a pasta tiver algo com o nome de um dos dois arquivos, o diálogo avisa e você precisa escolher outra pasta.
 
-Enquanto algum arquivo tiver alterações não salvas, com ou sem aba, a barra de ferramentas mostra _Salvar todos_ (Ctrl+Alt+S, também no seu menu _Mais ações_), mesmo sem nenhuma aba aberta. Ele salva todos esses arquivos sem perguntar, inclusive os arquivos `.th` e de configuração que _Equiparar bases…_, _Sistemas de coordenadas…_, _Incluir novo arquivo_ e _Remover do projeto_ alteram sem abri-los; só um arquivo novo é mostrado antes, para o Salvar como. Se um salvamento falhar, o Mapiah diz qual arquivo e para.
+Para começar a desenhar, adicione um arquivo `.th2`: clique com o botão direito na topografia na árvore do projeto e escolha _Incluir novo arquivo dentro_ › _Arquivo .th2…_ (veja [Adicionar um novo arquivo](#adicionar-um-novo-arquivo)). O Therion pode ser executado no projeto quando ele tiver um desenho com conteúdo.
 
-Sair do Mapiah, fechando sua janela ou, no macOS, com Cmd+Q ou _Encerrar_ no Dock, pergunta da mesma forma sobre todos os arquivos com alterações não salvas, do projeto e de fora dele: primeiro os arquivos do projeto, na ordem da árvore do projeto, depois os outros arquivos na ordem das abas. _Cancelar_ mantém o Mapiah aberto.
+## Árvore do projeto
 
-A barra lateral contém nós de arquivos e nós lógicos. Nós de arquivos representam arquivos `thconfig`, `.th` e `.th2`; nós lógicos representam croquis, topografias, mapas e poligonais encontrados nesses arquivos. Use o campo _Filtrar árvore_ para mostrar só os nós cujo nome contém o texto digitado (ele não pesquisa dentro dos arquivos; para isso, use _Pesquisar nos arquivos_; o campo só aparece com um projeto ou um arquivo `.th2` aberto) e as setas para expandir ou recolher ramos. A largura da barra lateral é persistida nas configurações; a barra lateral sempre começa expandida. Um marcador de alteração indica alterações não salvas. Indicadores de erro identificam diagnósticos do analisador ou do compilador; passar o mouse sobre o ponto de erro de um arquivo lista os primeiros com suas linhas, e clicar nele abre o arquivo no primeiro, ou no primeiro do Therion quando o Therion relatou algum; arquivos ausentes e referências circulares são relatados como erros do projeto. O erro de um arquivo ausente fica no arquivo cuja linha `source` ou `input` o menciona. Clicar num arquivo ausente mostra, na área de desenho, em qual linha de qual arquivo ele é mencionado. Como no Therion, um caminho absoluto num `input` indica o arquivo como escrito só em arquivos cujo nome não tem pasta desde o arquivo de configuração, como um indicado por `source cave.th`; nos outros, o Therion o procura dentro da pasta do arquivo que o inclui, e a árvore do projeto também. Um arquivo indicado por uma linha `source`, ou por uma linha `input` de um arquivo `.th`, que não está onde é indicado é procurado, como faz o Therion, em `~/.therion` (no Windows, a pasta `.therion` da sua pasta pessoal), depois nas pastas do sistema do Therion, depois na pasta de cada arquivo de configuração que tem uma linha `source` e é incluído por um `input` com pasta no caminho. O `source-path` do `therion.ini` não é seguido. Uma linha `source` indica o seu arquivo a partir da pasta do arquivo de configuração com que o Therion é executado. Uma linha `source`, `input` ou `import` sem exatamente o único nome de arquivo que o Therion espera, como `input a b` ou `input` sozinho, recebe um aviso na sua linha: o Therion para com um erro nela, e o arquivo que ela deveria indicar não aparece na árvore. O mesmo vale para uma linha `survey`, `map` ou `scrap` sem o seu id, ou uma linha `equate` ou `join` com menos de dois pontos ou itens. Também há aviso para uma linha `survey`, `map` ou `scrap` com uma palavra que não é opção depois do id, ou uma linha `surface` ou `centreline` com qualquer uma, que o Therion lê como uma opção desconhecida. O mesmo vale para uma linha `endsurvey` com mais do que um id, que o Mapiah não lê como o fim da topografia. Uma linha cujo comando não está em minúsculas, como `INPUT cave.th`, também recebe um aviso: o Therion só conhece os comandos em minúsculas.
+A árvore do projeto mostra os arquivos do projeto (de configuração, `.th` e `.th2`). Dentro deles, mostra as suas topografias, poligonais, mapas e croquis.
 
-Clique em um arquivo `.th2` para abrir sua aba de desenho. Clique em um arquivo `thconfig` ou `.th` para abrir sua aba de texto. Clicar em um croqui, topografia, mapa ou poligonal seleciona a fonte correspondente e navega até sua posição quando há uma linha de origem.
+Clique na seta de uma linha da árvore para expandi-la ou recolhê-la. Você pode mudar a largura da árvore, e o Mapiah a lembra. A árvore sempre aparece quando o Mapiah inicia, mesmo que você a tenha recolhido.
 
-Expandir a linha de um arquivo `.th2` carrega sua lista de croquis e elementos sem abrir uma aba; só os arquivos expandidos são carregados. Abrir um arquivo `.th2`, clicando na sua linha, mudando para a sua aba ou abrindo-o pelo menu Arquivo, também expande a sua linha, mostrando seus croquis; croquis expandidos antes continuam expandidos. A lista mostra a ordem de desenho do arquivo. Veja as seções **Ordem de desenho e árvore de elementos** e **Arquivos com problemas** da ajuda de edição de arquivos TH2 para mais detalhes.
+Uma marca num arquivo significa que ele tem alterações não salvas.
 
-Use **Executar Therion** para executar a configuração raiz do projeto carregado. No estado vazio, a ação Executar Therion da árvore abre um projeto e o executa; se você escolher um arquivo `.th` ou `.th2`, ele abre como **Abrir projeto/arquivo** o abre, sem executar o Therion, e uma mensagem diz por quê. Com um projeto carregado, a ação executa novamente esse projeto, a não ser que o projeto não tenha arquivo de configuração ou que a aba ativa seja um `.th2` fora dele. Os diagnósticos do compilador substituem os diagnósticos da execução anterior depois da próxima execução; editar o arquivo, por si só, não os remove.
+### Abrir arquivos pela árvore
 
-## Arquivos `.th2` independentes
+* Clique em um arquivo `.th2` para abrir o desenho dele.
+* Clique em um arquivo de configuração ou `.th` para abrir o texto dele.
+* Clique em uma topografia, poligonal, mapa ou croqui para ir até ele no seu arquivo.
 
-Desenhos independentes podem ser abertos clicando em um arquivo `.th2` na árvore de um projeto carregado, ou na inicialização usando um caminho posicional ou a opção `--th2`. `Ctrl/Cmd+O` abre um projeto no espaço de trabalho; não é um seletor de arquivos independentes.
+A linha de um arquivo `.th2` na árvore lista os seus croquis e elementos, na ordem de desenho. Expandi-la carrega a lista sem abrir uma aba. Só os arquivos que você expande ou abre são carregados.
 
-```bash
-mapiah arquivo.th2
-mapiah --th2 arquivo.th2
-```
+Abrir um arquivo `.th2` também expande a linha dele. Os croquis que você expandiu antes continuam expandidos.
+
+Para mais detalhes, veja _Ordem de desenho e árvore de elementos_ e _Arquivos com problemas_ na ajuda da página de edição de arquivos `.th2`.
+
+### Encontrar uma linha da árvore
+
+Digite em _Filtrar árvore_ para mostrar só as linhas cujo nome contém o texto. O campo aparece enquanto um projeto ou um arquivo `.th2` está aberto.
+
+O filtro não procura dentro dos arquivos. Para isso, use _Pesquisar nos arquivos_ (Ctrl+Shift+F).
+
+### Erros e avisos
+
+Um ponto num arquivo significa que ele tem problemas, encontrados pelo Mapiah ao ler o arquivo ou pelo Therion ao ser executado.
+
+* Deixe o ponteiro sobre o ponto para ver os primeiros problemas, com as suas linhas.
+* Clique no ponto para abrir o arquivo no primeiro problema. Se o Therion relatou algum, ele abre no primeiro do Therion.
+
+Os problemas encontrados pelo Therion ficam até a próxima execução, mesmo que você edite o arquivo.
+
+Arquivos ausentes e referências circulares são erros do projeto. O erro de um arquivo ausente fica no arquivo cuja linha `source` ou `input` o menciona. Clique no arquivo ausente para ver, na área de desenho, qual linha o menciona.
+
+O Mapiah também avisa sobre linhas que o Therion recusaria ou leria errado:
+
+* uma linha `source`, `input` ou `import` que não tem exatamente um nome de arquivo, como `input a b` ou `input` sozinho. O Therion para ali, e o arquivo não aparece na árvore;
+* uma linha `survey`, `map` ou `scrap` sem o seu ID;
+* uma linha `survey`, `map` ou `scrap` com uma palavra depois do ID que não é uma opção;
+* uma linha `surface` ou `centreline` com uma palavra que não é uma opção;
+* uma linha `equate` ou `join` com menos de duas bases ou itens;
+* uma linha `endsurvey` com mais do que um ID. O Mapiah não a lê como o fim da topografia;
+* um comando que não está em minúsculas, como `INPUT cave.th`.
+
+### Onde os arquivos são procurados
+
+Isto só importa quando um arquivo existe, mas a árvore o mostra como ausente. O Mapiah segue as regras do Therion.
+
+Uma linha `source` indica o seu arquivo a partir da pasta do arquivo de configuração com que o Therion é executado.
+
+Quando um arquivo não está onde a sua linha indica, ele é procurado nestes lugares, nesta ordem:
+
+1. A pasta `.therion` da sua pasta pessoal (`~/.therion` no Linux e no macOS).
+2. As pastas do sistema do Therion.
+3. A pasta de cada arquivo de configuração que tem uma linha `source` e é incluído por um `input` com pasta no caminho.
+
+Isso vale para todas as linhas `source`, e para as linhas `input` dos arquivos `.th`. O `source-path` do `therion.ini` não é seguido.
+
+Um caminho absoluto numa linha `input` só vale como está escrito se nenhum arquivo no trajeto desde o arquivo de configuração foi indicado com uma pasta, como em `source cave.th`. Senão, ele é procurado dentro da pasta do arquivo que o inclui.
+
+## Arquivos do projeto
+
+O Therion só lê um arquivo quando uma linha `source` ou `input` o menciona. O Mapiah escreve essas linhas para você.
+
+Cada uma é uma **alteração não salva do arquivo que inclui**, aquele que tem a linha. Salve esse arquivo para que o Therion veja a alteração.
+
+### Adicionar um novo arquivo
+
+Cria um arquivo `.th` ou `.th2` e adiciona a linha que faz o Therion lê-lo.
+
+1. Na árvore do projeto, clique com o botão direito na linha em que o novo arquivo deve entrar.
+2. Escolha _Incluir novo arquivo antes_, _Incluir novo arquivo dentro_ ou _Incluir novo arquivo depois_.
+3. Escolha _Arquivo .th…_ ou _Arquivo .th2…_.
+4. Digite o nome do arquivo, sem extensão.
+5. Para usar outra pasta, clique em _Procurar…_.
+6. Confira o arquivo e a linha que será adicionada.
+7. Clique em _Criar_.
+8. Salve o arquivo que inclui.
+
+O novo arquivo é gravado na hora e aberto. Um arquivo que já existe nunca é sobrescrito.
+
+**Antes, dentro ou depois**
+
+* _Dentro_ faz o novo arquivo pertencer ao elemento da linha da árvore. É oferecido em arquivos de configuração, arquivos `.th` e topografias.
+* _Antes_ e _depois_ põem o novo arquivo ao lado do elemento, no mesmo nível. São oferecidos em toda linha da árvore que representa uma linha de um arquivo de configuração ou `.th`.
+
+Algumas opções podem faltar no menu:
+
+* Um arquivo `.th2` não pode ser lido por um arquivo de configuração, por isso _Arquivo .th2…_ não é oferecido onde a linha ficaria num deles.
+* Um bloco sem a sua linha de fechamento, como uma topografia sem `endsurvey`, só oferece _antes_.
+
+**O nome e o conteúdo**
+
+O nome também é um ID, por isso segue as mesmas regras de [Novo projeto](#novo-projeto). A pasta inicial é a do arquivo que inclui.
+
+* Um novo arquivo `.th` tem a topografia `<nome>`.
+* Um novo arquivo `.th2` tem um croqui vazio, `<nome>-s1`. Se a topografia já tem um croqui com esse ID, é usado o próximo livre, como `<nome>-s2`.
+
+Os dois começam com `encoding UTF-8`.
+
+**Onde a linha fica**
+
+A linha é `source <caminho>` num arquivo de configuração e `input <caminho>` num arquivo `.th`. O caminho é relativo à pasta de onde o Therion o lê.
+
+Com _dentro_, a linha fica logo depois da última linha `source` ou `input` do elemento. Se não houver nenhuma, fica no topo:
+
+* numa topografia, logo depois da linha `survey`;
+* num arquivo, depois da sua linha `encoding`, que o Therion exige que seja a primeira;
+* num arquivo `.th` que é uma única topografia, dentro dessa topografia.
+
+### Criar um arquivo ausente
+
+Um arquivo ausente é um que uma linha `source` ou `input` menciona, mas que não existe. Para criá-lo, clique com o botão direito na linha dele na árvore e escolha _Criar arquivo_.
+
+O arquivo recebe o mesmo conteúdo inicial de um novo arquivo. As pastas que faltam no caminho também são criadas. Nenhum outro arquivo é alterado.
+
+### Arquivos não incluídos no projeto
+
+Os arquivos `.th` e `.th2` que estão na pasta do projeto, mas que o projeto não lê, aparecem no fim da árvore, em _Não incluídos no projeto_. O Therion os ignora.
+
+Clique ali em um arquivo `.th2` para abrir o desenho dele. Um arquivo `.th` só abre depois que você o inclui.
+
+**Para incluir um arquivo no lugar padrão dele**, deixe o ponteiro sobre a linha dele e clique no botão _+_. _Incluir em <arquivo>_, no menu do botão direito, faz o mesmo e mostra antes o nome do arquivo que inclui. O lugar padrão é:
+
+* o arquivo `.th` do projeto na mesma pasta, para um arquivo `.th2`;
+* senão, o arquivo `.th` na pasta mais próxima acima;
+* sem nenhum, o arquivo de configuração. Isso vale só para arquivos `.th`: um arquivo `.th2` fica então sem lugar padrão.
+
+**Para escolher o lugar**, clique com o botão direito no arquivo e escolha _Incluir em…_. Ele lista todos os outros arquivos e topografias em que o arquivo pode entrar.
+
+**Para partir do lugar**, clique com o botão direito numa linha do projeto e escolha _Incluir arquivo existente antes_, _Incluir arquivo existente dentro_ ou _Incluir arquivo existente depois_. Depois escolha o arquivo. Para mais de um, use _Escolher vários…_ (ou _Mais…_, quando a lista é cortada), marque os arquivos e clique em _Incluir_. Você pode filtrar essa lista e marcar de uma vez todos os arquivos mostrados.
+
+Só a linha é adicionada: o arquivo em si não muda.
+
+Se um arquivo `.th2` tem um ID de croqui já usado onde ele entraria, o Mapiah pergunta antes. O Therion reporta um erro até que um dos croquis seja renomeado.
+
+**O que a lista mostra**
+
+Os arquivos aparecem pelo caminho a partir da pasta do projeto, esmaecidos e em itálico. Clique no título para recolher ou expandir a lista.
+
+Estes lugares não são examinados:
+
+* pastas cujo nome começa com `.`, como `.git`;
+* links para pastas;
+* pastas fora da pasta do projeto.
+
+Arquivos criados por outros programas aparecem depois da próxima alteração do projeto. Para vê-los na hora, clique com o botão direito no título e escolha _Atualizar_.
+
+Numa pasta muito grande, o Mapiah para depois de 10.000 entradas e mostra _Nem todas as pastas foram examinadas_.
+
+### Incluir vários arquivos de uma vez
+
+1. Em _Não incluídos no projeto_, use Ctrl+clique em cada arquivo para selecioná-lo.
+2. Clique no botão _+_ de uma linha selecionada, ou clique nela com o botão direito e escolha onde incluir os arquivos.
+
+Ctrl+clique num arquivo selecionado o tira da seleção. Shift+clique seleciona todas as linhas desde a última clicada. Nenhum dos dois abre um arquivo.
+
+O menu do botão direito então oferece:
+
+* _Incluir 2 arquivos em <arquivo>_, quando todos os arquivos têm o mesmo lugar padrão;
+* _Incluir 2 arquivos, cada um em seu lugar padrão_, quando não têm. Ele diz quais arquivos não têm um;
+* _Incluir em…_, com os lugares em que todos os arquivos selecionados podem entrar.
+
+Os arquivos que vão para um mesmo lugar são incluídos numa única alteração, então um só desfazer reverte todos. O menu de uma linha fora da seleção age só sobre essa linha.
+
+### Remover um arquivo do projeto
+
+1. Clique com o botão direito no arquivo na árvore do projeto.
+2. Escolha _Remover do projeto_.
+3. Salve o arquivo que inclui.
+
+Isso também funciona com um arquivo ausente.
+
+O arquivo continua no disco e passa para _Não incluídos no projeto_. O Mapiah só comenta a linha que o lê, pondo `#` no início dela.
+
+Para desfazer, pressione Ctrl+Z na aba do arquivo que inclui. Você também pode usar _Alternar comentário_ (Ctrl+/) na linha.
+
+Remover um arquivo `.th` também tira os arquivos que só ele lê. O Mapiah pergunta antes e diz quantos são. Se algum deles tiver alterações não salvas, _Salvar e remover_ as salva antes.
+
+Se outra linha ainda lê o arquivo, o Mapiah diz onde ela está.
+
+## Comandos do projeto
+
+Estes comandos escrevem comandos do Therion nos seus arquivos, ou os alteram. Eles ficam nos menus do botão direito da árvore do projeto. Cada diálogo mostra o que será escrito antes de qualquer alteração.
+
+As alterações ficam sem salvar até você salvar os arquivos. Só depois disso o Therion as vê.
+
+### Equiparar bases
+
+Diz ao Therion que duas ou mais bases são o mesmo ponto, geralmente onde topografias diferentes se encontram. O Mapiah escreve a linha `equate` para você.
+
+1. Na árvore do projeto, clique com o botão direito em uma topografia, uma poligonal, um arquivo `.th` ou no arquivo raiz.
+2. Escolha _Equiparar bases…_.
+3. Digite ou escolha uma base em cada campo.
+4. Confira a linha e o local em que ela vai ficar, mostrados abaixo dos campos.
+5. Clique em _Equiparar_.
+6. Salve o arquivo alterado.
+
+Para equiparar mais de duas bases, clique em _Adicionar base_ para cada campo a mais. A mesma base não pode ser usada duas vezes no mesmo comando `equate`.
+
+A linha é uma alteração não salva do seu arquivo até você salvá-lo. Só depois disso o Therion a lê.
+
+#### Escolhendo as bases
+
+Cada campo sugere as bases do projeto, com seu arquivo e linha. Elas aparecem pelo nome completo, como `2@first.main`.
+
+* **Campo vazio**: lista as bases que podem ir nele. As de topografias ainda não citadas vêm primeiro.
+* **Enquanto você digita**: as bases com o nome exatamente como digitado vêm primeiro, e depois as da topografia em que você clicou com o botão direito. Num arquivo `.th`, é a primeira topografia dele.
+* **Parte de um nome**: basta quando só uma base corresponde.
+* **Teclado**: _Seta para cima_ e _Seta para baixo_ percorrem as sugestões, e _Enter_ escolhe a destacada. _Esc_ fecha a lista, e um segundo _Esc_ fecha o diálogo.
+
+Depois que você escolhe uma base, o cursor vai para o campo seguinte. Depois do último campo, vai para _Equiparar_, se o botão estiver habilitado.
+
+Um nome que não corresponde a nenhuma base do projeto é escrito como você o digitou, com um aviso. O Mapiah o lê como nome completo, então a linha vai para o nível principal de um arquivo `.th`.
+
+#### Onde a linha fica
+
+O Mapiah escolhe o local:
+
+* Se a topografia em que você clicou com o botão direito contém todas as bases, a linha fica nela.
+* Senão, fica na topografia mais interna que contém todas elas.
+* Se as bases são de topografias diferentes do nível principal, fica no nível principal do arquivo `.th` que lê todas elas.
+
+Numa topografia, a linha fica logo antes do `endsurvey` dela. As bases são nomeadas a partir dessa topografia, como em `equate 2@first 1@second` dentro de `main`. No nível principal, elas têm o nome completo.
+
+Para usar outro local, escolha-o em _Local_. Ele lista as outras topografias que contêm as bases e o nível principal de outros arquivos `.th`.
+
+### Fixar uma base
+
+Dá a uma base as suas coordenadas, com uma linha `fix`. O Mapiah também escreve o sistema de coordenadas (`cs`) na linha anterior.
+
+1. Clique com o botão direito em uma topografia, uma poligonal, um arquivo `.th` ou no arquivo raiz.
+2. Escolha _Fixar base…_.
+3. Digite ou escolha a base.
+4. Preencha _X (leste)_, _Y (norte)_ e _Z (altitude)_.
+5. Confira o _Sistema de coordenadas_.
+6. Clique em _Fixar_.
+7. Salve o arquivo alterado.
+
+A base precisa existir no projeto. As sugestões funcionam como em [Equiparar bases](#equiparar-bases). Depois que você escolhe uma, o cursor vai para _X (leste)_.
+
+As coordenadas são na unidade de comprimento da poligonal: metros, a não ser que o comando `units` dela diga outra coisa.
+
+**O sistema de coordenadas** não pode ficar vazio. O campo começa com o primeiro destes que existir:
+
+1. o `cs` já em vigor onde a linha vai ficar;
+2. o que todas as linhas `fix` do projeto compartilham;
+3. `local`.
+
+**Se a base já é fixa**, o diálogo diz onde, e preenche os campos com os valores dela. _Atualizar_ então altera essa linha `fix` e o `cs` antes dela. Os desvios padrão e o comentário da linha são mantidos. Um `fix` depois dela mantém o próprio sistema de coordenadas. Se a base tem várias linhas `fix`, a primeira é alterada.
+
+**Senão**, as linhas ficam logo depois do último `fix` da poligonal que tem a base. Sem nenhum, ficam antes da primeira linha de dados dela. O `cs` é sempre escrito, mesmo que repita o que está em vigor.
+
+O diálogo avisa quando outras linhas `fix` não têm `cs`, ou quando sistemas locais e geográficos se misturam.
+
+### Sistemas de coordenadas
+
+Mostra e define os sistemas de coordenadas (`cs`) do projeto inteiro num só lugar.
+
+1. Clique com o botão direito no arquivo raiz do projeto.
+2. Escolha _Sistemas de coordenadas…_.
+3. Defina o _Sistema de coordenadas de saída_ e o de cada poligonal.
+4. Clique em _Aplicar_.
+5. Salve os arquivos alterados.
+
+* _Sistema de coordenadas de saída_ é aquele em que o Therion gera os seus mapas. Se estiver vazio, o Therion usa o primeiro de entrada que encontrar. Ele só aparece quando o arquivo raiz é um arquivo de configuração.
+* **Cada poligonal com linhas `fix`** tem uma linha. Ela mostra as bases fixas, onde está o primeiro `fix` e o sistema de coordenadas que elas usam. Vazio significa _local_: sem sistema de coordenadas.
+* _Definir todos como_ preenche todas as poligonais de uma vez.
+
+Os campos sugerem os sistemas que o Therion conhece, como `UTM33S`, `EPSG:32733`, `lat-long` ou `OSGB:SK`. Outros são recusados. A saída também recusa aqueles em que o Therion não consegue gerar saída: `lat-long`, `long-lat`, `ETRS`, `JTSK` e `JTSK03`.
+
+Os `cs` de layouts, superfícies e importações são listados, mas não podem ser alterados aqui.
+
+O diálogo avisa quando:
+
+* alguns dados de localização têm `cs` e outros não, o que o Therion recusa;
+* o arquivo de configuração tem várias linhas `cs` no nível principal.
+
+**O que muda nos arquivos**
+
+* Uma linha `cs` já em vigor é alterada onde está.
+* Uma poligonal sem nenhuma ganha um `cs` antes do seu primeiro `fix`.
+* Para _local_, a linha `cs` é removida.
+* Se você esvaziar o campo de saída, a linha `cs` dele é comentada.
+
+### Juntar
+
+Diz ao Therion que dois croquis, ou duas ou mais linhas ou pontos, se conectam no mapa. Geralmente eles são de croquis diferentes. O Mapiah escreve a linha `join` para você.
+
+1. Clique com o botão direito em uma topografia, um arquivo `.th`, no arquivo raiz, ou em um croqui, ponto ou linha.
+2. Escolha _Juntar…_.
+3. Digite ou escolha um item em cada campo.
+4. Confira a linha e o local em que ela vai ficar.
+5. Clique em _Juntar_.
+6. Salve os arquivos alterados.
+
+Na área de desenho, selecione os pontos ou linhas e clique no botão _Juntar…_. A partir de croquis, pontos ou linhas, o diálogo já começa com eles preenchidos.
+
+Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J<!-- macos: ⇧⌘J -->), que transforma várias linhas de um croqui em uma só.
+
+**Escolhendo os itens**
+
+O Mapiah primeiro lê os arquivos `.th2` do projeto, e diz quais não conseguiu ler. As sugestões então funcionam como em [Equiparar bases](#equiparar-bases). Um campo vazio lista o que pode ser juntado aos outros itens, primeiro os de outros croquis.
+
+* Clique em _Adicionar item_ para cada linha ou ponto a mais.
+* Um croqui só pode ser juntado a um outro croqui.
+* Todos os itens precisam ter a mesma projeção.
+* Um item que não é encontrado é escrito como você o digitou, com um aviso.
+
+Um item sem ID recebe um quando você junta. Para retirar os IDs e a linha `join` juntos, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
+
+**Opções**
+
+* _Ponto de linha_ diz qual ponto de uma linha é juntado: a ponta mais próxima (o Therion a encontra), o primeiro ponto, o último ponto ou uma marca. Primeiro e último seguem a ordem do arquivo.
+* _Juntar as linhas suavemente_ faz as linhas se encontrarem sem formar um canto.
+* _Número de conexões_ diz em quantos lugares dois croquis se conectam. É só para croquis. Deixe vazio para um.
+
+**Avisos**
+
+O diálogo diz por que um `join` não pode ser escrito. Ele também avisa quando:
+
+* o Therion 6.3.4 ou anterior usaria o ponto de linha errado, o que acontece em linhas invertidas e croquis espelhados;
+* o Therion já junta as linhas sozinho.
+
+A linha fica onde ficaria uma linha `equate`, e _Local_ funciona do mesmo jeito (veja [Equiparar bases](#equiparar-bases)).
+
+### Listar e editar joins
+
+Lista as linhas `join` do projeto, com a topografia, o arquivo e a linha de cada uma.
+
+Para abrir a lista, clique com o botão direito no arquivo raiz e escolha _Joins…_. A partir de uma topografia, ela lista só as linhas `join` escritas nessa topografia.
+
+* **Clique em uma linha** para abrir o arquivo naquele ponto.
+* _Editar_ altera os itens e as opções, no mesmo diálogo de [Juntar](#juntar). Clique em _Aplicar_ para terminar. O comentário e as outras opções da linha são mantidos, assim como um item que o Mapiah não encontra.
+* _Remover_ tira a linha do arquivo.
+
+Uma topografia não pode nomear um item que está fora dela. Se você adicionar um, a linha vai para onde _Juntar…_ a escreveria, o que pode ser em outro arquivo. O diálogo avisa antes.
+
+Para reverter uma alteração, use _Desfazer_ na aba do arquivo. Se a linha foi para outro arquivo, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
+
+As linhas `join` dos arquivos `.th2` ficam no fim da lista. Elas não podem ser editadas nem removidas ali: clique em uma para alterá-la no texto do arquivo dela. A árvore do projeto também as mostra, dentro do arquivo ou croqui delas.
+
+### Renomear uma base
+
+Renomeia uma base no projeto inteiro, inclusive nos desenhos.
+
+1. Clique com o botão direito em uma topografia, uma poligonal, um arquivo `.th` ou `.th2`, no arquivo raiz ou em um ponto de base.
+2. Escolha _Renomear base…_.
+3. Digite ou escolha a base.
+4. Digite o novo nome, sem a topografia.
+5. Confira a lista de alterações.
+6. Clique em _Renomear_, ou pressione Enter no novo nome.
+7. Salve os arquivos alterados.
+
+Na área de desenho, o comando fica na janela de opções de um ponto de base selecionado (clique nele com o botão direito, ou pressione O). A partir de um ponto, o diálogo começa com a base dele.
+
+Num projeto grande, encontrar as alterações demora um pouco. Uma barra em movimento mostra que o Mapiah ainda está procurando.
+
+A base continua na sua topografia, e cada referência mantém a sua forma: `2@cave` vira `20@cave`.
+
+**O que muda**
+
+* as linhas de dados, e as linhas `fix`, `equate`, `station`, `extend` e `mark`;
+* o `-entrance` de topografias;
+* os comandos `revise` de poligonais;
+* os croquis escritos em arquivos `.th`, como nos desenhos;
+* nos desenhos, o `-name` e o `-from` de pontos e o `-stations` de croquis.
+
+**Nomes recusados**
+
+O diálogo diz o motivo quando o Therion não aceita um nome. Um nome também é recusado sem o prefixo ou sufixo que uma poligonal ou croqui acrescenta com `station-names`.
+
+Se outra base já tem o novo nome, renomear faz das duas **uma só base**. Para isso, marque antes _Renomear mesmo assim_.
+
+**Desfazer e arquivos abertos**
+
+* Os arquivos `.th` recebem alterações não salvas, mesmo que não estejam abertos numa aba.
+* Cada arquivo `.th2` recebe uma alteração. Os desenhos que não estão abertos são carregados, e as alterações deles também ficam sem salvar.
+* Um arquivo `.th2` no modo texto também é renomeado, e continua no modo texto. Se o texto dele tiver problemas, nada é renomeado até que você os corrija.
+
+Para desfazer a renomeação em todos os arquivos de uma vez, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
+
+### Renomear um croqui
+
+Renomeia um croqui no projeto inteiro, inclusive nos desenhos.
+
+1. Clique com o botão direito em um croqui, um arquivo `.th` ou `.th2`, ou no arquivo raiz.
+2. Escolha _Renomear croqui…_.
+3. Digite ou escolha o croqui.
+4. Digite o novo ID.
+5. Confira a lista de alterações.
+6. Clique em _Renomear_, ou pressione Enter no novo ID.
+7. Salve os arquivos alterados.
+
+A partir de um croqui, o diálogo começa com ele. A janela de opções de um croqui também tem um botão _Renomear croqui…_.
+
+Você pode digitar o nome completo do croqui, como `xs@main.cave`, ou só o ID dele, quando nenhum outro croqui o tem. Um campo vazio lista todos os croquis. A partir de um arquivo, os croquis dele vêm primeiro.
+
+Só muda o ID do próprio croqui. Ele continua onde está, e cada referência mantém a sua forma: `xs@main` vira `entrance@main`.
+
+Um ID é recusado, com o motivo, quando o Therion não o aceita ou quando outro objeto da mesma topografia já o tem. O objeto também pode ser um mapa, um ponto, uma linha, uma área, uma base ou outra topografia.
+
+**O que muda**
+
+* a linha `scrap`, e a linha `endscrap` dele, que recebe o novo ID mesmo que não tivesse nenhum, a menos que a configuração _Escrever o ID do croqui no endscrap_ esteja desligada;
+* os itens de `map`;
+* as linhas `join`;
+* os objetos dos comandos `revise`;
+* as linhas `select` e `unselect`, e as linhas das tabelas `lookup`, dos arquivos de configuração;
+* nos desenhos, o `-scrap` de pontos `section`.
+
+O Therion não aceita alguns IDs no `endscrap`, como `x.s`. Nesse caso, o diálogo avisa você, e o ID é removido dessa linha. Isso não muda mais nada, pois o ID ali é só informativo.
+
+Os comandos dentro de um bloco `source` de um arquivo de configuração não são alterados. Confira-os você mesmo.
+
+Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-base). Os arquivos de configuração recebem alterações não salvas, como os arquivos `.th`.
+
+### Renomear uma topografia
+
+Renomeia uma topografia no projeto inteiro, inclusive nos desenhos.
+
+1. Clique com o botão direito em uma topografia, um arquivo `.th` ou no arquivo raiz.
+2. Escolha _Renomear topografia…_.
+3. Digite ou escolha a topografia.
+4. Digite o novo nome.
+5. Confira a lista de alterações.
+6. Clique em _Renomear_, ou pressione Enter no novo nome.
+7. Salve os arquivos alterados.
+
+A partir de uma topografia, o diálogo começa com ela. Você pode digitar o nome completo, como `main.cave`, ou só o próprio nome dela, quando nenhuma outra topografia o tem. Um campo vazio lista todas as topografias.
+
+Só muda o nome da própria topografia. Ela continua onde está, e cada referência mantém a sua forma: `1@main.cave` vira `1@gallery.cave`. Os nomes dos arquivos também não mudam.
+
+Um nome é recusado, com o motivo, quando o Therion não o aceita ou quando outra topografia no mesmo lugar já o tem.
+
+**O que muda**
+
+* a linha `survey`, e a linha `endsurvey` quando ela repete o nome;
+* as bases citadas com `@`, como `1@main`, em poligonais, linhas `equate` e no `-entrance` de topografias;
+* os sufixos de `station-names`, como `@main`;
+* os itens de `map`, e as opções `-survey` e `-preview` deles;
+* as linhas `join`;
+* os objetos dos comandos `revise`;
+* as linhas `select` e `unselect`, e as linhas das tabelas `lookup`, dos arquivos de configuração;
+* nos desenhos, o `-scrap` de pontos `section`, o `-name` e o `-from` de pontos, e o `-stations` e o `-station-names` de croquis.
+
+Uma referência dentro da própria topografia não a cita, por isso fica como está.
+
+Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-base). Os arquivos de configuração recebem alterações não salvas, como os arquivos `.th`.
+
+### Renomear um arquivo
+
+Renomeia um arquivo de configuração, `.th` ou `.th2` no disco e altera todas as linhas do projeto que o leem.
+
+1. Clique com o botão direito no arquivo e escolha _Renomear arquivo…_.
+2. Digite o novo nome.
+3. Confira a lista de alterações.
+4. Clique em _Renomear_, ou pressione Enter.
+5. Salve os arquivos alterados.
+
+Para renomear o arquivo da aba ativa, pressione Ctrl+Shift+N. Com o foco na linha de um arquivo na árvore do projeto, ele renomeia esse arquivo. No macOS, _Renomear arquivo…_ também está no menu _Projeto_ da barra de menus, para esse mesmo arquivo.
+
+**Salve os arquivos alterados**
+
+O arquivo recebe o novo nome no disco na hora. As linhas que o leem também mudam, mas ficam sem salvar, mesmo que os arquivos delas não estejam abertos numa aba.
+
+Até você salvá-las, o projeto no disco ainda lê o nome antigo, e o Therion não encontra o arquivo. Se você as descartar, a árvore do projeto mostra o arquivo como ausente.
+
+**O que não muda**
+
+* O arquivo continua na pasta dele.
+* Um arquivo `.th` ou `.th2` mantém a extensão, que aparece ao lado do nome. O nome de um arquivo de configuração é editado inteiro.
+* O arquivo mantém a aba, o histórico de desfazer e as alterações não salvas.
+* Os nomes das topografias e os IDs dos croquis não mudam.
+
+**Nomes recusados**
+
+O diálogo diz o motivo quando um nome não pode ser usado. Por exemplo:
+
+* outro arquivo, ou um arquivo ausente do projeto, já tem o nome;
+* o Therion leria outro arquivo com esse nome, em uma das pastas em que ele procura;
+* o nome de um arquivo de configuração termina em `.th` ou `.th2`.
+
+Um arquivo não pode ser renomeado enquanto o Therion está em execução. _Renomear arquivo…_ não está disponível para arquivos ausentes, nem para arquivos não incluídos no projeto.
+
+Para devolver ao arquivo o nome antigo, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
+
+### Desfazer um comando do projeto
+
+Estes comandos podem alterar vários arquivos, e podem ser desfeitos em todos eles de uma vez:
+
+* _Renomear base…_, _Renomear croqui…_ e _Renomear topografia…_;
+* _Renomear arquivo…_, que também devolve ao arquivo o nome antigo no disco;
+* _Juntar…_, quando também cria IDs, e _Editar join_, quando a linha vai para outro arquivo;
+* _Sistemas de coordenadas…_;
+* _Substituir todas_ em _Pesquisar nos arquivos_, que salva os arquivos que altera.
+
+Para desfazer um deles:
+
+1. Abra um dos arquivos que ele alterou.
+2. Pressione Ctrl+Z, ou clique em _Desfazer_, até chegar ao comando. O Mapiah pergunta o que fazer e lista os arquivos.
+3. Escolha _Desfazer nos … arquivos_.
+
+* _Só neste arquivo_ deixa a alteração nos outros arquivos. A partir daí, cada arquivo é desfeito separadamente, sem pergunta.
+* _Cancelar_ não altera nada.
+
+Os arquivos que não estão abertos numa aba também são desfeitos. Nada é salvo: salve os arquivos depois. Salvar os arquivos depois do comando não impede de desfazê-lo.
+
+Refazer (Ctrl+Shift+Z) faz a mesma pergunta.
+
+**Pela árvore do projeto**
+
+Você também pode desfazer o último desses comandos sem abrir um arquivo: clique com o botão direito no arquivo raiz e escolha, por exemplo, _Desfazer 'Renomear base'_. Ele é desfeito em todos os arquivos, sem pergunta. Depois disso, o menu também tem _Refazer 'Renomear base'_.
+
+Com o foco na árvore do projeto, ou sem nenhum arquivo aberto, Ctrl+Z e Ctrl+Shift+Z fazem o mesmo, mas perguntam antes. Pressione F6 para levar o foco à árvore: clicar em um arquivo nela o abre e leva o foco para a aba dele.
+
+A opção fica cinza quando um dos arquivos mudou depois do comando, ou quando um arquivo renomeado não pode receber o nome antigo de volta.
+
+**Desfazer a renomeação de um arquivo**
+
+O arquivo recebe o nome antigo de volta no disco na hora. As linhas que o leem são restauradas, e ficam sem salvar.
+
+Você pode desfazê-la em um arquivo que lê o renomeado, ou no próprio arquivo renomeado. O Mapiah pergunta antes. A renomeação não pode ser desfeita em um arquivo só.
+
+No arquivo renomeado, Ctrl+Z chega à renomeação na ordem em que você fez as coisas: primeiro ele desfaz o que você alterou depois dela. Se você tinha alterado o arquivo antes de renomeá-lo, a pergunta também tem _Desfazer a alteração anterior_. Essa opção mantém o novo nome e desfaz essa alteração. Depois disso, só a árvore do projeto pode desfazer a renomeação.
+
+Se o arquivo não pode receber o nome antigo de volta, por exemplo porque outro arquivo tem esse nome, só a alteração do arquivo atual é desfeita. Uma mensagem então diz que o arquivo mantém o nome.
+
+**Quando só um arquivo é desfeito**
+
+O comando só pode ser desfeito em todos os arquivos enquanto é a última alteração de cada um deles. Se outro arquivo mudou depois, o Mapiah desfaz o comando só neste arquivo, e uma mensagem diz quais arquivos mudaram. Se você desfizer antes essas mudanças, o comando pode ser desfeito em todos.
+
+O mesmo acontece se um desenho perdeu o histórico de desfazer, como quando ele foi recarregado.
+
+## Executar Therion
+
+Clique em _Executar Therion_ na barra superior, ou pressione T, para executar o Therion no projeto aberto.
+
+Sem projeto aberto, clique em _Executar Therion_ na árvore do projeto, ou pressione Ctrl+T. Você escolhe um projeto, e o Mapiah o abre e executa o Therion nele. Se você escolher um arquivo `.th` ou `.th2`, ele só abre, e uma mensagem diz por que o Therion não foi executado.
+
+O botão da barra superior fica desabilitado quando:
+
+* nenhum projeto está aberto;
+* o projeto não tem arquivo de configuração;
+* a aba ativa é um arquivo `.th2` fora do projeto.
+
+Os problemas que o Therion relata aparecem na árvore do projeto e nos arquivos (veja [Erros e avisos](#erros-e-avisos)). Cada execução substitui os da anterior.
+
+## Salvar, atualizar e fechar
+
+### Salvar todos
+
+Clique em _Salvar todos_ (Ctrl+Shift+E) para salvar todos os arquivos com alterações não salvas, sem perguntas sobre cada um. O botão fica na barra de ferramentas, e no menu _Mais ações_ dela, enquanto há algo para salvar.
+
+Isso inclui arquivos sem aba, como os alterados por um comando do projeto. Um arquivo novo é mostrado antes, para que você escolha o nome dele.
+
+Se um arquivo não puder ser salvo, o Mapiah diz qual e para.
+
+### Atualizar projeto
+
+Clique em _Atualizar projeto_ (seta circular), no topo da árvore do projeto, para ler o projeto do disco de novo. Use-o quando outro programa alterou os arquivos.
+
+As abas dos arquivos do projeto são fechadas. Os arquivos fora do projeto mantêm as suas abas.
+
+### Alterações não salvas
+
+O Mapiah pergunta sobre alterações não salvas antes de você abrir outro projeto, atualizar o projeto, fechá-lo (_Fechar projeto_) ou sair do Mapiah. Ele pergunta sobre um arquivo de cada vez e mostra a aba dele:
+
+* _Salvar_ salva o arquivo e passa ao próximo.
+* _Não salvar_ descarta as alterações dele e segue.
+* _Salvar todos_ salva este arquivo e todos os que faltam.
+* _Cancelar_ interrompe. O projeto e as suas abas continuam abertos.
+
+Se um arquivo não puder ser salvo, o Mapiah interrompe como em _Cancelar_.
+
+A pergunta segue a ordem da árvore do projeto. Quando você sai, o Mapiah pergunta depois sobre os arquivos fora do projeto, na ordem das abas. Nos outros casos esses arquivos continuam abertos, por isso ele não pergunta sobre eles.
+
+Sair com Ctrl+Q também pergunta e, no macOS, sair pelo Dock também.
+
+O título da janela mostra o nome do arquivo ativo. Enquanto algum arquivo da janela tem alterações não salvas, um `•` aparece antes dele. No macOS, o botão de fechar tem um ponto em vez disso.
 
 ## Barra superior
 
-* **Abrir projeto/arquivo**: abre a configuração de um projeto, ou um arquivo `.th` ou `.th2`, no espaço de trabalho. `Ctrl/Cmd+O` e `Ctrl/Cmd+Shift+O` usam essa ação.
-* **Executar Therion**: executa o projeto carregado ou, quando nenhum projeto está carregado, abre um projeto e o executa. Fica desabilitado enquanto a aba ativa for um `.th2` fora do projeto carregado, ou um arquivo de um projeto sem arquivo de configuração.
-* **Página de configurações**: abre as configurações do aplicativo.
-* **Página de atalhos de teclado**: mostra os atalhos disponíveis.
-* **Ajuda**: mostra esta caixa de diálogo.
-* **Sobre**: mostra informações do aplicativo.
+* _Salvar_ (Ctrl+S) e _Salvar como_ (Ctrl+Shift+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
+* _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
+* _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
+* _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
+* _Atalhos de teclado_ (Ctrl+K): mostra os atalhos desta página ou, quando há um arquivo aberto, os do editor de desenho.
+* _Ajuda_ (F1): mostra esta página ou, quando há um arquivo aberto, a ajuda do editor de desenho.
+* _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
+
+Numa janela estreita, tudo isso fica no menu _Mais ações_.
+
+No macOS, tudo isso também está na barra de menus, no alto da tela, com os comandos de projetos, arquivos, abas e janelas. Os menus agem na janela em uso, e ficam desabilitados enquanto um diálogo ou as configurações estão abertos.
+
+Na barra de menus, _Editar_ age onde você está trabalhando: em um texto, no texto; fora dele, no desenho.
+
+_Desenhar_ cria pontos, linhas e outras coisas no desenho, e _Elemento_ altera os elementos selecionados. Cada comando mostra ali o seu atalho. A maioria das teclas sem ⌘, ⌃ ou ⌥, como A para _Criar área_, só funciona na área de desenho.
+
+### Localizar em uma página de ajuda
+
+Você pode procurar uma palavra na página de ajuda que está lendo. Em uma página longa, é mais rápido que rolar.
+
+1. Pressione Ctrl+F, ou clique na lupa no alto da página.
+2. Digite o que procura. A página vai para a primeira ocorrência.
+3. Pressione Enter para ir para a próxima ocorrência.
+
+Todas as ocorrências ficam destacadas, a atual em outra cor. Os números ao lado do campo dizem qual é a ocorrência e quantas existem.
+
+F3<!-- macos: ⌘G --> e Shift+F3<!-- macos: ⇧⌘G -->, ou os botões com setas, vão para a próxima ocorrência e para a anterior. _Diferenciar maiúsculas de minúsculas_ separa as letras maiúsculas das minúsculas.
+
+Esc fecha a barra de localização. Pressione de novo para fechar a ajuda.
 
 ## Tamanho e posição da janela
 
 O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com o mesmo tamanho e posição.
 
-No Linux com Wayland, os aplicativos não conseguem ler nem definir a posição da própria janela: só o ambiente gráfico posiciona as janelas. Nesse caso o Mapiah restaura o tamanho da janela, e o ambiente gráfico escolhe onde colocá-la. Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma: _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_, adicione uma regra para a janela do Mapiah e defina _Posição_ como _Lembrar_.
+**No Linux com Wayland**, o Mapiah só consegue restaurar o tamanho da janela. O ambiente gráfico escolhe onde colocá-la, já que os aplicativos não podem definir a posição das próprias janelas.
+
+Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma:
+
+1. Abra _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_.
+2. Adicione uma regra para a janela do Mapiah.
+3. Defina _Posição_ como _Lembrar_.
 
 ## Recuperação após travamento
 
-Enquanto você trabalha, o Mapiah faz backup regularmente de cada arquivo com alterações não salvas numa pasta própria (veja **Intervalo do backup automático (minutos)** na ajuda das configurações). Se o Mapiah não for fechado normalmente, depois de um travamento ou de uma queda de energia, a próxima inicialização mostra a caixa de diálogo **Recuperar trabalho não salvo** antes de abrir qualquer outra coisa.
+Enquanto você trabalha, o Mapiah faz backup regularmente de cada arquivo com alterações não salvas. Se o Mapiah não for fechado normalmente, depois de um travamento ou de uma queda de energia, a próxima inicialização mostra o diálogo _Recuperar trabalho não salvo_.
 
-* A caixa de diálogo lista os arquivos com backup do projeto que travou e dos arquivos fora de projeto, cada um com a sua pasta (ou _Arquivo novo_), quando o backup foi feito e um aviso quando o arquivo mudou no disco depois do backup ou não existe mais.
-* Há uma única decisão para todos eles: **Recuperar** traz todos de volta; **Descartar** apaga todos os seus backups, depois de perguntar.
-* O trabalho recuperado volta como **alterações não salvas**: nada é gravado nos seus arquivos até você salvar. Os arquivos `.th2` abrem no modo texto com o texto recuperado, para que você possa conferi-lo; sair do modo texto aplica o texto ao desenho, e **Descartar alterações** volta ao arquivo do disco. Os arquivos de um projeto voltam depois que o Mapiah reabre esse projeto, os arquivos `thconfig` e `.th` nas suas abas de texto. Um arquivo `.th2` cujo original foi apagado volta como arquivo novo; ao salvá-lo, o Mapiah sugere o nome do original, na pasta dele quando essa pasta ainda existe.
-* Quando o arquivo principal do projeto não existe mais, os seus arquivos `thconfig` e `.th` são salvos ao lado dos originais, com o nome deles acrescido de `.recovered-` e da data e hora do backup (por exemplo `cave.th.recovered-20261209-103000`), nunca sobre um arquivo existente; uma mensagem os lista. Os seus arquivos `.th2` ainda abrem como arquivos independentes.
-* Só um projeto é recuperado por inicialização: quando há backups de vários projetos, o mais recente é oferecido, e os outros são oferecidos nas próximas inicializações.
-* Quando a linha de comando indica outro projeto, ele não é aberto, para que o trabalho recuperado não se perca; uma mensagem avisa. Abra-o depois pela lista de projetos recentes.
+* _Recuperar_ traz todos os arquivos de volta.
+* _Descartar_ apaga todos os backups, depois de perguntar.
+
+A escolha vale para todos os arquivos listados. Cada um aparece com a sua pasta (ou _Arquivo novo_) e a hora do seu backup. Um aviso diz quando o arquivo no disco mudou depois do backup, ou não existe mais.
+
+A configuração _Intervalo do backup automático (minutos)_ diz de quanto em quanto tempo os backups são feitos.
+
+### Como o trabalho volta
+
+O trabalho recuperado volta como **alterações não salvas**. Nada é gravado nos seus arquivos até você salvar.
+
+* **Arquivos `.th2`** abrem no modo texto, para que você possa conferir o texto. Sair do modo texto o aplica ao desenho. _Descartar alterações do texto_ volta ao arquivo do disco.
+* **Arquivos de configuração e `.th`** abrem nas suas abas de texto, depois que o Mapiah reabre o projeto.
+* **Um arquivo `.th2` apagado do disco** volta como arquivo novo. Quando você o salva, o Mapiah sugere o nome antigo dele, e a pasta antiga se ela ainda existir.
+
+Se o arquivo raiz do projeto não existe mais, o projeto não pode ser reaberto. Nesse caso:
+
+* Os arquivos de configuração e `.th` dele são salvos como cópias ao lado dos originais, com `.recovered-` e a data e hora do backup no nome, como `cave.th.recovered-20261209-103000`. Uma mensagem os lista. Nenhum arquivo existente é sobrescrito.
+* Os arquivos `.th2` dele ainda abrem, fora de projeto.
+
+### Vários projetos
+
+Só um projeto é recuperado a cada inicialização, o que tem o backup mais recente. Os outros são oferecidos nas próximas inicializações.
+
+Se você iniciar o Mapiah com outro projeto na linha de comando, esse projeto não é aberto, para que o trabalho recuperado não se perca. Uma mensagem avisa. Abra-o depois pelos projetos recentes.
+
+### Onde ficam os backups
 
 Os backups ficam numa pasta `Autosave` do próprio Mapiah, nunca ao lado dos seus arquivos:
 
@@ -120,94 +794,123 @@ Os backups ficam numa pasta `Autosave` do próprio Mapiah, nunca ao lado dos seu
 |---|---|
 | Linux (nativo e AppImage) | `~/.local/state/org.mapiah.mapiah/Autosave` (`$XDG_STATE_HOME/org.mapiah.mapiah/Autosave` quando `XDG_STATE_HOME` está definida) |
 | Linux (Flatpak) | `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah/Autosave` |
-| macOS | `~/Library/Containers/org.mapiah.mapiah/Data/Library/Application Support/org.mapiah.mapiah/Autosave` |
+| macOS | `~/Library/Application Support/org.mapiah.mapiah/Autosave` |
 | Windows | `%LOCALAPPDATA%\Mapiah developers\Mapiah\Autosave` |
 
-Cada Mapiah em execução guarda os seus backups numa pasta própria dentro dela, para que duas janelas do Mapiah abertas ao mesmo tempo nunca confundam os backups uma da outra com os de um Mapiah que travou. No Linux, o Flatpak e o Mapiah nativo ou AppImage usam pastas diferentes: o travamento de um só é recuperado pelo mesmo.
+Cada Mapiah em execução tem a sua própria pasta ali dentro, por isso dois deles nunca misturam os seus backups.
+
+No Linux, o Flatpak usa uma pasta diferente da das versões nativa e AppImage. O travamento de um só é recuperado pelo mesmo.
+
+## Abrir arquivos pelo gerenciador de arquivos
+
+Clique duas vezes em um arquivo `.th`, `.th2` ou `.thconfig` para abri-lo no Mapiah. Isso funciona no gerenciador de arquivos (Linux), no Explorer (Windows) e no Finder (macOS).
+
+* **Linux, com o AppImage**: você precisa de um integrador de AppImage, como o Gear Lever ou o AppImageLauncher.
+* **Windows**: se outro aplicativo já abre esses arquivos, o Windows pergunta uma vez qual usar.
+
+Se o Mapiah já está em execução, o arquivo abre nele, e a janela dele vem para a frente:
+
+* **Um arquivo `.th2`** abre numa aba para desenho.
+* **Um arquivo `.th` ou de configuração do projeto aberto** abre numa aba de texto. O próprio arquivo de configuração raiz do projeto não muda nada.
+* **Um arquivo `.th` ou de configuração, sem projeto aberto**, abre como o projeto.
+* **Um arquivo `.th` ou de configuração de outro projeto** mostra o diálogo _Abrir outro projeto?_:
+  * _Substituir o projeto aberto_ o fecha e abre o novo. Ele pergunta antes sobre alterações não salvas.
+  * _Abrir em uma nova janela do Mapiah_ inicia um segundo Mapiah com o novo projeto. Não está disponível no macOS.
+  * _Cancelar_ (ou Esc) não abre nada.
+
+Se o arquivo não existe mais, uma mensagem avisa.
+
+Iniciar o Mapiah sem um arquivo, pelo menu de aplicativos ou pelo menu Iniciar, inicia um segundo Mapiah quando um já está em execução. Os arquivos que você abre depois vão para o primeiro.
+
+Versões de desenvolvimento (`flutter run`) sempre iniciam por conta própria.
 
 ## Argumentos de linha de comando
 
-Mapiah suporta argumentos de linha de comando para abrir arquivos diretamente ao iniciar.
+Você pode abrir arquivos diretamente ao iniciar o Mapiah por um terminal.
 
 ### Argumentos posicionais
 
 ```bash
-mapiah /caminho/para/arquivo.th2          # Abre desenho TH2 independente
-mapiah /caminho/para/therion.cfg          # Abre o projeto, sem executar o Therion
-mapiah a.th2 b.th2 caverna.thconfig       # Abre os dois desenhos e o projeto
+mapiah /caminho/para/arquivo.th2     # Abre um desenho
+mapiah /caminho/para/therion.cfg     # Abre o projeto, sem executar o Therion
+mapiah a.th2 b.th2 caverna.thconfig  # Abre os dois desenhos e o projeto
 ```
 
-O Mapiah detecta arquivos TH2 pela extensão `.th2` e abre cada um em uma aba de desenho. Um arquivo `.th` abre como um projeto sem arquivo de configuração, e qualquer outro arquivo como uma configuração de projeto, que se torna a raiz da árvore do projeto. Só um projeto pode estar aberto: quando vários são indicados, o primeiro é aberto.
+Os arquivos abrem conforme a extensão, como em [Abrir um projeto ou um arquivo](#abrir-um-projeto-ou-um-arquivo). Se você indicar vários projetos, só o primeiro abre.
+
+Esses arquivos são ignorados quando você também usa `--th2`.
 
 ### Argumentos nomeados
 
-#### --th2: Abrir arquivos TH2 independentes
+#### --th2: Abrir desenhos
 
-Esta opção pode aparecer várias vezes; cada arquivo abre em uma aba de desenho separada.
+Abre um arquivo `.th2`. Repita a opção para mais arquivos: cada um abre na sua própria aba.
 
 ```bash
 mapiah --th2 arquivo1.th2 --th2 arquivo2.th2
-mapiah --th2 /caminho/para/topografia.th2
 ```
 
-#### --thconfig: Carregar e executar um projeto
+#### --thconfig: Abrir e executar um projeto
 
-Use no máximo um `--thconfig` por comando. A árvore do projeto é carregada para a configuração selecionada, cujo nome não precisa terminar em `.thconfig`.
+Abre um projeto e executa o Therion nele. O nome do arquivo não precisa terminar em `.thconfig`. Use esta opção só uma vez.
 
 ```bash
-mapiah --thconfig projeto.cfg
 mapiah --thconfig /caminho/para/therion.cfg
 ```
 
-#### --therion_run_parameters: Definir opções de linha de comando do Therion
+#### --therion_run_parameters: Definir opções do Therion
 
-Define opções extras passadas ao Therion na compilação (por exemplo, `-d` para modo de depuração). O valor é persistido como a configuração `Main_TherionRunParameters`.
+Define opções extras para o Therion, como `-d` para o modo de depuração. O Mapiah as guarda para as próximas execuções, na configuração _Parâmetros de execução do Therion_.
 
 ```bash
 mapiah --therion_run_parameters "-d -q"
 mapiah --thconfig projeto.cfg --therion_run_parameters "-d"
 ```
 
-#### --ide_bridge: Conectar a uma IDE
+#### --new_instance: Iniciar outro Mapiah
 
-Uma IDE (um editor para o Therion) que inicia o Mapiah pode se conectar a ele enquanto os dois estão abertos: `--ide_bridge=127.0.0.1:<porta>` (ou `--ide_bridge 127.0.0.1:<porta>`) faz o Mapiah se conectar à IDE que espera nessa porta do mesmo computador, usando a chave de uso único que a IDE coloca na variável de ambiente `MAPIAH_IDE_BRIDGE_TOKEN`. Só `127.0.0.1`, `::1` e `localhost` são aceitos. Um Mapiah iniciado assim sempre roda por conta própria, como com `--new_instance`, mesmo quando outro Mapiah já está aberto. Você não digita essa opção: a IDE a acrescenta.
-
-Enquanto conectado, a barra de status de um desenho `.th2` mostra _Conectado a_ e o nome da IDE, e:
-
-* selecionar elementos no desenho informa à IDE em que linhas do arquivo eles estão, para que ela possa mostrá-las;
-* a IDE pode abrir um arquivo `.th2` no Mapiah e trazer a janela do Mapiah para a frente;
-* a IDE pode selecionar os elementos das linhas que indica e mostrá-los no desenho;
-* a IDE pode destacar elementos com halos coloridos, com uma dica quando o mouse está sobre eles: por exemplo as alterações desde o último commit, bases que ela não encontrou, ou seus marcadores de erro e de aviso;
-* quando a IDE altera um arquivo no disco, o Mapiah o recarrega, mantendo o zoom e a posição. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Manter minhas alterações_ ou _Carregar do disco_.
-
-Se o Mapiah não conseguir se conectar, ou se a conexão for encerrada, ele continua funcionando normalmente e a barra de status mostra _Conexão com a IDE: desligada_. Sem `--ide_bridge`, nada muda.
-
-```bash
-MAPIAH_IDE_BRIDGE_TOKEN=<chave> mapiah --ide_bridge=127.0.0.1:41234 caverna.th2
-```
-
-Se faltar o valor de uma opção obrigatória, ou se mais de um `--thconfig` for fornecido, o Mapiah sairá com um erro.
-
-#### --new_instance: Iniciar um Mapiah próprio
-
-Inicia um novo Mapiah mesmo quando um já está em execução, em vez de enviar os arquivos para ele (veja **Abrir arquivos pelo gerenciador de arquivos** abaixo).
+Inicia um novo Mapiah, mesmo quando um já está em execução. Sem ela, os arquivos abrem no que está em execução.
 
 ```bash
 mapiah --new_instance /caminho/para/outro.thconfig
 ```
 
-## Abrir arquivos pelo gerenciador de arquivos
+#### --ide_bridge: Conectar a uma IDE
 
-O Mapiah abre os arquivos `.th`, `.th2` e `.thconfig` em que você clica duas vezes no gerenciador de arquivos (Linux), no Explorer (Windows) ou no Finder (macOS), e é oferecido como o aplicativo padrão para eles. No Linux, o AppImage precisa de um integrador de AppImage, como o Gear Lever ou o AppImageLauncher, para isso. No Windows, se outro aplicativo já abre esses arquivos, o Windows pergunta uma vez qual usar.
+Conecta o Mapiah a uma IDE (um editor para o Therion) enquanto os dois estão abertos. Você não digita esta opção: a IDE a acrescenta quando inicia o Mapiah.
 
-Quando o Mapiah já está em execução, os arquivos vão para ele em vez de iniciar outro Mapiah, e a janela dele vem para a frente:
+Enquanto estão conectados, a barra de status de um desenho mostra _Conectado a_ e o nome da IDE:
 
-* um arquivo `.th2` abre em uma aba de desenho, ou a aba dele vem para a frente;
-* um arquivo `.th` ou de configuração do projeto aberto abre em uma aba de texto, como quando você clica nele na árvore do projeto; o próprio arquivo de configuração do projeto aberto não muda nada;
-* sem projeto aberto, um arquivo `.th` ou de configuração abre como o projeto;
-* um arquivo `.th` ou de configuração de outro projeto pergunta o que fazer, no diálogo _Abrir outro projeto?_:
-  * _Substituir o projeto aberto_ fecha o projeto aberto, perguntando antes sobre os arquivos dele não salvos, e abre o novo;
-  * _Abrir em uma nova janela do Mapiah_ inicia um segundo Mapiah com o novo projeto (não no macOS);
-  * _Cancelar_ (ou Esc) não abre nada.
+* Quando você seleciona elementos na área de desenho, a IDE pode mostrar as linhas deles.
+* A IDE pode abrir um arquivo `.th2` no Mapiah e trazer a janela do Mapiah para a frente.
+* A IDE pode selecionar elementos no Mapiah e mostrá-los.
+* A IDE pode destacar elementos com halos coloridos, e explicá-los quando o ponteiro está sobre eles. Ela pode marcar, por exemplo, as alterações desde o último commit, bases que não encontrou, erros e avisos.
+* Quando a IDE altera um arquivo, o Mapiah o recarrega e mantém o zoom e a posição. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Manter minhas alterações_ ou _Carregar do disco_.
 
-Um arquivo que não existe mais não é aberto; uma mensagem diz o nome dele. Iniciar o Mapiah sem um arquivo, pelo menu de aplicativos ou pelo menu Iniciar, continua iniciando um segundo Mapiah quando um já está em execução. Os arquivos abertos depois vão para o primeiro Mapiah. Versões de desenvolvimento (`flutter run`) sempre iniciam por conta própria.
+Se a conexão falhar ou for encerrada, o Mapiah continua funcionando normalmente. A barra de status mostra _Conexão com a IDE: desligada_.
+
+**Para desenvolvedores de IDEs**
+
+```bash
+MAPIAH_IDE_BRIDGE_TOKEN=<chave> mapiah --ide_bridge=127.0.0.1:41234 caverna.th2
+```
+
+* O Mapiah se conecta à IDE que espera nessa porta do mesmo computador. Só `127.0.0.1`, `::1` e `localhost` são aceitos.
+* A chave de uso único vai na variável de ambiente `MAPIAH_IDE_BRIDGE_TOKEN`.
+* `--ide_bridge 127.0.0.1:<porta>`, com um espaço, também funciona.
+* Um Mapiah iniciado assim sempre roda por conta própria, como com `--new_instance`.
+
+#### --help e --version
+
+Escrevem a lista de opções, ou a versão do Mapiah, no terminal. O Mapiah não abre. `-h` é o mesmo que `--help`.
+
+```bash
+mapiah --help
+mapiah --version
+```
+
+#### Erros
+
+Uma opção que o Mapiah não conhece é ignorada, e os arquivos abrem mesmo assim. Uma mensagem no terminal diz qual é, a não ser que os arquivos abram em um Mapiah que já está em execução.
+
+O Mapiah sai com um erro quando falta o valor de uma opção, ou quando `--thconfig` é usado mais de uma vez.

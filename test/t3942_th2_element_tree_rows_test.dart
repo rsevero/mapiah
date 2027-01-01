@@ -23,6 +23,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 import 'package:path/path.dart' as p;
 
+import 'auxiliary/th2_unreadable_file_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -396,13 +397,13 @@ void main() {
     });
 
     test('a failed load shows one load-error row and needs no load', () async {
+      TH2UnreadableFileTestAux.install();
+
       final TH2FileEditController controller = mpLocator.mpGeneralController
           .getTH2FileEditController(
             filename: pathOf('throws.th2'),
             fileBytes: Uint8List.fromList(
-              utf8.encode(
-                'encoding utf-8\nscrap a\nendscrap\nscrap a\nendscrap\n',
-              ),
+              utf8.encode(TH2UnreadableFileTestAux.contents),
             ),
           );
 

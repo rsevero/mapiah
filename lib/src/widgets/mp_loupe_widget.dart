@@ -10,8 +10,10 @@ import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/painters/mp_loupe_crosshair_painter.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:mapiah/src/widgets/th2_file_canvas_layers_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 
 /// The zoom loupe: a small window over the drawing area with the drawing
 /// magnified around the mouse cursor, which is always at its center. It
@@ -35,15 +37,48 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
       widget.th2FileEditController;
   late final int thFileMPID = th2FileEditController.th2FileMPID;
 
+  /// What the loupe shows, for the images the base layers keep.
+  late final ValueNotifier<MPMagnifiedArea> _magnifiedArea =
+      ValueNotifier<MPMagnifiedArea>(_currentMagnifiedArea());
+  late final ReactionDisposer _disposeMagnifiedAreaReaction;
+
+  @override
+  void initState() {
+    super.initState();
+    _disposeMagnifiedAreaReaction = reaction<MPMagnifiedArea>(
+      (_) => _currentMagnifiedArea(),
+      (MPMagnifiedArea area) => _magnifiedArea.value = area,
+    );
+  }
+
+  @override
+  void dispose() {
+    _disposeMagnifiedAreaReaction();
+    _magnifiedArea.dispose();
+    super.dispose();
+  }
+
+  MPMagnifiedArea _currentMagnifiedArea() {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.getTrigger(MPSettingID.TH2Edit_LoupeMagnification);
+
+    return MPLoupeAux.magnifiedArea(
+      focus: th2FileEditController.loupeViewFocus,
+      magnification: settingsController.loupeMagnification,
+    );
+  }
+
   /// Built once and passed unchanged to every [Transform], so a cursor move
-  /// only changes the transform: the layers are neither rebuilt nor
-  /// repainted. Each layer observes its own redraw triggers, as on the
+  /// changes the transform and, in the base layers, only which of their
+  /// images are drawn: the layers are not rebuilt. Each layer observes its own redraw triggers, as on the
   /// drawing area.
   late final Widget _layers = TH2FileCanvasLayersWidget(
     key: ValueKey('TH2FileCanvasLayersWidget|loupe|$thFileMPID'),
     th2FileEditController: th2FileEditController,
     keyPrefix: 'loupe|',
-    rasterizeRecordings: false,
+    magnifiedArea: _magnifiedArea,
   );
 
   @override

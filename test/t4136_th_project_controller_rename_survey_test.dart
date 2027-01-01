@@ -14,16 +14,20 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/mp_rename_name_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'th2_text_mode_test_aux.dart';
+import 'rename_dialog_test_aux.dart';
 import 'th_test_aux.dart';
 
 const String configContent =
@@ -133,7 +137,7 @@ void main() {
   });
 
   test('finds the references in .th, thconfig and .th2 files', () async {
-    final THSurveyReferences? references = await controller.surveyReferences(
+    final THNameReferences? references = await controller.surveyReferences(
       mainPath,
     );
 
@@ -141,7 +145,7 @@ void main() {
     expect(
       references!.th
           .map(
-            (THSurveyReference r) => '${p.basename(r.filePath)} ${r.kind.name}',
+            (THNameReference r) => '${p.basename(r.filePath)} ${r.kind.name}',
           )
           .toList(),
       <String>[
@@ -162,7 +166,7 @@ void main() {
       newName: 'gallery',
     );
 
-    expect(result.status, THSurveyRenameStatus.renamed);
+    expect(result.status, THNameRenameStatus.renamed);
     expect(
       controller.textContentSnapshot(pathOf('cave.th')).content,
       'survey cave\n'
@@ -207,7 +211,7 @@ void main() {
       newName: 'side',
     );
 
-    expect(result.status, THSurveyRenameStatus.failed);
+    expect(result.status, THNameRenameStatus.failed);
     expect(result.problem, THSurveyRenameProblem.siblingExists);
     expect(
       controller.textContentSnapshot(pathOf('cave.th')).content,
@@ -231,7 +235,7 @@ void main() {
       newName: 'gallery',
     );
 
-    expect(result.status, THSurveyRenameStatus.renamed);
+    expect(result.status, THNameRenameStatus.renamed);
     expect(th2Controller().editMode, TH2EditMode.text);
     expect(
       th2Controller().textEditController!.content,
@@ -251,13 +255,29 @@ void main() {
       newName: 'gallery',
     );
 
-    expect(result.status, THSurveyRenameStatus.th2TextHasProblems);
+    expect(result.status, THNameRenameStatus.th2TextHasProblems);
     expect(result.filePath, pathOf('cave.th2'));
     expect(th2Controller().editMode, TH2EditMode.text);
     expect(
       controller.textContentSnapshot(pathOf('cave.th')).content,
       caveContent,
     );
+  });
+
+  test('a .th2 file that can\'t be read is named by the plan', () async {
+    controller.closeProject();
+    locator.mpGeneralController.reset();
+    File(p.join(dir.path, 'cave.th2'))
+        .writeAsStringSync('encoding  utf-8\nendline\n');
+    await controller.openProject(p.join(dir.path, 'thconfig'));
+
+    final THSurveyRenamePlan plan = await controller.planSurveyRename(
+      surveyFullPath: mainPath,
+      newName: 'gallery',
+    );
+
+    expect(plan.problem, THSurveyRenameProblem.th2NotLoaded);
+    expect(plan.filePath, pathOf('cave.th2'));
   });
 
   group('MPRenameSurveyDialogWidget', () {
@@ -272,7 +292,7 @@ void main() {
       /// Loads the .th2 file now, in real time, so the dialog's plans don't
       /// wait for file I/O.
       await controller.surveyReferences(mainPath);
-      applyResult = const THSurveyRenameResult(THSurveyRenameStatus.renamed);
+      applyResult = const THSurveyRenameResult(THNameRenameStatus.renamed);
     });
 
     Future<void> showDialogUnderTest(
@@ -319,10 +339,7 @@ void main() {
     /// project's files, so it runs in real time.
     Future<void> type(WidgetTester tester, String name, String text) async {
       await tester.enterText(field(name), text);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
+      await settleRenamePlan(tester);
     }
 
     test('the project\'s surveys, by full name', () {
@@ -339,16 +356,16 @@ void main() {
       final List<THSurveyEntry> surveys = controller.projectSurveys();
 
       expect(
-        MPRenameSurveyDialogWidget.resolve('main.cave', surveys)?.fullName,
+        MPRenameNameDialogWidget.resolve('main.cave', surveys)?.fullName,
         'main.cave',
       );
       expect(
-        MPRenameSurveyDialogWidget.resolve('main', surveys)?.fullName,
+        MPRenameNameDialogWidget.resolve('main', surveys)?.fullName,
         'main.cave',
       );
-      expect(MPRenameSurveyDialogWidget.resolve('nowhere', surveys), isNull);
+      expect(MPRenameNameDialogWidget.resolve('nowhere', surveys), isNull);
       expect(
-        MPRenameSurveyDialogWidget.suggestions(
+        MPRenameNameDialogWidget.suggestions(
           'S',
           surveys,
         ).map((THSurveyEntry entry) => entry.fullName).toList(),
@@ -402,7 +419,7 @@ void main() {
       expect(isNewNameFocused(), isFalse);
 
       await tester.tap(field('Suggestion|main.cave'));
-      await tester.pumpAndSettle();
+      await settleRenamePlan(tester);
 
       expect(
         tester.widget<TextField>(field('Survey')).controller!.text,
@@ -447,7 +464,7 @@ void main() {
       WidgetTester tester,
     ) async {
       applyResult = THSurveyRenameResult(
-        THSurveyRenameStatus.th2TextHasProblems,
+        THNameRenameStatus.th2TextHasProblems,
         filePath: pathOf('cave.th2'),
       );
       await showDialogUnderTest(tester, initialSurvey: survey('main.cave'));

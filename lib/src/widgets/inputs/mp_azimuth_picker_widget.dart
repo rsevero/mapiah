@@ -2,10 +2,12 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/painters/mp_compass_painter.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPAzimuthPickerWidget extends StatefulWidget {
@@ -32,7 +34,6 @@ class MPAzimuthPickerWidget extends StatefulWidget {
 
 class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
   late double _azimuth;
-  final double _markerSize = 20;
 
   @override
   void initState() {
@@ -124,13 +125,7 @@ class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
           child: SizedBox(
             width: compassBoxSize,
             height: compassBoxSize,
-            child: CustomPaint(
-              painter: MPCompassPainter(
-                azimuth: _azimuth,
-                arrowLength: _markerSize,
-                isAzimuthPickerMode: true,
-              ),
-            ),
+            child: CustomPaint(painter: MPCompassPainter(azimuth: _azimuth)),
           ),
         ),
         const SizedBox(height: mpButtonSpace * 2),
@@ -139,6 +134,9 @@ class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
           width: compassBoxSize * 0.6,
           child: TextField(
             controller: widget.azimuthTextController,
+            inputFormatters: const <TextInputFormatter>[
+              MPDecimalSeparatorFormatter(),
+            ],
             focusNode: widget.focusNode,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
@@ -170,9 +168,8 @@ class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
       center: Offset(compassRadius, compassRadius),
       position: localPosition,
     );
-    final bool isCtrlPressed =
-        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
-    final double adjustedAngle = isCtrlPressed
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
+    final double adjustedAngle = isMainModifierPressed
         ? (angle / mpAzimuthConstraintAngle).round() * mpAzimuthConstraintAngle
         : angle;
 

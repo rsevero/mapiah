@@ -288,6 +288,13 @@ abstract class MPLineDecorator {
 }
 ```
 
+A decorator that draws farther from its line than
+`mpLineSymbolReachInSymbolUnits` overrides `reachInSymbolUnits`, and one that
+draws as far as the points' `l-size` overrides `drawsUpToLSize`. Otherwise parts
+of its symbols are cut or left on the screen. `t4261` checks it for every type,
+subtype and symbol set. The limit of the point symbols is
+`mpPointSymbolReachInSymbolUnits`.
+
 The decorator receives the full line `Path`, computes a `PathMetric`, then walks it at `adjust_step`-equivalent intervals to stamp marks (ticks, curls, arrowheads) using `getTangentForOffset()` for position and angle.
 
 This extends `THLinePainter` without breaking the existing continuous/dashed rendering.

@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
-import 'dart:io' show FileSystemException, OSError, PathNotFoundException;
+import 'dart:io'
+    show
+        FileSystemException,
+        OSError,
+        PathExistsException,
+        PathNotFoundException;
 import 'dart:typed_data';
 
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -126,10 +131,14 @@ class MPMemoryFileSystem extends MPFileSystem {
   Future<bool> directoryExists(String path) async => directoryExistsSync(path);
 
   @override
-  MPFileSystemEntityType typeSync(String path) => _typeOfKey(_keyOf(path));
+  MPFileSystemEntityType typeSync(String path, {bool followLinks = true}) =>
+      _typeOfKey(_keyOf(path));
 
   @override
-  Future<MPFileSystemEntityType> type(String path) async => typeSync(path);
+  Future<MPFileSystemEntityType> type(
+    String path, {
+    bool followLinks = true,
+  }) async => typeSync(path, followLinks: followLinks);
 
   @override
   MPFileStat statSync(String path) {
@@ -185,6 +194,27 @@ class MPMemoryFileSystem extends MPFileSystem {
   @override
   Future<String> readAsString(String path, {Encoding encoding = utf8}) async =>
       readAsStringSync(path, encoding: encoding);
+
+  @override
+  void createFileSync(String path) {
+    final String key = _keyOf(path);
+
+    if (_typeOfKey(key) != MPFileSystemEntityType.notFound) {
+      throw PathExistsException(
+        path,
+        const OSError('File exists', 17),
+        'Cannot create file',
+      );
+    }
+
+    _checkParentDirectory(key, path, 'Cannot create file');
+    _files[key] = _MPMemoryFile(bytes: Uint8List(0), modified: DateTime.now());
+  }
+
+  @override
+  Future<void> createFile(String path) async {
+    createFileSync(path);
+  }
 
   @override
   void writeAsBytesSync(String path, List<int> bytes, {bool flush = false}) {
@@ -373,6 +403,7 @@ class MPMemoryFileSystem extends MPFileSystem {
   List<MPFileSystemEntry> listDirectorySync(
     String path, {
     bool recursive = false,
+    bool followLinks = true,
   }) {
     final String key = _keyOf(path);
 
@@ -396,5 +427,7 @@ class MPMemoryFileSystem extends MPFileSystem {
   Future<List<MPFileSystemEntry>> listDirectory(
     String path, {
     bool recursive = false,
-  }) async => listDirectorySync(path, recursive: recursive);
+    bool followLinks = true,
+  }) async =>
+      listDirectorySync(path, recursive: recursive, followLinks: followLinks);
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/elements/th_config/th_config_comment.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
@@ -17,10 +19,99 @@ import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:path/path.dart' as p;
 
 /// [path] as the project controller would canonicalize it: unchanged on
-/// Linux and macOS, with '\' separators on Windows.
-String _canonical(String path) => THProjectPathResolver.canonicalize(path);
+/// Linux and macOS, with the current drive and '\' separators on Windows,
+/// where a path without a drive isn't a whole one.
+String _canonical(String path) =>
+    THProjectPathResolver.canonicalize(p.absolute(path));
+
+/// A move in a project whose files all exist. The file rewritten is taken
+/// for the root one, so its `source` lines start from its own folder.
+THDirectiveMove _move({
+  required String oldPath,
+  required String newPath,
+  required String oldRootPath,
+  required String newRootPath,
+}) {
+  THIncludePathResolver resolver(String rootPath) => THIncludePathResolver(
+    projectRootDirectory: p.dirname(rootPath),
+    fileExists: (String path) => true,
+  );
+
+  return THDirectiveMove(
+    oldPath: oldPath,
+    newPath: newPath,
+    newRootPath: newRootPath,
+    oldResolver: resolver(oldRootPath),
+    newResolver: resolver(newRootPath),
+  );
+}
+
+/// The lines of a file that moves.
+int _rewriteOwnOutgoingConfigDirectives({
+  required THConfigFile configFile,
+  required String oldAbsolutePath,
+  required String newAbsolutePath,
+}) => THDirectiveRewriteAux.rewriteConfigDirectives(
+  configFile: configFile,
+  canonicalPath: _canonical(oldAbsolutePath),
+  move: _move(
+    oldPath: _canonical(oldAbsolutePath),
+    newPath: _canonical(newAbsolutePath),
+    oldRootPath: _canonical(oldAbsolutePath),
+    newRootPath: _canonical(newAbsolutePath),
+  ),
+);
+
+int _rewriteOwnOutgoingDataDirectives({
+  required THDataFile dataFile,
+  required String oldAbsolutePath,
+  required String newAbsolutePath,
+}) => THDirectiveRewriteAux.rewriteDataDirectives(
+  dataFile: dataFile,
+  canonicalPath: _canonical(oldAbsolutePath),
+  move: _move(
+    oldPath: _canonical(oldAbsolutePath),
+    newPath: _canonical(newAbsolutePath),
+    oldRootPath: _canonical(oldAbsolutePath),
+    newRootPath: _canonical(newAbsolutePath),
+  ),
+);
+
+/// The lines that read a file that moves.
+int _rewriteIncomingConfigDirectives({
+  required THConfigFile dependentConfigFile,
+  required String dependentAbsolutePath,
+  required String oldTargetCanonicalPath,
+  required String newTargetCanonicalPath,
+}) => THDirectiveRewriteAux.rewriteConfigDirectives(
+  configFile: dependentConfigFile,
+  canonicalPath: _canonical(dependentAbsolutePath),
+  move: _move(
+    oldPath: oldTargetCanonicalPath,
+    newPath: newTargetCanonicalPath,
+    oldRootPath: _canonical(dependentAbsolutePath),
+    newRootPath: _canonical(dependentAbsolutePath),
+  ),
+);
+
+int _rewriteIncomingDataDirectives({
+  required THDataFile dependentDataFile,
+  required String dependentAbsolutePath,
+  required String oldTargetCanonicalPath,
+  required String newTargetCanonicalPath,
+}) => THDirectiveRewriteAux.rewriteDataDirectives(
+  dataFile: dependentDataFile,
+  canonicalPath: _canonical(dependentAbsolutePath),
+  move: _move(
+    oldPath: oldTargetCanonicalPath,
+    newPath: newTargetCanonicalPath,
+    oldRootPath: _canonical(dependentAbsolutePath),
+    newRootPath: _canonical(dependentAbsolutePath),
+  ),
+);
 
 void main() {
   group('THDirectiveRewriteAux own-outgoing (config)', () {
@@ -43,12 +134,11 @@ void main() {
         ],
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/cave.thconfig',
-            newAbsolutePath: '/project/moved/cave.thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/cave.thconfig',
+        newAbsolutePath: '/project/moved/cave.thconfig',
+      );
 
       expect(count, 2);
       expect(
@@ -75,12 +165,11 @@ void main() {
         ],
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/cave.thconfig',
-            newAbsolutePath: '/project/moved/cave.thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/cave.thconfig',
+        newAbsolutePath: '/project/moved/cave.thconfig',
+      );
 
       expect(count, 0);
       expect(configFile.elements[0].isModified, isFalse);
@@ -97,12 +186,11 @@ void main() {
         'endsource\n',
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/cave.thconfig',
-            newAbsolutePath: '/project/moved/cave.thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/cave.thconfig',
+        newAbsolutePath: '/project/moved/cave.thconfig',
+      );
 
       expect(count, 0);
       expect(configFile.elements[0].isModified, isFalse);
@@ -131,7 +219,7 @@ void main() {
         ],
       );
 
-      THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+      _rewriteOwnOutgoingConfigDirectives(
         configFile: configFile,
         oldAbsolutePath: '/project/cave.thconfig',
         newAbsolutePath: '/project/moved/cave.thconfig',
@@ -162,12 +250,11 @@ void main() {
         'input other.thconfig\n',
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/thconfig',
-            newAbsolutePath: '/project/sub/thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
 
       expect(count, 5);
 
@@ -210,7 +297,7 @@ void main() {
         'endsource\r\n',
       );
 
-      final int count = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
+      final int count = _rewriteIncomingConfigDirectives(
         dependentConfigFile: configFile,
         dependentAbsolutePath: '/project/thconfig',
         oldTargetCanonicalPath: _canonical('/project/cave.th'),
@@ -234,12 +321,11 @@ void main() {
         'input cave.th',
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/thconfig',
-            newAbsolutePath: '/project/sub/thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
 
       expect(count, 1);
       expect(
@@ -260,12 +346,11 @@ void main() {
         ],
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/thconfig',
-            newAbsolutePath: '/project/sub/thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
 
       expect(count, 1);
       expect(
@@ -300,7 +385,7 @@ void main() {
           ],
         );
 
-        final int count = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
+        final int count = _rewriteIncomingConfigDirectives(
           dependentConfigFile: dependentConfigFile,
           dependentAbsolutePath: '/project/root.thconfig',
           oldTargetCanonicalPath: _canonical('/project/cave.thconfig'),
@@ -335,7 +420,7 @@ void main() {
         ],
       );
 
-      THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
+      _rewriteIncomingConfigDirectives(
         dependentConfigFile: dependentConfigFile,
         dependentAbsolutePath: '/project/root.thconfig',
         oldTargetCanonicalPath: _canonical('/project/cave.thconfig'),
@@ -345,13 +430,18 @@ void main() {
       // Written with '/' on every platform: Therion finds the directory of
       // an included file, against which its own relative paths resolve,
       // only up to the last '/'.
+      final String newPath = MPDirectoryAux.forwardSlashPath(
+        _canonical('/project/moved/cave.thconfig'),
+      );
+
+      expect(newPath, endsWith('/project/moved/cave.thconfig'));
       expect(
         (dependentConfigFile.elements[0] as THConfigInput).filePath,
-        '/project/moved/cave.thconfig',
+        newPath,
       );
       expect(
         THConfigFileWriter().serialize(dependentConfigFile),
-        'input /project/moved/cave.thconfig',
+        'input $newPath',
       );
     });
   });
@@ -378,12 +468,11 @@ void main() {
           ],
         );
 
-        final int count =
-            THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
-              dataFile: dataFile,
-              oldAbsolutePath: '/project/cave.th',
-              newAbsolutePath: '/project/moved/cave.th',
-            );
+        final int count = _rewriteOwnOutgoingDataDirectives(
+          dataFile: dataFile,
+          oldAbsolutePath: '/project/cave.th',
+          newAbsolutePath: '/project/moved/cave.th',
+        );
 
         expect(count, 2);
         expect((dataFile.elements[0] as THDataInput).rawPath, '../extra.th');
@@ -414,7 +503,7 @@ void main() {
         ],
       );
 
-      final int count = THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+      final int count = _rewriteIncomingDataDirectives(
         dependentDataFile: dependentDataFile,
         dependentAbsolutePath: '/project/root.th',
         oldTargetCanonicalPath: _canonical('/project/annex.th'),
@@ -442,7 +531,7 @@ void main() {
           ],
         );
 
-        THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+        _rewriteIncomingDataDirectives(
           dependentDataFile: dependentDataFile,
           dependentAbsolutePath: '/project/root.th',
           oldTargetCanonicalPath: _canonical('/project/annex.th'),
@@ -465,12 +554,11 @@ void main() {
         'source [annex.th]\n',
       );
 
-      final int count =
-          THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
-            configFile: configFile,
-            oldAbsolutePath: '/project/cave.thconfig',
-            newAbsolutePath: '/project/new folder/cave.thconfig',
-          );
+      final int count = _rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/cave.thconfig',
+        newAbsolutePath: '/project/new folder/cave.thconfig',
+      );
 
       expect(count, 3);
       expect(
@@ -491,7 +579,7 @@ void main() {
         'endsurvey\n',
       );
 
-      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+      final int count = _rewriteOwnOutgoingDataDirectives(
         dataFile: dataFile,
         oldAbsolutePath: '/project/cave.th',
         newAbsolutePath: '/project/moved/cave.th',
@@ -512,7 +600,7 @@ void main() {
         'input annex.th # annex\n',
       );
 
-      THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+      _rewriteIncomingDataDirectives(
         dependentDataFile: dependentDataFile,
         dependentAbsolutePath: '/project/root.th',
         oldTargetCanonicalPath: _canonical('/project/annex.th'),
@@ -534,7 +622,7 @@ void main() {
         'endsurvey\n',
       );
 
-      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+      _rewriteOwnOutgoingDataDirectives(
         dataFile: dataFile,
         oldAbsolutePath: '/project/cave.th',
         newAbsolutePath: '/project/sub/cave.th',
@@ -559,7 +647,7 @@ void main() {
         ],
       );
 
-      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+      _rewriteOwnOutgoingDataDirectives(
         dataFile: dataFile,
         oldAbsolutePath: '/project/cave.th',
         newAbsolutePath: '/project/new folder/sub/cave.th',
@@ -571,7 +659,7 @@ void main() {
         'import ../../plan.th2 -surveys use',
       );
 
-      THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+      _rewriteIncomingDataDirectives(
         dependentDataFile: dataFile,
         dependentAbsolutePath: '/project/new folder/sub/cave.th',
         oldTargetCanonicalPath: _canonical('/project/plan.th2'),

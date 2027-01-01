@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/painters/types/mp_magnified_area.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Geometry of the zoom loupe, the small window over the drawing area with a
@@ -111,6 +112,21 @@ class MPLoupeAux {
 
     return (screenSize.width >= minimumSize) &&
         (screenSize.height >= minimumSize);
+  }
+
+  /// What the loupe shows: the inverse of [contentTransform].
+  static MPMagnifiedArea magnifiedArea({
+    required Offset focus,
+    required double magnification,
+  }) {
+    return MPMagnifiedArea(
+      screenRect: Rect.fromCenter(
+        center: focus,
+        width: mpLoupeSize / magnification,
+        height: mpLoupeSize / magnification,
+      ),
+      magnification: magnification,
+    );
   }
 
   /// The transform from the drawing area's coordinates to the loupe's: the

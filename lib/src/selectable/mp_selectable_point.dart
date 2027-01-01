@@ -15,7 +15,4 @@ class MPSelectablePoint extends MPSelectableElement
       (element as THPoint).position.coordinates,
     );
   }
-
-  @override
-  List<THElement> get selectedElements => List<THPoint>.from([element]);
 }

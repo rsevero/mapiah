@@ -7,7 +7,8 @@ import 'package:mapiah/src/elements/th_element.dart';
 /// Uses the existing THElement.toMap() / THElement.fromMap() serialization.
 /// Preserves original MPID and parentMPID for later reference during paste.
 class MPCopyTemplate {
-  /// Element data from element.toMap() with originalLineInTH2File cleared.
+  /// Element data from element.toMap() with originalLineInTH2File cleared,
+  /// except in a [THUnrecognizedCommand], which has nothing else to write.
   final Map<String, dynamic> elementMap;
 
   MPCopyTemplate({required this.elementMap});
@@ -17,7 +18,9 @@ class MPCopyTemplate {
     final Map<String, dynamic> map = element.toMap();
 
     // Clear the originalLineInTH2File to avoid issues during paste
-    map['originalLineInTH2File'] = '';
+    if (element is! THUnrecognizedCommand) {
+      map['originalLineInTH2File'] = '';
+    }
 
     return MPCopyTemplate(elementMap: map);
   }

@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged yet: steps 1 to 7 implemented, plus steps 7A to 7F (overlay windows outside the main window), which only that branch's version of this plan describes. Step 8, the manual checklist on every platform, and the merge are left. Checked on 2026-12-22. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged into `main` yet: step 1 implemented on 2026-12-13, steps 2 to 7 and 7A to 7F (overlay windows outside the main window) on 2026-12-16 (see [section 7](#7-implementation-notes)). Step 8, the manual checklist, was done by the user on Windows on 2026-12-22 and on Linux and macOS on 2026-12-23 (see [its results](#results-on-windows) and [what wasn't checked](#not-checked-by-hand)); only the merge is left. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -15,6 +15,7 @@ Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](202
 * [4. Tests](#4-tests)
 * [5. Risks and open questions](#5-risks-and-open-questions)
 * [6. Files](#6-files)
+* [7. Implementation notes](#7-implementation-notes)
 
 ## 1. Starting point
 
@@ -204,7 +205,7 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
 * **The menu** opens on a right click on a tab (`onSecondaryTapUp` on the tab's `GestureDetector` in `_buildDraggableTab`). It shows `MenuAnchor` or `showMenu` items:
   * **_Move to new window_:** `detachFileTab`. Disabled when the tab is the only one in a secondary window.
   * **_Move to main window_:** in secondary windows only. Calls `moveFileTab(targetWindow: mainWindow)`.
-  * **_Move to window ▸_:** a submenu of the other windows, by title, when there are more than two. Calls `moveFileTab(targetWindow: ...)`.
+  * **_Move to window ▸_:** a submenu of the other windows, by title, when one of them is a secondary window: in the main window from the first secondary window on, in a secondary window with more than two windows. Calls `moveFileTab(targetWindow: ...)`.
 * **With `MPSingleWindowHost`** (the regular build, and X11) no menu opens. A later feature can add items useful in one window.
 * **The debug action of step 2** is removed.
 * **The strings** go into every `.arb` file (decision 10), then `flutter gen-l10n`.
@@ -221,7 +222,7 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
   * `flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true`;
   * a second `AppImageBuilder` recipe (`AppImageBuilder-multiwindow.yml`, from `build/linux/x64/multiwindow/release/bundle`), giving `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`.
 
-  No Flatpak.
+  No Flatpak (one was added on 2026-12-23: see [section 7](#7-implementation-notes)).
 * **`windows.yml`:** `flutter build windows --release --flavor multiwindow`. Then `ISCC` builds `mapiah.iss` a second time with `/D` options for:
   * the multiwindow build's folder;
   * `AppId`, `AppName` ("Mapiah Multiwindow"), `DefaultDirName`, `DefaultGroupName`;
@@ -229,19 +230,149 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
 
   `mapiah.iss` reads them with `#ifndef` defaults, so today's command builds today's installer.
 * **`codemagic.yaml` and `macos.yml`:** `flutter build macos --release --flavor multiwindow`. Its own DMG, `Mapiah-multiwindow-<version>-macOS-universal.dmg`, made with the shared `create_dmg` steps and checked with `scripts/verify_dmg.sh`.
-* **Tests in CI:** `windows-tests.yml`, `macos-tests.yml`, `windows.yml` and `codemagic.yaml` also run `flutter test --flavor multiwindow test/t40*multi_window*` (the step 8 tests), after the full suite.
+* **Tests in CI:** `windows-tests.yml`, `macos-tests.yml`, `windows.yml`, `macos.yml` and `codemagic.yaml` also run `scripts/test_multiwindow.sh`, the tests that need `--flavor multiwindow`, after the full suite.
 * **Docs:**
   * `release-targets.md` lists the Multiwindow builds.
   * `packaging/README.md` describes them in the release steps. It adds an item: after a Flutter upgrade, build the Multiwindow version and run the manual checklist ([section 4](#4-tests)) before releasing. If that fails, release without the Multiwindow files.
   * The release description says which file to pick and that the Multiwindow build is experimental.
 
+### Steps 7A to 7F: overlay windows outside the window
+
+`TODO.md`: "Overlay dialogs should be draggable outside the main Mapiah Window." Planned on 2026-12-16, at the user's request, between step 7 and step 8, so step 8's manual checklist covers them too. **Only the Multiwindow build, and only where it shows several windows** (Linux Wayland, Windows, macOS): the regular build and the X11 fallback keep today's overlay windows unchanged.
+
+#### Where things stand
+
+* **Mapiah's overlay windows** (`TH2FileEditOverlayWindowController`, `MPOverlayWindowFactory`, `MPOverlayWindowWidget`) are `OverlayEntry`s inserted into the root `Overlay` of the window showing the file (`rootOverlay: true`). An `MPOverlayWindowWidget` is a `Positioned` panel with a title, moved with a right-button drag on the title, clamped to the drawing area (`_clampPositionToBoundingBox`). So it can never leave the window: it isn't a window, only a widget drawn inside one.
+* **Most of them close by themselves** (`autoDismissOverlayWindowTypes`: every type but `snapTargets` and `mainTH2FileEditWindow`): a click on the canvas, a tab switch, a tab moved to another window (`clearOverlayWindows`).
+* **Flutter's multi-window API** has, besides `WindowController`, four kinds of child window (Flutter 3.50.3, `package:flutter/src/widgets/_window.dart`):
+  * `SatelliteWindowController`: made for tool palettes. It opens next to an anchor in its parent, the user can move and resize it anywhere, and it keeps its offset when the parent moves; it is hidden while the parent is fullscreen or maximized, and destroyed with its parent. **Only implemented on Windows**: Linux and macOS throw `UnimplementedError('Satellite windows are not yet implemented …')`.
+  * `DialogWindowController`, on all three platforms. With a `parent` it is modal to the parent, which is wrong for a tool panel. Without one it is **modeless**: a top-level window with a title bar the user drags anywhere, which can be minimized but not maximized, and whose own close button is disabled.
+  * `PopupWindowController` and `TooltipWindowController`, on all three platforms: placed next to an anchor by a `WindowPositioner`, but the user can't move them, and a popup closes on an outside click. Not what the TODO item asks.
+* **Positions:** as for the workspace windows (decision 2 of this plan), Dart can't place a top-level window or read where it is, and Wayland never allows it. Only the anchored kinds (satellite, popup, tooltip) open at a chosen place, relative to their parent.
+
+#### The proposal
+
+A **"pop out" button** in the overlay window's title moves that overlay window out of the drawing area into a window of its own (a "detached panel"); a **"put back" button** in the panel brings it back. Dragging the overlay past the window's edge can't do it: the new window can't be placed where the drag left the old one (see above).
+
+* **Kind of window:** a satellite window on Windows, opened at the overlay's place; a modeless dialog window on Linux Wayland and macOS, wherever the system puts it. One `MPWindowHost` call hides the difference.
+* **Same content, same rules:** the panel shows the same widgets as the overlay window, for the same file, without the `Positioned` and the right-drag (the system's title bar moves it). It closes when the overlay window would close (question 2).
+* **Keys:** the panel's keys go to the same `onKeyDownEvent`/`onKeyUpEvent` handlers as in the overlay window; keys it doesn't handle go to the file's canvas handler, so the drawing shortcuts still work while the panel is the active window (question 4).
+
+**Changed on 2026-12-24, asked by the user:** these overlay windows always open in a panel, with no "pop out" and "put back" buttons: see [section 7](#7-implementation-notes). It replaces this proposal's buttons, question 3's answer and steps 7C to 7E where they say otherwise.
+
+#### Questions, answered by the user on 2026-12-16
+
+1. **Which overlay windows can pop out?** Answer: as proposed: the option panels, which stay open while the user works: `defaultOptions`, `commandOptions`, `scrapOptions`, `lineSegmentOptions`, `lineSegmentTypes`, `plaTypes`, `changeImage` and `snapTargets`. Not the quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) nor the second-level `optionChoices`, which open next to their panel when it is popped out (question 5).
+2. **Does a popped-out panel still close by itself** (canvas click, tab switch)? Answer: yes, as today; "pinned" panels that stay open and follow the selection are a larger change, for later.
+3. **Should Mapiah remember** that a type was popped out, so it opens popped out the next time? Answer: **no**: an overlay window always opens in the drawing area, and pops out only when asked. No setting.
+4. **Keys in the panel:** answer: as proposed above (unhandled keys go to the canvas). The other choice, not taken, is to give the focus back to the workspace window after each click in the panel, which flickers the title bars.
+5. **Second-level windows of a popped-out panel** (an option's choices, the point, line or area types, opened from a row of the panel; asked while doing step 7C): they open **with the panel**, never in the workspace window, next to the clicked row as they do in the drawing area today. Answer, after the choices below were explained: on Windows, a satellite window of the panel, anchored at the row, which the user can move; on macOS and Linux Wayland, a popup window (`PopupWindowController`, implemented on both), anchored at the row, which closes on a click outside it, as these windows close by themselves today. The open risk is typing in a popup (some second-level windows have text fields, such as altitude and author: Wayland gives popups the keyboard only through a grab): step 7C2 adds a popup to the test panel to check it, and a platform where typing fails shows the second-level window inside the panel's own window instead, to the right of its content, the panel's window growing to fit it and shrinking back when it closes. Rejected: opening it in the workspace window where the panel was (the user's first idea, dropped once its effect was clear), and a modeless dialog window, which Linux can't place next to the row.
+
+#### Step 7A: check the window kinds by hand
+
+A debug-only action in the Multiwindow build pops the default options window into a modeless dialog window (and, on Windows, into a satellite window), before any design depends on them. Its checks go into step 8's list, and the results into this plan:
+* the window opens, draws the panel and updates when the options change (MobX observers in another view);
+* its title bar moves it anywhere, another monitor included; its close button is disabled (modeless dialog);
+* where it opens, on each platform, and whether it stays above the workspace window;
+* what happens when its workspace window closes, is minimized or goes fullscreen;
+* typing in a text field of the panel, and the focus when it closes.
+
+If a platform fails, that platform keeps today's overlay windows (`supportsDetachedPanels` false there) and the next steps go on for the others.
+
+#### Step 7B: panels in the window host
+
+* `MPWindowHost` gets `supportsDetachedPanels` and `openPanel({required MPWorkspaceWindowController owner, required String title, required Size size, Rect? anchorRect, required WidgetBuilder builder, required VoidCallback onClosed})`, which returns an `MPPanelHandle` with `close()`. `MPSingleWindowHost`: `supportsDetachedPanels` is false, and `openPanel` throws.
+* `MPFlutterWindowHost`: a `SatelliteWindowController` on Windows (parent: the owner's `WindowController`, positioned at `anchorRect` by a `WindowPositioner`), a modeless `DialogWindowController` elsewhere. `MPMultiWindowRoot` builds each panel with `SatelliteWindow` or `DialogWindow` around the shared `MPMaterialAppWidget` (theme, localizations, its own `Overlay`), as it does for the workspace windows.
+* Closing the owner workspace window, or quitting, closes its panels first; a modeless dialog has no parent to take it along.
+* Tests (`t4110`): the fake controllers record the panels; open, close, the owner closing, `onClosed`.
+
+#### Step 7C: popping an overlay window out and back
+
+* `TH2FileEditOverlayWindowController` keeps, per type, where its window is shown: in the drawing area (an `OverlayEntry`, as today) or popped out (an `MPPanelHandle`).
+* `popOutOverlayWindow(type)` removes the `OverlayEntry` and opens a panel with the same content; `putBackOverlayWindow(type)` closes the panel and inserts the entry again at its last place. `_hideOverlayWindow`, `clearOverlayWindows`, a tab moved to another window and a file closed close the panel as they remove the entry.
+* `MPOverlayWindowWidget` gets the content without its frame (a `MPOverlayWindowContentWidget`, or a flag), so the panel and the overlay window share it.
+* Second-level windows opened from a popped-out panel are step 7C2's: until then they open in the drawing area at the fallback anchor (`screenBoundingBox.center`), since their row isn't in the workspace window.
+* Tests: `t4114`, which step 7A started, with the fake host: pop out, put back, auto-dismiss, a tab moved, a file closed.
+
+#### Step 7C2: second-level windows of a popped-out panel
+
+Question 5:
+* `MPWindowHost` gets `openSubPanel(parent: MPPanelHandle, anchorRect, builder, onClosed)`: a satellite window of the panel on Windows, a `PopupWindowController` of the panel on macOS and Linux, both anchored at `anchorRect` in the panel's coordinates (the clicked row's right edge, as today). `supportsSubPanels` is false on a platform where step 7A's popup check fails; there the panel shows the second-level window to the right of its content instead and its window grows to fit (`setSize`), shrinking back when it closes.
+* The row's position: a popped-out panel's content knows it is in a panel (an inherited widget around it, also giving its `MPPanelHandle`), so `MPInteractionAux.getWidgetRectFromContext` measures the row within the panel, not against the drawing area, and the overlay window controller opens the second-level window as a sub-panel of that panel instead of an `OverlayEntry`.
+* Its widget (an `MPOverlayWindowWidget`) shows without its frame's `Positioned`, as in a panel; it closes by itself as today (a canvas click, its panel or the opener's option closing), and a popup also closes on a click outside it.
+* The test panel of step 7A gets _Test popup_, a popup with a text field next to its button, to check typing in a popup on each platform; its result decides `supportsSubPanels` per platform.
+* Tests (`t4110`, `t4114`): sub-panels in the host, with fake popup and satellite controllers; second-level windows of a popped-out panel open as sub-panels, or inside the panel where sub-panels aren't supported.
+
+#### Step 7D: the buttons
+
+* A "pop out" icon button in `MPOverlayWindowWidget`'s title, for the types of question 1, shown only when `mpWindowHost.supportsDetachedPanels`; a "put back" button in the panel, which also stands in for the modeless dialog's disabled close button, with a "close" one next to it.
+* New strings (tooltips: "Pop out to its own window", "Put back in the drawing area", "Close"), EN/PT, then `flutter gen-l10n`. Help pages (EN/PT): a short section in the Multiwindow build's part.
+* Tests (`t4114`): the buttons show only with a host that supports panels, and only for those types.
+
+#### Step 7E: keys
+
+* Keys in a panel: its `onKeyDownEvent`/`onKeyUpEvent`, then the file's canvas handler for keys it didn't take (question 4); Escape closes it, as in the overlay window.
+* Nothing is remembered (question 3): the next overlay window of the type opens in the drawing area.
+* Tests (`t4114`): a drawing shortcut pressed in a panel acts on the file; Escape; after a popped-out panel closes, the next one opens in the drawing area.
+
+#### Step 7F: notes and docs
+
+* `CHANGELOG.md` (New features, for the Multiwindow build), this plan's implementation notes, `TODO.md`'s item marked done.
+* Step 8's list gets the manual checks of steps 7A to 7E: popping out and back each type, on each platform; the panel on another monitor; the panel while its workspace window closes, is minimized or goes fullscreen; keys and focus; the X11 fallback and the regular build showing no "pop out" button.
+
 ### Step 8: the manual checklist on every platform
+
+`CHANGELOG.md`: the Multiwindow build itself has entries only under _Infrastructure maintenance_, one per step; its _New features_ entry, describing the build for users (separate windows for file tabs, where to get it, Linux X11 running it as one window), is written in this step, as the user decided on 2026-12-16.
 
 Run the checklist of [section 4](#4-tests) on the CI builds of the workflows' manual runs:
 * on Linux Wayland, macOS and Windows;
 * on Linux X11, for the single-window fallback only.
 
 Write the results into this plan, as phase 2 did. A platform that fails gets no Multiwindow build in the release workflows until it is fixed (parent plan, phase 3A step 6).
+
+#### Results on Windows
+
+Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of the branch made during that day: **all the checks done passed**, once the problems they found were fixed the same day.
+
+* Main window: works as the regular build; its size and maximized state come back after a restart, but not its position.
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* The regular build shows no tab menu and no _Pop out to its own window_ button.
+* Speed: a debug build (`flutter run`) felt much slower than the regular release. The Multiwindow release build is fast.
+* Fixed after these checks, each described in [section 7](#7-implementation-notes) or in the changelog: the tab menu, the places offered to a dragged tab, the size, title bar and place of popped-out windows, Esc and Delete with option windows open, and the main window's title.
+* Not checked: `--ide_bridge` (test 17), and the two installers, which only the release workflow makes.
+
+A Multiwindow build deletes the regular build's output, `build/windows/x64/runner`: Flutter takes it for the folder of an older version (`BuildArchitectureMigration`). To keep both, build the Multiwindow one first.
+
+#### Results on macOS
+
+Done by the user on 2026-12-23, on the builds of GitHub's _Mapiah macOS build_ workflow, the last ones acfa403a (Multiwindow) and 53dc9d99 (regular): **all the checks done passed**, once the problems they found were fixed the same day.
+
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* A popped-out option window stays above its Mapiah window and moves along with it. An option's choices take typing.
+* Undo pressed in a popped-out option window also closes it, on Linux too. The user finds this right.
+* Mapiah and Mapiah Multiwindow work next to each other in the Applications folder. The regular build shows no tab menu and no _Pop out to its own window_ button.
+* Fixed during these checks, each described in [section 7](#7-implementation-notes) or in the changelog: the title bar and the mouse pointer of popped-out windows, their place above their Mapiah window, the red button, the time quitting took, and the active window.
+
+#### Results on Linux
+
+Done by the user on 2026-12-23, in a Wayland session with an NVIDIA graphics card, on builds made with Flutter 3.50.1 (see below), and under X11: **all the checks done passed**, once the problems they found were fixed the same day.
+
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* Under X11, Mapiah Multiwindow runs as one window, shows the notice once, and offers no tab menu and no _Pop out to its own window_ button.
+* Wayland doesn't let Mapiah choose the exact place of a popped-out window: it opens over its Mapiah window.
+
+**Black windows with NVIDIA's driver:** built with Flutter 3.50.2 to 3.50.4, the Multiwindow build's windows open black on Wayland with NVIDIA's driver, a bug of Flutter ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)) already fixed in its development version. Flutter 3.50.1 doesn't have it. The Mesa driver is no way around it: popping out an option window fails. Once a stable Flutter has the fix, repeat the main checks of [section 4](#4-tests) on a Linux release build made with it. The regular build isn't affected.
+
+#### Not checked by hand
+
+The user considered the manual tests done on 2026-12-23. These were left out:
+
+* `--ide_bridge` with the Multiwindow build, on every platform.
+* Windows: the choices of an option being attached to their popped-out window, and the changes made on 2026-12-23, which only the automatic tests covered there.
+* Linux: a window on a second monitor, and a second desktop. The file picker in a secondary window and choosing a window in _Move to window ▸_ weren't ticked.
+* The packages of the release workflows: the Multiwindow AppImage, DMG and Windows installer.
+
+The checklists of each platform, and the list of the checks of steps 1 to 7F that was here, were deleted on 2026-12-23. The git history has them.
 
 ## 4. Tests
 
@@ -280,6 +411,7 @@ Test first, per fix and per behavior, as in phase 1.
 
 ## 5. Risks and open questions
 
+* **No drag between windows (known limitation, 2026-12-16).** A tab can't be dragged from one window into another. A Flutter drag belongs to the view it started in: the other windows' tab bars never see it. Worse, releasing a tab over another Mapiah window counts as a release outside its own window, so it opens a new window instead of joining that one. Moving a tab into an existing window goes through the tab context menu (_Move to main window_, _Move to window ▸_). Fixing it needs each window's place on the screen, which `WindowController` doesn't give and Wayland doesn't tell at all. **To do later:** study whether there is any way to do it (for example a drag the platform carries between windows, or the windows' positions where the platform gives them, Windows, macOS and X11), and whether a release over another window can at least be told apart from one over the desktop.
 * **Drag out on Wayland.** Whether Flutter reports the release of a drag that left the window depends on the compositor's implicit pointer grab. Step 6 checks it; the menu works either way.
 * **The macOS main menu nib.** Pointing `NSMainNibFile` at a build setting is the plan; if Xcode doesn't expand it in `Info.plist`, the fallback is a second `Info.plist` for the `multiwindow` configurations (`INFOPLIST_FILE`).
 * **Codemagic build minutes.** The second macOS build roughly doubles the release job's time.
@@ -307,3 +439,222 @@ Changed:
 * `linux/CMakeLists.txt`, `linux/my_application.cc`, `windows/CMakeLists.txt`, `windows/runner/CMakeLists.txt`, `windows/runner/main.cpp`, `macos/Runner/AppDelegate.swift`, `macos/Runner/Info.plist`, `macos/Runner/Configs/*`.
 * `.github/workflows/linux.yml`, `windows.yml`, `macos.yml`, `windows-tests.yml`, `macos-tests.yml`, `codemagic.yaml`, `packaging/windows/mapiah.iss`.
 * `release-targets.md`, `packaging/README.md`, `CHANGELOG.md`.
+
+## 7. Implementation notes
+
+Where the implementation differs from the steps above, or adds to them.
+
+**Step 1** (2026-12-13):
+
+* `mpRunMultiWindowApp` keeps both handlers of the regular build's `AppLifecycleListener`: `onExitRequested`, and `onResume`, which rechecks the project's missing files and reached `main` after this plan was written.
+* Until step 3, the main window's quit goes through a small handler in `mp_multi_window_main.dart`: it asks `MPUnsavedChangesGuard.confirmDiscardAll` once, however the quit comes, then ends the auto save session. The window always opens at `mpMultiWindowMainWindowSize`, and its size isn't saved.
+* The main window's `WindowController` is created without a title; the tabs page sets it on its first build, so no title is hardcoded.
+* `MapiahApp`'s `MaterialApp` is the widget `MPMaterialAppWidget` (`lib/src/widgets/mp_material_app_widget.dart`), not a function in `main.dart`, so it can be tested.
+* The X11 check is `MPMultiWindowAux.canShowMultipleWindows`; `MPMultiWindowAux.isSingleWindowFallback` tells the tabs page to show the notice. Since 2026-12-24 the notice is a dialog the user has to close, once every 24 hours, and a snack bar the other times (`MPDialogAux.showSingleWindowNotice`), after the telemetry consent, which used to hide it.
+* `flutter test --flavor multiwindow` gives the flavor to Dart (`appFlavor`), checked on Linux.
+* Checked on Linux only: the Multiwindow release builds, with the runner's `MAPIAH_MULTI_WINDOW` code. The Windows runner and the macOS project, edited by hand, are still to build.
+* The About dialog doesn't say "experimental" yet.
+
+**Step 2** (2026-12-16):
+
+* `MPFlutterWindowHost` creates native windows through an injectable `MPWindowControllerFactory`, so `t4110` tests it with fake `WindowController`s, in the regular test suite.
+* A new window takes the active window's size, or the main window's when the active one isn't shown yet: `detachFileTab` makes the new window active before it asks the host to open it, so a tab detached from a secondary window takes the main window's size. The default is `mpMultiWindowMainWindowSize`.
+* The title is the fixed "Mapiah Multiwindow (experimental)" until step 4 adds the active file's name.
+* `destroy` forgets the window and destroys its native window unless the system already did; the secondary window delegate's `onWindowDestroyed` only forgets it, so a window destroyed by the system isn't destroyed twice. Such a window stays in the model.
+* The temporary _Move to new window_ is in the app bar too, not only in the compact menu, since the compact menu shows only in narrow windows. Both show in debug builds whose host shows several windows, with a tab. Its string, `mpMoveToNewWindow`, is the one step 5's menu item uses.
+* Merging `main` brought the IDE bridge: it starts in the Multiwindow build too, but there its `window/focus` doesn't raise the window, since `window_manager` isn't initialized. Step 4 can raise it through `MPWindowHost.activate`.
+* The user couldn't test it by hand on 2026-12-16 and asked to go on; step 8 covered it.
+
+**Step 3** (2026-12-16):
+
+* `MPWindowControllerPlatform` (`lib/src/multi_window/mp_window_controller_platform.dart`) gets its display bounds from Flutter's `PlatformDispatcher.displays`, at the origin and in logical pixels, not from `screen_retriever`, so the Multiwindow build uses no window plugin. Only their sizes matter, since `canSetPosition` is false.
+* `hide` does nothing: `WindowController` can't hide a window, and the windows are destroyed right after.
+* The main window's delegate, `MPMainWindowDelegate`, sends its close button to the placement controller's close handler, and its `onWindowDestroyed` exits the application once, also when the system destroys the window.
+* The saved size goes into the main `WindowController`'s constructor (`initialSizeFor`); a maximized window starts at `mpMultiWindowMainWindowSize` and `initialize` maximizes it. The step 1 quit handler is gone.
+* The tests use a shared fake, `test/auxiliary/mp_fake_window_controller.dart`.
+* Not checked by hand by the user yet, as step 2.
+
+**Step 4** (2026-12-16):
+
+* `MPGeneralController.addFileTab` and `setActiveTab` share `_activateWindowIfInactive`, which calls `MPWindowHost.activate` only when the file's window wasn't the active one.
+* `MPFlutterWindowHost` listens to each shown `WindowController` and acts when `isActivated` turns true; the listener and the title reaction go when the window is forgotten.
+* Titles: the new string `appTitleMultiWindowWithFile` ("`{fileName}` — Mapiah Multiwindow (experimental)"), with the file name and its extension, since a `.th` and a `.th2` file can share a name. `MPLocator.appLocalizations` is only set by the main window page's first build, so the host starts following titles at the page's first `setTitle` call, whose title it doesn't use; each later call refreshes that window's title, so the main window follows a language change at once, and a secondary window at its next tab change.
+* The IDE bridge's `window/focus` raises the active window through `MPWindowHost.activate` in the Multiwindow build (step 1's merge of `main` left it doing nothing there).
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 5** (2026-12-16):
+
+* The menu is the project tree rows' context menu, `THProjectTreeRowContextMenuWidget`, around the tab. _Move to window ▸_ is a `SubmenuButton`: hovering it opens the list of the other windows next to the menu. Until 2026-12-22 both were `showMenu`s, which have no submenus, so the list replaced the menu.
+* The windows in that list: the main window as "Main window" (new string `mpMainWindow`), the others by their active file's name, as their titles show them.
+* New strings `mpMoveToMainWindow`, `mpMoveToWindow` and `mpMainWindow`, EN/PT; step 2's `mpMoveToNewWindow` is the first item.
+* Step 2's debug-only button and compact menu item are gone, and `t4111`, which tested them, became `t4113`, the context menu's test.
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 6** (2026-12-16):
+
+* The tab's `Draggable` uses `onDraggableCanceled`, called when no `DragTarget` (the tab bar's) accepted the release; its offset is the drag feedback's top-left corner, in global coordinates, close enough to the pointer. A release outside `View.of(context)`'s logical size calls `detachFileTab`.
+* As the menu's _Move to new window_, the only tab of a secondary window doesn't move: it already has a window of its own.
+* Whether Wayland reports a release outside the window is still open (section 5); it is in step 8's list.
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 7** (2026-12-16):
+
+* **A Multiwindow failure doesn't hold back the release.** In the release workflows, the Multiwindow build's tests, build and packaging may fail (`continue-on-error` on GitHub, `ignore_failure` on Codemagic); the release is then published with Mapiah's files only, and a warning in the run. This automates `packaging/README.md`'s "release without the Multiwindow files". The test-only workflows still fail on a Multiwindow test failure.
+* **`scripts/test_multiwindow.sh`** runs the tests that need the flavor: `t4172_mp_multi_window_build_test`, `t4159_mp_multi_window_api_test`, `t4110` and `t4112`, listed by name, since the plan's `t40*multi_window*` pattern misses the last two.
+* **Linux:** `packaging/linux/appimage/make_multiwindow_recipe.sh` writes `AppImageBuilder-multiwindow.yml` from `AppImageBuilder.yml` during the workflow, instead of a second recipe in the repository that would drift apart: it changes the bundle folder, the name (`Mapiah-multiwindow`) and the `.desktop` file's `Name` ("Mapiah Multiwindow"), and fails if any of them isn't found exactly once. Both AppImages keep the application ID `org.mapiah.mapiah`, which the Multiwindow build's GTK application also uses.
+* **Windows:** `mapiah.iss` takes `/DMultiWindow` and `/DBuildDir`: the Multiwindow installer is named "Mapiah Multiwindow", which also makes its `AppId` (Inno Setup's default, the name), folder and Start menu group its own. It registers no file associations: both builds' executables are `mapiah.exe`, so their `Applications\mapiah.exe` keys would be shared, and uninstalling one would remove the other's. Its installer is a step of its own, so its failure doesn't stop Mapiah's.
+* **macOS:** `scripts/create_dmg.sh` makes either DMG, shared by `macos.yml` and `codemagic.yaml` (it writes appdmg's layout file itself, so `appdmg.json` is gone); `scripts/verify_dmg.sh` checks whichever app the DMG holds. Codemagic's _Test MacOS_ also runs the Multiwindow tests.
+* **Linux, since 2026-12-23:** each package has a job of its own in `linux.yml`, so the Multiwindow build can use Flutter 3.50.1 (`MULTIWINDOW_FLUTTER`), without the black windows of flutter/flutter#198260. It also gets a Flatpak, `org.mapiah.mapiah_multiwindow`, asked by the user: `make_multiwindow_manifest.sh` writes its manifest from Mapiah's, without the Therion file types. `merge_flatpak_repo.sh` puts both Flatpaks in one repository, as each deploy to GitHub Pages replaces the whole one. In a Flatpak, the program's name is the Flatpak's ID, so the desktop finds its `.desktop` file.
+* Not run yet: none of the release workflows ran with these changes.
+
+**Step 7A** (2026-12-16):
+
+* `MPFlutterWindowHost` shows panels besides workspace windows: `openTestPanel`, `closePanel`, `closePanelShownIn` and `panels`; an `MPFlutterPanel` is a modeless `DialogWindowController` (no parent) or, on Windows (`supportsSatellitePanels`), a `SatelliteWindowController` whose parent is its owner's window, opened to its right. The native windows come from injectable factories, as the workspace windows' do, and tests give fakes (`MPFakeDialogWindowController`, `MPFakeSatelliteWindowController`). Closing the owner window closes its panels first.
+* `MPMultiWindowRoot` renders each panel with `DialogWindow` or `SatelliteWindow` around an `MPMaterialAppWidget` of its own.
+* **The test panel isn't the default options window**, as this step first said: an overlay window's widget is a `Positioned` panel placed in the drawing area's coordinates, which only step 7C separates from its content. The test panel (`MPTestPanelWidget`) checks the same things: content observed from another window (the active file and its selection), typing, focus and closing. The debug-only `MPTestPanelButton` in the workspace window's app bar opens it; step 7D removes both, with their `mpTestPanel…` strings.
+* Tests: `t4110` (panels in the host), new `t4114` (the button and the panel).
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 7B** (2026-12-16, before the user's checks of step 7A, at the user's choice, assuming the window kinds work):
+
+* `MPWindowHost` gets `supportsDetachedPanels` and `openPanel(owner, title, size, anchorRect, builder, onClosed)`, which returns an `MPPanelHandle`. `MPSingleWindowHost`: false, and `openPanel` throws. `MPFlutterWindowHost`: a satellite window on Windows, a modeless dialog window elsewhere; its `MPFlutterPanel` is the handle.
+* **`onClosed`** is called once when the panel goes away by itself (its owner window closing, the system closing it, a panel's own close button through `closePanelShownIn`), not when it is closed through its handle: the overlay window controller of step 7C closes it through the handle when it hides the overlay window, and needs `onClosed` only to learn that it is gone.
+* **Where a satellite opens:** with an `anchorRect` (step 7C gives the overlay window's place in the drawing area), its top left corner at the anchor's; without one (the test panel), to the right of its owner window. A modeless dialog window opens where the system puts it.
+* **Quitting** destroys the panels with the secondary windows, before the main window (`MPWindowControllerPlatform.closeApplication`, now over `BaseWindowController`s).
+* **Close buttons on macOS** (2026-12-23): on the user's Mac, a click on the main window's red button only quit Mapiah once the mouse moved. The system calls Dart for the click through FFI, outside Flutter's event loop, whose microtasks, such as what follows an `await`, only run after its next event. `MPMultiWindowAux.runForWindowEvent` starts the close from a timer, which is such an event, for the main and the secondary windows. Quitting also hides Mapiah first (`NSApp.hide`).
+* **The active window on macOS** (2026-12-23): Flutter's macOS `WindowController` doesn't notify its listeners when its window is activated (Flutter 3.50.4), so `MPGeneralController.activeWindow` kept the window Mapiah itself had last activated. On the user's Mac, the unsaved changes question opened behind the main window: its file's window was taken as already active. `MPFlutterWindowHost` now also checks the windows on `didChangeViewFocus`, which macOS does send, and the question always brings its window to the front.
+* Tests: `t4058` (the single window host), `t4110` (`openPanel`, the kinds, `onClosed`), `t4112` (quitting with a panel).
+
+**Step 7C** (2026-12-16):
+
+* `TH2FileEditOverlayWindowController` gets `poppableOverlayWindowTypes` (question 1's eight types; a static of `TH2FileEditOverlayWindowControllerBase`, since MobX's class alias doesn't expose statics), `canPopOut(type)`, `isPoppedOut(type)`, `popOutOverlayWindow(type, rect:, title:)` and `putBackOverlayWindow(type)`. Step 7D's button gives `rect` (the overlay window's place in the workspace window) and `title`.
+* **One widget, two places:** popping out removes the type's `OverlayEntry` from the drawing area's `Overlay` and opens a panel whose builder calls the same entry's builder inside an `MPPoppedOutOverlayWindowScope`. The `OverlayEntry` stays in `_overlayWindows`, so everything that looks at the open overlay windows (auto-dismiss, `overlayWindows`, the active window) sees no difference. In that scope `MPOverlayWindowWidget` builds its content filling the panel (title and children, scrolling), with no `Positioned`, clamping or right-button drag; the system's title bar moves the panel.
+* **Closing:** `_hideOverlayWindow` takes the window off the screen through `_removeOverlayWindowView`, which closes the panel of a popped-out one instead of removing its entry, so the auto-dismiss, `clearOverlayWindows` (a tab switch, a tab moved to another window, a file closed) and the other hides close the panel. A panel gone by itself (`onClosed`, e.g. its workspace window closed) hides its overlay window. The next show opens it in the drawing area again (question 3); showing it while popped out only makes it active.
+* **Putting back** closes the panel and inserts the entry in the drawing area again: a new `MPOverlayWindowWidget` state, so it opens where the overlay window first opened, not where it was before popping out.
+* `plaTypes` opened for another element replaces a popped-out one in the drawing area.
+* **Second-level windows** (step 7C2) opened from a row of a popped-out panel: `MPInteractionAux.getWidgetRectFromContext` returns null for a widget in the scope, as it isn't under the drawing area, so they open at the drawing area's center for now.
+* Nothing calls `popOutOverlayWindow` yet: step 7D adds the button.
+* Tests: `t4115` (new): which types pop out, popping out and putting back, the panel's content without the frame, auto-dismiss, `clearOverlayWindows`, a panel closed by itself, the next show in the drawing area.
+
+**Step 7C2** (2026-12-16, question 5):
+
+* `MPWindowHost` gets `supportsSubPanels` and `openSubPanel(parent, anchorRect, builder, onClosed)`; `MPSingleWindowHost`: false, and it throws. `MPFlutterWindowHost` opens a satellite window of the parent panel's window on Windows (of `mpSubPanelMaxSize` at first; since 2026-12-22 it fits its content, see _Panels that stay in place and lists that fit their content on Windows_) and a `PopupWindowController` elsewhere (new `MPPanelKind.popup`, shown with `PopupWindow`, constraints up to `mpSubPanelMaxSize`, fitting its content). Both are placed with the sub-panel's left edge's middle at the anchor (`WindowPositioner(parentAnchor: center, childAnchor: left)` on a zero-size rect at the row's edge), as the second-level windows open in the drawing area (`centerLeft`).
+* A sub-panel is an `MPFlutterPanel` with a `parentPanel`; forgetting a panel closes its sub-panels first, calling their `onClosed`, so a panel closed by any path takes its second-level window along.
+* **The opener:** `MPPoppedOutOverlayWindowScope.typeOf(context)` (no dependency, for tap handlers) tells a row of a popped-out panel; the four places that open second-level windows (`MPOptionsListBuilderMixin.onOptionSelected`, the scrap and line segment options widgets, `MPPLATypeWidget`) pass it as `fromPoppedOutType` to `performToggleOptionShownStatus`/`performToggleShowPLATypeOverlayWindow`, down to `showOptionChoicesOverlayWindow`/`showPLATypeOverlayWindow`. `MPInteractionAux.getWidgetRectFromContext` measures a widget in that scope in its own window, ignoring the drawing area ancestor, so the anchor is in the panel's window.
+* The overlay window controller opens the second-level window as a sub-panel of `fromPoppedOutType`'s panel (`_showSecondLevelOverlayWindow`), kept in `_poppedOutPanels` like a popped-out panel, so hiding it closes the sub-panel and a sub-panel gone by itself (a popup clicked outside) hides it. Where the host shows no sub-panels, it opens in the drawing area at its center, since the row's position is in the panel's window; the panel growing to fit it (question 5's fallback) waits for a platform where step 7A's popup check fails.
+* The test panel gets _Test popup_ (`MPTestPanelPopupButton`, string `mpTestPanelPopup`, removed with the test panel in step 7D), which opens a sub-panel with a text field next to it.
+* Tests: `t4058` (the single window host has no sub-panels), `t4110` (sub-panels: popup off Windows, satellite on Windows, closed with their panel, closed by themselves), `t4114` (the _Test popup_ button), `t4115` (second-level windows opened from a popped-out panel: as a sub-panel at the row, hidden and closed together, in the drawing area without sub-panels or when opened from it).
+
+**Popped-out windows on macOS** (2026-12-23, after the user's tests of step 8):
+
+* **Second-level windows are dialog windows, not popups**, which changes question 5's answer for macOS. The popups didn't show in the user's tests, for a cause not found, and couldn't have worked: Flutter's macOS popup window returns `NO` from `canBecomeKeyWindow`, so nothing can be typed in one (Flutter 3.50.4). They are kept above their panel, and don't close on a click outside them, as on Windows. Linux keeps the popups, not tested by hand yet.
+* **Placing them:** `MPMacOSPanelPlacer` asks `AppDelegate.swift`, over the channel `org.mapiah.mapiah/panel_windows`, to move the `NSWindow`s: a popped-out window's content to where the overlay window was, a second-level window next to its row, both kept on the screen. This is what decision 2 says Dart can't do.
+* **Fitting them:** on macOS Flutter drops the constraints of `DialogWindowController.shrinkWrap`, so it doesn't fit its content. `MPMeasuredPanelWidget` measures the content and the runner resizes the window, invisible until the first time.
+* **Openers:** the overlay window controller remembers which overlay window opened each second-level one (`openerType`), and hides it with its opener, on every platform. The line segment types, which step 7C2 left out, now also open as a sub-panel.
+* Tests: `t4110` (placing, the sub-panel's kind and size), `t4115` (measuring, closing with the opener, the line segment types). The Swift code is only tested by hand.
+
+**Step 7D** (2026-12-16):
+
+* **Which window:** the factory puts every overlay window it creates inside an `MPOverlayWindowTypeScope` with its `MPWindowType`, so `MPOverlayWindowWidget`, which didn't know its type, can offer the buttons without a change in its 36 callers.
+* **In the drawing area:** the title row gets _Pop out to its own window_ (`Icons.open_in_new`, key `MPOverlayWindowPopOutButton`) for `poppableOverlayWindowTypes` where `mpWindowHost.supportsDetachedPanels`. It pops out with the overlay window's rect in the workspace window (its `Material`'s `localToGlobal`) and its title. The right-button drag stays on the title text only.
+* **In a panel:** the title row gets _Put back in the drawing area_ (`Icons.input`, `MPOverlayWindowPutBackButton`), but in a second-level window (the controller's new `isSubPanel(type)`, from `_subPanelTypes`), and _Close_ (`Icons.close`, `MPOverlayWindowCloseButton`, string `buttonClose`), which hides the overlay window: it stands in for the modeless dialog's disabled close button.
+* New strings `mpOverlayWindowPopOut` and `mpOverlayWindowPutBack` (EN/PT); constant `mpOverlayWindowTitleButtonIconSize`.
+* **The test panel is gone:** `mp_test_panel_widget.dart`, its app bar button, its eight `mpTestPanel…` strings, `MPFlutterWindowHost.openTestPanel` and `t4114`. The host tests of step 7A's panel kinds now open panels through `openPanel`.
+* Help pages (EN/PT): _Options in a window of their own_, under _Element options_. The help has no Multiwindow part, so the section names the build.
+* Tests (`t4115`, not `t4114` as planned, since its fake host already shows panels): the pop out button only where the host shows panels, popping out at the overlay window's rect, the panel's put back and close buttons and what they do, and a second-level window without put back.
+
+**Step 7E** (2026-12-16, question 4):
+
+* A panel's content (popped-out panel or second-level window) is wrapped in `MPPanelKeyForwardingWidget`, a `Focus` with `autofocus` that sends the key events bubbling up to it to the file's `stateController`, as `MPListenerWidget` does in the drawing area: down, repeat and up events; nothing while a text field has the focus (`MPInteractionAux.isTextInputFocused`); the arrow keys marked handled, the rest ignored. Keys the panel's own widgets use (a text field, a focused button) stop there first, since they are below it.
+* Escape, forwarded, does what it does in the drawing area (deselect, back to the select state), so the panel needs no Escape of its own. It didn't close the overlay windows, neither there nor in a panel, as this plan assumed; since 2026-12-22 `TH2FileEditStateController.onKeyDownEvent` closes them, and only that: the next Escape does what it does in the drawing area's state. Escape in a panel closes it too when a click on the canvas doesn't (snap targets). Delete and Backspace aren't forwarded, at the user's choice: they would delete the drawing's selected elements. For the same reason they do nothing while an option window is open in the drawing area; with it popped out, they still delete when the main window has the focus.
+* Nothing is remembered (question 3): step 7C already opens the next overlay window of the type in the drawing area.
+* The overlay windows' own `onKeyDownEvent`/`onKeyUpEvent` fields of `MPOverlayWindowWidget` are set by no caller, so there was nothing to call before the canvas handler.
+* Tests (`t4115`, not `t4114`, removed in step 7D): Escape pressed in a panel takes the file from adding points back to the select state; with a text field of the panel focused, it doesn't.
+
+**Step 7F** (2026-12-16): `CHANGELOG.md` gets a _New features_ entry for popping option windows out in the Multiwindow build, `TODO.md`'s "Overlay dialogs should be draggable outside the main Mapiah Window" is done, and step 8's list gets the checks of steps 7C to 7E together. The grown panel of question 5's fallback is still to do, should a platform fail step 7C2's popup check.
+
+**The size of the panels** (2026-12-22, after the user's checks on Windows):
+
+* A popped-out overlay window's panel no longer has just the overlay window's size in the drawing area. `MPOverlayWindowWidget._panelSize` adds room for the panel's second title button (_Put back_ and _Close_ instead of _Pop out_), the height of the content that the drawing area was too low to show, and `mpPanelSizeRoundingMargin`, since Windows drops the fraction of a pixel. Only the screen limits it (`mpPanelScreenMargin`), at the user's choice.
+* The satellite windows are kept on the screen's work area by their positioner's constraint adjustment (moved, then resized).
+* Second-level windows opened from a panel keep `mpSubPanelMaxSize`.
+* Tests: `t4115` shows each of the eight types' panels at its size in whole pixels, at three pixel ratios, without overflow or scrolling.
+
+**The tab context menu and other windows** (2026-12-22, after the user's checks on Windows): a click in another window left the menu open, since a menu only sees the clicks of its own window. `THProjectTreeRowContextMenuWidget` closes it when its view loses the focus (`didChangeViewFocus`, sent by the Windows and macOS engines). Flutter's Linux embedder never sends it (2026-12-23, the user's test 10 of step 8), so there the menu closes when the host says the system deactivated its window (`MPWorkspaceWindowController.isActivatedBySystem`), or when the app becomes inactive, for a build with a single window. Tests: `t4113`, `t4110`.
+
+**Panels without the system's title bar on Windows** (2026-12-22, asked by the user):
+
+* Flutter's multi-window API has no option for it on Windows, so `MPWin32PanelFrame` (`dart:ffi`, `user32.dll`) takes the title bar off a satellite window right after its creation, before it shows: `WS_CAPTION` and the system buttons out, `WS_POPUP` in, and the window resized to keep its content's size. The resize border stays. If Windows refuses it, the window keeps its title bar.
+* `MPPanelHandle` gets `isMovedByContent`, `startMove` and `move`: the title of such a panel's title row moves its window, which follows the mouse in the screen's pixels.
+* Dialog panels (Linux and macOS) kept their title bar until 2026-12-23 (see below).
+* Tests: `t4160` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
+
+**Panels without the system's title bar on Linux and macOS** (2026-12-23, asked by the user):
+
+* **Linux:** `MPGtkPanelFrame` turns off the window's decorations with Flutter's own `setDecorated`. That isn't enough on Wayland, where GTK still asks KDE for a title bar, so it also calls GTK's `gdk_wayland_window_announce_csd`. The desktop moves and resizes the window (`beginMoveDrag`, `beginResizeDrag`), as Wayland lets no program do it. The move starts with the press on the title: started with the first movement, the window stayed behind the mouse. Such a window has no borders at all, so `MPPanelBorderWidget` gives it a thin line, and edges and corners that resize it.
+* **macOS:** `MPMacOSPanelFrame` asks `AppDelegate.takeTitleBarOff`, already used for the sub-panels, which hides the title bar and its buttons and lets the content fill the window (`fullSizeContentView`). The window stays a titled one: the first version left it only the resizable style, but on the user's Mac the title bar was still there, as macOS said that such a window can't take the keyboard and the code then put the bar back. The window follows the mouse, as on Windows, with `startMovingPanel` and `movePanel`; `isMovable` is off, so that the hidden title bar doesn't move it too. Flutter only follows the mouse over the window with the keyboard, so `followMouseWhenInactive` widens that for these windows: otherwise the pointer didn't change over the title while the user typed in an attached window.
+* Tests: `t4171` (new) and `t4110`. The native part was tried by hand on KDE with Wayland; not yet on GNOME or macOS. X11 has no popped-out windows.
+
+**Rounded corners** (2026-12-27, asked by the user):
+
+* **Linux:** no desktop rounds a window without its title bar. `MPGtkPanelFrame.makeTransparent` makes the windows of the panels and of the second-level popups transparent, with Flutter's `setAppPaintable` and `setBackgroundColor`, and `MPPanelBorderWidget` and `MPMultiWindowRoot` clip their content with `mpPanelBorderRadius`. Tried by hand on KDE with Wayland.
+* **Windows:** `MPWin32PanelFrame` asks Windows 11 for them (`DWMWA_WINDOW_CORNER_PREFERENCE`). Not yet tried by hand.
+* **macOS:** nothing to change: the windows are still titled ones, which the system rounds.
+* Tests: `t4171`.
+
+**Panels that stay in place and lists that fit their content on Windows** (2026-12-22, asked by the user):
+
+* Flutter's engine moves a satellite window along with its parent (`HostWindowSatellite::OnParentMoved`), with no option to leave it. `windows/runner/panel_move_filter.cpp`, only in the Multiwindow build, sees the messages of every window Flutter creates and takes the move out of those requests (`WM_WINDOWPOSCHANGING`), known by their exact `SetWindowPos` flags. It is in the runner, not in Dart, as a window procedure can be called when no Dart code can run.
+* These moves pass: the first placement (the window is still hidden), a move or resize by the system's frame, and `MPWin32PanelFrame.move` (marked with `SWP_NOOWNERZORDER`). Sub-panels stayed in place too when their panel moved, until 2026-12-23 (see below). Check the flags again when Flutter is upgraded: if the engine changes them, they follow again.
+* A sub-panel is created with `SatelliteWindowController.shrinkWrap`: the window always has its content's size, limited by the screen, as some choices show more fields. For that it can't be resized by the user: Flutter stops following the content of a resizable window after its first frame. It has a thin line around it instead of the border that resizes. A whole app takes all the room it can, so `MPContentSizedPanelWidget` gives it its content's size, also in the popups of Linux and macOS.
+* Tests: `t4110`, and `t4115` with the list of every option type. The filter has no test in the repository, which has none for the runner's C++ code.
+
+**Second-level windows attached to their panel** (2026-12-23, asked by the user, for every platform): a second-level window is not a separate window from the one it was opened from. It opens next to the clicked row and may go past the panel's edge, but it has no title bar, can't be moved by itself and moves with its panel. This replaces question 5's "which the user can move" on Windows.
+
+* **Linux:** nothing to change: a popup is already like that.
+* **Windows:** still a satellite window without a title bar, but its content no longer moves it (`MPFlutterPanel.isMovedByContent` is false for a sub-panel), and `panel_move_filter.cpp` lets through the engine's moves of a window whose owner has an owner too: a sub-panel's owner is its panel.
+* **macOS:** still a child dialog window, which moves with its parent. `AppDelegate.takeTitleBarOff` hides its title bar as it does the panel's, and it loses the resizable style, so the user can neither move nor resize it.
+* Tests: `t4110`. The C++ and Swift code is only tested by hand.
+
+**The size of the screen on Linux** (2026-12-23, after the user's test 2 of step 8): the main window always came back maximized on a screen with scale 2. Flutter's Linux embedder fills `Display.size` with GDK's logical size, not with physical pixels as on Windows and macOS, and dividing it by the scale halved the screen, so the saved size didn't fit. `MPDisplayAux.logicalSize` handles the difference, for the main window's size and for the limit of the panels' size. Should Flutter change its Linux embedder, it must follow. Tests: `t4164`.
+
+**A key that closes its own window on Linux** (2026-12-23, after the user's test 31 of step 8): Ctrl+Z in a popped-out option window undid the change, which closed the window, and then Mapiah crashed (`SIGSEGV` in `g_type_check_instance_cast`).
+
+* It is a bug of Flutter's Linux embedder, still in 3.50.4: the callback of `handle_key_event` (`fl_view.cc`) uses the view before it checks whether the view was destroyed, when its memory may be freed. It depends on what the memory holds by then, so it doesn't always crash.
+* `MPGtkWindowCloser.destroy` keeps the closed view in memory for 5 seconds. Every window Mapiah closes goes through it. Remove it once Flutter fixes the callback.
+* To repeat it every time without the fix, start the app with `MALLOC_PERTURB_=165`, which overwrites freed memory. Tests: `t4110`, only for the way the windows close; the crash itself was tried by hand.
+
+**The place of the panels on Linux** (2026-12-23, asked by the user): KWin opened the panels in a corner of the screen, as they had no parent.
+
+* `MPGtkPanelParent` calls GTK's `gtk_window_set_transient_for` with the owner's window, through `dart:ffi`: Flutter's `DialogWindowController` only takes a parent together with making the window modal. KWin then centers the panel over its owner and keeps it in front of it.
+* The exact place, where the overlay window was, isn't possible on Wayland for a window the user can move. Looked at: `xdg_popup` (exact, but attached to its parent and without a way to drag it), layer shell (needs the window's own position, which Wayland doesn't tell, and isn't in GNOME), `xdg-session-management` (only restores earlier places), `xx-zones` (would do it, but is experimental and KWin 6.8 doesn't have it) and XWayland (exact, but it gives up native Wayland, such as sharp fractional scaling). Look at `xx-zones` again once desktops have it.
+* Tests: `t4110`.
+
+**Panels above their window on macOS** (2026-12-23, asked by the user): a click on the main window's title bar put it in front of its panels, as Flutter's modeless dialog windows have no parent. `AppDelegate.attachWhenShown` makes the panel a child window of its owner's (`addChildWindow`) once it shows. So it also moves with its owner, unlike on Windows. The other way looked at, putting the panels back in front after each click on their owner, would leave them in place, but they could flicker.
+
+**The smallest size of a window** (2026-12-23, asked by the user): the project panel overflowed in a window less than about 160 high.
+
+* `MPMultiWindowAux.windowConstraints` (`mpMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
+* Flutter asserts that a window is created with a size within its constraints, so a smaller one, such as a size saved before, is enlarged to them first.
+* A panel can be narrower than its content, as options have rows of a natural width: `MPOverlayWindowWidget` then scrolls sideways too, except in a sub-panel, which fits its content.
+* A wide project panel gives way in a narrow window (`MPWorkspaceWindowWidget`), as in the regular build.
+* Checked on Linux in the real app; not yet on Windows and macOS. Tests: `t4112`, `t4115`, `t4057`.
+
+**The sub-panels and other programs on Linux** (2026-12-23, asked by the user): KWin keeps a popup in front of every program's windows, also of one that covers the panel it belongs to. The user wants it covered, not closed, as closing it would lose a value being typed.
+
+* The host hides the popups while no window of their group (the workspace window and its panels) is active, after `mpPopupHideDelay`, and shows them again with one. A popup never is the active window: its panel stays so, also while something is typed in the popup.
+* `MPGtkPopupVisibility` hides and shows the window through GTK (`dart:ffi`), which keeps its view and content. Shown again, it asks for its place anew, and its `FlView` is unmapped and mapped: Flutter's `fl_view_renderer_subsurface.cc` looks for the window's new Wayland surface when the view is mapped, before GTK made it, and the popup stayed black.
+* Tests: `t4110`.
+
+**The first frame of a window on Linux** (2026-12-23, after the user's test 4 of step 8): a new window is laid out in a single physical pixel before GTK gives it its size, and a secondary window's bars overflowed there. `MPWindowFirstSizeWidget`, around the app of each window and first-level panel in `MPMultiWindowRoot`, builds it once the window has its real size and then keeps it. Sub-panels, which are sized by their content, don't use it. Tests: `t4165`.
+
+**The main window's title** (2026-12-22, asked by the user): it says "Main window" after the file's name (`appTitleMultiWindowMain`, `appTitleMultiWindowMainWithFile`), always, also while it is the only window. The other windows keep the titles of decision 8. Tests: `t4110`.
+
+**Option windows always in a panel** (2026-12-24, asked by the user): where `mpWindowHost.supportsDetachedPanels`, the `poppableOverlayWindowTypes` never show in the drawing area.
+* **The place:** the overlay window is still inserted in the drawing area, hidden, for the frame that measures it. `MPOverlayWindowWidget` then knows the place and size it would have there, and `_popOutIfNeeded` opens the panel at that place before anything is painted. Windows and macOS open it there; Wayland lets no one place a window, so the desktop still chooses.
+* **After the frame** (issue #50): `_popOutAfterFrame` opens the panel in a `Timer.run`, not in the post-frame callback that measures it. On Windows, the engine waits for a resized window to be drawn (`FlutterWindowsView::OnWindowSizeChanged`), which can run a whole frame inside the current one: the outer frame's next callback then fails with _Null check operator used on a null value_. The overlay window stays hidden in the drawing area until the panel opens. Never create or resize a native window during a frame. Tests: `t4115`.
+* The hidden window has a panel's title row, with _Close_, so the panel gets the right size without adding a button's width.
+* `opensInPanel(type)` is new. `putBackOverlayWindow`, the two buttons and the strings `mpOverlayWindowPopOut` and `mpOverlayWindowPutBack` are gone.
+* The second-level windows opened from a panel's row stay sub-panels, attached to it. A type window without a panel to belong to opens in a panel of its own.
+* The quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`), which question 1 left out, also open in a panel, as the user asked the same day. However the panel closes, `_hideOverlayWindow` completes the semaphore the click waits for.
+* Tests: `t4115`, also that each type opens at its place in the drawing area.

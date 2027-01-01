@@ -2,9 +2,9 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Atualização disponível
 
-Há versões mais recentes do Mapiah disponíveis, mas esta versão do Flathub não é mais atualizada.
+Há versões mais novas do Mapiah, mas não no Flathub. Esta versão, do Flathub, não é mais atualizada.
 
-Instruções de atualização (no terminal):
+Para mudar para a versão atual, execute estes comandos em um terminal:
 
 ```
 # Remova esta versão do Mapiah.
@@ -13,11 +13,10 @@ flatpak remove io.github.rsevero.mapiah
 flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah.flatpakref
 ```
 
-Se quiser, você também pode verificar mais informações na página do Mapiah no Flathub: [Mapiah no Flathub](https://flathub.org/apps/details/io.github.rsevero.mapiah)
+Veja também a página do [Mapiah no Flathub](https://flathub.org/apps/details/io.github.rsevero.mapiah).
 
-## Justificativa
-A compilação do Mapiah no Flathub não é mais mantida devido aos seguintes fatores:
+## Por que o Mapiah saiu do Flathub
 
-- O processo de compilação é extremamente lento, consome muitos recursos e envolve múltiplas etapas manuais;
-- As restrições do Flathub em relação a aplicações externas obrigam o Mapiah a incluir o Therion e suas dependências, aumentando o tamanho do pacote de aproximadamente 14MB para mais de 950MB;
-- O Therion incluído no pacote é consideravelmente mais lento do que o instalado nativamente.
+* **Tamanho**: o Flathub exigia que o Mapiah incluísse o Therion e tudo de que ele precisa. O pacote passou de cerca de 14 MB para mais de 950 MB.
+* **Velocidade**: o Therion incluído é muito mais lento que um instalado no seu computador.
+* **Trabalho**: cada nova versão demorava muito para ser compilada, com muitos passos manuais.

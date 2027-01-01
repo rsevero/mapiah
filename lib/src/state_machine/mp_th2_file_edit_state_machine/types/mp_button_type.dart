@@ -41,6 +41,7 @@ enum MPButtonType {
   smoothLineSegments,
   splitLineAtSelectedEndPoints,
   splitLinesAtCrossings,
+  toggleClose,
   undo,
   zoomAllFile,
   zoomAllScrap,

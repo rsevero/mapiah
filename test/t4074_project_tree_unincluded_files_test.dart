@@ -744,7 +744,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Scrap ids already used'), findsOneWidget);
+    expect(find.text('Scrap IDs already used'), findsOneWidget);
 
     await tester.tap(
       find.byKey(const ValueKey<String>('MPIncludeScrapClashCancel')),

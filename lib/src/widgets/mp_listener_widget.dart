@@ -253,18 +253,22 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
             return KeyEventResult.ignored;
           }
 
+          bool isUsed = false;
+
           if (event is KeyDownEvent) {
             logicalKeyPressed = event.logicalKey;
-            widget.actuator.onKeyDownEvent(event);
+            isUsed = widget.actuator.onKeyDownEvent(event);
           } else if (event is KeyRepeatEvent) {
             logicalKeyPressed = event.logicalKey;
-            widget.actuator.onKeyRepeatEvent(event);
+            isUsed = widget.actuator.onKeyRepeatEvent(event);
           } else if (event is KeyUpEvent) {
             logicalKeyPressed = null;
-            widget.actuator.onKeyUpEvent(event);
+            isUsed = widget.actuator.onKeyUpEvent(event);
           }
 
-          return isArrowKey ? KeyEventResult.handled : KeyEventResult.ignored;
+          return (isUsed || isArrowKey)
+              ? KeyEventResult.handled
+              : KeyEventResult.ignored;
         },
         child: widget.child,
       ),

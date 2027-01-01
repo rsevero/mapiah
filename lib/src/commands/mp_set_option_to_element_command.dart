@@ -6,12 +6,18 @@ class MPSetOptionToElementCommand extends MPCommand {
   final THCommandOption toOption;
   final String toPLAOriginalLineInTH2File;
 
+  /// Where the option goes among the ones of its element, as when undoing its
+  /// removal. When `null`, an option already set stays in its place and a new
+  /// one goes to the end.
+  final int? toPosition;
+
   static const MPCommandDescriptionType defaultDescriptionType =
       MPCommandDescriptionType.setOptionToElement;
 
   MPSetOptionToElementCommand.forCWJM({
     required this.toOption,
     required this.toPLAOriginalLineInTH2File,
+    this.toPosition,
     super.descriptionType = defaultDescriptionType,
   }) : super.forCWJM();
 
@@ -19,6 +25,7 @@ class MPSetOptionToElementCommand extends MPCommand {
     required this.toOption,
     super.descriptionType = defaultDescriptionType,
     this.toPLAOriginalLineInTH2File = '',
+    this.toPosition,
   }) : super();
 
   @override
@@ -54,6 +61,7 @@ class MPSetOptionToElementCommand extends MPCommand {
     th2FileEditController.elementEditController.executeSetOptionToElement(
       option: toOption,
       plaOriginalLineInTH2File: toPLAOriginalLineInTH2File,
+      position: toPosition,
     );
   }
 
@@ -86,12 +94,14 @@ class MPSetOptionToElementCommand extends MPCommand {
   MPSetOptionToElementCommand copyWith({
     THCommandOption? toOption,
     String? toPLAOriginalLineInTH2File,
+    int? toPosition,
     MPCommandDescriptionType? descriptionType,
   }) {
     return MPSetOptionToElementCommand.forCWJM(
       toOption: toOption ?? this.toOption,
       toPLAOriginalLineInTH2File:
           toPLAOriginalLineInTH2File ?? this.toPLAOriginalLineInTH2File,
+      toPosition: toPosition ?? this.toPosition,
       descriptionType: descriptionType ?? this.descriptionType,
     );
   }
@@ -100,6 +110,7 @@ class MPSetOptionToElementCommand extends MPCommand {
     return MPSetOptionToElementCommand.forCWJM(
       toOption: THCommandOption.fromMap(map['toOption']),
       toPLAOriginalLineInTH2File: map['toPLAOriginalLineInTH2File'],
+      toPosition: map['toPosition'],
       descriptionType: MPCommandDescriptionType.values.byName(
         map['descriptionType'],
       ),
@@ -117,6 +128,7 @@ class MPSetOptionToElementCommand extends MPCommand {
     map.addAll({
       'toOption': toOption.toMap(),
       'toPLAOriginalLineInTH2File': toPLAOriginalLineInTH2File,
+      'toPosition': ?toPosition,
     });
 
     return map;
@@ -129,10 +141,15 @@ class MPSetOptionToElementCommand extends MPCommand {
 
     return other is MPSetOptionToElementCommand &&
         other.toOption == toOption &&
-        other.toPLAOriginalLineInTH2File == toPLAOriginalLineInTH2File;
+        other.toPLAOriginalLineInTH2File == toPLAOriginalLineInTH2File &&
+        other.toPosition == toPosition;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(super.hashCode, toOption, toPLAOriginalLineInTH2File);
+  int get hashCode => Object.hash(
+    super.hashCode,
+    toOption,
+    toPLAOriginalLineInTH2File,
+    toPosition,
+  );
 }
