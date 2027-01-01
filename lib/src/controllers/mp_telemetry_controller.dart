@@ -705,6 +705,7 @@ abstract class MPTelemetryControllerBase with Store {
       MPBuildPackage.deb => mpTelemetryBuildTypeDeb,
       MPBuildPackage.flatpak => mpTelemetryBuildTypeFlatpak,
       MPBuildPackage.rpm => mpTelemetryBuildTypeRpm,
+      MPBuildPackage.tarball => mpTelemetryBuildTypeTarball,
       MPBuildPackage.macOSDmg ||
       MPBuildPackage.windowsInstaller ||
       null => mpTelemetryBuildTypeOther,

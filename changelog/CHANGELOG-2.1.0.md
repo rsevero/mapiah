@@ -9,6 +9,7 @@
   * _Open containing folder_, in the same menus, opens the folder of the file in the system's file manager, with the file selected where the file manager can do it. Added `t4289`. [suggested by CaverBruce, #97]
   * The project tree can show the files by folder, each one in its folder on disk, instead of under the file that reads it. The new button at the top of the tree, or Ctrl+Shift+B (⇧⌘B on macOS), changes from one way to the other. Mapiah remembers the way chosen for each project, and the new _Show project tree_ setting is for the others. Added `t4290`, `t4291`, `t4292` and `t4293`. [#97]
   * The list of project errors, above the project tree, says which file each error is in. [#97]
+  * Linux: each release also has a `.tar.xz` file with only the program, to extract anywhere and run without installing anything, for Mapiah and for Mapiah Multiwindow. The installation instructions, in English and Portuguese, explain how to use it.
 * Fixes:
   * In Mapiah installed from the AUR, the new version dialog and _About Mapiah_ link to the package's page in the AUR, `mapiah-bin` or `mapiah-multiwindow-bin`, instead of the GitHub release page.
   * French: the texts that changed in 2.0.0 are translated: the _Write the scrap ID on endscrap_ setting, _Écrire l'ID du scrap sur endscrap_, with its help, the title of the dialog that runs Therion, _Lancer Therion_, and the buttons that undo or redo the rename of a file, _Annuler le changement de nom_ and _Rétablir le changement de nom_, which were in English. The telemetry page says that the date is the one of your computer, and how long Mapiah keeps the paths of the files. Added a test to `t4129`.
@@ -25,6 +26,7 @@
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
   * Zoom loupe: on macOS, the loupe no longer jumps ahead of the pointer when it starts to be dragged by its grip.
 * Infrastructure maintenance:
+  * The _Mapiah Linux_ workflow makes the `.tar.xz` from the same build as the deb and the rpm, and starts it on each distribution before publishing it. Added tests to `t4180`.
   * The tests run as Linux by default, on every computer, instead of as Android, Flutter's default, whose widgets have other sizes, keys and menus (`test/flutter_test_config.dart`). `coding-guidelines.md` says how to test what depends on the platform. Added `t4287`.
   * `MAPIAH_TEST_PLATFORM=windows` runs the tests as Windows instead of as Linux, and the workflows that run the tests on Windows do so. `MAPIAH_TEST_PLATFORM=macos` runs them as macOS, as the workflows that run them on macOS do. All the tests now pass as the three.
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.

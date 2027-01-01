@@ -131,6 +131,38 @@ cp -r . "\$TARGET"
     }, skip: !Platform.isLinux);
   }
 
+  for (final (bool isMultiWindow, String prefix) in <(bool, String)>[
+    (false, mpMapiahReleaseAssetPrefix),
+    (true, '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix'),
+  ]) {
+    test('the ${prefix}tar.xz has the program in one folder, ready to run', () {
+      final String fileName =
+          '${prefix}1.8.0$mpMapiahReleaseAssetTarballSuffix';
+      final String tarball = make(fileName, isMultiWindow: isMultiWindow);
+      final ProcessResult result = Process.runSync('tar', <String>[
+        '-xJf',
+        tarball,
+        '-C',
+        tempDir.path,
+      ]);
+
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+
+      final String folder = p.join(
+        tempDir.path,
+        fileName.replaceFirst('.tar.xz', ''),
+      );
+
+      expect(read(folder, 'data/package'), '$mpLinuxPackageMarkerTarball\n');
+      expect(File(p.join(folder, 'LICENSE.md')).existsSync(), isTrue);
+      expect(File(p.join(folder, 'lib/some_plugin.so')).existsSync(), isTrue);
+      expect(
+        File(p.join(folder, 'mapiah')).statSync().modeString(),
+        'rwxr-xr-x',
+      );
+    }, skip: !Platform.isLinux);
+  }
+
   /// The window must have the name of the .desktop file, or desktops show it
   /// with Mapiah's name and icon.
   test('the packaged Mapiah Multiwindow names its windows after its own '

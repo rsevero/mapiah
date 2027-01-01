@@ -88,12 +88,14 @@ const bool mpIsMacOSDmg = bool.fromEnvironment(
   defaultValue: false,
 );
 
-// What the file `data/package` of the AUR package, the deb and the rpm says:
+// What the file `data/package` of the AUR package, the deb, the rpm and the
+// tar.xz says:
 // see MPPlatform.linuxPackageMarker. Keep them in step with
 // packaging/linux/aur/PKGBUILD.in and packaging/linux/native/build_packages.sh.
 const String mpLinuxPackageMarkerAur = 'aur';
 const String mpLinuxPackageMarkerDeb = 'deb';
 const String mpLinuxPackageMarkerRpm = 'rpm';
+const String mpLinuxPackageMarkerTarball = 'tarball';
 
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
@@ -1329,6 +1331,7 @@ const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
 const String mpMapiahReleaseAssetDebSuffix = '-linux-amd64.deb';
 const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
 const String mpMapiahReleaseAssetRpmSuffix = '-linux-x86_64.rpm';
+const String mpMapiahReleaseAssetTarballSuffix = '-linux-x86_64.tar.xz';
 const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';
@@ -1543,6 +1546,7 @@ const String mpTelemetryBuildTypeDeb = 'deb';
 const String mpTelemetryBuildTypeFlatpak = 'Flatpak';
 const String mpTelemetryBuildTypeOther = 'Other';
 const String mpTelemetryBuildTypeRpm = 'rpm';
+const String mpTelemetryBuildTypeTarball = 'tar.xz';
 
 // Telemetry help page asset name (without path or extension).
 const String mpHelpPageTelemetry = 'telemetry';

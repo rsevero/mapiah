@@ -12,6 +12,7 @@
       - [Opção 2: Instalação do Mapiah via Flatpak](#opção-2-instalação-do-mapiah-via-flatpak)
       - [Opção 3: Instalação do pacote deb ou rpm](#opção-3-instalação-do-pacote-deb-ou-rpm)
       - [Opção 4: Instalação pelo AUR (Arch Linux)](#opção-4-instalação-pelo-aur-arch-linux)
+      - [Opção 5: Extração do arquivo tar.xz](#opção-5-extração-do-arquivo-tarxz)
       - [Mapiah Multiwindow (experimental)](#mapiah-multiwindow-experimental)
   - [MacOS](#macos)
     - [Instalação do Therion no MacOS](#instalação-do-therion-no-macos)
@@ -39,6 +40,7 @@ Há várias formas de instalar o Mapiah no Linux, todas com a mesma funcionalida
 * **Flatpak:** atualiza com os seus outros Flatpaks, normalmente com downloads pequenos.
 * **deb ou rpm:** um pacote para a sua distribuição, a partir da versão 2.0.0.
 * **AUR:** um pacote para o Arch Linux, a partir da versão 2.0.0.
+* **tar.xz:** uma pasta com o programa, para extrair em qualquer lugar, a partir da versão 2.1.0.
 
 #### Opção 1: Instalação do Mapiah via AppImage
 1. Identifique a versão mais recente disponível do Mapiah na página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases).
@@ -136,6 +138,25 @@ Sem um assistente:
 
 O assistente do AUR atualiza o Mapiah junto com os seus outros pacotes do AUR. Sem um assistente, execute `git pull` na pasta `mapiah-bin` e repita o passo 3.
 
+#### Opção 5: Extração do arquivo tar.xz
+Este arquivo tem apenas o programa, para computadores Intel e AMD de 64 bits. Use-o quando as outras opções não servirem, como em um computador em que você não pode instalar pacotes.
+
+Ele precisa do GTK 3 e do OpenGL, que a maioria dos ambientes gráficos já tem, e de uma distribuição pelo menos tão recente quanto as da [opção 3](#opção-3-instalação-do-pacote-deb-ou-rpm).
+
+1. Baixe o arquivo `.tar.xz` da página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases).
+2. Na pasta do arquivo baixado, extraia-o:
+   ```bash
+   tar -xf Mapiah-<versão>-linux-x86_64.tar.xz
+   ```
+3. Execute o Mapiah:
+   ```bash
+   ./Mapiah-<versão>-linux-x86_64/mapiah
+   ```
+
+O Mapiah não é adicionado ao menu de aplicativos, e um duplo clique em um arquivo do Therion não o abre. No Wayland, a janela pode ter um ícone genérico.
+
+Para atualizar, extraia o arquivo da nova versão e apague a pasta antiga. As suas configurações ficam em outro lugar e são mantidas.
+
 #### Mapiah Multiwindow (experimental)
 O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah. Abrir várias janelas requer uma sessão Wayland: no X11 ele funciona com uma única janela, como o Mapiah.
 
@@ -147,8 +168,9 @@ Um duplo clique em um arquivo do Therion continua abrindo o Mapiah, não o Mapia
   ```
 * **deb ou rpm**, a partir da versão 2.0.0: siga a [opção 3](#opção-3-instalação-do-pacote-deb-ou-rpm) com o arquivo cujo nome começa com `Mapiah-multiwindow-`. No passo 1, o Flatpak a remover é `org.mapiah.mapiah_multiwindow`. O comando que o abre é `mapiah-multiwindow`.
 * **AUR**, a partir da versão 2.0.0: siga a [opção 4](#opção-4-instalação-pelo-aur-arch-linux) com o pacote `mapiah-multiwindow-bin`. O Flatpak a remover é `org.mapiah.mapiah_multiwindow`.
+* **tar.xz**, a partir da versão 2.1.0: siga a [opção 5](#opção-5-extração-do-arquivo-tarxz) com o arquivo cujo nome começa com `Mapiah-multiwindow-`.
 
-Instalado como deb, rpm ou pelo AUR, o Mapiah Multiwindow compartilha as configurações com o Mapiah instalado da mesma forma.
+Instalado como deb, rpm, tar.xz ou pelo AUR, o Mapiah Multiwindow compartilha as configurações com o Mapiah instalado da mesma forma.
 
 ## MacOS
 ### Instalação do Therion no MacOS

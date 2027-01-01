@@ -86,6 +86,10 @@ void main() {
       expect(assetName(MPBuildPackage.deb), 'Mapiah-1.7.0-linux-amd64.deb');
       expect(assetName(MPBuildPackage.rpm), 'Mapiah-1.7.0-linux-x86_64.rpm');
       expect(
+        assetName(MPBuildPackage.tarball),
+        'Mapiah-1.7.0-linux-x86_64.tar.xz',
+      );
+      expect(
         assetName(MPBuildPackage.macOSDmg),
         'Mapiah-v1.7.0-macOS-universal.dmg',
       );
@@ -108,6 +112,10 @@ void main() {
         assetName(MPBuildPackage.windowsInstaller, isMultiWindow: true),
         'Mapiah-multiwindow-v1.7.0-windows-x64.exe',
       );
+      expect(
+        assetName(MPBuildPackage.tarball, isMultiWindow: true),
+        'Mapiah-multiwindow-1.7.0-linux-x86_64.tar.xz',
+      );
     });
 
     test('is null for the Flatpak and the AUR package, not on the release '
@@ -117,7 +125,7 @@ void main() {
     });
   });
 
-  test('the deb and the rpm have the names and the package file Mapiah '
+  test('the deb, the rpm and the tar.xz have the names and the package file Mapiah '
       'looks for', () {
     final String script = File('packaging/linux/native/build_packages.sh')
         .readAsStringSync();
@@ -125,6 +133,7 @@ void main() {
     for (final (String suffix, String marker) in <(String, String)>[
       (mpMapiahReleaseAssetDebSuffix, mpLinuxPackageMarkerDeb),
       (mpMapiahReleaseAssetRpmSuffix, mpLinuxPackageMarkerRpm),
+      (mpMapiahReleaseAssetTarballSuffix, mpLinuxPackageMarkerTarball),
     ]) {
       expect(script, contains('\$FILE_PREFIX\$MAPIAH_VERSION$suffix'));
       expect(script, contains("printf '$marker\\n' > bundle/data/package"));

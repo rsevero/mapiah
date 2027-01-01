@@ -118,22 +118,27 @@ void main() {
       );
     });
 
-    test('names the deb and the rpm by the file in the package', () {
-      String describe(String marker) => MPBuildDescription.platformDescription(
-        appLocalizations: en,
-        isWeb: false,
-        isWasm: false,
-        targetPlatform: TargetPlatform.linux,
-        package: MPBuildDescription.packageFromLinuxMarker(marker),
-        supportsMultipleWindows: false,
-      );
+    test(
+      'names the deb, the rpm and the tar.xz by the file in the package',
+      () {
+        String describe(String marker) =>
+            MPBuildDescription.platformDescription(
+              appLocalizations: en,
+              isWeb: false,
+              isWasm: false,
+              targetPlatform: TargetPlatform.linux,
+              package: MPBuildDescription.packageFromLinuxMarker(marker),
+              supportsMultipleWindows: false,
+            );
 
-      expect(describe('aur'), 'Platform: Linux, AUR, single window');
-      expect(describe('deb'), 'Platform: Linux, deb, single window');
-      expect(describe('rpm'), 'Platform: Linux, rpm, single window');
-      expect(describe(''), 'Platform: Linux, single window');
-      expect(describe('other'), 'Platform: Linux, single window');
-    });
+        expect(describe('aur'), 'Platform: Linux, AUR, single window');
+        expect(describe('deb'), 'Platform: Linux, deb, single window');
+        expect(describe('rpm'), 'Platform: Linux, rpm, single window');
+        expect(describe('tarball'), 'Platform: Linux, tar.xz, single window');
+        expect(describe(''), 'Platform: Linux, single window');
+        expect(describe('other'), 'Platform: Linux, single window');
+      },
+    );
 
     test('telemetry has a build type for each Linux package', () {
       expect(
@@ -147,6 +152,10 @@ void main() {
         'Flatpak',
       );
       expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.rpm), 'rpm');
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.tarball),
+        'tar.xz',
+      );
       expect(
         MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.windowsInstaller),
         'Other',

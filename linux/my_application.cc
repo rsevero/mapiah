@@ -438,7 +438,7 @@ static void my_application_init(MyApplication* self) {
 }
 
 #ifdef MAPIAH_MULTI_WINDOW
-// Whether this Mapiah came in a deb, an rpm or the AUR package: they say so
+// Whether this Mapiah came in a deb, an rpm, a tar.xz or the AUR package: they say so
 // in the file data/package (see packaging/linux/native/build_packages.sh).
 static gboolean is_native_package() {
   g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);

@@ -31,8 +31,8 @@ class MPPlatform {
   static String get resolvedExecutable => mpPlatformResolvedExecutable;
 
   /// What the file `data/package` next to Mapiah's executable says on Linux:
-  /// `deb` or `rpm`, written by
-  /// `packaging/linux/native/build_packages.sh`, as both packages are made
-  /// from one build. Empty without that file and on other platforms.
+  /// `deb`, `rpm` or `tarball`, written by
+  /// `packaging/linux/native/build_packages.sh`, as the three are made from
+  /// one build, or `aur`, written by the AUR package. Empty without that file and on other platforms.
   static String get linuxPackageMarker => mpPlatformLinuxPackageMarker;
 }

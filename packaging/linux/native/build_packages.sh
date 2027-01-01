@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the deb and the rpm of Mapiah from one Linux release build, made
+# Makes the deb, the rpm and the tar.xz of Mapiah from one Linux release build, made
 # without --dart-define=isAppImage or isFlatpak. See
 # docs/plans/2026-12-24-deb-rpm-packages.md.
 #
@@ -7,6 +7,9 @@
 # a build with `--flavor multiwindow`. They install next to Mapiah's, so their
 # folder, command, menu entry and icons have names of their own, and they
 # leave the Therion file types to Mapiah.
+#
+# The tar.xz has only the program, to extract anywhere and run: no menu entry,
+# icons or file types.
 #
 # Usage: build_packages.sh [--multiwindow] <bundle> <version> <output folder>
 #   e.g. build_packages.sh build/linux/x64/release/bundle 1.8.0 build/packages
@@ -112,3 +115,11 @@ nfpm package --config nfpm.yaml --packager deb \
 printf 'rpm\n' > bundle/data/package
 nfpm package --config nfpm.yaml --packager rpm \
   --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64.rpm"
+
+# Everything in one folder, named after the file.
+printf 'tarball\n' > bundle/data/package
+cp LICENSE.md bundle/
+TARBALL_FOLDER="$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64"
+mv bundle "$TARBALL_FOLDER"
+tar --owner=0 --group=0 --numeric-owner \
+  -cJf "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64.tar.xz" "$TARBALL_FOLDER"
