@@ -102,12 +102,14 @@ Builds the AppImages, the deb, the rpm, the tar.xz, the AUR packages and the Fla
 3. Download the run's artifacts:
    * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
    * `mapiah-deb-rpm`: the deb, the rpm and the tar.xz. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
+   * `mapiah-deb-rpm-arm64`: the same for 64-bit ARM computers.
    * `mapiah-multiwindow-deb-rpm`: the same for the experimental Multiwindow build, `Mapiah-multiwindow-…`.
    * `mapiah-aur` and `mapiah-multiwindow-aur`: the `PKGBUILD` and `.SRCINFO` of the AUR packages. Their checksum is that of this run's deb, so they are only to look at.
    * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
+   * `org.mapiah.mapiah-aarch64`: the same for 64-bit ARM computers.
    * `org.mapiah.mapiah_multiwindow-x86_64`: the Multiwindow build's Flatpak bundle, installed the same way next to Mapiah's.
-   * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository, with both Flatpaks, and their `.flatpakref` files, as they would be deployed.
+   * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository, with all the Flatpaks, and their `.flatpakref` files, as they would be deployed.
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch. It never pushes to the AUR: only a pushed release tag does.
 
@@ -117,7 +119,9 @@ The three are made from one build by `packaging/linux/native/build_packages.sh`,
 
 Those of Mapiah Multiwindow are made by the same script, with `--multiwindow`, in jobs of their own with `MULTIWINDOW_FLUTTER`. They are checked alone and next to Mapiah's, so they are published only when Mapiah's could be built too. The virtual display of the check is X11, where Mapiah Multiwindow has a single window: try its several windows by hand, under Wayland.
 
-If a check fails, the release goes out without the deb, the rpm and the tar.xz. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
+Those for 64-bit ARM are made and checked with the same steps, on ARM runners of GitHub. They are published on their own: a failure there doesn't hold back those for Intel and AMD, nor the other way round. The checks use a virtual display with software drawing, so try a release on a real ARM computer too, such as a Raspberry Pi 5 with a 64-bit system.
+
+If a check fails, the release goes out without the deb, the rpm and the tar.xz of that architecture. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
 
 To make them by hand, with `patchelf` installed:
 
@@ -127,11 +131,17 @@ packaging/linux/native/install_nfpm.sh ~/.local/bin
 packaging/linux/native/build_packages.sh build/linux/x64/release/bundle <version> build/packages
 ```
 
+On an ARM computer, the folder is `build/linux/arm64/release/bundle`. The packages are always for the architecture of the computer that makes them.
+
 For Mapiah Multiwindow, build with `--flavor multiwindow`, and give `build_packages.sh` `--multiwindow` and the folder `build/linux/x64/multiwindow/release/bundle`.
 
 A package made this way needs at least the glibc version of the computer that built it, though it asks only for that of Ubuntu 22.04: use it for tests on the same distribution.
 
 To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder with the packages>` makes virtual machines with Ubuntu 26.04 (GNOME), AlmaLinux 10 (GNOME) and openSUSE Tumbleweed (KDE Plasma), each with the packages of the folder and a sample project. The comment at the top of the script says how to use it and what it needs. AlmaLinux 10 is worth trying before a release, since the workflow doesn't start Mapiah there.
+
+### The Flatpak for ARM
+
+The Flatpak for 64-bit ARM goes into the same repository, and Flatpak picks the one for the user's computer. If its job fails, the release goes out without it, with a warning in the run, and the repository has no Mapiah for ARM until the next deploy. Mapiah on ARM then tells about no new version: it reads `mapiah_version_aarch64.json`, which is written only with that Flatpak.
 
 ### The AUR package
 

@@ -36,11 +36,13 @@ After installing Therion, test the installation as described in the "First run o
 
 ### Installing Mapiah on Linux
 There are several ways to install Mapiah on Linux, all with the same functionality:
-* **AppImage:** a single file that runs without installing anything.
+* **AppImage:** a single file that runs without installing anything. Only for 64-bit Intel and AMD computers.
 * **Flatpak:** updates with your other Flatpaks, usually with small downloads.
 * **deb or rpm:** a package for your distribution, from version 2.0.0 on.
-* **AUR:** a package for Arch Linux, from version 2.0.0 on.
+* **AUR:** a package for Arch Linux, from version 2.0.0 on. Only for 64-bit Intel and AMD computers.
 * **tar.xz:** a folder with the program, to extract anywhere, from version 2.1.0 on.
+
+On 64-bit ARM computers, such as a Raspberry Pi 5 with a 64-bit system, use the Flatpak, the deb, the rpm or the tar.xz, from version 2.1.0 on. To find out which kind your computer is, run `uname -m`: it shows `x86_64` for Intel and AMD, and `aarch64` for ARM.
 
 #### Option 1: Install Mapiah via AppImage
 1. Find the latest available Mapiah version on the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
@@ -81,7 +83,7 @@ flatpak install --user mapiah org.mapiah.mapiah
 ```
 
 #### Option 3: Install the deb or rpm package
-These packages install Mapiah like any other program of your distribution, for 64-bit Intel and AMD computers. They don't update themselves: to update, install the new version's file the same way.
+These packages install Mapiah like any other program of your distribution, on 64-bit Intel, AMD and ARM computers. They don't update themselves: to update, install the new version's file the same way.
 
 | Package | Distributions |
 |---|---|
@@ -92,8 +94,13 @@ These packages install Mapiah like any other program of your distribution, for 6
    ```bash
    flatpak uninstall org.mapiah.mapiah
    ```
-2. Download the `.deb` or `.rpm` file from the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
-3. In the folder of the downloaded file, install it with the command of your distribution:
+2. Download the `.deb` or `.rpm` file for your computer from the [Mapiah releases page](https://github.com/rsevero/mapiah/releases):
+
+   | Computer | `.deb` | `.rpm` |
+   |---|---|---|
+   | Intel and AMD | `…-linux-amd64.deb` | `…-linux-x86_64.rpm` |
+   | ARM, from version 2.1.0 on | `…-linux-arm64.deb` | `…-linux-aarch64.rpm` |
+3. In the folder of the downloaded file, install it with the command of your distribution. These are for Intel and AMD; on ARM, use the name of the file you downloaded:
    * Debian and Ubuntu:
      ```bash
      sudo apt install ./Mapiah-<version>-linux-amd64.deb
@@ -139,11 +146,11 @@ Without one:
 Your AUR helper updates Mapiah together with your other AUR packages. Without one, run `git pull` in the `mapiah-bin` folder and repeat step 3.
 
 #### Option 5: Extract the tar.xz file
-This file has only the program, for 64-bit Intel and AMD computers. Use it when the other options don't suit you, such as on a computer where you can't install packages.
+This file has only the program, for 64-bit Intel, AMD and ARM computers. Use it when the other options don't suit you, such as on a computer where you can't install packages.
 
 It needs GTK 3 and OpenGL, which most desktops already have, and a distribution at least as recent as those of [option 3](#option-3-install-the-deb-or-rpm-package).
 
-1. Download the `.tar.xz` file from the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
+1. Download the `.tar.xz` file for your computer from the [Mapiah releases page](https://github.com/rsevero/mapiah/releases): `…-linux-x86_64.tar.xz` for Intel and AMD, or `…-linux-aarch64.tar.xz` for ARM. On ARM, use `aarch64` instead of `x86_64` in the next steps.
 2. In the folder of the downloaded file, extract it:
    ```bash
    tar -xf Mapiah-<version>-linux-x86_64.tar.xz
@@ -158,7 +165,7 @@ Mapiah isn't added to the menu of applications, and double-clicking a Therion fi
 To update, extract the new version's file and delete the old folder. Your settings are kept elsewhere, so they stay.
 
 #### Mapiah Multiwindow (experimental)
-The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah. Opening several windows needs a Wayland session: under X11 it works with a single window, like Mapiah.
+The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah. Opening several windows needs a Wayland session: under X11 it works with a single window, like Mapiah. On Linux, it is only for 64-bit Intel and AMD computers.
 
 Double-clicking a Therion file still opens Mapiah, not Mapiah Multiwindow.
 

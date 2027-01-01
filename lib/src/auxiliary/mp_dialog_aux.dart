@@ -783,7 +783,12 @@ class MPDialogAux {
     try {
       if (package == MPBuildPackage.flatpak) {
         final http.Response response = await _getForReleaseCheck(
-          Uri.parse(flatpakVersionMarkerURL(isMultiWindow: mpMultiWindowBuild)),
+          Uri.parse(
+            flatpakVersionMarkerURL(
+              isMultiWindow: mpMultiWindowBuild,
+              isArm64: MPPlatform.isArm64,
+            ),
+          ),
         );
 
         return isFlatpakRepositoryUpToDate(
@@ -816,6 +821,7 @@ class MPDialogAux {
               tagName: tagName,
               version: version,
               isMultiWindow: mpMultiWindowBuild,
+              isArm64: MPPlatform.isArm64,
             );
 
       if (!kIsWeb && (assetName == null)) {

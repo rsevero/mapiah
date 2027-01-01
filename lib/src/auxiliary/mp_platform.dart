@@ -17,6 +17,10 @@ class MPPlatform {
 
   static bool get isWindows => mpPlatformIsWindows;
 
+  /// Whether this build of Mapiah is for 64-bit ARM computers. Always false
+  /// on the web.
+  static bool get isArm64 => mpPlatformIsArm64;
+
   /// `linux`, `macos` or `windows`, as `Platform.operatingSystem` names them,
   /// or `web`.
   static String get operatingSystem => mpPlatformOperatingSystem;

@@ -10,10 +10,23 @@ runs:
   using: composite
   steps:
     - name: Set up Flutter
+      if: runner.arch != 'ARM64'
       uses: subosito/flutter-action@v2
       with:
         channel: stable
         flutter-version: ${{ inputs.flutter }}
+
+    # Flutter publishes no Linux SDK archive for ARM, the one flutter-action
+    # downloads. A clone gets the Dart SDK and the engine for ARM by itself.
+    - name: Set up Flutter on ARM
+      if: runner.arch == 'ARM64'
+      shell: bash
+      env:
+        FLUTTER_VERSION: ${{ inputs.flutter }}
+      run: |
+        set -ex
+        git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
     # The build information for the About dialog, written while the checkout
     # is still clean: a Flutter version other than Mapiah's, as Mapiah

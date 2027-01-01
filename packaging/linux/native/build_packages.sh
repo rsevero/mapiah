@@ -15,8 +15,26 @@
 #   e.g. build_packages.sh build/linux/x64/release/bundle 1.8.0 build/packages
 #
 # Needs nfpm (install_nfpm.sh) and patchelf on the PATH. The bundle itself
-# isn't changed.
+# isn't changed. The packages are for the architecture of the computer that
+# makes them, the only one Flutter builds for there.
 set -euo pipefail
+
+# The names of the architecture in a deb, which nFPM also takes, and in an
+# rpm and the tar.xz.
+case "$(uname -m)" in
+  x86_64)
+    DEB_ARCH=amd64
+    RPM_ARCH=x86_64
+    ;;
+  aarch64)
+    DEB_ARCH=arm64
+    RPM_ARCH=aarch64
+    ;;
+  *)
+    echo "No packages for $(uname -m)" >&2
+    exit 1
+    ;;
+esac
 
 # NAME is the package, its folder in /usr/lib and its command.
 NAME=mapiah
@@ -72,7 +90,7 @@ DESKTOP="$STAGE/share/applications/$APP_ID.desktop"
 METAINFO="$STAGE/share/metainfo/$APP_ID.metainfo.xml"
 install -Dm644 "$SOURCE_DESKTOP" "$DESKTOP"
 install -Dm644 "$SOURCE_METAINFO" "$METAINFO"
-sed -e "s/@NAME@/$NAME/g" -e "s/@APP_ID@/$APP_ID/g" -e "s/@SUMMARY@/$SUMMARY/" \
+sed -e "s/@ARCH@/$DEB_ARCH/" -e "s/@NAME@/$NAME/g" -e "s/@APP_ID@/$APP_ID/g" -e "s/@SUMMARY@/$SUMMARY/" \
   -e "s/@DESCRIPTION@/$DESCRIPTION/" "$HERE/nfpm.yaml" > "$STAGE/nfpm.yaml"
 if [[ "$MULTIWINDOW" == true ]]; then
   # The same changes as in make_multiwindow_manifest.sh, for the Flatpak, and
@@ -111,15 +129,15 @@ cd "$STAGE"
 # lib/src/constants/mp_constants.dart.
 printf 'deb\n' > bundle/data/package
 nfpm package --config nfpm.yaml --packager deb \
-  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-amd64.deb"
+  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-$DEB_ARCH.deb"
 printf 'rpm\n' > bundle/data/package
 nfpm package --config nfpm.yaml --packager rpm \
-  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64.rpm"
+  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-$RPM_ARCH.rpm"
 
 # Everything in one folder, named after the file.
 printf 'tarball\n' > bundle/data/package
 cp LICENSE.md bundle/
-TARBALL_FOLDER="$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64"
+TARBALL_FOLDER="$FILE_PREFIX$MAPIAH_VERSION-linux-$RPM_ARCH"
 mv bundle "$TARBALL_FOLDER"
 tar --owner=0 --group=0 --numeric-owner \
-  -cJf "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64.tar.xz" "$TARBALL_FOLDER"
+  -cJf "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-$RPM_ARCH.tar.xz" "$TARBALL_FOLDER"

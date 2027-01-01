@@ -1314,6 +1314,13 @@ const String mpMapiahFlatpakVersionMarkerURL =
 // The same for the Flatpak of the Multiwindow build, which a release may lack.
 const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
     'https://flatpak.mapiah.org/mapiah_multiwindow_version.json';
+// The same for the Flatpaks for 64-bit ARM, which a release may also lack.
+// There is none of the Multiwindow build yet: without its file, Mapiah tells
+// about no new version.
+const String mpMapiahFlatpakVersionMarkerArm64URL =
+    'https://flatpak.mapiah.org/mapiah_version_aarch64.json';
+const String mpMapiahMultiWindowFlatpakVersionMarkerArm64URL =
+    'https://flatpak.mapiah.org/mapiah_multiwindow_version_aarch64.json';
 const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
 // The AUR package isn't on the release page either: the AUR answers here with
 // the version of the package it has.
@@ -1327,10 +1334,17 @@ const String mpMapiahMultiWindowAurPackageName = 'mapiah-multiwindow-bin';
 const String mpAurPackageReleaseSeparator = '-';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
 const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
+// The suffixes with Arm64 are those of the files for 64-bit ARM. There is no
+// AppImage for it yet: Mapiah then tells about no new version.
+const String mpMapiahReleaseAssetAppImageArm64Suffix =
+    '-linux-aarch64.AppImage';
 const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
+const String mpMapiahReleaseAssetDebArm64Suffix = '-linux-arm64.deb';
 const String mpMapiahReleaseAssetDebSuffix = '-linux-amd64.deb';
 const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
+const String mpMapiahReleaseAssetRpmArm64Suffix = '-linux-aarch64.rpm';
 const String mpMapiahReleaseAssetRpmSuffix = '-linux-x86_64.rpm';
+const String mpMapiahReleaseAssetTarballArm64Suffix = '-linux-aarch64.tar.xz';
 const String mpMapiahReleaseAssetTarballSuffix = '-linux-x86_64.tar.xz';
 const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
