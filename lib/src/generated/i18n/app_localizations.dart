@@ -3128,6 +3128,18 @@ abstract class AppLocalizations {
   /// **'Right button'**
   String get mpSettingsEnumPanMouseButtonRight;
 
+  /// Value of the project tree setting: the files are shown in their folders. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'By folder'**
+  String get mpSettingsEnumProjectTreeViewFolder;
+
+  /// Value of the project tree setting: each file is shown under the one that reads it. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'By project structure'**
+  String get mpSettingsEnumProjectTreeViewProjectStructure;
+
   /// Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI
   ///
   /// In en, this message translates to:
@@ -3301,6 +3313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Therion run parameters'**
   String get mpSettingsSettingMainTherionRunParameters;
+
+  /// Label of the setting for how the project tree is shown by default, by project structure or by folder. Used on: MPSettingsPage._localizedSettingName
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree'**
+  String get mpSettingsSettingProjectTreeDefaultView;
 
   /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
   ///
@@ -4317,6 +4335,12 @@ abstract class AppLocalizations {
   /// **'Coordinate systems…'**
   String get projectTreeCoordinateSystems;
 
+  /// Entry of the right-click menu of the files not included in the project that copies the paths of the selected ones. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Copy path} other{Copy {count} paths}}'**
+  String projectTreeCopyPaths(int count);
+
   /// Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -4346,6 +4370,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project errors: {count}'**
   String projectTreeErrorSummary(int count);
+
+  /// Line of the list of project errors: the file's path from the project's folder, then the error. Used on: _THProjectTreeErrorSummaryState
+  ///
+  /// In en, this message translates to:
+  /// **'{file}: {message}'**
+  String projectTreeErrorSummaryLine(String file, String message);
 
   /// Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body
   ///
@@ -4723,6 +4753,24 @@ abstract class AppLocalizations {
   /// **'.th file…'**
   String get projectTreeNewTHFile;
 
+  /// Entry of the right-click menu of files and tabs that shows the file in the system's file manager. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'Open containing folder'**
+  String get projectTreeOpenContainingFolder;
+
+  /// Message when no file manager could open the folder of a file. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'The folder couldn\'t be opened: {folder}'**
+  String projectTreeOpenContainingFolderFailed(String folder);
+
+  /// Entry of the right-click menu of the folders of the project tree that opens the folder in the system's file manager. Used on: MPFileLocationAux
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get projectTreeOpenFolder;
+
   /// Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
@@ -4864,6 +4912,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Therion project or file'**
   String get projectTreeSelectProjectDialogTitle;
+
+  /// Tooltip of the button, and entry of the View menu of macOS, that shows the files of the project tree in their folders. Used on: THProjectTreeWidget, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree by folder'**
+  String get projectTreeShowByFolder;
+
+  /// Tooltip of the button, and entry of the View menu of macOS, that shows each file of the project tree under the one that reads it. Used on: THProjectTreeWidget, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree by project structure'**
+  String get projectTreeShowByProjectStructure;
 
   /// Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader
   ///

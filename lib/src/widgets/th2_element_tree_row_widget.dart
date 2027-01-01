@@ -137,6 +137,9 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
       THProjectTreeNodeRow _ => throw ArgumentError(
         'TH2ElementTreeRowWidget does not render project node rows.',
       ),
+      THProjectFolderRow _ => throw ArgumentError(
+        'TH2ElementTreeRowWidget does not render folder rows.',
+      ),
       TH2OutsideProjectHeaderRow _ ||
       THProjectUnincludedHeaderRow _ ||
       THProjectUnincludedFileRow _ ||

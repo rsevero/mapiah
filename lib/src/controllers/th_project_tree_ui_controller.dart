@@ -4,10 +4,13 @@
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
-import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
+import 'package:mapiah/src/auxiliary/th_project_folder_tree_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_tree_flatten_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_project_tree_view.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/types/th_project_tree_reveal_request.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
@@ -35,8 +38,19 @@ enum THProjectSidebarMode { tree, projectSearch }
 /// observes view concerns. The sidebar's layout (collapsed, width, mode) is
 /// each window's own, in `MPWorkspaceWindowController`.
 abstract class THProjectTreeUIControllerBase with Store {
+  /// The expanded rows of the tree by project structure.
   @observable
   ObservableSet<String> expandedNodeIds = ObservableSet<String>();
+
+  /// The expanded files, and rows inside them, of the tree by folder. They
+  /// start collapsed.
+  @observable
+  ObservableSet<String> expandedNodeIdsByFolder = ObservableSet<String>();
+
+  /// The ids of the collapsed folders of the tree by folder. Folders start
+  /// expanded.
+  @observable
+  ObservableSet<String> collapsedFolderIds = ObservableSet<String>();
 
   @observable
   ObservableSet<String> expandedStandaloneTH2FileIds = ObservableSet<String>();
@@ -69,6 +83,8 @@ abstract class THProjectTreeUIControllerBase with Store {
 
   late final ReactionDisposer _selectionRevealReaction;
 
+  late final ReactionDisposer _viewReaction;
+
   THProjectTreeUIControllerBase({THProjectController? projectController}) {
     _projectController = projectController ?? MPLocator().thProjectController;
     _projectRootReaction = reaction<THProjectFileNode?>(
@@ -85,6 +101,82 @@ abstract class THProjectTreeUIControllerBase with Store {
         }
       },
     );
+    _viewReaction = reaction<MPProjectTreeView>(
+      (_) => _view.value,
+      (_) => _revealSelectedRow(),
+    );
+  }
+
+  /// How the tree is shown. Kept computed by [_viewReaction], so reading it
+  /// for each row is cheap.
+  final Computed<MPProjectTreeView> _view = Computed<MPProjectTreeView>(
+    () => MPLocator().mpProjectTreeViewController.view,
+  );
+
+  bool get isByFolder => _view.value == MPProjectTreeView.folder;
+
+  /// The expanded rows of the tree as it is shown now.
+  ObservableSet<String> get _shownExpandedNodeIds =>
+      isByFolder ? expandedNodeIdsByFolder : expandedNodeIds;
+
+  /// The project's files in their folders, or empty with no project.
+  List<THProjectFolder> get projectFolders {
+    final THProjectFileNode? root = _projectController.projectRootNode;
+
+    return (root == null)
+        ? const <THProjectFolder>[]
+        : THProjectFolderTreeAux.build(
+            root.withDescendants().whereType<THProjectFileNode>(),
+            ignoresCase: THProjectUnincludedFilesAux.ignoresCase,
+          );
+  }
+
+  /// The rows below [node]'s in the tree as it is shown now.
+  List<THProjectNode> childrenShownBelow(THProjectNode node) =>
+      isByFolder ? childrenInsideFile(node) : node.children;
+
+  /// The ids of the rows above [node]'s in the tree as it is shown now.
+  List<String> _rowIdsAbove(THProjectNode node) {
+    final List<String> rowIds = <String>[];
+    THProjectNode current = node;
+
+    while (!isByFolder || (current is! THProjectFileNode)) {
+      final THProjectNode? parent = current.parent;
+
+      if (parent == null) {
+        return rowIds;
+      }
+
+      rowIds.add(parent.id);
+      current = parent;
+    }
+
+    for (final THProjectFolder folder in THProjectFolderTreeAux.foldersAbove(
+      projectFolders,
+      current,
+    )) {
+      rowIds.add(projectFolderRowId(folder.path));
+    }
+
+    return rowIds;
+  }
+
+  /// Once the tree is shown the other way, shows there the selected row.
+  @action
+  void _revealSelectedRow() {
+    final String? rowId = _projectController.activeSelectedNodeId;
+
+    if (rowId == null) {
+      return;
+    }
+
+    final THProjectNode? node = _projectController.nodeById(rowId);
+
+    if (node != null) {
+      expandAncestorsOf(node);
+    }
+
+    revealRows(<String>[rowId]);
   }
 
   /// Cancels the reactions.
@@ -94,6 +186,7 @@ abstract class THProjectTreeUIControllerBase with Store {
   void dispose() {
     _projectRootReaction();
     _selectionRevealReaction();
+    _viewReaction();
   }
 
   /// Shows the selection of the TH2 file at [th2FilePath] in the tree: its
@@ -255,7 +348,7 @@ abstract class THProjectTreeUIControllerBase with Store {
 
     if (node is TH2FileNode) {
       expandAncestorsOf(node);
-      expandedNodeIds.add(node.id);
+      _shownExpandedNodeIds.add(node.id);
 
       return;
     }
@@ -301,8 +394,10 @@ abstract class THProjectTreeUIControllerBase with Store {
       }
       return;
     }
-    if (!expandedNodeIds.add(nodeId)) {
-      expandedNodeIds.remove(nodeId);
+    if (isExpanded(nodeId)) {
+      collapse(nodeId);
+    } else {
+      expand(nodeId);
     }
   }
 
@@ -310,8 +405,10 @@ abstract class THProjectTreeUIControllerBase with Store {
   void expand(String nodeId) {
     if (nodeId.startsWith('standalone:')) {
       expandedStandaloneTH2FileIds.add(nodeId);
+    } else if (isProjectFolderRowId(nodeId)) {
+      collapsedFolderIds.remove(nodeId);
     } else {
-      expandedNodeIds.add(nodeId);
+      _shownExpandedNodeIds.add(nodeId);
     }
   }
 
@@ -319,8 +416,10 @@ abstract class THProjectTreeUIControllerBase with Store {
   void collapse(String nodeId) {
     if (nodeId.startsWith('standalone:')) {
       expandedStandaloneTH2FileIds.remove(nodeId);
+    } else if (isProjectFolderRowId(nodeId)) {
+      collapsedFolderIds.add(nodeId);
     } else {
-      expandedNodeIds.remove(nodeId);
+      _shownExpandedNodeIds.remove(nodeId);
     }
   }
 
@@ -427,14 +526,28 @@ abstract class THProjectTreeUIControllerBase with Store {
   bool isTH2ScrapCollapsed(String scrapRowId) =>
       !expandedTH2ScrapIds.contains(scrapRowId);
 
-  /// Whether the project TH2 file at [canonicalPath] has its row expanded.
-  /// `false` with no project or for a file outside it.
+  /// Whether the project TH2 file at [canonicalPath] has its row expanded in
+  /// the tree by project structure or in the one by folder, whichever is
+  /// shown now. `false` with no project or for a file outside it.
+  bool isTH2FileRowExpandedInAnyView(String canonicalPath) {
+    final THProjectFileNode? node = _projectController.nodeByCanonicalPath(
+      canonicalPath,
+    );
+
+    return (node is TH2FileNode) &&
+        (expandedNodeIds.contains(node.id) ||
+            expandedNodeIdsByFolder.contains(node.id));
+  }
+
+  /// Whether the project TH2 file at [canonicalPath] has its row expanded in
+  /// the tree as it is shown now. `false` with no project or for a file
+  /// outside it.
   bool isTH2FileRowExpanded(String canonicalPath) {
     final THProjectFileNode? node = _projectController.nodeByCanonicalPath(
       canonicalPath,
     );
 
-    return (node is TH2FileNode) && expandedNodeIds.contains(node.id);
+    return (node is TH2FileNode) && _shownExpandedNodeIds.contains(node.id);
   }
 
   /// Whether a tree load of [canonicalPath] may start now: the project that
@@ -482,28 +595,12 @@ abstract class THProjectTreeUIControllerBase with Store {
     MPLocator().mpGeneralController.ensureTH2FileLoaded(canonicalPath);
   }
 
-  bool _areAncestorsExpanded(THProjectNode node) {
-    THProjectNode? ancestor = node.parent;
-
-    while (ancestor != null) {
-      if (!expandedNodeIds.contains(ancestor.id)) {
-        return false;
-      }
-
-      ancestor = ancestor.parent;
-    }
-
-    return true;
-  }
+  bool _areAncestorsExpanded(THProjectNode node) =>
+      _rowIdsAbove(node).every(isExpanded);
 
   @action
   void expandAncestorsOf(THProjectNode node) {
-    THProjectNode? ancestor = node.parent;
-
-    while (ancestor != null) {
-      expandedNodeIds.add(ancestor.id);
-      ancestor = ancestor.parent;
-    }
+    _rowIdsAbove(node).forEach(expand);
   }
 
   @action
@@ -515,9 +612,15 @@ abstract class THProjectTreeUIControllerBase with Store {
     filterText = text;
   }
 
-  bool isExpanded(String nodeId) => nodeId.startsWith('standalone:')
-      ? expandedStandaloneTH2FileIds.contains(nodeId)
-      : expandedNodeIds.contains(nodeId);
+  bool isExpanded(String nodeId) {
+    if (nodeId.startsWith('standalone:')) {
+      return expandedStandaloneTH2FileIds.contains(nodeId);
+    }
+
+    return isProjectFolderRowId(nodeId)
+        ? !collapsedFolderIds.contains(nodeId)
+        : _shownExpandedNodeIds.contains(nodeId);
+  }
 
   @action
   void removeStandaloneFile(String tabKey) {
@@ -546,6 +649,16 @@ abstract class THProjectTreeUIControllerBase with Store {
     }
     if (oldProjectId == null) {
       collapse(oldId);
+    } else if (newProjectId != null) {
+      /// Also in the way the tree isn't shown now.
+      for (final ObservableSet<String> rowIds in <ObservableSet<String>>[
+        expandedNodeIds,
+        expandedNodeIdsByFolder,
+      ]) {
+        if (rowIds.contains(oldId)) {
+          rowIds.add(newId);
+        }
+      }
     }
     final List<String> oldScraps = expandedTH2ScrapIds
         .where((String id) => id.startsWith('th2el:$oldKey:'))
@@ -565,6 +678,7 @@ abstract class THProjectTreeUIControllerBase with Store {
   void moveFileRows(String oldPath, String newPath) {
     for (final ObservableSet<String> rowIds in <ObservableSet<String>>[
       expandedNodeIds,
+      expandedNodeIdsByFolder,
       expandedStandaloneTH2FileIds,
       expandedTH2ScrapIds,
     ]) {
@@ -601,6 +715,8 @@ abstract class THProjectTreeUIControllerBase with Store {
 
     if (root == null) {
       expandedNodeIds.clear();
+      expandedNodeIdsByFolder.clear();
+      collapsedFolderIds.clear();
       final MPGeneralController general = MPLocator().mpGeneralController;
       final List<String> openTH2Keys = general.allOpenFiles
           .where(isTH2Tab)

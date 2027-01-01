@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,29 @@ import 'package:mapiah/src/controllers/th_project_unincluded_files_controller.da
 /// The platform the tests run as, on every computer, unless they choose
 /// another one: Flutter's own default is Android, which Mapiah doesn't support
 /// and whose widgets have other sizes, keys and menus.
-const TargetPlatform mpTestDefaultPlatform = TargetPlatform.linux;
+///
+/// It is Linux, or the platform in the environment variable
+/// [mpTestPlatformVariable].
+final TargetPlatform mpTestDefaultPlatform = mpTestPlatformNamed(
+  Platform.environment[mpTestPlatformVariable],
+);
+
+/// `linux`, `macos` or `windows`.
+const String mpTestPlatformVariable = 'MAPIAH_TEST_PLATFORM';
+
+/// The platform called [name] in [mpTestPlatformVariable]: Linux when it is
+/// unset or empty. Any other name is an error, so a misspelled one doesn't
+/// run the tests as Linux unnoticed.
+TargetPlatform mpTestPlatformNamed(String? name) => switch (name) {
+  null || '' || 'linux' => TargetPlatform.linux,
+  'macos' => TargetPlatform.macOS,
+  'windows' => TargetPlatform.windows,
+  _ => throw ArgumentError.value(
+    name,
+    mpTestPlatformVariable,
+    'Expected linux, macos or windows',
+  ),
+};
 
 /// Flutter fails a widget test that ends with the platform changed, and checks
 /// it before any `tearDown`. So [mpTestDefaultPlatform] is unset right before

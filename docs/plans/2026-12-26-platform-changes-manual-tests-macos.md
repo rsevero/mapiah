@@ -49,3 +49,18 @@ With a version that has this change, and a copy of a project. Most Macs take `Ca
 - [x] Undo it with _Undo 'Rename file…'_, in the _Project_ menu: the Finder shows the old case again.
 - [x] Do the second test again with a `.th2` file open with unsaved changes, and with the root file: there is only one tab and one row for the file, and the changes are still there.
 - [x] Rename a file to a name with accents, such as `maçã.th`, save the files that read it, and close and open the project: the file isn't missing.
+
+## Open containing folder
+With a version that has this change, and a project in a folder with a space, an accent and a comma in its name, such as `São João, test`.
+
+- [ ] Right-click a file of the project tree and choose _Open containing folder_: the Finder opens the right folder, in front of Mapiah, with the file selected.
+- [ ] The same from the tab of the file, and for a file not included in the project.
+- [ ] For a missing file whose folder exists, the folder opens with nothing selected. When the folder doesn't exist, the entry is disabled.
+
+## Project tree by folder
+With a project with files in several folders.
+
+- [ ] The button at the top of the project tree and ⇧⌘B change from one way to the other, and the selected row stays in sight.
+- [ ] Right-click a folder and choose _Open folder_: the file manager opens that folder.
+- [ ] After closing and opening Mapiah, the project is shown the way last chosen.
+- [ ] _View_ has _Show project tree by folder_, with ⇧⌘B. After choosing it, the entry says _Show project tree by project structure_.

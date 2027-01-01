@@ -2,7 +2,9 @@ name: Mapiah Windows tests
 
 # Runs the test suite on Windows, where it is easy to miss failures when
 # developing on Linux: paths with '\' separators and drive letters, and CRLF
-# line endings as the platform default.
+# line endings as the platform default. It also runs the tests as Windows
+# instead of as Linux, their default on every computer, so they use Windows'
+# keys, menus and windows (see test/flutter_test_config.dart).
 #
 # Runs only by hand: on vX.Y.Z tags the Windows release workflow
 # (windows.yml) runs the same tests before building, so a tag trigger here
@@ -60,6 +62,7 @@ jobs:
         shell: bash
         env:
           TEST_FAST_REPORT: test-results/flutter.json
+          MAPIAH_TEST_PLATFORM: windows
         run: scripts/test_fast.sh
 
       # A check run listing each test, with the failures annotated on the run

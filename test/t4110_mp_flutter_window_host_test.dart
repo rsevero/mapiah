@@ -81,6 +81,13 @@ class _FakePanelPlacer implements MPPanelPlacer {
   }
 }
 
+/// Runs the test as Linux, where panels are dialog windows and sub-panels are
+/// popups: on Windows both are satellite windows.
+void _runWithDialogPanels() {
+  debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+}
+
 /// Detachable file tabs, phase 3A, step 2
 /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`):
 /// the Multiwindow build's host opens and closes secondary windows, here
@@ -633,6 +640,8 @@ void main() {
     });
 
     test('a dialog panel is a modeless dialog window', () {
+      _runWithDialogPanels();
+
       final int notificationsBefore = notifications;
       final MPFlutterPanel panel = host.openPanel(
         owner: main,
@@ -670,6 +679,8 @@ void main() {
     });
 
     test('closing a panel destroys its window and forgets it', () {
+      _runWithDialogPanels();
+
       final MPFlutterPanel panel = host.openPanel(
         owner: main,
         title: 'Test',
@@ -685,6 +696,8 @@ void main() {
     });
 
     test('closePanelShownIn closes the panel of that window', () {
+      _runWithDialogPanels();
+
       host.openPanel(
         owner: main,
         title: 'Test',
@@ -700,6 +713,8 @@ void main() {
     });
 
     test('a panel destroyed by the system is forgotten', () {
+      _runWithDialogPanels();
+
       host.openPanel(
         owner: main,
         title: 'Test',
@@ -714,6 +729,8 @@ void main() {
     });
 
     test('closing its owner window closes the panel first', () async {
+      _runWithDialogPanels();
+
       openTextFile('a.th');
 
       final String b = openTextFile('b.th');
@@ -846,6 +863,8 @@ void main() {
     });
 
     test('closing it through its handle calls no onClosed', () {
+      _runWithDialogPanels();
+
       int closedCount = 0;
       final MPPanelHandle handle = host.openPanel(
         owner: main,
@@ -864,6 +883,8 @@ void main() {
     });
 
     test('a panel closed by the system or its owner calls onClosed once', () {
+      _runWithDialogPanels();
+
       int systemClosed = 0;
       int ownerClosed = 0;
 
@@ -1142,6 +1163,8 @@ void main() {
 
     test('closing its panel closes the sub-panel first, calling its '
         'onClosed', () {
+      _runWithDialogPanels();
+
       final List<String> closed = <String>[];
       final MPPanelHandle parent = host.openPanel(
         owner: main,
@@ -1166,6 +1189,8 @@ void main() {
 
     test('when the application closes, the sub-panel goes before its panel, '
         'and the secondary windows last', () async {
+      _runWithDialogPanels();
+
       await general.detachFileTab(openTextFile('a.th'));
       openParent();
       host.openSubPanel(
@@ -1183,6 +1208,8 @@ void main() {
     });
 
     test('a sub-panel closed by itself leaves its panel open', () {
+      _runWithDialogPanels();
+
       int closedCount = 0;
 
       openParent();

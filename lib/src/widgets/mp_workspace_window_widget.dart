@@ -15,6 +15,7 @@ import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_location_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -1024,10 +1025,26 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     unawaited(mpLocator.mpGeneralController.detachFileTab(filename));
   }
 
-  /// The items of the tab context menu, which moves [filename]'s tab between
-  /// windows (phase 3A, step 5). Only where several windows can show: none,
-  /// so no menu, with `MPSingleWindowHost`.
+  /// The items of [filename]'s tab context menu: the ones that move the tab
+  /// between windows, where several can show, then _Copy path_ and
+  /// _Open containing folder_.
   List<Widget> _tabContextMenuChildren(String filename) {
+    final List<Widget> moveChildren = _tabMoveMenuChildren(filename);
+
+    return <Widget>[
+      ...moveChildren,
+      if (moveChildren.isNotEmpty) const Divider(),
+      ...MPFileLocationAux.menuItems(
+        rowId: filename,
+        path: filename,
+        appLocalizations: AppLocalizations.of(context),
+      ),
+    ];
+  }
+
+  /// The items that move [filename]'s tab between windows (phase 3A, step 5).
+  /// Only where several windows can show: none with `MPSingleWindowHost`.
+  List<Widget> _tabMoveMenuChildren(String filename) {
     if (!mpLocator.mpWindowHost.supportsMultipleWindows) {
       return const <Widget>[];
     }
@@ -1373,6 +1390,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       MPShortcut.settings: _openSettings,
       MPShortcut.toggleFullScreen: () =>
           mpLocator.mpWindowHost.toggleFullScreen(widget.window),
+      MPShortcut.toggleProjectTreeView: () =>
+          widget.window.toggleProjectTreeView(),
       // Canvas/text mode of the active TH2 tab
       MPShortcut.toggleTextMode: () =>
           _toggleActiveTH2TabEditMode(generalController),
@@ -1568,6 +1587,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 (!controller.isBroken ||
                     (controller.editMode == TH2EditMode.text))) ||
             (textController != null);
+      case MPShortcut.toggleProjectTreeView:
+        return mpLocator.thProjectController.rootConfigPath.isNotEmpty;
       case MPShortcut.toggleTextMode:
         return controller != null;
       default:

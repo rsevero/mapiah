@@ -300,7 +300,10 @@ void main() {
     await tester.tap(find.text('Erros do projeto: 1'));
     await tester.pump();
 
-    expect(find.text('Arquivo não encontrado: missing.th'), findsOneWidget);
+    expect(
+      find.text('${root.absolutePath}: Arquivo não encontrado: missing.th'),
+      findsOneWidget,
+    );
     expect(find.text('File not found: missing.th'), findsNothing);
   });
 

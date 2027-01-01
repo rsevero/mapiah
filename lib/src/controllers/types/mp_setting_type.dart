@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_new_line_creation_method.dart';
 import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
+import 'package:mapiah/src/controllers/types/mp_project_tree_view.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_enum_definition.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
@@ -18,6 +19,7 @@ enum MPSettingID {
   Internal_LastUpdateCheckMS,
   Internal_LastUpdateCheckFailureReportMS,
   Internal_LoupePosition,
+  Internal_ProjectTreeViews,
   Internal_RecentProjects,
   Internal_TelemetryCurrentDate,
   Internal_TelemetryCurrentDayTH2Files,
@@ -32,6 +34,7 @@ enum MPSettingID {
   Main_LocaleID,
   Main_RecentProjectsCount,
   Main_TelemetryConsent,
+  ProjectTree_DefaultView,
   ProjectTree_SidebarWidth,
   TH2Edit_AreaPatternOpacityPercent,
   TH2Edit_AreaSymbolUnit,
@@ -78,6 +81,7 @@ enum MPSettingID {
     MPSettingID.Internal_LastUpdateCheckMS: MPSettingType.int,
     MPSettingID.Internal_LastUpdateCheckFailureReportMS: MPSettingType.int,
     MPSettingID.Internal_LoupePosition: MPSettingType.string,
+    MPSettingID.Internal_ProjectTreeViews: MPSettingType.stringList,
     MPSettingID.Internal_RecentProjects: MPSettingType.stringList,
     MPSettingID.Internal_TelemetryCurrentDate: MPSettingType.string,
     MPSettingID.Internal_TelemetryCurrentDayTH2Files: MPSettingType.stringList,
@@ -93,6 +97,7 @@ enum MPSettingID {
     MPSettingID.Main_LocaleID: MPSettingType.string,
     MPSettingID.Main_RecentProjectsCount: MPSettingType.int,
     MPSettingID.Main_TelemetryConsent: MPSettingType.bool,
+    MPSettingID.ProjectTree_DefaultView: MPSettingType.enumeration,
     MPSettingID.ProjectTree_SidebarWidth: MPSettingType.double,
     MPSettingID.TH2Edit_AreaPatternOpacityPercent: MPSettingType.int,
     MPSettingID.TH2Edit_AreaSymbolUnit: MPSettingType.double,
@@ -178,6 +183,22 @@ enum MPSettingID {
                         .mpSettingsEnumNewLineCreationMethodXTherionCubicSmooth;
                 }
               },
+        ),
+    MPSettingID.ProjectTree_DefaultView:
+        MPSettingEnumDefinitionImpl<MPProjectTreeView>(
+          enumValues: MPProjectTreeView.values,
+          explicitDefaultValue: MPProjectTreeView.projectStructure,
+          parser: (String storedValue) =>
+              MPProjectTreeView.values.asNameMap()[storedValue],
+          localizedLabelBuilder: (appLocalizations, MPProjectTreeView value) {
+            switch (value) {
+              case MPProjectTreeView.projectStructure:
+                return appLocalizations
+                    .mpSettingsEnumProjectTreeViewProjectStructure;
+              case MPProjectTreeView.folder:
+                return appLocalizations.mpSettingsEnumProjectTreeViewFolder;
+            }
+          },
         ),
     MPSettingID.TextEditor_Autocomplete:
         MPSettingEnumDefinitionImpl<MPTextEditorAutocomplete>(
@@ -317,6 +338,9 @@ enum MPSettingID {
 
     return name.substring(underscoreIndex + 1);
   }
+
+  /// Whether the settings page shows it.
+  bool get isInSettingsPage => section() != mpSettingsInternalSection;
 
   MPSettingType type() {
     final MPSettingType? value = types[this];

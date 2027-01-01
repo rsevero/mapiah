@@ -49,3 +49,19 @@ With a version that has this change, and a copy of a project whose configuration
 - [x] Press Ctrl+Shift+N in a drawing and in a text of the project: the dialog opens for the file of that tab.
 - [x] Rename the project's root file: the project stays open, and _Open recent_ has the new name.
 - [x] Undo it in the right-click menu of the root file: the file has its old name again, also on disk.
+
+## Open containing folder
+With a version that has this change, and a project in a folder with a space, an accent and a comma in its name, such as `São João, test`.
+
+- [ ] Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected.
+- [ ] The same from the tab of the file, and for a file not included in the project.
+- [ ] For a missing file whose folder exists, the folder opens with nothing selected. When the folder doesn't exist, the entry is disabled.
+- [ ] The same in the AppImage and in the Flatpak.
+
+## Project tree by folder
+With a project with files in several folders.
+
+- [ ] The button at the top of the project tree and Ctrl+Shift+B change from one way to the other, and the selected row stays in sight.
+- [ ] Right-click a folder and choose _Open folder_: the file manager opens that folder.
+- [ ] After closing and opening Mapiah, the project is shown the way last chosen.
+- [ ] The folder rows in the light and dark themes: the icons are easy to see.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_project_folder_tree_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -166,6 +167,33 @@ final class THProjectTreeNodeRow extends THProjectTreeVisibleRow {
 
   @override
   String get rowId => node.id;
+}
+
+const String _folderRowIdPrefix = 'folder:';
+
+/// The row id of the folder [path] of the project tree shown by folder.
+String projectFolderRowId(String path) => '$_folderRowIdPrefix$path';
+
+bool isProjectFolderRowId(String rowId) => rowId.startsWith(_folderRowIdPrefix);
+
+/// A folder of the project tree shown by folder. See
+/// `docs/plans/2027-01-01-project-file-locations.md`, decision 9.
+final class THProjectFolderRow extends THProjectTreeVisibleRow {
+  final THProjectFolder folder;
+
+  @override
+  final int depth;
+
+  final bool isExpanded;
+
+  const THProjectFolderRow({
+    required this.folder,
+    required this.depth,
+    required this.isExpanded,
+  });
+
+  @override
+  String get rowId => projectFolderRowId(folder.path);
 }
 
 /// The text of a TH2 element row: the localized kind and type[:subtype],

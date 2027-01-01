@@ -254,6 +254,15 @@ abstract class MPWorkspaceWindowControllerBase with Store {
     _sidebarMode = THProjectSidebarMode.tree;
   }
 
+  /// Shows the project tree the other way, by folder or by project structure,
+  /// in all windows, and shows the tree in this one.
+  @action
+  void toggleProjectTreeView() {
+    MPLocator().mpProjectTreeViewController.toggle();
+    setSidebarCollapsed(false);
+    showTree();
+  }
+
   @action
   void setSidebarCollapsed(bool collapsed) {
     _isSidebarCollapsed = collapsed;

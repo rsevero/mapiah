@@ -673,7 +673,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     _errors.clear();
 
     for (final MPSettingID type in MPSettingID.values) {
-      if (type.section() == mpSettingsInternalSection) {
+      if (!type.isInSettingsPage) {
         continue;
       }
 
@@ -745,7 +745,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       _errors.clear();
 
       for (final MPSettingID type in MPSettingID.values) {
-        if (type.section() == mpSettingsInternalSection) {
+        if (!type.isInSettingsPage) {
           continue;
         }
 
@@ -804,7 +804,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     final Map<MPSettingID, String?> newErrors = {};
 
     for (final MPSettingID type in MPSettingID.values) {
-      if (type.section() == mpSettingsInternalSection) {
+      if (!type.isInSettingsPage) {
         continue;
       }
 
@@ -908,8 +908,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
 
   List<String> _sortedSections(AppLocalizations appLocalizations) {
     final Set<String> sectionSet = MPSettingID.values
+        .where((MPSettingID type) => type.isInSettingsPage)
         .map((MPSettingID type) => type.section())
-        .where((String section) => section != mpSettingsInternalSection)
         .toSet();
 
     final List<String> sections = sectionSet.toList();
@@ -936,7 +936,10 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     String section,
   ) {
     final List<MPSettingID> settings = MPSettingID.values
-        .where((MPSettingID type) => type.section() == section)
+        .where(
+          (MPSettingID type) =>
+              type.isInSettingsPage && (type.section() == section),
+        )
         .toList();
 
     settings.sort((MPSettingID a, MPSettingID b) {
@@ -988,6 +991,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingMainRecentProjectsCount;
       case MPSettingID.Main_TelemetryConsent:
         return appLocalizations.telemetrySettingsToggleLabel;
+      case MPSettingID.ProjectTree_DefaultView:
+        return appLocalizations.mpSettingsSettingProjectTreeDefaultView;
       case MPSettingID.ProjectTree_SidebarWidth:
         return appLocalizations.mpSettingsSettingProjectTreeSidebarWidth;
       case MPSettingID.Therion_DebugLog1:
