@@ -30,6 +30,10 @@ import 'th_test_aux.dart';
 
 const double _lineHeight = mpTextEditorFontSize * mpTextEditorLineHeight;
 
+/// Flutter can't simulate the numpad's Enter as Windows, whose key codes don't
+/// tell it from the other one: its key events are simulated as Linux's.
+const String _keyPlatform = 'linux';
+
 const Duration _idle = Duration(
   milliseconds: mpTH2TextValidationIdleMilliseconds,
 );
@@ -228,9 +232,15 @@ void main() {
   }
 
   Future<void> shiftKey(WidgetTester tester, LogicalKeyboardKey key) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyEvent(key);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyDownEvent(
+      LogicalKeyboardKey.shiftLeft,
+      platform: _keyPlatform,
+    );
+    await tester.sendKeyEvent(key, platform: _keyPlatform);
+    await tester.sendKeyUpEvent(
+      LogicalKeyboardKey.shiftLeft,
+      platform: _keyPlatform,
+    );
     await tester.pump();
   }
 
@@ -290,7 +300,10 @@ void main() {
       await setSelection(tester, const TextSelection.collapsed(offset: 1));
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+      await tester.sendKeyEvent(
+        LogicalKeyboardKey.numpadEnter,
+        platform: _keyPlatform,
+      );
       await shiftKey(tester, LogicalKeyboardKey.enter);
       await shiftKey(tester, LogicalKeyboardKey.numpadEnter);
       await tester.pump();

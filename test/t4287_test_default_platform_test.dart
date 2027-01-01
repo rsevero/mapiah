@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +12,20 @@ import 'flutter_test_config.dart';
 /// default: see `test/flutter_test_config.dart`.
 void main() {
   test('a test runs as the default platform', () {
-    expect(mpTestDefaultPlatform, TargetPlatform.linux);
+    expect(
+      mpTestDefaultPlatform,
+      mpTestPlatformNamed(Platform.environment[mpTestPlatformVariable]),
+    );
     expect(defaultTargetPlatform, mpTestDefaultPlatform);
+  });
+
+  test('the default platform is Linux unless another one is asked for', () {
+    expect(mpTestPlatformNamed(null), TargetPlatform.linux);
+    expect(mpTestPlatformNamed(''), TargetPlatform.linux);
+    expect(mpTestPlatformNamed('linux'), TargetPlatform.linux);
+    expect(mpTestPlatformNamed('macos'), TargetPlatform.macOS);
+    expect(mpTestPlatformNamed('windows'), TargetPlatform.windows);
+    expect(() => mpTestPlatformNamed('android'), throwsArgumentError);
   });
 
   for (final String time in <String>['first', 'second']) {
