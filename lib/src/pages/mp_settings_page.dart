@@ -240,23 +240,17 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
           appLocalizations: appLocalizations,
           type: type,
           field: _constrainedEditableField(
-            DropdownButtonFormField<Enum>(
-              key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
-              initialValue: currentValue,
-              decoration: InputDecoration(labelText: settingLabel),
-              items: enumValues
-                  .map(
-                    (Enum value) => DropdownMenuItem<Enum>(
-                      value: value,
-                      child: Text(
-                        type.enumDefinition().localizedLabel(
-                          appLocalizations,
-                          value,
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
+            _buildDropdownField<Enum>(
+              type: type,
+              settingLabel: settingLabel,
+              currentValue: currentValue,
+              labels: <Enum, String>{
+                for (final Enum value in enumValues)
+                  value: type.enumDefinition().localizedLabel(
+                    appLocalizations,
+                    value,
+                  ),
+              },
               onChanged: (Enum? value) {
                 if (value == null) {
                   return;
@@ -318,20 +312,16 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
             appLocalizations: appLocalizations,
             type: type,
             field: _constrainedEditableField(
-              DropdownButtonFormField<String>(
-                key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
-                initialValue: localeIDs.contains(currentValue)
+              _buildDropdownField<String>(
+                type: type,
+                settingLabel: settingLabel,
+                currentValue: localeIDs.contains(currentValue)
                     ? currentValue
                     : mpDefaultLocaleID,
-                decoration: InputDecoration(labelText: settingLabel),
-                items: localeIDs
-                    .map(
-                      (String localeID) => DropdownMenuItem<String>(
-                        value: localeID,
-                        child: Text(appLocalizations.languageName(localeID)),
-                      ),
-                    )
-                    .toList(),
+                labels: <String, String>{
+                  for (final String localeID in localeIDs)
+                    localeID: appLocalizations.languageName(localeID),
+                },
                 onChanged: (String? value) {
                   if (value == null) {
                     return;
@@ -644,6 +634,35 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingType.filePickerExec:
         return null;
     }
+  }
+
+  /// A menu of [labels]. Where the window is narrower than the chosen label,
+  /// the field cuts it, and the open menu shows it whole, on more lines.
+  Widget _buildDropdownField<T>({
+    required MPSettingID type,
+    required String settingLabel,
+    required T currentValue,
+    required Map<T, String> labels,
+    required ValueChanged<T?> onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
+      initialValue: currentValue,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: settingLabel),
+      items: <DropdownMenuItem<T>>[
+        for (final MapEntry<T, String> entry in labels.entries)
+          DropdownMenuItem<T>(value: entry.key, child: Text(entry.value)),
+      ],
+      selectedItemBuilder: (BuildContext context) => <Widget>[
+        for (final String label in labels.values)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: onChanged,
+    );
   }
 
   Widget _constrainedEditableField(Widget child) {
