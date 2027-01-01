@@ -7,11 +7,16 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -102,6 +107,48 @@ void main() {
           ),
           firstText,
         );
+      });
+    }
+  });
+
+  group('a new drawing is written in the encoding it names', () {
+    setUp(TH2TextModeTestAux.setUp);
+
+    tearDown(mpLocator.mpGeneralController.reset);
+
+    /// The name given to the drawing, and the bytes of `é` in it.
+    const Map<String, List<int>> eAcuteBytes = <String, List<int>>{
+      'ISO8859-1': <int>[0xE9],
+      'CP1252': <int>[0xE9],
+      'UTF-8': <int>[0xC3, 0xA9],
+      'utf-8': <int>[0xC3, 0xA9],
+    };
+
+    for (final MapEntry<String, List<int>> entry in eAcuteBytes.entries) {
+      final String encoding = entry.key;
+
+      test(encoding, () async {
+        final TH2FileEditController controller = mpLocator.mpGeneralController
+            .getTH2FileEditControllerForNewFile(
+              scrapTHID: 'été',
+              scrapOptions: const <THCommandOption>[],
+              encoding: encoding,
+            );
+        final String path = p.join(
+          TH2TextModeTestAux.tempDirectory().path,
+          'new.th2',
+        );
+
+        TH2TextModeTestAux.installPicker().result = Uri.file(path);
+        expect(await controller.saveAsTH2File(), TH2FileSaveStatus.saved);
+
+        expect(File(path).readAsBytesSync(), <int>[
+          ...ascii.encode('encoding ${encoding.toUpperCase()}\nscrap '),
+          ...entry.value,
+          ...ascii.encode('t'),
+          ...entry.value,
+          ...ascii.encode('\nendscrap\n'),
+        ]);
       });
     }
   });
