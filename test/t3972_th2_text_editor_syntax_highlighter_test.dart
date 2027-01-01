@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th2_text_editor_line_states.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
@@ -691,25 +692,27 @@ void main() {
       expect(stopwatch.elapsedMilliseconds, lessThan(500));
     });
 
-    test('a cursor move does not recompute the tokens', () {
+    test('a cursor move does not read the text again', () {
       final TH2TextEditController controller = th2TextEditControllerWithSession(
         TH2TextEditFakeOwner(),
         _generatedText(),
       );
-      final List<List<THTextEditorToken>> reads = <List<THTextEditorToken>>[];
+      int reads = 0;
       final ReactionDisposer dispose = autorun((_) {
         controller.cursorLine;
-        reads.add(controller.tokens);
+        controller.tokensIn;
+        reads++;
       });
 
+      TH2TextEditorLineStates.scannedLineCount = 0;
       controller.setCursorPosition(line: 5, column: 2);
       controller.setCursorPosition(line: 9, column: 0);
-      expect(reads, hasLength(3));
-      expect(identical(reads[0], reads[1]), isTrue);
-      expect(identical(reads[1], reads[2]), isTrue);
+      expect(reads, 3);
+      expect(TH2TextEditorLineStates.scannedLineCount, 0);
 
       controller.setContent('${controller.content}x');
-      expect(identical(reads.last, reads.first), isFalse);
+      expect(reads, 4);
+      expect(TH2TextEditorLineStates.scannedLineCount, 1);
 
       dispose();
       controller.dispose();

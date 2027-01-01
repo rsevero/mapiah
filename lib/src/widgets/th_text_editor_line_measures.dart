@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_common_ends_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
@@ -30,23 +31,10 @@ class THTextEditorLineEdit {
     required String newText,
     required List<int> newLineStarts,
   }) {
-    final int shortest = (oldText.length < newText.length)
-        ? oldText.length
-        : newText.length;
-    int prefix = 0;
-
-    while ((prefix < shortest) &&
-        (oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix))) {
-      prefix++;
-    }
-
-    int suffix = 0;
-
-    while ((suffix < (shortest - prefix)) &&
-        (oldText.codeUnitAt(oldText.length - 1 - suffix) ==
-            newText.codeUnitAt(newText.length - 1 - suffix))) {
-      suffix++;
-    }
+    final (int prefix, int suffix) = MPTextCommonEndsAux.between(
+      oldText,
+      newText,
+    );
 
     /// A line that starts right where the common end does may have lost the
     /// line break before it: it counts as changed.
