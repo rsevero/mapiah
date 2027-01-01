@@ -4913,6 +4913,18 @@ abstract class AppLocalizations {
   /// **'Select Therion project or file'**
   String get projectTreeSelectProjectDialogTitle;
 
+  /// Tooltip of the button, and entry of the View menu of macOS, that shows the files of the project tree in their folders. Used on: THProjectTreeWidget, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree by folder'**
+  String get projectTreeShowByFolder;
+
+  /// Tooltip of the button, and entry of the View menu of macOS, that shows each file of the project tree under the one that reads it. Used on: THProjectTreeWidget, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show project tree by project structure'**
+  String get projectTreeShowByProjectStructure;
+
   /// Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:

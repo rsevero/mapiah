@@ -22,6 +22,7 @@ A documentação completa para impressão, incluindo instruções de instalaçã
 - [Novo projeto](#novo-projeto)
 - [Árvore do projeto](#árvore-do-projeto)
   - [Abrir arquivos pela árvore](#abrir-arquivos-pela-árvore)
+  - [Mostrar a árvore por pasta](#mostrar-a-árvore-por-pasta)
   - [Encontrar uma linha da árvore](#encontrar-uma-linha-da-árvore)
   - [Erros e avisos](#erros-e-avisos)
   - [Onde os arquivos são procurados](#onde-os-arquivos-são-procurados)
@@ -159,9 +160,26 @@ Abrir um arquivo `.th2` também expande a linha dele. Os croquis que você expan
 
 Para mais detalhes, veja _Ordem de desenho e árvore de elementos_ e _Arquivos com problemas_ na ajuda da página de edição de arquivos `.th2`.
 
+### Mostrar a árvore por pasta
+
+A árvore do projeto pode mostrar os arquivos de duas maneiras:
+
+* **Pela estrutura do projeto**: cada arquivo fica abaixo do que o lê. É a maneira usual.
+* **Por pasta**: cada arquivo fica na sua pasta no disco, uma só vez.
+
+Para mudar de uma para a outra, clique no botão com uma pasta ou uma árvore, no topo da árvore do projeto, ou pressione Ctrl+Shift+B. O atalho também mostra a árvore do projeto quando ela está escondida.
+
+Por pasta, a linha de um arquivo continua a mostrar as suas topografias, poligonais, mapas e croquis. Os arquivos que ele lê ficam nas pastas deles.
+
+Uma pasta que só contém outra pasta divide a linha com ela, como em `data/2024`. Clique em uma pasta com o botão direito para copiar o caminho dela ou abri-la no seu gerenciador de arquivos.
+
+O Mapiah lembra a maneira que você escolhe para cada projeto. Para escolher a dos outros projetos, use _Mostrar a árvore do projeto_ nas configurações.
+
 ### Encontrar uma linha da árvore
 
 Digite em _Filtrar árvore_ para mostrar só as linhas cujo nome contém o texto. O campo aparece enquanto um projeto ou um arquivo `.th2` está aberto.
+
+Com a árvore por pasta, digitar o nome de uma pasta mostra todos os arquivos dela, exceto o da pasta do topo.
 
 O filtro não procura dentro dos arquivos. Para isso, use _Pesquisar nos arquivos_ (Ctrl+Shift+F).
 

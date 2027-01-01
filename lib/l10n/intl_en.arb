@@ -4382,6 +4382,16 @@
     "description": "Dialog title for selecting a thconfig, .th or .th2 file to open. Used on: MPDialogAux.pickProjectFile, MPDialogAux.pickProjectFileAndRunTherion",
     "type": "text"
   },
+  "projectTreeShowByFolder": "Show project tree by folder",
+  "@projectTreeShowByFolder": {
+    "description": "Tooltip of the button, and entry of the View menu of macOS, that shows the files of the project tree in their folders. Used on: THProjectTreeWidget, MPMenuBarController",
+    "type": "text"
+  },
+  "projectTreeShowByProjectStructure": "Show project tree by project structure",
+  "@projectTreeShowByProjectStructure": {
+    "description": "Tooltip of the button, and entry of the View menu of macOS, that shows each file of the project tree under the one that reads it. Used on: THProjectTreeWidget, MPMenuBarController",
+    "type": "text"
+  },
   "projectTreeTitle": "Project",
   "@projectTreeTitle": {
     "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",

@@ -2938,6 +2938,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select Therion project or file';
 
   @override
+  String get projectTreeShowByFolder => 'Show project tree by folder';
+
+  @override
+  String get projectTreeShowByProjectStructure =>
+      'Show project tree by project structure';
+
+  @override
   String get projectTreeTitle => 'Project';
 
   @override

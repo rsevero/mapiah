@@ -22,6 +22,7 @@ The complete printable documentation, including installation instructions, help 
 - [New project](#new-project)
 - [Project tree](#project-tree)
   - [Opening files from the tree](#opening-files-from-the-tree)
+  - [Show the tree by folder](#show-the-tree-by-folder)
   - [Finding a row](#finding-a-row)
   - [Errors and warnings](#errors-and-warnings)
   - [Where files are looked for](#where-files-are-looked-for)
@@ -159,9 +160,26 @@ Opening a `.th2` file also expands its row. Scraps you expanded before stay expa
 
 For more, see _Drawing order and element tree_ and _Broken files_ in the help of the `.th2` file edit page.
 
+### Show the tree by folder
+
+The project tree can show the files in two ways:
+
+* **By project structure**: each file is under the one that reads it. This is the usual way.
+* **By folder**: each file is in its folder on disk, once.
+
+To change from one to the other, click the button with a folder or a tree, at the top of the project tree, or press Ctrl+Shift+B. The shortcut also shows the project tree when it is hidden.
+
+By folder, a file's row still shows its surveys, centrelines, maps and scraps. The files it reads are in their own folders instead.
+
+A folder that holds only another folder shares its row with it, as in `data/2024`. Right-click a folder to copy its path or to open it in your file manager.
+
+Mapiah remembers the way you choose for each project. To choose the one for the other projects, use _Show project tree_ in the settings.
+
 ### Finding a row
 
 Type in _Filter tree_ to show only the rows whose name contains the text. The field is shown while a project or a `.th2` file is open.
+
+With the tree by folder, typing the name of a folder shows all the files in it, except for the folder at the top.
 
 The filter doesn't look inside the files. For that, use _Search in files_ (Ctrl+Shift+F).
 

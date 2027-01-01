@@ -339,12 +339,8 @@ enum MPSettingID {
     return name.substring(underscoreIndex + 1);
   }
 
-  /// Whether the settings page shows it. `ProjectTree_DefaultView` has no
-  /// effect until step 5 of
-  /// `docs/plans/2027-01-01-project-file-locations.md`, which shows it.
-  bool get isInSettingsPage =>
-      (section() != mpSettingsInternalSection) &&
-      (this != MPSettingID.ProjectTree_DefaultView);
+  /// Whether the settings page shows it.
+  bool get isInSettingsPage => section() != mpSettingsInternalSection;
 
   MPSettingType type() {
     final MPSettingType? value = types[this];

@@ -1390,6 +1390,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       MPShortcut.settings: _openSettings,
       MPShortcut.toggleFullScreen: () =>
           mpLocator.mpWindowHost.toggleFullScreen(widget.window),
+      MPShortcut.toggleProjectTreeView: () =>
+          widget.window.toggleProjectTreeView(),
       // Canvas/text mode of the active TH2 tab
       MPShortcut.toggleTextMode: () =>
           _toggleActiveTH2TabEditMode(generalController),
@@ -1585,6 +1587,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 (!controller.isBroken ||
                     (controller.editMode == TH2EditMode.text))) ||
             (textController != null);
+      case MPShortcut.toggleProjectTreeView:
+        return mpLocator.thProjectController.rootConfigPath.isNotEmpty;
       case MPShortcut.toggleTextMode:
         return controller != null;
       default:

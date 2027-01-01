@@ -46,6 +46,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 | Save the active file                                 | Ctrl+S                                                                                                               |
 | Save the active file under another name              | Ctrl+Shift+S                                                                                                         |
 | Search in all the files of the project               | Ctrl+Shift+F                                                                                                         |
+| Show the project tree by folder or structure         | Ctrl+Shift+B                                                                                                         |
 
 ### Without the mouse
 

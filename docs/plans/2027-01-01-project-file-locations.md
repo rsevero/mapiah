@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 4 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 5 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -123,3 +123,9 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - Names that differ only in case are the same folder on Windows and macOS.
 - Only tests can show the tree by folder so far: nothing in the app changes it until step 5.
 - Tests: `t4291`, `t4292`.
+
+**Step 5:**
+- `MPWorkspaceWindowController.toggleProjectTreeView` is the shortcut's and the menu's. The button only changes the way, as the tree already shows.
+- The button and the menu item say what they do now: _Show project tree by folder_ or _Show project tree by project structure_.
+- The header fits in the narrowest tree, 180 pixels, but its title then has no room left.
+- Tests: `t4293`, `t4290`, `t4213`.

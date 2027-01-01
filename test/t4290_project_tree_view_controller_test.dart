@@ -181,9 +181,8 @@ void main() {
     expect(stored().last, 'folder:${inTemp('one.thconfig')}');
   });
 
-  test('the settings page doesn\'t show the settings yet', () {
+  test('the settings page shows only the default', () {
     expect(MPSettingID.Internal_ProjectTreeViews.isInSettingsPage, isFalse);
-    expect(MPSettingID.ProjectTree_DefaultView.isInSettingsPage, isFalse);
-    expect(MPSettingID.ProjectTree_SidebarWidth.isInSettingsPage, isTrue);
+    expect(MPSettingID.ProjectTree_DefaultView.isInSettingsPage, isTrue);
   });
 }

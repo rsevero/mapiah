@@ -2975,6 +2975,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecionar projeto ou arquivo Therion';
 
   @override
+  String get projectTreeShowByFolder => 'Mostrar a árvore do projeto por pasta';
+
+  @override
+  String get projectTreeShowByProjectStructure =>
+      'Mostrar a árvore do projeto pela estrutura do projeto';
+
+  @override
   String get projectTreeTitle => 'Projeto';
 
   @override

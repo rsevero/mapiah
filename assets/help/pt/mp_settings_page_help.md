@@ -60,6 +60,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
   - [Parâmetros de execução do Therion](#parâmetros-de-execução-do-therion)
 - [Seção Árvore do projeto](#seção-árvore-do-projeto)
   - [Largura da árvore do projeto](#largura-da-árvore-do-projeto)
+  - [Mostrar a árvore do projeto](#mostrar-a-árvore-do-projeto)
 
 ## Usando as configurações
 
@@ -389,3 +390,12 @@ Você também pode mudá-las no diálogo _Executar Therion_, ou com a opção `-
 A largura da árvore do projeto, em pixels, de 180 a 560. O padrão é 240. Um novo valor é usado na próxima vez que você abre o Mapiah.
 
 É mais fácil arrastar a borda da árvore do projeto. A largura é então salva aqui.
+
+### Mostrar a árvore do projeto
+
+Como a árvore do projeto mostra os arquivos:
+
+* _Pela estrutura do projeto_: cada arquivo fica abaixo do que o lê. É o padrão.
+* _Por pasta_: cada arquivo fica na sua pasta no disco.
+
+Um projeto para o qual você escolheu a maneira na própria árvore do projeto (Ctrl+Shift+B) mantém essa escolha.

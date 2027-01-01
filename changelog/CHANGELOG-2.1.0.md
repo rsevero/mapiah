@@ -7,6 +7,7 @@
 * New features:
   * The project tree shows where the files are: resting the pointer on the name of a file shows its full path, as its tab already did. _Copy path_, in the right-click menu of the files of the tree and of the tabs, copies it. Added `t4288`. [suggested by CaverBruce, #97]
   * _Open containing folder_, in the same menus, opens the folder of the file in the system's file manager, with the file selected where the file manager can do it. Added `t4289`. [suggested by CaverBruce, #97]
+  * The project tree can show the files by folder, each one in its folder on disk, instead of under the file that reads it. The new button at the top of the tree, or Ctrl+Shift+B (⇧⌘B on macOS), changes from one way to the other. Mapiah remembers the way chosen for each project, and the new _Show project tree_ setting is for the others. Added `t4290`, `t4291`, `t4292` and `t4293`. [#97]
   * The list of project errors, above the project tree, says which file each error is in. [#97]
 * Fixes:
   * In Mapiah installed from the AUR, the new version dialog and _About Mapiah_ link to the package's page in the AUR, `mapiah-bin` or `mapiah-multiwindow-bin`, instead of the GitHub release page.
@@ -23,7 +24,6 @@
   * Project tree: the dot of a file with unsaved changes has a tooltip, _Unsaved changes_, so it isn't mistaken for the red dot of a file with problems. The help explains both dots. In English and Portuguese. [with CaverBruce, #93]
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
 * Infrastructure maintenance:
-  * Preparation for showing the project tree by folder, which can't be chosen yet: the setting for the default way, the choice remembered for each project, and the rows of the folders. Added `t4290`, `t4291` and `t4292`. [#97]
   * The tests run as Linux by default, on every computer, instead of as Android, Flutter's default, whose widgets have other sizes, keys and menus (`test/flutter_test_config.dart`). `coding-guidelines.md` says how to test what depends on the platform. Added `t4287`.
   * `MAPIAH_TEST_PLATFORM=windows` runs the tests as Windows instead of as Linux, and the workflows that run the tests on Windows do so. All the tests now pass as both.
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.

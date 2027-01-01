@@ -863,6 +863,8 @@
   "projectTreeRunTherionButton": "Executar Therion",
   "projectTreeSearchHint": "Filtrar árvore",
   "projectTreeSelectProjectDialogTitle": "Selecionar projeto ou arquivo Therion",
+  "projectTreeShowByFolder": "Mostrar a árvore do projeto por pasta",
+  "projectTreeShowByProjectStructure": "Mostrar a árvore do projeto pela estrutura do projeto",
   "projectTreeTitle": "Projeto",
   "projectTreeUndoCommand": "Desfazer '{command}'",
   "projectTreeUnincludedHeader": "Não incluídos no projeto ({count})",

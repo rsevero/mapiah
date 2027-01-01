@@ -3000,6 +3000,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez un projet ou un fichier Therion';
 
   @override
+  String get projectTreeShowByFolder => 'Show project tree by folder';
+
+  @override
+  String get projectTreeShowByProjectStructure =>
+      'Show project tree by project structure';
+
+  @override
   String get projectTreeTitle => 'Projet';
 
   @override

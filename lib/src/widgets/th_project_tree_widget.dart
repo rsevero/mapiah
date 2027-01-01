@@ -640,6 +640,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               appLocalizations.projectSearchOpenTooltip,
             ),
           ),
+          if (hasProject) _buildViewButton(appLocalizations),
           if (hasProject)
             IconButton(
               key: const ValueKey('THProjectTreeRefreshProjectButton'),
@@ -670,6 +671,31 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               tooltip: appLocalizations.projectTreeCloseProjectTooltip,
             ),
         ],
+      ),
+    );
+  }
+
+  /// Shows the tree the other way. Its icon and tooltip say which.
+  Widget _buildViewButton(AppLocalizations appLocalizations) {
+    final bool isByFolder = mpLocator.thProjectTreeUIController.isByFolder;
+
+    return IconButton(
+      key: const ValueKey('THProjectTreeViewButton'),
+      icon: Icon(
+        isByFolder ? Icons.account_tree_outlined : Icons.folder_outlined,
+      ),
+      iconSize: mpSmallIconSize,
+      padding: EdgeInsets.zero,
+      style: mpProjectTreeHeaderIconButtonStyle,
+      constraints: const BoxConstraints(
+        minWidth: mpProjectTreeRowHeight,
+        minHeight: mpProjectTreeRowHeight,
+      ),
+      onPressed: mpLocator.mpProjectTreeViewController.toggle,
+      tooltip: MPShortcut.toggleProjectTreeView.tooltip(
+        isByFolder
+            ? appLocalizations.projectTreeShowByProjectStructure
+            : appLocalizations.projectTreeShowByFolder,
       ),
     );
   }

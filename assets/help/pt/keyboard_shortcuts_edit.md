@@ -49,6 +49,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 | Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |
 | Ir para a próxima parte da janela                         | F6                                                                                                                   |
 | Localizar na página de ajuda aberta                       | Ctrl+F                                                                                                               |
+| Mostrar a árvore do projeto por pasta ou pela estrutura   | Ctrl+Shift+B                                                                                                         |
 | Novo projeto                                              | Ctrl+N                                                                                                               |
 | Refazer                                                   | Ctrl+Shift+Z ou Ctrl+Y                                                                                               |
 | Sair do Mapiah                                            | Ctrl+Q                                                                                                               |
