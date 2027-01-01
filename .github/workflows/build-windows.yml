@@ -7,6 +7,10 @@ name: Mapiah Windows build
 # when it finishes, download the "mapiah-windows-x64-<commit>" artifact from
 # the run page.
 #
+# The architecture input picks the computers it is for: x64 (Intel and AMD) or
+# arm64 (64-bit ARM), whose artifact is named "mapiah-windows-arm64-<commit>".
+# Each one is built on a runner of its own kind.
+#
 # The commit input takes a commit SHA (full or abbreviated), a branch name or
 # a tag, on any branch. Left empty, the latest commit on main is built.
 #
@@ -39,6 +43,14 @@ on:
         options:
           - regular
           - multiwindow
+      architecture:
+        description: 'For which computers: x64 (Intel and AMD) or arm64 (64-bit ARM)'
+        type: choice
+        required: false
+        default: x64
+        options:
+          - x64
+          - arm64
 
 permissions:
   contents: read
@@ -47,7 +59,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ${{ inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
     steps:
       # The whole history, so that any commit, branch or tag can be checked
       # out in the next step, abbreviated SHAs included.
@@ -98,13 +110,33 @@ jobs:
       # subosito/flutter-action's setup script needs to unpack the Flutter
       # SDK ("unzip: command not found", 2026-12-13).
       - name: Install unzip
+        if: inputs.architecture != 'arm64'
         run: choco install unzip -y --no-progress
 
       - name: Set up Flutter
+        if: inputs.architecture != 'arm64'
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.50.4
+
+      # Flutter publishes no Windows SDK archive for ARM, and the one for Intel
+      # and AMD, which flutter-action would use, builds Mapiah for them. A
+      # clone gets the Dart SDK and the engine for ARM by itself.
+      # FLUTTER_HOST_ARCH asks for them even from a program that runs emulated.
+      # scripts/update_flutter_and_mapiah_version.dart updates the version.
+      - name: Set up Flutter on ARM
+        if: inputs.architecture == 'arm64'
+        shell: pwsh
+        env:
+          flutter: 3.50.4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdk = Join-Path $env:RUNNER_TEMP 'flutter'
+          git clone --quiet --depth 1 --branch $env:flutter https://github.com/flutter/flutter.git $sdk
+          if ($LASTEXITCODE -ne 0) { throw 'Could not clone Flutter.' }
+          Join-Path $sdk 'bin' >> $env:GITHUB_PATH
+          'FLUTTER_HOST_ARCH=arm64' >> $env:GITHUB_ENV
 
       # The build information for the About dialog, written while the
       # checkout is still clean: the next steps may change tracked files
@@ -179,21 +211,23 @@ jobs:
 
       - name: Build Windows release
         shell: bash
+        env:
+          ARCH: ${{ inputs.architecture }}
         run: |
           if [ "${{ inputs.flavor }}" = "multiwindow" ]; then
             flutter build windows --release --flavor multiwindow
-            echo "BUILD_DIR=build/windows/x64/multiwindow/runner/Release/" >> "$GITHUB_ENV"
+            echo "BUILD_DIR=build/windows/$ARCH/multiwindow/runner/Release/" >> "$GITHUB_ENV"
             echo "ARTIFACT_PREFIX=mapiah-multiwindow" >> "$GITHUB_ENV"
           else
             flutter build windows --release
-            echo "BUILD_DIR=build/windows/x64/runner/Release/" >> "$GITHUB_ENV"
+            echo "BUILD_DIR=build/windows/$ARCH/runner/Release/" >> "$GITHUB_ENV"
             echo "ARTIFACT_PREFIX=mapiah" >> "$GITHUB_ENV"
           fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.ARTIFACT_PREFIX }}-windows-x64-${{ steps.commit.outputs.short_sha }}
+          name: ${{ env.ARTIFACT_PREFIX }}-windows-${{ inputs.architecture }}-${{ steps.commit.outputs.short_sha }}
           path: ${{ env.BUILD_DIR }}
           if-no-files-found: error
           retention-days: 14
