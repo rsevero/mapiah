@@ -24,6 +24,10 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 
 const double _tolerance = 1e-6;
 
+/// The pan Linux's embedder reports when the fingers move by [fingers]: see
+/// [mpLinuxTrackpadPanDeltaCorrection]. The tests run as Linux by default.
+Offset _linuxPan(Offset fingers) => fingers / mpLinuxTrackpadPanDeltaCorrection;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   PathProviderPlatform.instance = _FakePathProviderPlatform();
@@ -120,8 +124,8 @@ void main() {
       const Offset pan = Offset(40, -25);
 
       await sendGesture(tester, controller, [
-        (pan: const Offset(20, -10), scale: 1.0),
-        (pan: pan, scale: 1.0),
+        (pan: _linuxPan(const Offset(20, -10)), scale: 1.0),
+        (pan: _linuxPan(pan), scale: 1.0),
       ]);
 
       expect(controller.canvasScale, initialScale);
@@ -183,9 +187,9 @@ void main() {
       const Offset pan = Offset(-30, 15);
 
       await sendGesture(tester, controller, [
-        (pan: const Offset(-10, 5), scale: 1.03),
-        (pan: const Offset(-20, 10), scale: 0.98),
-        (pan: pan, scale: 1.04),
+        (pan: _linuxPan(const Offset(-10, 5)), scale: 1.03),
+        (pan: _linuxPan(const Offset(-20, 10)), scale: 0.98),
+        (pan: _linuxPan(pan), scale: 1.04),
       ]);
 
       expect(controller.canvasScale, initialScale);
@@ -348,8 +352,8 @@ void main() {
 
         await sendGesture(tester, controller, [
           (pan: Offset.zero, scale: 1.1),
-          (pan: const Offset(30, 20), scale: 1.65),
-          (pan: pan, scale: 2.2),
+          (pan: _linuxPan(const Offset(30, 20)), scale: 1.65),
+          (pan: _linuxPan(pan), scale: 2.2),
         ]);
 
         expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
@@ -375,8 +379,8 @@ void main() {
       const Offset pan = Offset(40, -25);
 
       await sendGesture(tester, controller, [
-        (pan: const Offset(20, -10), scale: 1.0),
-        (pan: pan, scale: 1.0),
+        (pan: _linuxPan(const Offset(20, -10)), scale: 1.0),
+        (pan: _linuxPan(pan), scale: 1.0),
       ]);
 
       expect(controller.canvasScale, initialScale);
@@ -533,7 +537,7 @@ void main() {
         PointerScrollEvent(
           kind: PointerDeviceKind.trackpad,
           position: globalPointer(tester, controller),
-          scrollDelta: scrollDelta,
+          scrollDelta: _linuxPan(scrollDelta),
         ),
       );
       await tester.pump();
@@ -594,8 +598,8 @@ void main() {
       const Offset pan = Offset(40, -25);
 
       await sendGesture(tester, controller, [
-        (pan: const Offset(20, -10), scale: 1.0),
-        (pan: pan, scale: 1.0),
+        (pan: _linuxPan(const Offset(20, -10)), scale: 1.0),
+        (pan: _linuxPan(pan), scale: 1.0),
       ]);
 
       expectOffsetClose(
@@ -628,7 +632,7 @@ void main() {
         PointerScrollEvent(
           kind: PointerDeviceKind.trackpad,
           position: globalPointer(tester, controller),
-          scrollDelta: scrollDelta,
+          scrollDelta: _linuxPan(scrollDelta),
         ),
       );
       await tester.pump();
