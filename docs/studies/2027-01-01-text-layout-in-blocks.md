@@ -2,13 +2,14 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Laying out the editor's text in blocks
 
-**Status**: studied with a throwaway prototype on 2027-01-01, not implemented. Nothing of it is in Mapiah. Related to #100.
+**Status**: studied with a throwaway prototype on 2027-01-01, not implemented. Nothing of it is in Mapiah. Related to #100 and, for the memory, to #101.
 
 ## Summary
 
 * In a very large file, most of the time of each key typed in the text editor is Flutter laying out the whole text again.
 * A prototype that lays it out in blocks of 50 lines took a key from 451 ms to 102 ms in a real `.th2` file of 75,793 lines.
 * Flutter has no way to plug this in, so a real version means maintaining a copy of its text code, or a patch of it.
+* The layout of the whole text also filled the memory, which #101 fixed in another way (see _Memory_). The prototype's memory wasn't measured.
 * Decision: stop here. Take it up again if people often type in the text mode of very large drawings.
 
 ## The problem
@@ -24,6 +25,36 @@ At each key, Flutter's text field builds and lays out one `ui.Paragraph` with th
 Of those 452 ms, about 410 ms are of Flutter's field alone, so Mapiah's own code has little left to gain. Turning off line wrapping, ligatures or the fixed line height gains 5 % at most.
 
 The time is about proportional to the size of the text. By size, and not measured, a drawing of 15,000 lines takes about 90 ms per key, and files of a few thousand lines have no noticeable delay.
+
+This estimate is for lines as short as those of that file, about 16 characters each. The time seems to depend on the characters, not on the lines, so a `.th` file with longer lines may be slow with far fewer of them. In the memory runs below, with 20,000 lines of 40 characters (0.8 million characters), a key took very roughly 0.35 s. That is not a proper timing: it includes waiting for the screen, in a virtual machine with two runs at once. But it is close to the 0.3 s that the number of characters gives, and far from the 0.12 s that the number of lines gives.
+
+## Memory
+
+Flutter's graphics engine also kept the layout of the whole text at each key, for about the last hundred texts. #101 stops it from keeping them. The whole text is still laid out at each key, so the times above don't change.
+
+#101 was measured on Linux. This is the private memory of the process on Windows 11, in a virtual machine with 12 GB, in release builds. A test program typed in the text editor's widget, in the middle of a `.th` file of 20,000 lines of 40 characters:
+
+| | Before #101 (`9208c64e`, 2 runs) | With #101 (`dafd09a6`, 3 runs) |
+|---|---|---|
+| Key 0 | 0.27 GB | 0.27 GB |
+| Key 20 | 2.3 GB | 0.34 GB |
+| Key 60 | 6.3 GB | 0.47 GB |
+| Key 180 | 6.4 GB | 0.59 GB |
+
+With #101, a small rise remains. In one run of 600 keys for each size, from key 100 to key 600:
+
+| File | Key 100 | Key 600 | Each key |
+|---|---|---|---|
+| 20,000 lines | 0.48 GB | 0.76 GB | 0.57 MB |
+| 5,000 lines | 0.33 GB | 0.40 GB | 0.14 MB |
+
+So the rise is proportional to the size of the text. The likely cause, from reading the code and not tested, is the undo history of Flutter's own text field: it keeps a copy of the whole text, at most one every 500 ms, with no limit. Mapiah has its own undo history for the text editor, which keeps only what changed.
+
+What this means for the layout in blocks, by reasoning and not tested:
+
+* Blocks would probably avoid most of the memory problem by themselves, as the engine would keep only the small blocks laid out again.
+* The fix of #101 relies on the whole text being laid out in one piece, just after a short text with the same start. It may not work the same way with blocks.
+* Blocks wouldn't change the small rise that remains, if it comes from the undo history.
 
 ## The prototype
 
@@ -57,7 +88,7 @@ In a profile of the prototype, the time left is spread over several parts. Two s
 
 * While a character is being composed (accents with dead keys, Chinese, Japanese and Korean input), the text has more than one span, so the prototype goes back to the normal, slow layout. This comes from reading the code and wasn't timed.
 * Opening a file and changing the width still lay out all the blocks.
-* Not tested: real composed input, screen readers, use by hand, a comparison of the painted pixels, Windows and macOS.
+* Not tested: memory, real composed input, screen readers, use by hand, a comparison of the painted pixels, Windows and macOS.
 
 ## Ways to implement it
 
@@ -73,7 +104,8 @@ If it is taken up again, option 1 is the recommended one, as it keeps the builds
 2. Support a composed text of several spans in blocks, and test it with dead keys and an Asian input method.
 3. Turn the comparison with the normal layout into a test of the suite.
 4. Compare the painted pixels, and try the editor by hand with the mouse, the keyboard and a screen reader, on the three systems.
-5. Time it again, including files of 5,000 to 20,000 lines.
+5. Time it again, including `.th` files of 5,000 to 20,000 lines with lines of 40 characters or more. This can be done first, with the normal layout: if they are slow too, more people are affected than the decision to stop assumes.
+6. Measure the memory while typing, with the fix of #101 and without it.
 
 ## The prototype's files
 
