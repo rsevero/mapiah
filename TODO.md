@@ -76,6 +76,6 @@
 [ ] - Mouse pointers drawn by Mapiah, starting with the one to add a point. Not before 2.0.0 is released. The trial, with the `native_mouse_cursor` package, is on the branch `feat_native_mouse_cursor_trial`. Still to do there: the tests by hand on Windows and macOS (section _Custom pointer when adding a point_ of its `docs/plans/2026-12-26-platform-changes-manual-tests-*.md`), the first macOS build with the package, and Mapiah Multiwindow, which keeps the system's pointers.
 [ ] - Mouse pointers that show what Ctrl, Shift and Alt change in a click or drag, after the item above: `docs/plans/2026-12-27-modifier-mouse-pointers.md`.
 [ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.
-[ ] - Create arm version for Linux.
+[ ] - Arm version for Linux: the deb, the rpm, the tar.xz and the Flatpak of Mapiah are done. Still without one: the AppImage, as `appimage-builder` has no ARM release, and Mapiah Multiwindow.
 [ ] - Create arm version for Windows.
 [ ] - Create a pure binary Linux release file.

@@ -429,12 +429,14 @@ MPInstalledVersionAgeInfo? summarizeInstalledVersionAge({
 /// isn't published there, as the Flatpak, published in its own repository, and
 /// the AUR package, published in the AUR.
 /// [isMultiWindow] names the file of the Multiwindow build, which has an
-/// AppImage, a DMG and a Windows installer of its own.
+/// AppImage, a DMG and a Windows installer of its own. [isArm64] names the
+/// Linux file for 64-bit ARM; the other systems have one file for all.
 String? releaseAssetNameForPackage({
   required MPBuildPackage package,
   required String tagName,
   required String version,
   required bool isMultiWindow,
+  required bool isArm64,
 }) {
   final String prefix = isMultiWindow
       ? '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix'
@@ -442,13 +444,19 @@ String? releaseAssetNameForPackage({
 
   return switch (package) {
     MPBuildPackage.appImage =>
-      '$prefix$version$mpMapiahReleaseAssetAppImageSuffix',
-    MPBuildPackage.deb => '$prefix$version$mpMapiahReleaseAssetDebSuffix',
+      '$prefix$version'
+          '${isArm64 ? mpMapiahReleaseAssetAppImageArm64Suffix : mpMapiahReleaseAssetAppImageSuffix}',
+    MPBuildPackage.deb =>
+      '$prefix$version'
+          '${isArm64 ? mpMapiahReleaseAssetDebArm64Suffix : mpMapiahReleaseAssetDebSuffix}',
     MPBuildPackage.macOSDmg =>
       '$prefix$tagName$mpMapiahReleaseAssetMacOSDmgSuffix',
-    MPBuildPackage.rpm => '$prefix$version$mpMapiahReleaseAssetRpmSuffix',
+    MPBuildPackage.rpm =>
+      '$prefix$version'
+          '${isArm64 ? mpMapiahReleaseAssetRpmArm64Suffix : mpMapiahReleaseAssetRpmSuffix}',
     MPBuildPackage.tarball =>
-      '$prefix$version$mpMapiahReleaseAssetTarballSuffix',
+      '$prefix$version'
+          '${isArm64 ? mpMapiahReleaseAssetTarballArm64Suffix : mpMapiahReleaseAssetTarballSuffix}',
     MPBuildPackage.windowsInstaller =>
       '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
     MPBuildPackage.aur || MPBuildPackage.flatpak => null,
@@ -536,10 +544,17 @@ bool isReleaseAvailableForWeb({
 }
 
 /// The address of the file naming the version the Flatpak repository serves
-/// of Mapiah or, when [isMultiWindow], of the Multiwindow build.
-String flatpakVersionMarkerURL({required bool isMultiWindow}) => isMultiWindow
-    ? mpMapiahMultiWindowFlatpakVersionMarkerURL
-    : mpMapiahFlatpakVersionMarkerURL;
+/// of Mapiah or, when [isMultiWindow], of the Multiwindow build, for 64-bit
+/// ARM when [isArm64].
+String flatpakVersionMarkerURL({
+  required bool isMultiWindow,
+  required bool isArm64,
+}) => switch ((isMultiWindow, isArm64)) {
+  (false, false) => mpMapiahFlatpakVersionMarkerURL,
+  (false, true) => mpMapiahFlatpakVersionMarkerArm64URL,
+  (true, false) => mpMapiahMultiWindowFlatpakVersionMarkerURL,
+  (true, true) => mpMapiahMultiWindowFlatpakVersionMarkerArm64URL,
+};
 
 /// Whether the answer, with [statusCode] and [body], of the Flatpak
 /// repository's version marker ([flatpakVersionMarkerURL]) shows that

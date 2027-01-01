@@ -4,7 +4,7 @@
 # types. nFPM runs in the folder where the script put the files, so the paths
 # in `src` are relative to it.
 name: @NAME@
-arch: amd64
+arch: @ARCH@
 platform: linux
 version: ${MAPIAH_VERSION}
 section: science

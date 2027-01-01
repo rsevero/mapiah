@@ -1,5 +1,5 @@
 name: Build a Flatpak
-description: Builds one Flatpak and uploads its bundle, and its OSTree repository in a tar file.
+description: Builds one Flatpak, for the architecture of the runner, and uploads its bundle, and its OSTree repository in a tar file.
 
 inputs:
   app-id:
@@ -12,6 +12,10 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Find the architecture
+      shell: bash
+      run: echo "FLATPAK_ARCH=$(uname -m)" >> "$GITHUB_ENV"
+
     # The AppImage job's build_info.json, written from the same commit with
     # the same Flutter, into the checkout's root, where the manifest installs
     # it in the app. Without it, the Flatpak's About dialog shows no commit.
@@ -29,19 +33,19 @@ runs:
       uses: flatpak/flatpak-github-actions/flatpak-builder@v6
       with:
         manifest-path: packaging/linux/flatpak/built-locally/${{ inputs.app-id }}.yml
-        arch: x86_64
+        arch: ${{ env.FLATPAK_ARCH }}
         bundle: ${{ inputs.app-id }}.flatpak
-        artifact-name: ${{ inputs.app-id }}-x86_64
+        artifact-name: ${{ inputs.app-id }}-${{ env.FLATPAK_ARCH }}
         repo-dir: repo
 
     # In a tar file: an artifact leaves out empty folders and hidden files.
     - name: Pack the repository
       shell: bash
-      run: tar -cf "${{ inputs.app-id }}.repo.tar" repo
+      run: tar -cf "${{ inputs.app-id }}-$FLATPAK_ARCH.repo.tar" repo
 
     - name: Upload the repository
       uses: actions/upload-artifact@v7
       with:
-        name: flatpak-repo-${{ inputs.app-id }}
-        path: ${{ inputs.app-id }}.repo.tar
+        name: flatpak-repo-${{ inputs.app-id }}-${{ env.FLATPAK_ARCH }}
+        path: ${{ inputs.app-id }}-${{ env.FLATPAK_ARCH }}.repo.tar
         retention-days: 1

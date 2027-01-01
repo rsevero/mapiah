@@ -14,6 +14,8 @@ const bool mpPlatformIsMacOS = false;
 
 const bool mpPlatformIsWindows = false;
 
+const bool mpPlatformIsArm64 = false;
+
 const String mpPlatformOperatingSystem = 'web';
 
 const String mpPlatformOperatingSystemVersion = '';
