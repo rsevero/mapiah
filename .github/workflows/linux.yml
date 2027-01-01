@@ -12,7 +12,8 @@ name: Mapiah Linux
 # The deb, the rpm and the tar.xz are published only once all passed the check of
 # packaging/linux/native/check_package.sh on every distribution of its job.
 # Those of Mapiah Multiwindow are also checked together with Mapiah's, so they
-# wait for them.
+# wait for them. A distribution whose servers are unavailable is skipped with a
+# warning, but at least one with the deb and one with the rpm must be checked.
 #
 # The deb, the rpm, the tar.xz and the Flatpak of Mapiah are also built for ARM
 # (64 bits), in jobs of their own on ARM runners with the same steps. A failure in one of
@@ -325,13 +326,33 @@ jobs:
         path: packages
 
     - name: Install, start and uninstall it
+      id: check
       shell: bash
       run: |
         set -ex
         PACKAGE="$(ls packages/*."${{ matrix.package }}")"
         TARBALL="$(ls packages/*.tar.xz)"
-        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
-          bash /work/packaging/linux/native/check_package.sh --tarball "/work/$TARBALL" "/work/$PACKAGE"
+        packaging/linux/native/check_in_container.sh "${{ matrix.image }}" --tarball "$TARBALL" "$PACKAGE"
+
+    # Only for a distribution that wasn't unavailable: the job that confirms
+    # the checks counts these files.
+    - &write_checked
+      name: Write down that it was checked
+      if: steps.check.outputs.unavailable != 'true'
+      shell: bash
+      run: echo "${{ matrix.image }}" > "${{ matrix.package }}-${{ strategy.job-index }}.txt"
+
+    # The name ends with that of the packages, so the pattern of one set of
+    # packages doesn't match those of another.
+    - &upload_checked
+      name: Upload that it was checked
+      if: steps.check.outputs.unavailable != 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: checked-${{ matrix.package }}-${{ strategy.job-index }}-${{ env.PACKAGES }}
+        path: ${{ matrix.package }}-${{ strategy.job-index }}.txt
+        if-no-files-found: error
+        overwrite: true
 
   packages-arm64-check:
     name: Check the ARM package on ${{ matrix.image }}
@@ -342,11 +363,47 @@ jobs:
       PACKAGES: mapiah-deb-rpm-arm64
     steps: *packages_check_steps
 
+  # The checks pass on a distribution whose servers are unavailable. This one
+  # fails if that left the deb or the rpm without any check.
+  packages-checked:
+    name: Confirm the checks of the packages
+    runs-on: ubuntu-24.04
+    needs: packages-check
+    env:
+      PACKAGES: mapiah-deb-rpm
+    steps: &packages_checked_steps
+    - name: Download what was checked
+      uses: actions/download-artifact@v8
+      with:
+        pattern: checked-*-${{ env.PACKAGES }}
+        path: checked
+        merge-multiple: true
+
+    - name: Look for a checked deb and a checked rpm
+      shell: bash
+      run: |
+        for package in deb rpm; do
+          if ! compgen -G "checked/$package-*.txt" > /dev/null; then
+            echo "::error::The $package was not checked on any distribution: their servers are unavailable. Run all the jobs again later."
+            exit 1
+          fi
+          echo "The $package was checked on:"
+          cat checked/"$package"-*.txt
+        done
+
+  packages-arm64-checked:
+    name: Confirm the checks of the ARM packages
+    runs-on: ubuntu-24.04
+    needs: packages-arm64-check
+    env:
+      PACKAGES: mapiah-deb-rpm-arm64
+    steps: *packages_checked_steps
+
   packages-publish:
     name: Publish the deb, the rpm and the tar.xz
     runs-on: ubuntu-24.04
-    # Only when the packages passed the check on every distribution.
-    needs: packages-check
+    # Only when the packages passed the check on every available distribution.
+    needs: packages-checked
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       contents: write
@@ -372,8 +429,8 @@ jobs:
   packages-arm64-publish:
     name: Publish the deb, the rpm and the tar.xz for ARM
     runs-on: ubuntu-24.04
-    # Only when the packages passed the check on every distribution.
-    needs: packages-arm64-check
+    # Only when the packages passed the check on every available distribution.
+    needs: packages-arm64-checked
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       contents: write
@@ -384,7 +441,7 @@ jobs:
   aur-check:
     name: Check the AUR package
     runs-on: ubuntu-24.04
-    needs: packages-check
+    needs: packages-checked
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
@@ -497,6 +554,8 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [packages, packages-multiwindow]
     strategy: *distributions
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
@@ -514,22 +573,33 @@ jobs:
         path: mapiah-packages
 
     - name: Install, start and uninstall it, alone and next to Mapiah
+      id: check
       shell: bash
       run: |
         set -ex
         PACKAGE="$(ls packages/*."${{ matrix.package }}")"
         TARBALL="$(ls packages/*.tar.xz)"
-        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
-          bash /work/packaging/linux/native/check_package.sh --tarball "/work/$TARBALL" "/work/$PACKAGE"
+        packaging/linux/native/check_in_container.sh "${{ matrix.image }}" --tarball "$TARBALL" "$PACKAGE"
         MAPIAH="$(ls mapiah-packages/*."${{ matrix.package }}")"
-        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
-          bash /work/packaging/linux/native/check_package.sh "/work/$MAPIAH" "/work/$PACKAGE"
+        packaging/linux/native/check_in_container.sh "${{ matrix.image }}" "$MAPIAH" "$PACKAGE"
+
+    - *write_checked
+
+    - *upload_checked
+
+  packages-multiwindow-checked:
+    name: Confirm the checks of the packages of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    needs: packages-multiwindow-check
+    env:
+      PACKAGES: mapiah-multiwindow-deb-rpm
+    steps: *packages_checked_steps
 
   packages-multiwindow-publish:
     name: Publish the deb, the rpm and the tar.xz of Mapiah Multiwindow
     runs-on: ubuntu-24.04
-    # Only when the packages passed the check on every distribution.
-    needs: packages-multiwindow-check
+    # Only when the packages passed the check on every available distribution.
+    needs: packages-multiwindow-checked
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       contents: write
@@ -553,7 +623,7 @@ jobs:
   aur-multiwindow-check:
     name: Check the AUR package of Mapiah Multiwindow
     runs-on: ubuntu-24.04
-    needs: packages-multiwindow-check
+    needs: packages-multiwindow-checked
     steps:
     - name: Checkout code
       uses: actions/checkout@v6

@@ -115,13 +115,17 @@ With _Test only_ unticked, the run publishes like a release: it creates (or adds
 
 ### The deb, the rpm and the tar.xz
 
-The three are made from one build by `packaging/linux/native/build_packages.sh`, the deb and the rpm with [nFPM](https://nfpm.goreleaser.com). The tar.xz has only the program, in one folder, without a menu entry, icons or file types. The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if every check passes. In the same container, with the libraries the package brought, it extracts and starts the tar.xz. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
+The three are made from one build by `packaging/linux/native/build_packages.sh`, the deb and the rpm with [nFPM](https://nfpm.goreleaser.com). The tar.xz has only the program, in one folder, without a menu entry, icons or file types. The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if no check fails. In the same container, with the libraries the package brought, it extracts and starts the tar.xz. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
 
 Those of Mapiah Multiwindow are made by the same script, with `--multiwindow`, in jobs of their own with `MULTIWINDOW_FLUTTER`. They are checked alone and next to Mapiah's, so they are published only when Mapiah's could be built too. The virtual display of the check is X11, where Mapiah Multiwindow has a single window: try its several windows by hand, under Wayland.
 
 Those for 64-bit ARM are made and checked with the same steps, on ARM runners of GitHub. They are published on their own: a failure there doesn't hold back those for Intel and AMD, nor the other way round. The checks use a virtual display with software drawing, so try a release on a real ARM computer too, such as a Raspberry Pi 5 with a 64-bit system.
 
-If a check fails, the release goes out without the deb, the rpm and the tar.xz of that architecture. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
+If a check fails, the release goes out without the deb, the rpm and the tar.xz of that architecture. After fixing the cause, run the failed jobs again.
+
+A distribution whose servers are unavailable doesn't hold back the release. The check tries for some minutes to download its image and read its repositories. If it can't, the job passes with the warning _Not checked on …_, shown in the summary of the run. Once the repositories were read, any failure is one of the check, even if a server caused it: run the failed jobs again.
+
+At least one distribution with the deb and one with the rpm must be checked. Otherwise the job _Confirm the checks of the packages_ fails and nothing of that architecture is published. Run **all** the jobs again later: the checks that were skipped passed, so _Re-run failed jobs_ leaves them out.
 
 To make them by hand, with `patchelf` installed:
 

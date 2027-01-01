@@ -13,6 +13,9 @@
 # done while the package is installed, as the package brings the libraries of
 # the system that the tar.xz needs too.
 #
+# It first reads the repositories of the distribution, and ends with status 75
+# if it can't: they are unavailable, and nothing was checked.
+#
 # Usage: check_package.sh [--tarball <tar.xz>] <package> [<package>]
 set -euo pipefail
 
@@ -25,17 +28,24 @@ FIRST="$(realpath "${1:?Usage: check_package.sh [--tarball <tar.xz>] <package> [
 SECOND="${2:+$(realpath "$2")}"
 # How long Mapiah must keep running.
 SECONDS_RUNNING=15
+# The status for unavailable repositories, which check_in_container.sh knows.
+UNAVAILABLE=75
 . /etc/os-release
 echo "== $PRETTY_NAME: $(basename "$FIRST")${SECOND:+ and $(basename "$SECOND")} =="
 
 # DISPLAY_PACKAGES has only the virtual display and the software drivers: a
 # library Mapiah needs must come with its package, or this check would hide
 # that it is missing. TAR_PACKAGES has what extracts a tar.xz.
+#
+# refresh only reads the repositories, apart from installing: the package
+# managers end with the same status for a server that fails and for a package
+# that can't be installed.
 if command -v apt-get > /dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   add() { apt-get install -y -qq --no-install-recommends "$@" > /dev/null; }
   remove() { apt-get remove -y -qq "$@" > /dev/null; }
-  apt-get update -qq
+  # By default, apt-get only warns about a repository it can't read.
+  refresh() { apt-get update -qq -o APT::Update::Error-Mode=any; }
   DISPLAY_PACKAGES=(xvfb libgl1-mesa-dri)
   TAR_PACKAGES=(tar xz-utils)
 elif command -v pacman > /dev/null; then
@@ -49,16 +59,20 @@ elif command -v pacman > /dev/null; then
     fi
   }
   remove() { pacman -R --noconfirm "$1-bin" > /dev/null; }
+  # check_aur_package.sh has already done it.
+  refresh() { :; }
   DISPLAY_PACKAGES=(xorg-server-xvfb mesa)
   TAR_PACKAGES=(tar xz)
 elif command -v zypper > /dev/null; then
   add() { zypper --non-interactive --no-gpg-checks install --no-recommends --allow-unsigned-rpm "$@" > /dev/null; }
   remove() { zypper --non-interactive remove "$@" > /dev/null; }
+  refresh() { zypper --non-interactive --no-gpg-checks refresh > /dev/null; }
   DISPLAY_PACKAGES=(xorg-x11-server-Xvfb Mesa-dri findutils)
   TAR_PACKAGES=(tar xz)
 else
   add() { dnf install -y -q --nogpgcheck --setopt=install_weak_deps=False "$@" > /dev/null; }
   remove() { dnf remove -y -q "$@" > /dev/null; }
+  refresh() { dnf makecache -q > /dev/null; }
   DISPLAY_PACKAGES=(xorg-x11-server-Xvfb mesa-dri-drivers findutils)
   TAR_PACKAGES=(tar xz)
 fi
@@ -173,6 +187,10 @@ check_other_stays() {
   check_start "$(name_of "$2")"
 }
 
+if ! refresh; then
+  echo "The repositories of $PRETTY_NAME are unavailable: nothing checked." >&2
+  exit "$UNAVAILABLE"
+fi
 add "$FIRST"
 echo "Installed."
 if [[ -z "$SECOND" ]]; then
