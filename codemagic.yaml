@@ -23,7 +23,9 @@ definitions:
         if [ -f "$CACHED" ]; then
           cp "$CACHED" "$DURATIONS"
         fi
-        TEST_FAST_REPORT=test-results/flutter.json scripts/test_fast.sh
+        # As macOS, not as Linux, their default (see
+        # test/flutter_test_config.dart).
+        MAPIAH_TEST_PLATFORM=macos TEST_FAST_REPORT=test-results/flutter.json scripts/test_fast.sh
         mkdir -p "$(dirname "$CACHED")"
         cp "$DURATIONS" "$CACHED"
       test_report: test-results/flutter.json
