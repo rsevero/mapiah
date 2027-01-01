@@ -136,79 +136,146 @@ class _TH2Segment {
 ///
 /// All lexical state is local to one call.
 TH2TextEditorLexResult scanTH2EditorText(String text) {
-  return _TH2TextEditorLexer(text).scan();
+  return TH2TextEditorLexer(text).scan();
 }
 
-class _TH2TextEditorLexer {
+/// An open block of a TH2 text and, through [parent], those it is in.
+class _TH2OpenBlock {
+  final String name;
+
+  /// Counted from the line where the lexer started.
+  final int startLine;
+
+  final _TH2OpenBlock? parent;
+
+  /// Of the names from the outermost block to this one.
+  final int _namesHash;
+
+  _TH2OpenBlock({
+    required this.name,
+    required this.startLine,
+    required this.parent,
+  }) : _namesHash = Object.hash(parent?._namesHash, name);
+
+  /// Whether [a] and [b] are blocks of the same names, in blocks of the same
+  /// names.
+  static bool haveSameNames(_TH2OpenBlock? a, _TH2OpenBlock? b) {
+    _TH2OpenBlock? blockA = a;
+    _TH2OpenBlock? blockB = b;
+
+    while (!identical(blockA, blockB)) {
+      if ((blockA == null) ||
+          (blockB == null) ||
+          (blockA._namesHash != blockB._namesHash) ||
+          (blockA.name != blockB.name)) {
+        return false;
+      }
+
+      blockA = blockA.parent;
+      blockB = blockB.parent;
+    }
+
+    return true;
+  }
+}
+
+/// All that the lines before a logical line say about how it is read.
+class TH2TextEditorLexState {
+  final bool _isInCommentBody;
+  final bool _hasSeenNonBlankLine;
+  final _TH2OpenBlock? _openBlock;
+
+  const TH2TextEditorLexState._({
+    required bool isInCommentBody,
+    required bool hasSeenNonBlankLine,
+    required _TH2OpenBlock? openBlock,
+  }) : _isInCommentBody = isInCommentBody,
+       _hasSeenNonBlankLine = hasSeenNonBlankLine,
+       _openBlock = openBlock;
+
+  /// The state at the start of a text.
+  static const TH2TextEditorLexState initial = TH2TextEditorLexState._(
+    isInCommentBody: false,
+    hasSeenNonBlankLine: false,
+    openBlock: null,
+  );
+
+  /// Whether the same lines get the same tokens after this state and after
+  /// [other]. The lines where the blocks start don't matter.
+  bool isSameAs(TH2TextEditorLexState other) =>
+      identical(this, other) ||
+      ((_isInCommentBody == other._isInCommentBody) &&
+          (_hasSeenNonBlankLine == other._hasSeenNonBlankLine) &&
+          _TH2OpenBlock.haveSameNames(_openBlock, other._openBlock));
+}
+
+/// Reads a TH2 text one logical line at a time, from the start of the text or
+/// from that of a logical line whose state is known.
+class TH2TextEditorLexer {
   final String _text;
+
+  /// Whether the tokens are wanted, or only the state at each line.
+  final bool collectsTokens;
+
   final List<THTextEditorToken> _tokens = <THTextEditorToken>[];
   final List<THTextEditorFoldRegion> _foldRegions = <THTextEditorFoldRegion>[];
 
-  /// Open blocks: name and start line.
-  final List<(String, int)> _openBlocks = <(String, int)>[];
+  /// The innermost open block.
+  _TH2OpenBlock? _openBlock;
 
-  bool _isInCommentBody = false;
-  bool _hasSeenNonBlankLine = false;
+  bool _isInCommentBody;
+  bool _hasSeenNonBlankLine;
+
+  TH2TextEditorLexState _state;
+  int _offset;
+  int _physicalLine = 0;
+  bool _isAtEnd = false;
 
   /// The tokens of the current logical line, in logical offsets.
   final List<(int, int, THTextEditorTokenType)> _lineTokens =
       <(int, int, THTextEditorTokenType)>[];
 
-  _TH2TextEditorLexer(this._text);
+  /// [start] must be where a logical line starts, and [state] the one there.
+  TH2TextEditorLexer(
+    this._text, {
+    int start = 0,
+    TH2TextEditorLexState state = TH2TextEditorLexState.initial,
+    this.collectsTokens = true,
+  }) : _offset = start,
+       _state = state,
+       _openBlock = state._openBlock,
+       _isInCommentBody = state._isInCommentBody,
+       _hasSeenNonBlankLine = state._hasSeenNonBlankLine;
 
+  /// Where the next logical line starts.
+  int get offset => _offset;
+
+  /// Whether all the lines were read. A text that ends with a line break has
+  /// an empty line after it.
+  bool get isAtEnd => _isAtEnd;
+
+  /// The tokens of the lines read until now.
+  List<THTextEditorToken> get tokens => _tokens;
+
+  /// The state at [offset]: the same object while nothing changes it.
+  TH2TextEditorLexState get state {
+    if ((_state._isInCommentBody != _isInCommentBody) ||
+        (_state._hasSeenNonBlankLine != _hasSeenNonBlankLine) ||
+        !identical(_state._openBlock, _openBlock)) {
+      _state = TH2TextEditorLexState._(
+        isInCommentBody: _isInCommentBody,
+        hasSeenNonBlankLine: _hasSeenNonBlankLine,
+        openBlock: _openBlock,
+      );
+    }
+
+    return _state;
+  }
+
+  /// Reads the whole text.
   TH2TextEditorLexResult scan() {
-    final int textLength = _text.length;
-    int offset = 0;
-    int physicalLine = 0;
-    bool isDone = false;
-
-    while (!isDone) {
-      final int logicalStartLine = physicalLine;
-      final StringBuffer logicalLine = StringBuffer();
-      final List<_TH2Segment> segments = <_TH2Segment>[];
-      int logicalLength = 0;
-
-      while (true) {
-        final int lineBreakIndex = _text.indexOf(mpUnixLineBreak, offset);
-        final int lineEnd = (lineBreakIndex == -1)
-            ? textLength
-            : lineBreakIndex;
-        final String physicalText = GrammarUtils.trimRightTherion(
-          _text.substring(offset, lineEnd),
-        );
-        final bool continues = physicalText.endsWith(r'\');
-        final String part = continues
-            ? physicalText.substring(0, physicalText.length - 1)
-            : physicalText;
-
-        segments.add(
-          _TH2Segment(
-            logicalStart: logicalLength,
-            sourceStart: offset,
-            length: part.length,
-            continues: continues,
-          ),
-        );
-        logicalLine.write(part);
-        logicalLength += part.length;
-
-        if (lineBreakIndex == -1) {
-          isDone = true;
-
-          break;
-        }
-
-        offset = lineBreakIndex + 1;
-        physicalLine++;
-
-        if (!continues) {
-          break;
-        }
-      }
-
-      _lineTokens.clear();
-      _scanLogicalLine(logicalLine.toString(), logicalStartLine);
-      _emitLineTokens(segments);
+    while (!_isAtEnd) {
+      scanLogicalLine();
     }
 
     _foldRegions.sort(
@@ -219,7 +286,56 @@ class _TH2TextEditorLexer {
     return TH2TextEditorLexResult(tokens: _tokens, foldRegions: _foldRegions);
   }
 
-  void _scanLogicalLine(String line, int startLine) {
+  /// Reads the logical line at [offset].
+  void scanLogicalLine() {
+    final int textLength = _text.length;
+    final int logicalStartLine = _physicalLine;
+    final StringBuffer logicalLine = StringBuffer();
+    final List<_TH2Segment> segments = <_TH2Segment>[];
+    int logicalLength = 0;
+
+    while (true) {
+      final int lineBreakIndex = _text.indexOf(mpUnixLineBreak, _offset);
+      final int lineEnd = (lineBreakIndex == -1) ? textLength : lineBreakIndex;
+      final String physicalText = GrammarUtils.trimRightTherion(
+        _text.substring(_offset, lineEnd),
+      );
+      final bool continues = physicalText.endsWith(r'\');
+      final String part = continues
+          ? physicalText.substring(0, physicalText.length - 1)
+          : physicalText;
+
+      segments.add(
+        _TH2Segment(
+          logicalStart: logicalLength,
+          sourceStart: _offset,
+          length: part.length,
+          continues: continues,
+        ),
+      );
+      logicalLine.write(part);
+      logicalLength += part.length;
+
+      if (lineBreakIndex == -1) {
+        _isAtEnd = true;
+
+        break;
+      }
+
+      _offset = lineBreakIndex + 1;
+      _physicalLine++;
+
+      if (!continues) {
+        break;
+      }
+    }
+
+    _lineTokens.clear();
+    _scanLogicalText(logicalLine.toString(), logicalStartLine);
+    _emitLineTokens(segments);
+  }
+
+  void _scanLogicalText(String line, int startLine) {
     final int length = line.length;
     int wordStart = 0;
 
@@ -252,7 +368,7 @@ class _TH2TextEditorLexer {
     }
 
     /// Settings exist only at file level.
-    if (_openBlocks.isEmpty && _th2SettingRegExp.hasMatch(line)) {
+    if ((_openBlock == null) && _th2SettingRegExp.hasMatch(line)) {
       _addToken(wordStart, length, THTextEditorTokenType.setting);
 
       return;
@@ -275,7 +391,7 @@ class _TH2TextEditorLexer {
 
       if (rest.isEmpty || rest.startsWith(mpCommentChar)) {
         _addToken(wordStart, keywordEnd, THTextEditorTokenType.keyword);
-        _openBlocks.add((_th2BlockComment, startLine));
+        _openNewBlock(_th2BlockComment, startLine);
         _isInCommentBody = true;
         _scanWords(line, keywordEnd);
 
@@ -297,9 +413,7 @@ class _TH2TextEditorLexer {
 
       return;
     } else {
-      final String? currentBlock = _openBlocks.isEmpty
-          ? null
-          : _openBlocks.last.$1;
+      final String? currentBlock = _openBlock?.name;
       final bool isOptionLine =
           ((currentBlock == _th2BlockLine) &&
               _th2LineOptionWords.contains(firstWord)) ||
@@ -322,7 +436,7 @@ class _TH2TextEditorLexer {
       case _th2BlockScrap:
       case _th2BlockLine:
       case _th2BlockArea:
-        _openBlocks.add((keyword, line));
+        _openNewBlock(keyword, line);
       default:
         final String? block = _th2BlockClosers[keyword];
 
@@ -332,27 +446,38 @@ class _TH2TextEditorLexer {
     }
   }
 
-  /// Closes the innermost open [block] and every block opened inside it.
-  void _closeBlock(String block, int endLine) {
-    final int index = _openBlocks.lastIndexWhere(
-      ((String, int) entry) => entry.$1 == block,
+  void _openNewBlock(String name, int startLine) {
+    _openBlock = _TH2OpenBlock(
+      name: name,
+      startLine: startLine,
+      parent: _openBlock,
     );
+  }
 
-    if (index == -1) {
+  /// Closes the innermost open [name] block and every block opened inside it.
+  void _closeBlock(String name, int endLine) {
+    _TH2OpenBlock? block = _openBlock;
+
+    while ((block != null) && (block.name != name)) {
+      block = block.parent;
+    }
+
+    if (block == null) {
       return;
     }
 
     _foldRegions.add(
-      THTextEditorFoldRegion(
-        startLine: _openBlocks[index].$2,
-        endLine: endLine,
-      ),
+      THTextEditorFoldRegion(startLine: block.startLine, endLine: endLine),
     );
-    _openBlocks.removeRange(index, _openBlocks.length);
+    _openBlock = block.parent;
   }
 
   /// Tokenizes the words of [line] from [start], which is at a word start.
   void _scanWords(String line, int start) {
+    if (!collectsTokens) {
+      return;
+    }
+
     final int length = line.length;
     int index = start;
 
@@ -460,7 +585,7 @@ class _TH2TextEditorLexer {
   }
 
   void _addToken(int start, int end, THTextEditorTokenType type) {
-    if (end > start) {
+    if (collectsTokens && (end > start)) {
       _lineTokens.add((start, end, type));
     }
   }

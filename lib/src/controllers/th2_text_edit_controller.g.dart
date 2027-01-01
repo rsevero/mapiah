@@ -30,14 +30,6 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
     () => super.canSave,
     name: 'TH2TextEditControllerBase.canSave',
   )).value;
-  Computed<List<THTextEditorToken>>? _$tokensComputed;
-
-  @override
-  List<THTextEditorToken> get tokens =>
-      (_$tokensComputed ??= Computed<List<THTextEditorToken>>(
-        () => super.tokens,
-        name: 'TH2TextEditControllerBase.tokens',
-      )).value;
   Computed<List<THTextEditorFoldRegion>>? _$foldRegionsComputed;
 
   @override
@@ -458,7 +450,6 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
 isDirty: ${isDirty},
 isReadOnly: ${isReadOnly},
 canSave: ${canSave},
-tokens: ${tokens},
 foldRegions: ${foldRegions}
     ''';
   }

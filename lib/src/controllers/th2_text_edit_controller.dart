@@ -11,13 +11,13 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
+import 'package:mapiah/src/auxiliary/th2_text_editor_line_states.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_tracker.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
-import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_owner.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
@@ -149,6 +149,9 @@ abstract class TH2TextEditControllerBase
 
   TH2TextLineTracker? _lineTracker;
 
+  /// Those of the text [tokensIn] was last read for; `null` before that.
+  TH2TextEditorLineStates? _lineStates;
+
   Timer? _idleTimer;
 
   /// Advances with every buffer edit; reset by a baseline installation.
@@ -246,17 +249,20 @@ abstract class TH2TextEditControllerBase
   @computed
   bool get canSave => _owner.canSave;
 
-  /// The tokens of the whole text, recomputed only when it changes.
-  @computed
-  List<THTextEditorToken> get tokens =>
-      tokenizeTherionText(_content, language: THTextEditorLanguage.th2);
-
-  /// Every token: how a line is read depends on those before it.
+  /// How a line is read depends on those before it: [_lineStates] says how,
+  /// so only the lines asked for are tokenized.
   @override
   List<THTextEditorToken> Function(int start, int end) get tokensIn {
-    final List<THTextEditorToken> allTokens = tokens;
+    final String text = _content;
+    final TH2TextEditorLineStates? previous = _lineStates;
 
-    return (int start, int end) => allTokens;
+    if (previous == null) {
+      return (_lineStates = TH2TextEditorLineStates.of(text)).tokensIn;
+    }
+
+    return identical(previous.text, text)
+        ? previous.tokensIn
+        : (_lineStates = previous.afterEdit(text)).tokensIn;
   }
 
   @computed
@@ -312,6 +318,7 @@ abstract class TH2TextEditControllerBase
     _savedContent = '';
     _initialLineMap = null;
     _lineTracker = null;
+    _lineStates = null;
     _validationCache.clear();
     _validationCache = TH2TextValidationCache();
     _diagnostics = const <THTextEditorDiagnostic>[];
@@ -788,14 +795,18 @@ abstract class TH2TextEditControllerBase
     final String content = _content;
 
     try {
-      final TH2TextValidationResult result = await _validationCache.validate(
-        content,
-        filename: _owner.filename,
-        th2FileMPID: _owner.th2FileMPID,
-        lineEnding: _owner.defaultLineEnding,
-      );
+      final TH2TextValidationResult? result = await _validationCache
+          .validateInSlices(
+            content,
+            filename: _owner.filename,
+            th2FileMPID: _owner.th2FileMPID,
+            lineEnding: _owner.defaultLineEnding,
+            isWanted: () => _isCurrent(revision, generation),
+          );
 
-      if (!_isCurrent(revision, generation) || (result.content != _content)) {
+      if ((result == null) ||
+          !_isCurrent(revision, generation) ||
+          (result.content != _content)) {
         return;
       }
 

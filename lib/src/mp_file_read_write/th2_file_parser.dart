@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_sliced_work.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -276,45 +277,68 @@ class TH2FileParser {
     _rootParser = newRootParser;
   }
 
+  /// Whether no command was read yet: the first one has its own grammar.
+  bool _isFirstCommand = true;
+
   void _injectContents() {
-    bool isFirst = true;
+    _isFirstCommand = true;
 
-    for (MPParseableLine currentMPParseableLine in _splittedContents) {
-      _currentLineNumber = currentMPParseableLine.lineNumber;
-      _lineNumberInProgress = _currentLineNumber;
-      _currentOriginalLine = currentMPParseableLine.originalContent;
-      _currentParseableLine = currentMPParseableLine.toParse;
-
-      if (GrammarUtils.trimTherion(_currentParseableLine).isEmpty) {
-        /// Blank lines before the file's first command are discarded, so the
-        /// encoding line, when there is one, is always the file's first child.
-        if (_parsedTH2File.childrenMPIDs.isNotEmpty) {
-          _injectEmptyLine();
-        }
-        continue;
-      }
-      if (_runTraceParser) {
-        trace(_currentParser).parse(_currentParseableLine);
-      }
-
-      if (isFirst) {
-        _parsedContents = _currentParser.parse(_currentParseableLine);
-        isFirst = false;
-        _resetParsersLineage();
-
-        if (_parsedContents is Failure) {
-          _handleFailedLine();
-        } else {
-          _injectParsedContents();
-        }
-
-        continue;
-      }
-
-      _dispatchCurrentLine();
+    for (final MPParseableLine line in _splittedContents) {
+      _injectContentsLine(line);
     }
 
     _lineNumberInProgress = null;
+  }
+
+  /// [_injectContents] with pauses between lines.
+  Future<void> _injectContentsInSlices(MPSlicedWork slicedWork) async {
+    _isFirstCommand = true;
+
+    for (final MPParseableLine line in _splittedContents) {
+      _injectContentsLine(line);
+
+      if (slicedWork.isPauseDue) {
+        await slicedWork.pauseIfDue();
+      }
+    }
+
+    _lineNumberInProgress = null;
+  }
+
+  void _injectContentsLine(MPParseableLine line) {
+    _currentLineNumber = line.lineNumber;
+    _lineNumberInProgress = _currentLineNumber;
+    _currentOriginalLine = line.originalContent;
+    _currentParseableLine = line.toParse;
+
+    if (GrammarUtils.trimTherion(_currentParseableLine).isEmpty) {
+      /// Blank lines before the file's first command are discarded, so the
+      /// encoding line, when there is one, is always the file's first child.
+      if (_parsedTH2File.childrenMPIDs.isNotEmpty) {
+        _injectEmptyLine();
+      }
+
+      return;
+    }
+    if (_runTraceParser) {
+      trace(_currentParser).parse(_currentParseableLine);
+    }
+
+    if (_isFirstCommand) {
+      _parsedContents = _currentParser.parse(_currentParseableLine);
+      _isFirstCommand = false;
+      _resetParsersLineage();
+
+      if (_parsedContents is Failure) {
+        _handleFailedLine();
+      } else {
+        _injectParsedContents();
+      }
+
+      return;
+    }
+
+    _dispatchCurrentLine();
   }
 
   /// Parses the current line in the current context and injects it, applying
@@ -3296,6 +3320,8 @@ class TH2FileParser {
   ///
   /// Without [fileBytes] and [contents], reads [filename] from [fileSystem],
   /// which defaults to `mpLocator.mpFileSystem`.
+  ///
+  /// With [slicedWork], [contents] is read with pauses between its lines.
   Future<(TH2File, bool, List<String>)> parse(
     String filename, {
     Uint8List? fileBytes,
@@ -3305,6 +3331,7 @@ class TH2FileParser {
     bool trace = false,
     bool forceNewController = true,
     MPFileSystem? fileSystem,
+    MPSlicedWork? slicedWork,
   }) async {
     assert(
       (contents == null) || (fileBytes == null),
@@ -3390,7 +3417,14 @@ class TH2FileParser {
     }
 
     _scanStructureProblems();
-    _injectContents();
+
+    /// Without pauses nothing is awaited, so the file is ready at once.
+    if (slicedWork == null) {
+      _injectContents();
+    } else {
+      await _injectContentsInSlices(slicedWork);
+    }
+
     beforeCleanUpForTesting?.call(_parsedTH2File);
     _cleanOriginalLinesInFile();
     _indexSourceLines();

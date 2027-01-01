@@ -5,10 +5,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_sliced_work.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_normalization_analyzer.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_normalization.dart';
@@ -237,8 +239,9 @@ class TH2TextValidationResult {
   }
 }
 
-/// The single entry point of the detached parse of a TH2 text buffer. It
-/// never throws: every failure becomes a rejected result.
+/// The single entry point of the detached parse of a TH2 text buffer. Every
+/// failure becomes a rejected result: it throws only an
+/// [MPSlicedWorkStoppedException], and only with a sliced work.
 class TH2TextValidator {
   /// Called at the start of step 5 (the valid result's serialization).
   @visibleForTesting
@@ -252,11 +255,15 @@ class TH2TextValidator {
   /// Validates [content] as the text of the file [filename], whose `TH2File`
   /// has [th2FileMPID] and [lineEnding]. [lineEnding] only seeds the scratch
   /// file: the text never sets the line ending.
+  ///
+  /// With [slicedWork], it pauses between its steps and between the lines it
+  /// parses, and stops when the result is no longer wanted.
   static Future<TH2TextValidationResult> validate({
     required String content,
     required String filename,
     required int th2FileMPID,
     required String lineEnding,
+    MPSlicedWork? slicedWork,
   }) async {
     final List<TH2TextDiagnostic> diagnostics = <TH2TextDiagnostic>[];
     final List<int> lineStarts = TH2TextLineEndingsAux.lineStartOffsets(
@@ -304,6 +311,10 @@ class TH2TextValidator {
       }
     }
 
+    if (slicedWork != null) {
+      await slicedWork.pauseIfDue();
+    }
+
     /// 3. Parse.
     final TH2FileEditController scratch =
         TH2FileEditControllerBase.createForDetachedParse(
@@ -321,6 +332,7 @@ class TH2TextValidator {
         filename,
         contents: content,
         targetController: scratch,
+        slicedWork: slicedWork,
       );
       isParsing = false;
 
@@ -344,6 +356,10 @@ class TH2TextValidator {
         );
       }
 
+      if (slicedWork != null) {
+        await slicedWork.pauseIfDue();
+      }
+
       /// 5. Valid.
       afterParseForTesting?.call();
 
@@ -354,6 +370,11 @@ class TH2TextValidator {
             includeEmptyLines: true,
             useOriginalRepresentation: true,
           );
+
+      if (slicedWork != null) {
+        await slicedWork.pauseIfDue();
+      }
+
       final TH2TextLineMap parserMap = TH2TextLineMap.fromParserStartLines(
         lineStarts: parser.lineStarts,
         lineCount: parser.parsedLineCount,
@@ -361,6 +382,11 @@ class TH2TextValidator {
       );
       final List<TH2FileNormalization> normalizations =
           List<TH2FileNormalization>.of(parser.normalizations);
+
+      if (slicedWork != null) {
+        await slicedWork.pauseIfDue();
+      }
+
       final TH2TextNormalizationAnalysis analysis =
           TH2TextNormalizationAnalyzer.analyze(
             rawText: content,
@@ -370,6 +396,10 @@ class TH2TextValidator {
             normalizations: normalizations,
             detachedFile: detachedFile,
           );
+
+      if (slicedWork != null) {
+        await slicedWork.pauseIfDue();
+      }
 
       diagnostics.addAll(analysis.markers);
       diagnostics.addAll(TH2TextDiagnostic.warningsOf(detachedFile, parserMap));
@@ -384,6 +414,8 @@ class TH2TextValidator {
         normalizations: normalizations,
         cursorMapper: analysis.cursorMapper,
       );
+    } on MPSlicedWorkStoppedException {
+      rethrow;
     } catch (e, s) {
       final int? lineNumberInProgress = isParsing
           ? parser.lineNumberInProgress
@@ -475,6 +507,55 @@ class TH2TextValidationCache {
     _inFlight = validation;
 
     return validation;
+  }
+
+  /// [validate] for a [content] nobody waits for: a long one is validated in
+  /// slices, while the interface answers. Returns `null` when it stopped
+  /// because [isWanted] became false or another validation started: [validate]
+  /// never waits for the slices, it starts anew.
+  Future<TH2TextValidationResult?> validateInSlices(
+    String content, {
+    required String filename,
+    required int th2FileMPID,
+    required String lineEnding,
+    required bool Function() isWanted,
+  }) async {
+    if ((content.length < mpTH2TextSlicedValidationMinLength) ||
+        (finishedResultFor(content) != null) ||
+        (_inFlightContent == content)) {
+      return validate(
+        content,
+        filename: filename,
+        th2FileMPID: th2FileMPID,
+        lineEnding: lineEnding,
+      );
+    }
+
+    final int generation = ++_generation;
+
+    _finished = null;
+    _inFlight = null;
+    _inFlightContent = null;
+
+    try {
+      final TH2TextValidationResult result = await TH2TextValidator.validate(
+        content: content,
+        filename: filename,
+        th2FileMPID: th2FileMPID,
+        lineEnding: lineEnding,
+        slicedWork: MPSlicedWork(
+          isWanted: () => (generation == _generation) && isWanted(),
+        ),
+      );
+
+      if (generation == _generation) {
+        _finished = result;
+      }
+
+      return result;
+    } on MPSlicedWorkStoppedException {
+      return null;
+    }
   }
 
   void clear() {

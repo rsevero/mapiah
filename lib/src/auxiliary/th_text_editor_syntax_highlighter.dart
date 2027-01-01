@@ -78,7 +78,8 @@ const Set<String> _thTextEditorPunctuation = <String>{
 /// one or the end of the text, its default.
 ///
 /// For [THTextEditorLanguage.th2], see [scanTH2EditorText]. A line depends on
-/// those before it, as in a multi-line comment: there is no range.
+/// those before it, as in a multi-line comment: there is no range. See
+/// `TH2TextEditorLineStates` for that.
 List<THTextEditorToken> tokenizeTherionText(
   String text, {
   THTextEditorLanguage language = THTextEditorLanguage.therion,
