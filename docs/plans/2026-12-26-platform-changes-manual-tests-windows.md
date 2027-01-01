@@ -46,3 +46,12 @@ With a version that has this change, and a project in a folder with a space, an 
 - [ ] The same from the tab of the file, and for a file not included in the project.
 - [ ] For a missing file whose folder exists, the folder opens with nothing selected. When the folder doesn't exist, the entry is disabled.
 - [ ] The same with a folder that has a comma and no spaces, such as `a,b`.
+
+## Project tree by folder
+With a project with files in several folders.
+
+- [ ] The button at the top of the project tree and Ctrl+Shift+B change from one way to the other, and the selected row stays in sight.
+- [ ] Right-click a folder and choose _Open folder_: the file manager opens that folder.
+- [ ] After closing and opening Mapiah, the project is shown the way last chosen.
+- [ ] A project with files on two drives has a row at the top for each drive.
+- [ ] A folder written with other capitals in an `input` line is still one folder in the tree.

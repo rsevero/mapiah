@@ -226,6 +226,18 @@ void main() {
   testWidgets('the menu of a folder copies its path and opens it', (
     WidgetTester tester,
   ) async {
+    final List<Uri> opened = <Uri>[];
+    final MPFileManagerAux fileManager = MPFileManagerAux.instance;
+
+    MPFileManagerAux.instance = MPFileManagerAux(
+      openUrl: (Uri uri) async {
+        opened.add(uri);
+
+        return true;
+      },
+    );
+    addTearDown(() => MPFileManagerAux.instance = fileManager);
+
     await openTree(tester);
     await show(tester, MPProjectTreeView.folder);
     await tester.tap(folderRow('sections'), buttons: kSecondaryButton);
@@ -234,6 +246,10 @@ void main() {
 
     expect(find.text('Copy path'), findsOneWidget);
     expect(find.text('Open folder'), findsOneWidget);
-    expect(MPFileManagerAux.instance.canOpenFolder(pathOf('sections')), isTrue);
+
+    await tester.tap(find.text('Open folder'));
+    await tester.pumpAndSettle();
+
+    expect(opened, <Uri>[Uri.directory(pathOf('sections'))]);
   });
 }

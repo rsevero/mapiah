@@ -167,7 +167,7 @@ The project tree can show the files in two ways:
 * **By project structure**: each file is under the one that reads it. This is the usual way.
 * **By folder**: each file is in its folder on disk, once.
 
-To change from one to the other, click the button with a folder or a tree, at the top of the project tree, or press Ctrl+Shift+B. The shortcut also shows the project tree when it is hidden.
+To change from one to the other, click the button with a folder or a tree, at the top of the project tree, or press Ctrl+Shift+B. The shortcut also expands the project tree when it is collapsed.
 
 By folder, a file's row still shows its surveys, centrelines, maps and scraps. The files it reads are in their own folders instead.
 

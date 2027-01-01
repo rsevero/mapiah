@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Show where project files are
 
-**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. Steps 1 to 5 done, without the tests by hand of step 2. Issue [#97](https://github.com/rsevero/mapiah/issues/97).
+**Status:** approved by the user on 2027-01-01, with the four recommendations of _Answers_. All the steps done. Still to do: the tests by hand of each system (_Open containing folder_ and _Project tree by folder_ in `2026-12-26-platform-changes-manual-tests-*.md`). Issue [#97](https://github.com/rsevero/mapiah/issues/97).
 
 **Goal:** make a project file easy to find on disk. Its row shows its path, two new commands copy the path and open the folder, and the project tree can be shown by folder.
 
@@ -129,3 +129,8 @@ By hand: _Open containing folder_ on Windows, macOS, and on Linux in the AppImag
 - The button and the menu item say what they do now: _Show project tree by folder_ or _Show project tree by project structure_.
 - The header fits in the narrowest tree, 180 pixels, but its title then has no room left.
 - Tests: `t4293`, `t4290`, `t4213`.
+
+**Step 6:**
+- Both glossaries have the new terms: _by folder_, _by project structure_, _file manager_ and _folder_.
+- `TODO.md` needed no change: it has no item for this.
+- French: the outdated help pages are `mapiah_home_help.md`, `th2_file_edit_page_help.md`, `mp_settings_page_help.md` and both `keyboard_shortcuts_*.md`. Its translator writes them, and the 10 new messages.

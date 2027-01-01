@@ -167,7 +167,7 @@ A árvore do projeto pode mostrar os arquivos de duas maneiras:
 * **Pela estrutura do projeto**: cada arquivo fica abaixo do que o lê. É a maneira usual.
 * **Por pasta**: cada arquivo fica na sua pasta no disco, uma só vez.
 
-Para mudar de uma para a outra, clique no botão com uma pasta ou uma árvore, no topo da árvore do projeto, ou pressione Ctrl+Shift+B. O atalho também mostra a árvore do projeto quando ela está escondida.
+Para mudar de uma para a outra, clique no botão com uma pasta ou uma árvore, no topo da árvore do projeto, ou pressione Ctrl+Shift+B. O atalho também expande a árvore do projeto quando ela está recolhida.
 
 Por pasta, a linha de um arquivo continua a mostrar as suas topografias, poligonais, mapas e croquis. Os arquivos que ele lê ficam nas pastas deles.
 
