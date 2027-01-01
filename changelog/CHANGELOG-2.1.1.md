@@ -17,3 +17,4 @@
   * `t4192` waits until the _New project_ dialog opens, instead of for a fixed time, too short on a slow computer: it stopped the macOS build of 2.1.0 in Codemagic.
   * Added `benchmark/text_editor_typing_benchmark.dart`, which measures the work of each key typed in a large `.th` file, and apart that of Flutter's text field alone.
   * Regenerated `mp_workspace_window_controller.g.dart`, which lacked `toggleProjectTreeView`, so this method didn't run as a single MobX action.
+  * Added `docs/studies/2027-01-01-text-layout-in-blocks.md`, about a prototype that lays out the text of the editor in blocks: its gain in very large files, its limits and why it isn't implemented for now.
