@@ -90,7 +90,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 - [Convert line segments](#convert-line-segments)
 - [Split line at selected points](#split-line-at-selected-points)
 - [Split lines at crossings](#split-lines-at-crossings)
-- [Join lines at coinciding extremities](#join-lines-at-coinciding-extremities)
+- [Join lines at coinciding ends](#join-lines-at-coinciding-ends)
 - [Join](#join)
 - [Merge areas](#merge-areas)
 - [Hide elements](#hide-elements)
@@ -1119,27 +1119,27 @@ Each line is split wherever it crosses another selected line, and the new lines 
 
 IDs and area borders work as in [Split line at selected points](#split-line-at-selected-points).
 
-## Join lines at coinciding extremities
+## Join lines at coinciding ends
 
-This turns lines whose extremities meet into a single line.
+This turns lines whose ends meet into a single line.
 
 1. Select two or more lines.
-2. Press Ctrl+J<!-- macos: ⇧⌘J -->, or click _Join lines at coinciding extremities_.
+2. Press Ctrl+J<!-- macos: ⇧⌘J -->, or click _Join lines at coinciding ends_.
 
 The joined lines are selected, and Ctrl+Z undoes the change.
 
-* Two extremities meet when they are up to 3 screen pixels apart. Zooming out makes it easier to join lines that are a little apart.
+* Two ends meet when they are up to 3 screen pixels apart. Zooming out makes it easier to join lines that are a little apart.
 * If the lines form separate groups, each group becomes one line.
 * The new line has the type and the options of the first line selected in its group.
 * Lines are reversed when needed. The drawing doesn't change its shape.
 
-If no extremities meet, Mapiah shows a message and changes nothing.
+If no ends meet, Mapiah shows a message and changes nothing.
 
 ## Join
 
 _Join…_ writes a `join` line. It tells Therion that the selected points and lines connect with others, usually of other scraps.
 
-The drawing doesn't change: Therion joins the elements when it makes the map. To turn lines into a single one, use [Join lines at coinciding extremities](#join-lines-at-coinciding-extremities).
+The drawing doesn't change: Therion joins the elements when it makes the map. To turn lines into a single one, use [Join lines at coinciding ends](#join-lines-at-coinciding-ends).
 
 1. Select one or more points and lines, and nothing else. The file must be part of the open project.
 2. Click _Join…_.

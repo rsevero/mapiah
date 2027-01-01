@@ -61,11 +61,11 @@ You can hold the keys of some commands to repeat them: undo, redo, zoom in and o
 
 ### Without the mouse
 
-**F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open in the drawing area. **Shift+F6** goes back.
+**F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open on the canvas. **Shift+F6** goes back.
 
 In the project tree, choose a row with the arrow keys and press Enter to open it.
 
-**Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options in the drawing area. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
+**Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options on the canvas. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
 
 ## Zoom, panning and view
 
@@ -74,7 +74,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Draw a zoom rectangle                                   | 5                         |
 | Hide the selected elements, or show all the hidden ones | Ctrl+H<!-- macos: ⇧⌘H --> |
 | Pan horizontally                                        | Shift+mouse wheel         |
-| Pan to the other extremity of the selected line         | E                         |
+| Pan to the other end of the selected line               | E                         |
 | Pan vertically                                          | Ctrl+mouse wheel          |
 | Toggle direction ticks on non-selected lines            | D                         |
 | Toggle loupe                                            | Z                         |
@@ -208,7 +208,7 @@ To rotate, first click the image or the selected elements.
 | Deselect all line points, in line edit                                  | Esc                       |
 | Edit the line you double-click                                          | Double-click              |
 | Edit the selected line                                                  | N                         |
-| Join lines at coinciding extremities                                    | Ctrl+J<!-- macos: ⇧⌘J --> |
+| Join lines at coinciding ends                                           | Ctrl+J<!-- macos: ⇧⌘J --> |
 | Leave line edit, with no line point selected                            | Esc                       |
 | Set also the `l-size`, as you drag the arrow of a slope line point      | Alt+drag                  |
 | Set also the `orientation`, as you drag the arrow of a slope line point | Ctrl+drag                 |
@@ -311,7 +311,7 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z undo and redo your edits to the text a
 ## Searching in text files
 
 * **Ctrl+F** searches the text of the active tab, also a `.th2` file in text mode. F3<!-- macos: ⌘G --> and Shift+F3<!-- macos: ⇧⌘G --> go to the next and to the previous match.
-* **Ctrl+H<!-- macos: ⌥⌘F -->** also opens the field for the new text. In the drawing area, Ctrl+H<!-- macos: ⇧⌘H --> hides elements.
+* **Ctrl+H<!-- macos: ⌥⌘F -->** also opens the field for the new text. On the canvas, Ctrl+H<!-- macos: ⇧⌘H --> hides elements.
 * **Ctrl+Shift+F** opens _Search in files_ in the project tree, to search several files at once. It never searches `.th2` files, not even in text mode. Esc goes back to the project tree.
 
 ### Which files are searched

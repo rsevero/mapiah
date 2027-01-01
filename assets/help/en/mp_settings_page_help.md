@@ -310,7 +310,7 @@ How close to an element you must click to select it, in pixels. The default is 7
 
 Shows the direction ticks of all the lines of the active scrap. When it is off, the default, only the selected lines have them.
 
-You can also press D in the drawing area.
+You can also press D on the canvas.
 
 ### Show last used PLA type buttons
 
@@ -326,7 +326,7 @@ The dots appear on all the lines, also those of inactive scraps.
 
 Shows the loupe, which enlarges the drawing around the pointer. It is on by default.
 
-You can also press Z in the drawing area.
+You can also press Z on the canvas.
 
 * The pointer is always at the center of the loupe, marked with a small cross.
 * When the pointer leaves the canvas, the loupe keeps showing the last place. Before the pointer first gets there, it shows the middle of the canvas.

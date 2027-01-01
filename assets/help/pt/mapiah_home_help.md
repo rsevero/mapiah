@@ -71,6 +71,8 @@ O que abre depende do arquivo:
 * **Um arquivo `.th`** abre como um projeto sem arquivo de configuração. A árvore do projeto mostra as topografias e poligonais dele e os arquivos que ele lê com `input`.
 * **Qualquer outro arquivo** abre como o arquivo de configuração de um projeto, seja qual for o nome ou a extensão.
 
+O arquivo a partir do qual um projeto é aberto é o seu **arquivo raiz**. Ele é a primeira linha da árvore do projeto.
+
 Só um projeto pode estar aberto. Abrir outro substitui o atual.
 
 O Therion precisa de um arquivo de configuração, por isso _Executar Therion_ fica desabilitado num projeto aberto a partir de um arquivo `.th`. Também fica desabilitado enquanto a aba ativa for um arquivo `.th2` fora do projeto.
@@ -811,7 +813,7 @@ Clique duas vezes em um arquivo `.th`, `.th2` ou `.thconfig` para abri-lo no Map
 Se o Mapiah já está em execução, o arquivo abre nele, e a janela dele vem para a frente:
 
 * **Um arquivo `.th2`** abre numa aba para desenho.
-* **Um arquivo `.th` ou de configuração do projeto aberto** abre numa aba de texto. O próprio arquivo de configuração raiz do projeto não muda nada.
+* **Um arquivo `.th` ou de configuração do projeto aberto** abre numa aba de texto. O arquivo raiz do projeto não muda nada.
 * **Um arquivo `.th` ou de configuração, sem projeto aberto**, abre como o projeto.
 * **Um arquivo `.th` ou de configuração de outro projeto** mostra o diálogo _Abrir outro projeto?_:
   * _Substituir o projeto aberto_ o fecha e abre o novo. Ele pergunta antes sobre alterações não salvas.

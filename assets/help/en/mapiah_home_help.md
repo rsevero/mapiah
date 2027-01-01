@@ -71,6 +71,8 @@ What opens depends on the file:
 * **A `.th` file** opens as a project without a configuration file. The project tree shows its surveys, centrelines and the files it reads with `input`.
 * **Any other file** opens as the configuration file of a project, whatever its name or extension.
 
+The file a project is opened from is its **root file**. It is the first row of the project tree.
+
 Only one project can be open. Opening another one replaces it.
 
 Therion needs a configuration file, so _Run Therion_ is disabled in a project opened from a `.th` file. It is also disabled while the active tab is a `.th2` file outside the project.
@@ -429,7 +431,7 @@ Tells Therion that two scraps, or two or more lines or points, connect on the ma
 
 On the canvas, select the points or lines and click the _Join…_ button. Started from scraps, points or lines, the dialog already has them filled in.
 
-This isn't _Join lines at coinciding extremities_ (Ctrl+J<!-- macos: ⇧⌘J -->), which turns several lines of a scrap into one.
+This isn't _Join lines at coinciding ends_ (Ctrl+J<!-- macos: ⇧⌘J -->), which turns several lines of a scrap into one.
 
 **Choosing the items**
 
@@ -728,7 +730,7 @@ On macOS, they are also in the menu bar, at the top of the screen, with the comm
 
 In the menu bar, _Edit_ acts where you are working: in a text, on the text, and otherwise on the drawing.
 
-_Draw_ adds points, lines and other things to the drawing, and _Element_ changes the selected elements. Each command shows its keys there. Most keys without ⌘, ⌃ or ⌥, such as A for _Add area_, work only in the drawing area.
+_Draw_ adds points, lines and other things to the drawing, and _Element_ changes the selected elements. Each command shows its keys there. Most keys without ⌘, ⌃ or ⌥, such as A for _Add area_, work only on the canvas.
 
 ### Find in a help page
 
@@ -811,7 +813,7 @@ Double-click a `.th`, `.th2` or `.thconfig` file to open it in Mapiah. This work
 If Mapiah is already running, the file opens in it, and its window comes to the front:
 
 * **A `.th2` file** opens in a tab for drawing.
-* **A `.th` or configuration file of the open project** opens in a text tab. The project's own root configuration file changes nothing.
+* **A `.th` or configuration file of the open project** opens in a text tab. The project's root file changes nothing.
 * **A `.th` or configuration file, with no project open**, opens as the project.
 * **A `.th` or configuration file of another project** shows the _Open another project?_ dialog:
   * _Replace the open project_ closes it and opens the new one. It asks first about unsaved changes.

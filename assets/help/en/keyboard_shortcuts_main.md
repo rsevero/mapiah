@@ -49,11 +49,11 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 
 ### Without the mouse
 
-**F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open in the drawing area. **Shift+F6** goes back.
+**F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open on the canvas. **Shift+F6** goes back.
 
 In the project tree, choose a row with the arrow keys and press Enter to open it.
 
-**Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options in the drawing area. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
+**Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options on the canvas. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
 
 ## Project commands
 
@@ -117,7 +117,7 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 
 ## Dialogs
 
-These shortcuts work in every dialog, in the settings and in the option windows of the drawing area.
+These shortcuts work in every dialog, in the settings and in the option windows on the canvas.
 
 | Function                 | Shortcut                     |
 | ------------------------ | ---------------------------- |

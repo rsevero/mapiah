@@ -33,7 +33,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | line | linha | |
 | line point | ponto de linha | |
 | end point | ponto final | a line point, told apart from the control points |
-| extremity (of a line) | extremidade | its first or last point |
+| end (of a line) | extremidade | its first or last point |
 | passage | passagem | as in _Altura da passagem_ |
 | plan | planta baixa | |
 | point | ponto | |
