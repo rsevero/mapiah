@@ -314,11 +314,25 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release --dart-define=isWindowsInstaller=true
 
+      # The installer asks for a Visual C++ runtime at least as new as the tools
+      # that built Mapiah, whose version the linker writes in mapiah.exe.
+      - name: Find the Visual C++ runtime Mapiah needs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bytes = [IO.File]::ReadAllBytes("$env:GITHUB_WORKSPACE\build\windows\arm64\runner\Release\mapiah.exe")
+          $header = [BitConverter]::ToInt32($bytes, 0x3C)
+          $major = $bytes[$header + 26]
+          $minor = $bytes[$header + 27]
+          if ($major -ne 14) { throw "Unexpected linker version $major.$minor" }
+          Write-Host "Mapiah needs the Visual C++ runtime $major.$minor"
+          "RUNTIME_MINOR=$minor" >> $env:GITHUB_ENV
+
       # Before the Multiwindow build, which deletes Mapiah's: see the job above.
       - name: Create Inno Setup installer
         shell: cmd
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 /DRuntimeMinor=%RUNTIME_MINOR% "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
 
       - name: Build Windows release of the Multiwindow build
         id: multiwindow_build
@@ -332,7 +346,7 @@ jobs:
         continue-on-error: true
         shell: cmd
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 /DMultiWindow "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\multiwindow\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArm64 /DRuntimeMinor=%RUNTIME_MINOR% /DMultiWindow "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\arm64\multiwindow\runner\Release" "/O%GITHUB_WORKSPACE%\build\windows-installer" packaging\windows\mapiah.iss
 
       - name: Check the installer
         shell: pwsh

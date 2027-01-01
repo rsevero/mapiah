@@ -244,6 +244,8 @@ Para descobrir o tipo do seu computador, abra **Configurações → Sistema → 
 
 Em computadores ARM com Windows 11, o arquivo para Intel e AMD também funciona, porém mais devagar. Se ele estiver instalado, o instalador para ARM o substitui e mantém as suas configurações.
 
+O Mapiah para ARM precisa do runtime do Microsoft Visual C++. Se o seu computador não o tiver, o instalador o baixa da Microsoft e, por isso, precisa de conexão com a internet. Sem ela, instale você mesmo [o runtime](https://aka.ms/vc14/vc_redist.arm64.exe).
+
 O Microsoft Defender às vezes acusa programas desconhecidos de serem maliciosos, por exemplo como [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519) ou [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430).
 
 Se quiser ter mais segurança, verifique o instalador do Mapiah com um antivírus on-line antes de executá-lo.
