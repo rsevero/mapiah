@@ -10,8 +10,8 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 enum MPBuildMode { debug, profile, release }
 
 /// The package a Mapiah build was made for, as set with `--dart-define` by
-/// the release builds or, for the deb, the rpm and the AUR package, made from
-/// one build, by a file in the package (see [MPPlatform.linuxPackageMarker]).
+/// the release builds or, for the deb, the rpm, the tar.xz and the AUR package,
+/// made from one build, by a file in the package (see [MPPlatform.linuxPackageMarker]).
 enum MPBuildPackage {
   appImage,
   aur,
@@ -19,6 +19,7 @@ enum MPBuildPackage {
   flatpak,
   macOSDmg,
   rpm,
+  tarball,
   windowsInstaller,
 }
 
@@ -69,6 +70,7 @@ class MPBuildDescription {
       mpLinuxPackageMarkerAur => MPBuildPackage.aur,
       mpLinuxPackageMarkerDeb => MPBuildPackage.deb,
       mpLinuxPackageMarkerRpm => MPBuildPackage.rpm,
+      mpLinuxPackageMarkerTarball => MPBuildPackage.tarball,
       _ => null,
     };
   }
@@ -105,6 +107,7 @@ class MPBuildDescription {
       MPBuildPackage.flatpak => 'Flatpak',
       MPBuildPackage.macOSDmg => 'DMG',
       MPBuildPackage.rpm => 'rpm',
+      MPBuildPackage.tarball => 'tar.xz',
       MPBuildPackage.windowsInstaller =>
         appLocalizations.aboutMapiahDialogPackageWindowsInstaller,
     };

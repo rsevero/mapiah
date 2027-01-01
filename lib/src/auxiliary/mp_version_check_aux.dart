@@ -447,6 +447,8 @@ String? releaseAssetNameForPackage({
     MPBuildPackage.macOSDmg =>
       '$prefix$tagName$mpMapiahReleaseAssetMacOSDmgSuffix',
     MPBuildPackage.rpm => '$prefix$version$mpMapiahReleaseAssetRpmSuffix',
+    MPBuildPackage.tarball =>
+      '$prefix$version$mpMapiahReleaseAssetTarballSuffix',
     MPBuildPackage.windowsInstaller =>
       '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
     MPBuildPackage.aur || MPBuildPackage.flatpak => null,

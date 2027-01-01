@@ -9,10 +9,19 @@
 # install next to each other, and that each one still starts once the other is
 # uninstalled. Check each on its own first.
 #
-# Usage: check_package.sh <package> [<package>]
+# With --tarball, also extracts the tar.xz and checks that it starts. This is
+# done while the package is installed, as the package brings the libraries of
+# the system that the tar.xz needs too.
+#
+# Usage: check_package.sh [--tarball <tar.xz>] <package> [<package>]
 set -euo pipefail
 
-FIRST="$(realpath "${1:?Usage: check_package.sh <package> [<package>]}")"
+TARBALL=
+if [[ "${1:-}" == --tarball ]]; then
+  TARBALL="$(realpath "${2:?Missing tar.xz}")"
+  shift 2
+fi
+FIRST="$(realpath "${1:?Usage: check_package.sh [--tarball <tar.xz>] <package> [<package>]}")"
 SECOND="${2:+$(realpath "$2")}"
 # How long Mapiah must keep running.
 SECONDS_RUNNING=15
@@ -21,13 +30,14 @@ echo "== $PRETTY_NAME: $(basename "$FIRST")${SECOND:+ and $(basename "$SECOND")}
 
 # DISPLAY_PACKAGES has only the virtual display and the software drivers: a
 # library Mapiah needs must come with its package, or this check would hide
-# that it is missing.
+# that it is missing. TAR_PACKAGES has what extracts a tar.xz.
 if command -v apt-get > /dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   add() { apt-get install -y -qq --no-install-recommends "$@" > /dev/null; }
   remove() { apt-get remove -y -qq "$@" > /dev/null; }
   apt-get update -qq
   DISPLAY_PACKAGES=(xvfb libgl1-mesa-dri)
+  TAR_PACKAGES=(tar xz-utils)
 elif command -v pacman > /dev/null; then
   # Files are installed with -U, and packages of the distribution with -S. The
   # names of the AUR packages end in -bin.
@@ -40,14 +50,17 @@ elif command -v pacman > /dev/null; then
   }
   remove() { pacman -R --noconfirm "$1-bin" > /dev/null; }
   DISPLAY_PACKAGES=(xorg-server-xvfb mesa)
+  TAR_PACKAGES=(tar xz)
 elif command -v zypper > /dev/null; then
   add() { zypper --non-interactive --no-gpg-checks install --no-recommends --allow-unsigned-rpm "$@" > /dev/null; }
   remove() { zypper --non-interactive remove "$@" > /dev/null; }
   DISPLAY_PACKAGES=(xorg-x11-server-Xvfb Mesa-dri findutils)
+  TAR_PACKAGES=(tar xz)
 else
   add() { dnf install -y -q --nogpgcheck --setopt=install_weak_deps=False "$@" > /dev/null; }
   remove() { dnf remove -y -q "$@" > /dev/null; }
   DISPLAY_PACKAGES=(xorg-x11-server-Xvfb mesa-dri-drivers findutils)
+  TAR_PACKAGES=(tar xz)
 fi
 
 # The name of the package in a file, which is also its command and its folder.
@@ -125,6 +138,22 @@ check_start() {
   echo "$name: started, and still running after $SECONDS_RUNNING seconds."
 }
 
+check_tarball() {
+  local folder missing
+  add "${TAR_PACKAGES[@]}"
+  folder="$(mktemp -d)"
+  tar -xJf "$TARBALL" -C "$folder"
+  folder="$folder/$(basename "$TARBALL" .tar.xz)"
+  [[ "$(cat "$folder/data/package")" == tarball ]]
+  [[ -s "$folder/LICENSE.md" ]]
+  if missing="$(ldd "$folder/mapiah" "$folder"/lib/*.so 2>&1 | grep -E 'not found')"; then
+    echo "$missing" >&2
+    exit 1
+  fi
+  echo "$(basename "$TARBALL"): extracted, no library missing."
+  check_start "$folder/mapiah"
+}
+
 check_nothing_left() {
   local left
   left="$(find /usr -iname '*mapiah*')"
@@ -149,6 +178,7 @@ echo "Installed."
 if [[ -z "$SECOND" ]]; then
   check_files "$(name_of "$FIRST")"
   check_start "$(name_of "$FIRST")"
+  [[ -z "$TARBALL" ]] || check_tarball
   remove "$(name_of "$FIRST")"
 else
   add "$SECOND"

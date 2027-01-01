@@ -95,13 +95,13 @@ Don't use the **Build MacOS** workflow for this: started by hand, it attaches th
 
 ## Mapiah Linux test build
 
-Builds the AppImages, the deb, the rpm, the AUR packages and the Flatpaks without publishing anything: no GitHub release, nothing pushed to the AUR, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
+Builds the AppImages, the deb, the rpm, the tar.xz, the AUR packages and the Flatpaks without publishing anything: no GitHub release, nothing pushed to the AUR, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
 
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
 3. Download the run's artifacts:
    * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
-   * `mapiah-deb-rpm`: the deb and the rpm. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
+   * `mapiah-deb-rpm`: the deb, the rpm and the tar.xz. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
    * `mapiah-multiwindow-deb-rpm`: the same for the experimental Multiwindow build, `Mapiah-multiwindow-…`.
    * `mapiah-aur` and `mapiah-multiwindow-aur`: the `PKGBUILD` and `.SRCINFO` of the AUR packages. Their checksum is that of this run's deb, so they are only to look at.
    * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
@@ -111,13 +111,13 @@ Builds the AppImages, the deb, the rpm, the AUR packages and the Flatpaks withou
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch. It never pushes to the AUR: only a pushed release tag does.
 
-### The deb and the rpm
+### The deb, the rpm and the tar.xz
 
-Both are made from one build by `packaging/linux/native/build_packages.sh`, with [nFPM](https://nfpm.goreleaser.com). The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if every check passes. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
+The three are made from one build by `packaging/linux/native/build_packages.sh`, the deb and the rpm with [nFPM](https://nfpm.goreleaser.com). The tar.xz has only the program, in one folder, without a menu entry, icons or file types. The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if every check passes. In the same container, with the libraries the package brought, it extracts and starts the tar.xz. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
 
 Those of Mapiah Multiwindow are made by the same script, with `--multiwindow`, in jobs of their own with `MULTIWINDOW_FLUTTER`. They are checked alone and next to Mapiah's, so they are published only when Mapiah's could be built too. The virtual display of the check is X11, where Mapiah Multiwindow has a single window: try its several windows by hand, under Wayland.
 
-If a check fails, the release goes out without the deb and the rpm. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
+If a check fails, the release goes out without the deb, the rpm and the tar.xz. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
 
 To make them by hand, with `patchelf` installed:
 

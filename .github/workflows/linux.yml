@@ -1,6 +1,6 @@
 name: Mapiah Linux
 
-# Builds and publishes the AppImage, deb, rpm and Flatpak of Mapiah and of the
+# Builds and publishes the AppImage, deb, rpm, tar.xz and Flatpak of Mapiah and of the
 # experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
 # docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md).
 #
@@ -9,7 +9,7 @@ name: Mapiah Linux
 # jobs doesn't hold back Mapiah: the run is marked as failed, but Mapiah's
 # packages are published (see packaging/README.md).
 #
-# The deb and the rpm are published only once both passed the check of
+# The deb, the rpm and the tar.xz are published only once all passed the check of
 # packaging/linux/native/check_package.sh on every distribution of its job.
 # Those of Mapiah Multiwindow are also checked together with Mapiah's, so they
 # wait for them.
@@ -26,7 +26,7 @@ name: Mapiah Linux
 # repository, so they can't be deployed on their own.
 #
 # Started by hand with test_only (the default), it publishes nothing: the
-# AppImages, the deb, the rpm and the user guides are uploaded as workflow artifacts instead of
+# AppImages, the deb, the rpm, the tar.xz and the user guides are uploaded as workflow artifacts instead of
 # a GitHub release, the Flatpak repository isn't deployed to GitHub Pages and
 # the AUR packages are only checked.
 # The Flatpak bundles and repository are workflow artifacts either way. Such a
@@ -47,7 +47,7 @@ on:
         required: false
         default: ''
       test_only:
-        description: 'Test only: upload the AppImages, deb, rpm and Flatpaks as workflow artifacts; create no GitHub release, deploy no Flatpak repository and push nothing to the AUR'
+        description: 'Test only: upload the AppImages, deb, rpm, tar.xz and Flatpaks as workflow artifacts; create no GitHub release, deploy no Flatpak repository and push nothing to the AUR'
         type: boolean
         required: false
         default: true
@@ -226,7 +226,7 @@ jobs:
         appstreamcli validate --no-net packaging/linux/org.mapiah.mapiah.metainfo.xml
 
   packages:
-    name: Build the deb and the rpm
+    name: Build the deb, the rpm and the tar.xz
     runs-on: ubuntu-22.04
     steps:
     - name: Checkout code
@@ -306,11 +306,12 @@ jobs:
       run: |
         set -ex
         PACKAGE="$(ls packages/*."${{ matrix.package }}")"
+        TARBALL="$(ls packages/*.tar.xz)"
         docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
-          bash /work/packaging/linux/native/check_package.sh "/work/$PACKAGE"
+          bash /work/packaging/linux/native/check_package.sh --tarball "/work/$TARBALL" "/work/$PACKAGE"
 
   packages-publish:
-    name: Publish the deb and the rpm
+    name: Publish the deb, the rpm and the tar.xz
     runs-on: ubuntu-24.04
     # Only when the packages passed the check on every distribution.
     needs: packages-check
@@ -397,7 +398,7 @@ jobs:
       run: packaging/linux/aur/publish_aur_package.sh mapiah-bin aur-files
 
   packages-multiwindow:
-    name: Build the deb and the rpm of Mapiah Multiwindow
+    name: Build the deb, the rpm and the tar.xz of Mapiah Multiwindow
     runs-on: ubuntu-22.04
     steps:
     - name: Checkout code
@@ -471,14 +472,15 @@ jobs:
       run: |
         set -ex
         PACKAGE="$(ls packages/*."${{ matrix.package }}")"
+        TARBALL="$(ls packages/*.tar.xz)"
         docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
-          bash /work/packaging/linux/native/check_package.sh "/work/$PACKAGE"
+          bash /work/packaging/linux/native/check_package.sh --tarball "/work/$TARBALL" "/work/$PACKAGE"
         MAPIAH="$(ls mapiah-packages/*."${{ matrix.package }}")"
         docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
           bash /work/packaging/linux/native/check_package.sh "/work/$MAPIAH" "/work/$PACKAGE"
 
   packages-multiwindow-publish:
-    name: Publish the deb and the rpm of Mapiah Multiwindow
+    name: Publish the deb, the rpm and the tar.xz of Mapiah Multiwindow
     runs-on: ubuntu-24.04
     # Only when the packages passed the check on every distribution.
     needs: packages-multiwindow-check
