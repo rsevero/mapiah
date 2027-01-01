@@ -14,9 +14,9 @@ Each test is done once per system.
 
 | Test | Linux | macOS | Windows |
 |---|---|---|---|
-| Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected | [ ] | [ ] | [ ] |
-| The same from the tab of the file | [ ] | [ ] | [ ] |
-| The same for a file not included in the project | [ ] | [ ] | [ ] |
+| Right-click a file of the project tree and choose _Open containing folder_: the file manager opens the right folder, in front of Mapiah, with the file selected | [x] | [ ] | [ ] |
+| The same from the tab of the file | [x] | [ ] | [ ] |
+| The same for a file not included in the project | [x] | [ ] | [ ] |
 | For a missing file whose folder exists, the folder opens with nothing selected | [ ] | [ ] | [ ] |
 | For a missing file whose folder doesn't exist, the entry is disabled | [ ] | [ ] | [ ] |
 
