@@ -2,7 +2,8 @@
 # Finishes a task after its commit: rebases its branch on main, runs
 # flutter analyze and flutter test again when the rebase brought in new
 # commits (unless the branch's changes or the new commits' changes are
-# doc-only), fast-forwards main and removes the worktree and branch.
+# doc-only), merges it into main with a merge commit and removes the
+# worktree and branch.
 # See AGENTS.md, "Parallel Work", "Finishing (ccm)".
 #
 # Stops on any rebase conflict, leaving the rebase in progress. Resolve it
@@ -247,9 +248,25 @@ if [[ -e "${NEEDS_CHECKS}" ]]; then
   rm "${NEEDS_CHECKS}"
 fi
 
-echo "== Fast-forward main =="
-if ! git -C "${MAIN_CHECKOUT}" merge --ff-only "${BRANCH}"; then
-  echo "Fast-forward failed. If main moved, run this script again. If the main checkout has uncommitted changes in the way, ask the user." >&2
+echo "== Merge ${BRANCH} into main =="
+# A merge commit would also accept a main that moved during the checks, whose
+# new commits were not checked together with the branch's.
+if ! git -C "${WORKTREE}" merge-base --is-ancestor main HEAD; then
+  echo "main moved. Run this script again." >&2
+  exit 1
+fi
+
+# The issues that the branch's commits mention, as "Refs #<issue>" lines.
+ISSUE_REFS="$(git -C "${WORKTREE}" log --format=%B main..HEAD |
+  { grep -E '^(Refs|Fixes|Closes) #[0-9]+' || true; } |
+  { grep -oE '#[0-9]+' || true; } | sort -u | sed 's/^/Refs /')"
+MERGE_MESSAGE=(-m "Merge branch '${BRANCH}'")
+if [[ -n "${ISSUE_REFS}" ]]; then
+  MERGE_MESSAGE+=(-m "${ISSUE_REFS}")
+fi
+
+if ! git -C "${MAIN_CHECKOUT}" merge --no-ff "${MERGE_MESSAGE[@]}" "${BRANCH}"; then
+  echo "Merge failed. If the main checkout has uncommitted changes in the way, ask the user." >&2
   exit 1
 fi
 
