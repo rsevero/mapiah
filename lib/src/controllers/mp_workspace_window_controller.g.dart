@@ -288,6 +288,19 @@ mixin _$MPWorkspaceWindowController on MPWorkspaceWindowControllerBase, Store {
   }
 
   @override
+  void toggleProjectTreeView() {
+    final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
+        .startAction(
+          name: 'MPWorkspaceWindowControllerBase.toggleProjectTreeView',
+        );
+    try {
+      return super.toggleProjectTreeView();
+    } finally {
+      _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setSidebarCollapsed(bool collapsed) {
     final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
         .startAction(

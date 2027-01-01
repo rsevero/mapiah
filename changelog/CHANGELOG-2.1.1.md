@@ -12,3 +12,4 @@
 * Infrastructure maintenance:
   * `t4192` waits until the _New project_ dialog opens, instead of for a fixed time, too short on a slow computer: it stopped the macOS build of 2.1.0 in Codemagic.
   * Added `benchmark/text_editor_typing_benchmark.dart`, which measures the work of each key typed in a large `.th` file, and apart that of Flutter's text field alone.
+  * Regenerated `mp_workspace_window_controller.g.dart`, which lacked `toggleProjectTreeView`, so this method didn't run as a single MobX action.
