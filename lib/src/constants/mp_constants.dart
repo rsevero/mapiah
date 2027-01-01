@@ -1592,6 +1592,11 @@ const double mpMissingFileViewPadding = 16.0;
 const double mpMissingFileViewIconSize = 48.0;
 const double mpProjectTreeStatusDotSize = 8.0;
 
+/// Free space at the end of the project tree's rows. The scrollbar is drawn
+/// over the rows and takes the pointer in its whole track, 12 pixels wide:
+/// its thickness of 8 under the pointer and a margin of 2 on each side.
+const double mpProjectTreeRowEndPadding = 12.0;
+
 /// How many problems the broken badge tooltip of a `.th2` file row lists
 /// before summarizing the rest.
 const int mpTH2ElementTreeBadgeTooltipMaxProblems = 5;

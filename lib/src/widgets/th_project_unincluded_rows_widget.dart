@@ -224,7 +224,7 @@ class _THProjectUnincludedFileRowWidgetState
                       ),
                     ),
                     if (showsButton) _buildIncludeButton(appLocalizations),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: mpProjectTreeRowEndPadding),
                   ],
                 ),
               ),

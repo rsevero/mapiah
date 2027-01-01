@@ -99,9 +99,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               ),
               if (currentNode is TH2FileNode)
                 _buildTH2StatusBadge(context, currentNode),
-              if (isDirty) _buildStatusDot(colorScheme.tertiary),
+              if (isDirty) _buildDirtyDot(context),
               if (nodeErrors.isNotEmpty) _buildErrorDot(context, nodeErrors),
-              const SizedBox(width: 4),
+              const SizedBox(width: mpProjectTreeRowEndPadding),
             ],
           ),
         ),
@@ -1183,12 +1183,18 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusDot(Color color) {
-    return Container(
+  Widget _buildDirtyDot(BuildContext context) {
+    return Tooltip(
       key: ValueKey('THProjectTreeNodeDirtyDot|${node.id}'),
-      width: mpProjectTreeStatusDotSize,
-      height: mpProjectTreeStatusDotSize,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      message: AppLocalizations.of(context).thProjectTreeDirtyDotTooltip,
+      child: Container(
+        width: mpProjectTreeStatusDotSize,
+        height: mpProjectTreeStatusDotSize,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.tertiary,
+          shape: BoxShape.circle,
+        ),
+      ),
     );
   }
 

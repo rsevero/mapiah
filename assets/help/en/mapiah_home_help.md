@@ -136,7 +136,12 @@ The project tree shows the files of the project (configuration, `.th` and `.th2`
 
 Click the arrow of a row to expand or collapse it. You can change the width of the tree, and Mapiah remembers it. The tree is always shown when Mapiah starts, even if you had collapsed it.
 
-A mark on a file means that it has unsaved changes.
+Dots at the end of a file's row tell its state:
+
+* A dark yellow dot means that the file has unsaved changes.
+* A red dot means that the file has problems (see [Errors and warnings](#errors-and-warnings)).
+
+Rest the pointer on a dot to see what it means.
 
 ### Opening files from the tree
 
@@ -158,7 +163,7 @@ The filter doesn't look inside the files. For that, use _Search in files_ (Ctrl+
 
 ### Errors and warnings
 
-A dot on a file means that it has problems, found by Mapiah when it read the file or by Therion when it ran.
+A red dot on a file means that it has problems, found by Mapiah when it read the file or by Therion when it ran.
 
 * Rest the pointer on the dot to see the first problems, with their lines.
 * Click the dot to open the file at the first problem. If Therion reported any, it opens at Therion's first one.
