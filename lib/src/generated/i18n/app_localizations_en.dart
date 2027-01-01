@@ -1974,7 +1974,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSketchTransformedImageWarning =>
-      'This image is scaled or rotated in Mapiah. Therion doesn\'t scale or rotate sketches, so it will use the image at its original size, from its current lower left corner.';
+      'This image is scaled or rotated in Mapiah. The scale and rotation aren\'t saved with the sketch, so Therion will use the image at its original size, from its current lower left corner.';
 
   @override
   String get mpSketchXLabel => 'X';

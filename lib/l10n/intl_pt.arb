@@ -639,7 +639,7 @@
   "mpSketchCoordinateInvalid": "Coordenada inválida",
   "mpSketchFilenameLabel": "Nome do arquivo",
   "mpSketchRemoveButtonLabel": "Remover esboço",
-  "mpSketchTransformedImageWarning": "Esta imagem está redimensionada ou rotacionada no Mapiah. O Therion não redimensiona nem rotaciona esboços, então usará a imagem no seu tamanho original, a partir do seu canto inferior esquerdo atual.",
+  "mpSketchTransformedImageWarning": "Esta imagem está redimensionada ou rotacionada no Mapiah. A escala e a rotação não são salvas com o esboço, então o Therion usará a imagem no seu tamanho original, a partir do seu canto inferior esquerdo atual.",
   "mpSketchXLabel": "X",
   "mpSketchYLabel": "Y",
   "mpSnapLinePointTargetsLabel": "Ajuste a pontos de linha",

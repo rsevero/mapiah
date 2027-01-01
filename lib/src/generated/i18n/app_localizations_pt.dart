@@ -1992,7 +1992,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mpSketchTransformedImageWarning =>
-      'Esta imagem está redimensionada ou rotacionada no Mapiah. O Therion não redimensiona nem rotaciona esboços, então usará a imagem no seu tamanho original, a partir do seu canto inferior esquerdo atual.';
+      'Esta imagem está redimensionada ou rotacionada no Mapiah. A escala e a rotação não são salvas com o esboço, então o Therion usará a imagem no seu tamanho original, a partir do seu canto inferior esquerdo atual.';
 
   @override
   String get mpSketchXLabel => 'X';

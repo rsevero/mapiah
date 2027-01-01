@@ -59,7 +59,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
   - [Create IDs](#create-ids)
 - [Element options](#element-options)
   - [Close a line](#close-a-line)
-  - [Scrap Background Sketches](#scrap-background-sketches)
+  - [Scrap sketches](#scrap-sketches)
   - [Options in a window of their own](#options-in-a-window-of-their-own)
 - [Default options](#default-options)
 - [Save](#save)
@@ -806,11 +806,17 @@ If _Close_ is _On_ in the [default options](#default-options), each new line is 
 
 Setting the option to _Off_ or _Auto_ later, or removing it, doesn't remove the line segment.
 
-### Scrap background sketches
+### Scrap sketches
 
-The _-sketch_ option of a scrap sets the images that Therion will export with the scrap. They are only drawn when the layout has `sketches on` set.
+The _Sketch_ option of a scrap sets the images that Therion exports with the scrap. They are only drawn when the layout has `sketches on`.
 
-Right-click the scrap in the project tree, and choose _Sketch_ and then _Set_ in the scrap options dialog to see the scrap background sketches. For each sketch, you can edit the file name and the coordinates of its lower left corner.
+To see the sketches of a scrap:
+
+1. Right-click the row of the scrap in the project tree and choose _Options…_.
+2. Choose _Sketch_.
+3. Choose _Set_.
+
+For each sketch, you can edit the file name and the coordinates of its lower left corner. You can also add and remove sketches:
 
 * _Add loaded image_ adds an image that is already in the drawing, and fills in its file name and coordinates.
 * _Add from file…_ adds an image from the disk. Type its coordinates, since it has no place on the canvas.
@@ -818,7 +824,7 @@ Right-click the scrap in the project tree, and choose _Sketch_ and then _Set_ in
 
 The path of the image is saved relative to the `.th2` file.
 
-The XTherion editor doesn't scale or rotate sketches. For cross-editor compatibility Mapiah warns you if the image is scaled or rotated on the canvas.
+The _Sketch_ option saves only the file name and the position of an image, not its scale or rotation. Mapiah warns you if the image is scaled or rotated on the canvas, since Therion won't use those changes.
 
 ### Options in a window of their own
 

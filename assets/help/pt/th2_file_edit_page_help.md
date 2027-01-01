@@ -808,9 +808,15 @@ Mudar a opção depois para _Desligado_ ou _Automático_, ou removê-la, não re
 
 ### Esboços de um croqui
 
-A opção _Esboço_ de um croqui define as imagens que o Therion desenha embaixo dele. Elas são desenhadas quando o layout tem `sketches on`.
+A opção _Esboço_ de um croqui define as imagens que o Therion exporta com o croqui. Elas só são desenhadas quando o layout tem `sketches on`.
 
-Escolha _Definido_ para ver os esboços do croqui. Para cada um, você pode editar o nome do arquivo e as coordenadas do seu canto inferior esquerdo.
+Para ver os esboços de um croqui:
+
+1. Clique com o botão direito na linha do croqui na árvore do projeto e escolha _Opções…_.
+2. Escolha _Esboço_.
+3. Escolha _Definido_.
+
+Para cada esboço, você pode editar o nome do arquivo e as coordenadas do seu canto inferior esquerdo. Você também pode adicionar e remover esboços:
 
 * _Adicionar imagem carregada_ adiciona uma imagem que já está no desenho, e preenche o nome do arquivo e as coordenadas dela.
 * _Adicionar de arquivo…_ adiciona uma imagem do disco. Digite as coordenadas dela, já que ela não tem lugar na área de desenho.
@@ -818,7 +824,7 @@ Escolha _Definido_ para ver os esboços do croqui. Para cada um, você pode edit
 
 O caminho da imagem é salvo em relação ao arquivo `.th2`.
 
-O Therion não redimensiona nem rotaciona esboços. O Mapiah avisa se a imagem está redimensionada ou rotacionada na área de desenho.
+A opção _Esboço_ salva só o nome do arquivo e a posição de uma imagem, não a escala nem a rotação dela. O Mapiah avisa se a imagem está redimensionada ou rotacionada na área de desenho, já que o Therion não vai usar essas mudanças.
 
 ### Opções em uma janela própria
 
