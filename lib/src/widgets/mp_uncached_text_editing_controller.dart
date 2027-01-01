@@ -14,7 +14,8 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 /// last text it stored: they start, or end, with the same 40 bytes. In a field
 /// alone, this works. When other texts are laid out between two keys, such as
 /// line numbers, it stored the whole file again at each key: a browser ran out
-/// of memory after about 25 keys in a file of 20,000 lines.
+/// of memory after about 25 keys in a file of 20,000 lines, and Mapiah took
+/// more than 6 GB on Linux after 60 keys in such a file.
 ///
 /// See [MPUncachedTextSpan], which puts this comparison right.
 class MPUncachedTextEditingController extends TextEditingController {
