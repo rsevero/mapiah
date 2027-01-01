@@ -11,7 +11,8 @@ const String _image = 'opensuse/tumbleweed';
 const int _unavailableStatus = 75;
 
 /// A distribution whose servers are unavailable doesn't fail the check of the
-/// Linux packages, and any other failure does.
+/// Linux packages, and any other failure does. The container gets the display
+/// of the host.
 ///
 /// Runs the real scripts with stand-ins for docker, sleep and apt-get, which
 /// write down how they are called.
@@ -86,6 +87,29 @@ exit "\${STATUSES[RUN - 1]:-\${STATUSES[-1]}}"''');
     );
     expect(count('docker run'), 1);
     expect(read('output'), isEmpty);
+  }, skip: !Platform.isLinux);
+
+  test('the container gets the display of the host', () {
+    writeProgram('Xvfb', 'echo 42');
+
+    final ProcessResult result = checkInContainer();
+
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    expect(
+      read('calls'),
+      contains(' -v /tmp/.X11-unix/X42:/host-display $_image '),
+    );
+  }, skip: !Platform.isLinux);
+
+  test('a display of the host that does not start is only a warning', () {
+    writeProgram('Xvfb', 'exit 1');
+
+    final ProcessResult result = checkInContainer();
+
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    expect(result.stdout, contains("::warning::The Xvfb of the host didn't"));
+    expect(read('calls'), isNot(contains('/host-display')));
+    expect(count('docker run'), 1);
   }, skip: !Platform.isLinux);
 
   test('a check that fails fails at once, with its status', () {

@@ -117,7 +117,7 @@ With _Test only_ unticked, the run publishes like a release: it creates (or adds
 
 ### The deb, the rpm and the tar.xz
 
-The three are made from one build by `packaging/linux/native/build_packages.sh`, the deb and the rpm with [nFPM](https://nfpm.goreleaser.com). The tar.xz has only the program, in one folder, without a menu entry, icons or file types. The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if no check fails. In the same container, with the libraries the package brought, it extracts and starts the tar.xz. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
+The three are made from one build by `packaging/linux/native/build_packages.sh`, the deb and the rpm with [nFPM](https://nfpm.goreleaser.com). The tar.xz has only the program, in one folder, without a menu entry, icons or file types. The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if no check fails. In the same container, with the libraries the package brought, it extracts and starts the tar.xz. AlmaLinux stands in for RHEL. AlmaLinux 10 has no Xvfb, so there Mapiah starts in the Xvfb of the runner, outside the container.
 
 Those of Mapiah Multiwindow are made by the same script, with `--multiwindow`, in jobs of their own with `MULTIWINDOW_FLUTTER`. They are checked alone and next to Mapiah's, so they are published only when Mapiah's could be built too. The virtual display of the check is X11, where Mapiah Multiwindow has a single window: try its several windows by hand, under Wayland.
 

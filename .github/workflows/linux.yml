@@ -325,6 +325,14 @@ jobs:
         name: ${{ env.PACKAGES }}
         path: packages
 
+    # Its Mapiah is started in the display of the runner. Not every runner
+    # comes with Xvfb.
+    - &install_xvfb
+      name: Install Xvfb, which AlmaLinux 10 doesn't have
+      if: matrix.image == 'almalinux:10'
+      shell: bash
+      run: command -v Xvfb || { sudo apt-get update && sudo apt-get install -y xvfb; }
+
     - name: Install, start and uninstall it
       id: check
       shell: bash
@@ -586,6 +594,8 @@ jobs:
       with:
         name: ${{ env.MAPIAH_PACKAGES }}
         path: mapiah-packages
+
+    - *install_xvfb
 
     - name: Install, start and uninstall it, alone and next to Mapiah
       id: check
