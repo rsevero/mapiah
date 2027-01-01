@@ -2,8 +2,18 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 2.1.0 - not yet released
+## 2.1.0 - 2027-01-01 - The [Workaholic](https://en.wikipedia.org/wiki/Workaholic) release
 
+_Released on New Year's Day, one day after 2.0.0. Some people make resolutions; others make releases._
+
+* Highlights:
+  * The project tree can show the files by folder, as they are on disk. The new button at the top of the tree, or Ctrl+Shift+B (⇧⌘B on macOS), changes the view.
+  * Finding a project's files on disk is easier: right-click a file in the project tree, or its tab, to copy its path or open its folder.
+  * Mapiah now runs on 64-bit ARM computers with Linux, such as the Raspberry Pi 5, or Windows, such as those with a Snapdragon processor.
+  * On Linux, a new `.tar.xz` download runs without installing anything.
+  * The help of the drawing editor now follows the order of the work, from the image to the areas, and explains better how to draw.
+  * Configuration files and `.th` files no longer show errors in correct `lookup` rows that start with a range or a quoted value.
+  * The scrollbar of the project tree no longer covers its buttons, and the text editor shows the whole last line of a file.
 * New features:
   * The project tree shows where the files are: resting the pointer on the name of a file shows its full path, as its tab already did. _Copy path_, in the right-click menu of the files of the tree and of the tabs, copies it. Added `t4288`. [suggested by CaverBruce, #97]
   * _Open containing folder_, in the same menus, opens the folder of the file in the system's file manager, with the file selected where the file manager can do it. Added `t4289`. [suggested by CaverBruce, #97]

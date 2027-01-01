@@ -66,16 +66,19 @@
 [X] - Rename file used in project. Done in `docs/plans/2026-12-27-rename-project-file.md`.
 [X] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
 
-## After version 2.0.0
+## Version 2.1
+[X] - Arm version for Linux: the deb, the rpm, the tar.xz and the Flatpak of Mapiah and of Mapiah Multiwindow are done. Still without one: the AppImages, as `appimage-builder` has no ARM release.
+[X] - Create arm version for Windows.
+[X] - Create a pure binary Linux release file.
+[X] - Show where the project's files are: their full path in the project tree, _Copy path_ and _Open containing folder_ in the menus of the files and of the tabs, and the project tree by folder. [suggested by CaverBruce, #97]
+
+## After version 2.1.0
 [ ] - Raster images tracing.
 [ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
 [ ] - Move the GitHub workflows that use `macos-15-intel` (`macos-tests.yml`, `macos.yml` and `build-macos.yml`) to `macos-26-intel` before August 2027, starting with `macos-tests.yml`. GitHub deprecates its macOS 15 images on 2027-08-02 and removes them on 2027-11-29, see actions/runner-images#15456. First check that the problems reported with `macos-26-intel`, such as actions/runner-images#15596 (hangs in the middle of a job), are fixed.
 [ ] - Monitor these Therion pull requests and adjust Mapiah when each one is merged, closed or changed. Check them with `gh pr view <number> -R therion/therion`, and see in which Therion release a merged one comes out:
   * [#833](https://github.com/therion/therion/pull/833), `endscrap` accepts every ID `scrap` does, such as `x.s`. Until then, Mapiah warns about these IDs on `endscrap` and leaves them out of the ones it writes (`THIDAux.isKeyword`, `TH2FileWarningKind.endscrapID`, `docs/plans/2026-12-25-rename-scrap.md`). Once released, decide from which Therion version on to write them, as older versions still stop at them, and update the warning, its texts and the help.
   * [#834](https://github.com/therion/therion/pull/834), scrap and map IDs with an apostrophe, such as `s'1`, no longer break Therion's SQL export. Until then, the exported file can't be loaded, with no error from Therion. Decide whether Mapiah should warn about these IDs, in _Rename scrap…_ for example, for the versions without the fix.
-[ ] - Mouse pointers drawn by Mapiah, starting with the one to add a point. Not before 2.0.0 is released. The trial, with the `native_mouse_cursor` package, is on the branch `feat_native_mouse_cursor_trial`. Still to do there: the tests by hand on Windows and macOS (section _Custom pointer when adding a point_ of its `docs/plans/2026-12-26-platform-changes-manual-tests-*.md`), the first macOS build with the package, and Mapiah Multiwindow, which keeps the system's pointers.
+[ ] - Mouse pointers drawn by Mapiah, starting with the one to add a point. The trial, with the `native_mouse_cursor` package, is on the branch `feat_native_mouse_cursor_trial`. Still to do there: the tests by hand on Windows and macOS (section _Custom pointer when adding a point_ of its `docs/plans/2026-12-26-platform-changes-manual-tests-*.md`), the first macOS build with the package, and Mapiah Multiwindow, which keeps the system's pointers.
 [ ] - Mouse pointers that show what Ctrl, Shift and Alt change in a click or drag, after the item above: `docs/plans/2026-12-27-modifier-mouse-pointers.md`.
 [ ] - Linux: delete the old settings files, and those of Mapiah 1.3 and earlier, only when both new files exist and can be read, once few people still use the versions that read them. See decision 4 and step 8 of `docs/plans/2026-12-25-linux-guidelines.md`.
-[X] - Arm version for Linux: the deb, the rpm, the tar.xz and the Flatpak of Mapiah and of Mapiah Multiwindow are done. Still without one: the AppImages, as `appimage-builder` has no ARM release.
-[X] - Create arm version for Windows.
-[X] - Create a pure binary Linux release file.

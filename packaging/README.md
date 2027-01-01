@@ -8,6 +8,7 @@
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
+   * If the above script is run by AI, it should show the user the output of the script.
    * This also writes the release's highlights, in English, in the Linux metainfo file, `packaging/linux/org.mapiah.mapiah.metainfo.xml`: software centers show them as what is new.
    * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
    * On Linux, Mapiah Multiwindow has a Flutter version of its own, `MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`, which the script doesn't change: it stays at 3.50.1 until a stable Flutter fixes the black windows with NVIDIA's driver ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)). Its jobs may fail without holding back Mapiah: the run is then marked as failed, and the Flatpak repository goes without Mapiah Multiwindow until the next release.
@@ -16,6 +17,7 @@
    ```bash
    dart --packages=scripts/no_packages.json scripts/publish_release_notes.dart --print
    ```
+   * If the above script is run by AI, it should show the user the output of the script.
    Then commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
