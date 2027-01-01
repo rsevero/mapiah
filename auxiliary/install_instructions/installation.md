@@ -231,10 +231,21 @@ Download the Therion installer for Windows from the [Therion downloads page](htt
 
 ### Installing Mapiah on Windows
 1. Find the latest available Mapiah version on the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
-2. Download the corresponding `.exe` file.
+2. Download the `.exe` file for your computer:
+
+   | Computer | File |
+   |---|---|
+   | Intel and AMD | `…-windows-x64.exe` |
+   | ARM, such as those with a Snapdragon processor, from version 2.1.0 on | `…-windows-arm64.exe` |
 3. Run the downloaded `.exe` and follow the installer's instructions.
 4. After installation, start Mapiah from the Start menu.
 5. In Mapiah, open the `cave.th2` file from Therion's sample data (see the "First run of Therion (test)" section below).
+
+To find out which kind your computer is, open **Settings → System → About** and look at _System type_.
+
+On ARM computers with Windows 11, the file for Intel and AMD also works, but more slowly. If you have it installed, the installer for ARM replaces it and keeps your settings.
+
+Mapiah for ARM needs the Microsoft Visual C++ runtime. If your computer doesn't have it, the installer downloads it from Microsoft, so it needs an internet connection. Without one, install [the runtime](https://aka.ms/vc14/vc_redist.arm64.exe) yourself.
 
 Microsoft Defender sometimes flags unknown programs as malware, for example as [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519) or [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430).
 

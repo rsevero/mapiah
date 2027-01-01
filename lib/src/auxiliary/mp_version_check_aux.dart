@@ -430,7 +430,7 @@ MPInstalledVersionAgeInfo? summarizeInstalledVersionAge({
 /// the AUR package, published in the AUR.
 /// [isMultiWindow] names the file of the Multiwindow build, which has an
 /// AppImage, a DMG and a Windows installer of its own. [isArm64] names the
-/// Linux file for 64-bit ARM; the other systems have one file for all.
+/// Linux or Windows file for 64-bit ARM; macOS has one file for all.
 String? releaseAssetNameForPackage({
   required MPBuildPackage package,
   required String tagName,
@@ -458,7 +458,8 @@ String? releaseAssetNameForPackage({
       '$prefix$version'
           '${isArm64 ? mpMapiahReleaseAssetTarballArm64Suffix : mpMapiahReleaseAssetTarballSuffix}',
     MPBuildPackage.windowsInstaller =>
-      '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
+      '$prefix$tagName'
+          '${isArm64 ? mpMapiahReleaseAssetWindowsInstallerArm64Suffix : mpMapiahReleaseAssetWindowsInstallerSuffix}',
     MPBuildPackage.aur || MPBuildPackage.flatpak => null,
   };
 }
