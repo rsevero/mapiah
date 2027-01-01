@@ -35,6 +35,8 @@ class THFileParser {
 
   late final Parser _statementParser;
 
+  static final Parser _lookupRowParser = GrammarUtils.lookupRow();
+
   /// The survey option that says whether the survey makes a namespace.
   static const String _namespaceOption = '-namespace';
 
@@ -138,6 +140,7 @@ class THFileParser {
 
     final List<THSurvey> surveyStack = <THSurvey>[];
     int lineIndex = 0;
+    bool isInsideLookup = false;
 
     while (lineIndex < lines.length) {
       final int startLineNumber = lineIndex + 1;
@@ -388,7 +391,15 @@ class THFileParser {
       }
 
       // Single-line statement parsing
-      final Result<dynamic> parseResult = _statementParser.parse(currentLine);
+      Result<dynamic> parseResult = _statementParser.parse(currentLine);
+
+      if (isInsideLookup && (parseResult is! Success)) {
+        parseResult = _lookupRowParser.parse(currentLine);
+      }
+      isInsideLookup = GrammarUtils.isInsideLookupAfter(
+        currentLine,
+        isInsideLookup: isInsideLookup,
+      );
 
       if (parseResult is Success) {
         final Map<String, dynamic> data =
