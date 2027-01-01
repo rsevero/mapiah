@@ -35,6 +35,10 @@ const ValueKey<String> _popupKey = ValueKey<String>(
 Finder _item(String label) =>
     find.byKey(ValueKey<String>('THTextEditorWidget|CompletionItem|$label'));
 
+/// Flutter can't simulate the numpad's Enter as Windows, whose key codes don't
+/// tell it from the other one: its key events are simulated as Linux's.
+const String _keyPlatform = 'linux';
+
 void main() {
   THTestAux.ensureTestEnvironment();
 
@@ -229,7 +233,7 @@ void main() {
 
         expect(find.byKey(_popupKey), findsOneWidget);
 
-        await tester.sendKeyEvent(key);
+        await tester.sendKeyEvent(key, platform: _keyPlatform);
         await tester.pump();
 
         expect(fieldText(tester), 'survey \n  \nendsurvey');

@@ -20,6 +20,7 @@
   * Text editor: the last line of a file is no longer partly hidden by the bottom of the window. [with CaverBruce, #92]
 * Infrastructure maintenance:
   * The tests run as Linux by default, on every computer, instead of as Android, Flutter's default, whose widgets have other sizes, keys and menus (`test/flutter_test_config.dart`). `coding-guidelines.md` says how to test what depends on the platform. Added `t4287`.
+  * `MAPIAH_TEST_PLATFORM=windows` runs the tests as Windows instead of as Linux, and the _Mapiah Windows tests_ workflow does so. All the tests now pass as both.
   * The English glossary (`docs/english_glossary.md`) was checked against the Therion Book, whose terms Mapiah now prefers. It says why where Mapiah uses another one.
   * The _Mapiah Linux_ workflow updates the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, at each release. It makes each one in a container of Arch Linux, installs, starts and uninstalls it, and pushes it to the AUR once the deb is published. _Test only_ runs do all but the push. The SSH key is in a GitHub environment that only release tags can use. See `packaging/README.md`. Added `t4283`.
   * `AGENTS.md`: the commits of the work on an issue always mention it, branches are brought up to date with a rebase when possible, and everything enters `main` with a merge commit. `scripts/task_finish.sh` now merges the task's branch with a merge commit, which mentions the issues of its commits, instead of fast-forwarding `main`.

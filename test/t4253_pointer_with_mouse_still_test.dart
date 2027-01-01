@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -42,6 +43,13 @@ const String _fixture =
 
 const Offset _overPoint = Offset(-150, 0);
 const Offset _nearPoint = Offset(-150, 20);
+
+/// The pointer over a selected element, which can be dragged: the open hand,
+/// or the four arrows on Windows, where Flutter has no open hand.
+MouseCursor get _overSelected =>
+    (defaultTargetPlatform == TargetPlatform.windows)
+    ? SystemMouseCursors.move
+    : SystemMouseCursors.grab;
 
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
@@ -97,7 +105,7 @@ void main() {
       'and comes back', (WidgetTester tester) async {
     await show(tester);
     select(<String>['p1']);
-    expect(cursorAt(_overPoint), SystemMouseCursors.grab);
+    expect(cursorAt(_overPoint), _overSelected);
 
     controller.selectionController.removeSelected();
     await tester.pump();
