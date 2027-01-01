@@ -273,7 +273,7 @@
     "description": "The label for the close button. Used on: MPErrorDialog.build, MPHelpDialogWidget.build, _MPRunTherionDialogWidgetState.build, _MPSnapTargetsWidgetState.build, TH2FileTabsPage, lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
   },
-  "cannotSplitAreaBorderLine": "Cannot split a line that is part of an area border",
+  "cannotSplitAreaBorderLine": "Cannot split a border line of an area",
   "@cannotSplitAreaBorderLine": {
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
@@ -3366,9 +3366,9 @@
     "description": "Shown at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11: in a dialog at most once every 24 hours, and otherwise at the bottom of the window. Used on: MPDialogAux.showSingleWindowNotice",
     "type": "text"
   },
-  "noCoincidingLineExtremitiesFound": "No coinciding extremities found between selected lines",
+  "noCoincidingLineExtremitiesFound": "No coinciding ends found between selected lines",
   "@noCoincidingLineExtremitiesFound": {
-    "description": "Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
+    "description": "Snackbar message shown when joining lines at coinciding ends finds no joinable ends. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
   },
   "noLinesAtCrossingsFound": "No crossings found between selected lines",
@@ -5583,9 +5583,9 @@
     "description": "Title of the interactive line simplification dialog. Used on: MPInteractiveLineSimplificationDialogWidget",
     "type": "text"
   },
-  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding extremities",
+  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding ends",
   "@th2FileEditPageJoinLinesAtCoincidingExtremities": {
-    "description": "Tooltip for the join lines at coinciding extremities FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
+    "description": "Tooltip for the join lines at coinciding ends FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
   "th2FileEditPageLoadImageButton": "Load image",

@@ -358,7 +358,7 @@ abstract class AppLocalizations {
   /// Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///
   /// In en, this message translates to:
-  /// **'Cannot split a line that is part of an area border'**
+  /// **'Cannot split a border line of an area'**
   String get cannotSplitAreaBorderLine;
 
   /// Written in the terminal by mapiah --help. The options stay as they are; the descriptions are in one column
@@ -3957,10 +3957,10 @@ abstract class AppLocalizations {
   /// **'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.'**
   String get multiWindowSingleWindowNotice;
 
-  /// Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
+  /// Snackbar message shown when joining lines at coinciding ends finds no joinable ends. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///
   /// In en, this message translates to:
-  /// **'No coinciding extremities found between selected lines'**
+  /// **'No coinciding ends found between selected lines'**
   String get noCoincidingLineExtremitiesFound;
 
   /// Snackbar message shown when split lines at crossings finds no intersections. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
@@ -6191,10 +6191,10 @@ abstract class AppLocalizations {
   /// **'Interactive simplify lines'**
   String get th2FileEditPageInteractiveSimplifyLinesTitle;
 
-  /// Tooltip for the join lines at coinciding extremities FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
+  /// Tooltip for the join lines at coinciding ends FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Join lines at coinciding extremities'**
+  /// **'Join lines at coinciding ends'**
   String get th2FileEditPageJoinLinesAtCoincidingExtremities;
 
   /// The label for the load image button. Used on: none

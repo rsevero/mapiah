@@ -8,6 +8,7 @@ The translations start from the English texts, so each term here is one concept 
 
 ## Rules
 
+* Prefer the terms of the [Therion Book](https://therion.speleo.sk/downloads/thbook.pdf) for everything Therion also has. When Mapiah uses another term, its row here says why.
 * Address the user as _you_. Prefer short sentences and everyday words: many users are cavers who know surveying, not computing.
 * Buttons, menu entries and undo descriptions start with a verb: _Add point_. Instructions to the user use the imperative: _Click a tab_.
 * Use sentence case: _Save as_, not _Save As_. This includes symbol names: _Water flow_.
@@ -22,14 +23,17 @@ The translations start from the English texts, so each term here is one concept 
 | Term | Meaning | Don't use |
 |---|---|---|
 | area | a surface of a scrap, limited by border lines | |
-| area border | a line that limits an area | |
+| area border | the reference, by its ID, that an area has to one of its border lines | |
+| attribute | a custom attribute, `-attr`, with a name and a value the user chooses; for the rest, _option_ | |
+| border line | a line that limits an area | |
 | centreline | the survey data; `centreline` when it means the Therion command | centerline |
 | configuration file | the file Therion is run with, whatever its name; `thconfig` only for a file with that name | THConfig, THConfig file |
 | control point | a point that shapes a Bézier curve segment and isn't on the line | handle |
-| element | a point, a line or an area; a scrap is named apart | object |
+| coordinate system | the system the coordinates of a station are in; `cs` when it means the Therion command | |
+| element | a point, a line or an area; a scrap is named apart. The Therion Book has no word for only these three: it says _object_, which also covers surveys, scraps and others | object, for only these three |
+| end (of a line) | the first or the last point of a whole line; _start_ and _end_ where the two are told apart | extremity, end point, endpoint |
 | end point | a line point, only where it is told apart from the control points of its segment | endpoint |
 | equate (stations) | to say that stations are the same point; `equate` when it means the Therion command | |
-| extremity | the first or the last point of a whole line | end point, endpoint |
 | fix (a station) | to give a station its coordinates; `fix` when it means the Therion command | |
 | ID | the name that identifies an element, scrap, survey or map in Therion; plural _IDs_. `-id` when it means the option | id, THID, identifier |
 | item (of a join) | a scrap, a point or a line that a `join` connects | |
@@ -38,8 +42,8 @@ The translations start from the English texts, so each term here is one concept 
 | line | a line of a scrap; _line of the file_ or _line of text_ where it could be taken for one | |
 | line point | a point a line goes through | node, vertex |
 | line segment | the part of a line between two consecutive line points | |
+| object | anything Therion identifies by an ID or a name, as in the Therion Book: a survey, centreline, scrap, map, station, point, line or area | |
 | option | a setting of an element, such as `-clip`; a _setting_ is Mapiah's | |
-| root file | the file a project is opened from: a configuration file or a `.th` file | root configuration |
 | scrap | a piece of the drawing; `scrap` when it means the Therion command | |
 | shot | a measured leg between two stations | |
 | sketch | the image a scrap's `-sketch` option names | |
@@ -51,7 +55,7 @@ The translations start from the English texts, so each term here is one concept 
 | Term | Meaning | Don't use |
 |---|---|---|
 | broken file | a file with errors that keep Mapiah from showing it on the canvas | corrupt file |
-| canvas | the part of the window where the drawing is shown and edited | drawing area |
+| canvas | the part of the window where the drawing is shown and edited. The Therion Book calls it _drawing area_ in XTherion, too close to _area_, the element | drawing area |
 | cursor | the text cursor; for the mouse, _pointer_ | |
 | delete | to take an element, or a file, out of existence | erase |
 | default button | the button of a dialog that Enter presses | primary button |
@@ -59,7 +63,7 @@ The translations start from the English texts, so each term here is one concept 
 | disabled | shown but not usable | grayed out |
 | drawing | what a `.th2` file holds | |
 | file name | the name of a file, in two words | filename |
-| image | a picture shown under the drawing, including `.xvi` files | background |
+| image | a picture shown under the drawing, including `.xvi` files; the Therion Book's _background image_, shortened | background |
 | junk lines | the parts of a `.th2` file that add nothing to the drawing: lines with fewer than two points, areas without a border and repeated line points | |
 | loupe | the magnified view of the canvas around the pointer | magnifier |
 | menu bar | on macOS, the menus at the top of the screen | |
@@ -68,8 +72,9 @@ The translations start from the English texts, so each term here is one concept 
 | project tree | the tree of files, surveys, scraps and elements at the side of the window | sidebar, element tree |
 | remove | to take something out of a list, a selection or a project, without deleting it | |
 | right-click menu | the menu a right-click opens | context menu |
+| root file | the file a project is opened from: a configuration file or a `.th` file | root configuration |
 | row | an entry of the project tree | node |
-| run (Therion) | to start Therion on the project | compile |
+| run (Therion) | to start Therion on the project, the usual term of the Therion Book, which also says _compile_, mostly for XTherion | compile |
 | setting | a choice of Mapiah's settings page | preference |
 | tab | an open file at the top of the window | |
 | text mode | editing a `.th2` file as text | |

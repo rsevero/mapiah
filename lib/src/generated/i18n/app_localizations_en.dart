@@ -184,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannotSplitAreaBorderLine =>
-      'Cannot split a line that is part of an area border';
+      'Cannot split a border line of an area';
 
   @override
   String get commandLineHelp =>
@@ -2229,7 +2229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCoincidingLineExtremitiesFound =>
-      'No coinciding extremities found between selected lines';
+      'No coinciding ends found between selected lines';
 
   @override
   String get noLinesAtCrossingsFound =>
@@ -3745,7 +3745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageJoinLinesAtCoincidingExtremities =>
-      'Join lines at coinciding extremities';
+      'Join lines at coinciding ends';
 
   @override
   String get th2FileEditPageLoadImageButton => 'Load image';
