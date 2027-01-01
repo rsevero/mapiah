@@ -34,6 +34,7 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_find_bar_widget.dart';
+import 'package:mapiah/src/widgets/mp_uncached_text_editing_controller.dart';
 import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
@@ -288,7 +289,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     /// A valid selection from the start: focusing a field whose selection
     /// is invalid puts the cursor at the end of the text.
-    _textEditingController = TextEditingController.fromValue(
+    _textEditingController = MPUncachedTextEditingController.fromValue(
       TextEditingValue(
         text: _buffer.content,
         selection: const TextSelection.collapsed(offset: 0),

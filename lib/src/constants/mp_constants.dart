@@ -1887,6 +1887,10 @@ const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
 /// layout; it interpolates the others.
 const int mpTextEditorOverviewRulerMaxLineSamples = 512;
 
+/// How many bytes at the start of two texts the `ParagraphCache` of Skia
+/// compares to tell a text being typed (its `NOCACHE_PREFIX_LENGTH`).
+const int mpParagraphCacheComparedLength = 40;
+
 /// Above this many lines, the overview ruler compares the text with the
 /// saved one only after the text stops changing for
 /// [mpTextEditorReparseDebounceMilliseconds].
