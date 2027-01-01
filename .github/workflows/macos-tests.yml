@@ -48,6 +48,10 @@ jobs:
 
       # In shards, one per processor (see scripts/test_fast.sh).
       - name: Run tests
+        env:
+          # As macOS, not as Linux, their default (see
+          # test/flutter_test_config.dart).
+          MAPIAH_TEST_PLATFORM: macos
         run: scripts/test_fast.sh
 
       # The tests of the experimental Mapiah Multiwindow build, with its

@@ -157,6 +157,9 @@ jobs:
         shell: bash
         env:
           TEST_FAST_REPORT: test-results/flutter.json
+          # As macOS, not as Linux, their default (see
+          # test/flutter_test_config.dart).
+          MAPIAH_TEST_PLATFORM: macos
         run: |
           if grep -qs TEST_FAST_REPORT scripts/test_fast.sh; then
             scripts/test_fast.sh
