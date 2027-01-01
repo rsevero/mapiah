@@ -257,14 +257,18 @@ List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
       continue;
     }
 
+    /// A whole character: one outside the Basic Multilingual Plane, such as
+    /// an emoji, has two code units, and Flutter draws each half as �.
+    final int charLength = String.fromCharCode(remaining.runes.first).length;
+
     tokens.add(
       THTextEditorToken(
         start: lineStartOffset + index,
-        end: lineStartOffset + index + 1,
+        end: lineStartOffset + index + charLength,
         type: THTextEditorTokenType.plain,
       ),
     );
-    index++;
+    index += charLength;
   }
 
   return tokens;

@@ -192,6 +192,50 @@ void main() {
       expect(tokenizeTherionText(''), isEmpty);
     });
 
+    test('a character of two UTF-16 code units is never split', () {
+      for (final String source in <String>[
+        '😀',
+        'survey 😀 x',
+        'survey 😀😀',
+        'a😀b',
+        '-😀',
+        '12😀 3',
+        '[😀]',
+        '"😀" # 😀',
+      ]) {
+        for (final THTextEditorLanguage language
+            in THTextEditorLanguage.values) {
+          final Set<int> characterStarts = <int>{source.length};
+          int offset = 0;
+
+          for (final int rune in source.runes) {
+            characterStarts.add(offset);
+            offset += String.fromCharCode(rune).length;
+          }
+
+          for (final THTextEditorToken token in tokenizeTherionText(
+            source,
+            language: language,
+          )) {
+            expect(
+              characterStarts,
+              containsAll(<int>[token.start, token.end]),
+              reason: '$language $source',
+            );
+          }
+        }
+      }
+
+      expect(
+        tokenizeTherionText('😀 x').first,
+        const THTextEditorToken(
+          start: 0,
+          end: 2,
+          type: THTextEditorTokenType.plain,
+        ),
+      );
+    });
+
     test('a range gives the tokens the whole text has in its lines', () {
       const String source =
           'encoding utf-8\r\n'
