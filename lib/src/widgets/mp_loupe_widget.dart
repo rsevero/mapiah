@@ -42,6 +42,9 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
       ValueNotifier<MPMagnifiedArea>(_currentMagnifiedArea());
   late final ReactionDisposer _disposeMagnifiedAreaReaction;
 
+  /// Where the pointer was in the last update of the grip's drag.
+  Offset _gripDragPosition = Offset.zero;
+
   @override
   void initState() {
     super.initState();
@@ -112,6 +115,21 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
     );
   }
 
+  void _onGripDragStart(DragStartDetails details) {
+    _gripDragPosition = details.globalPosition;
+    th2FileEditController.performStartLoupeDrag();
+  }
+
+  /// Uses the pointer's position, not [DragUpdateDetails.delta]: on macOS,
+  /// Flutter counts the move that starts the drag twice when another one
+  /// comes in the same frame.
+  void _onGripDragUpdate(DragUpdateDetails details) {
+    final Offset delta = details.globalPosition - _gripDragPosition;
+
+    _gripDragPosition = details.globalPosition;
+    th2FileEditController.performUpdateLoupeDrag(delta);
+  }
+
   /// The tab on the loupe's top edge that drags it, and puts it back in its
   /// default place on a double click.
   Widget _buildGrip(BuildContext context) {
@@ -130,9 +148,8 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
           // The loupe follows the pointer from where it went down, not from
           // where the drag was recognized.
           dragStartBehavior: DragStartBehavior.down,
-          onPanStart: (_) => th2FileEditController.performStartLoupeDrag(),
-          onPanUpdate: (DragUpdateDetails details) =>
-              th2FileEditController.performUpdateLoupeDrag(details.delta),
+          onPanStart: _onGripDragStart,
+          onPanUpdate: _onGripDragUpdate,
           onPanEnd: (_) => th2FileEditController.performEndLoupeDrag(),
           onPanCancel: th2FileEditController.performEndLoupeDrag,
           onDoubleTap: th2FileEditController.performResetLoupePosition,

@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -105,10 +106,10 @@ void main() {
     expect(await tester.sendKeyUpEvent(LogicalKeyboardKey.keyY), isFalse);
 
     /// With nothing to undo, Ctrl+Z does nothing.
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ), isFalse);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pumpAndSettle();
   });
 
@@ -122,12 +123,12 @@ void main() {
     );
 
     expect(searchField, findsNothing);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyF), isTrue);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyF);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
     await tester.pumpAndSettle();
 
     expect(searchField, findsOneWidget);

@@ -128,7 +128,14 @@ void main() {
         activeFilename: general.mainWindow.activeFilename,
         hasUnsavedFiles: true,
       ));
-      expect(MPWindowTitleAux.titleFor(main), endsWith('b.th - Mapiah'));
+      expect(
+        MPWindowTitleAux.titleFor(main),
+        endsWith(
+          defaultTargetPlatform == TargetPlatform.macOS
+              ? 'b.th'
+              : 'b.th - Mapiah',
+        ),
+      );
     });
 
     test('is of the window that has the file', () {

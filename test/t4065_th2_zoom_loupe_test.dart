@@ -668,6 +668,7 @@ void main() {
 
         await settleGripTimers(tester);
       },
+      variant: TargetPlatformVariant.desktop(),
     );
 
     testWidgets('dragging past the edges keeps the loupe inside', (

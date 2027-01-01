@@ -15,6 +15,7 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -132,10 +133,10 @@ void main() {
           );
 
           /// Send Ctrl+V to the focused widget — must be delivered to file B.
-          await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+          await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
           await tester.sendKeyDownEvent(LogicalKeyboardKey.keyV);
           await tester.sendKeyUpEvent(LogicalKeyboardKey.keyV);
-          await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+          await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
           await tester.pumpAndSettle();
 
           /// File B should now have two scraps: the original 'scrap-1' and

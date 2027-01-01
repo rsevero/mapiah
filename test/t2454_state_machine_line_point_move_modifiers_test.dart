@@ -18,6 +18,7 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -235,7 +236,7 @@ void main() {
         MPTH2FileEditStateType.movingSingleControlPoint,
       );
       MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
-        LogicalKeyboardKey.controlLeft,
+        MPShortcutTestAux.mainModifier,
       };
 
       final Offset dragEndCanvasPosition =

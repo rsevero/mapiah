@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -17,6 +18,7 @@ import 'package:mapiah/src/painters/types/mp_selection_handle_type.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -240,9 +242,12 @@ void main() {
 
         controller.undo();
 
-        MPInteractionAux.debugPressedKeysOverride = {
-          LogicalKeyboardKey.controlLeft,
-        };
+        /// The line is the same after this mirror: the undo count tells it
+        /// was done.
+        final int undoCount = controller.undoCount;
+
+        MPInteractionAux.debugPressedKeysOverride =
+            MPShortcutTestAux.modifiersOf(MPShortcut.mirrorVertically);
 
         try {
           controller.stateController.onKeyDownEvent(
@@ -256,6 +261,7 @@ void main() {
           MPInteractionAux.debugPressedKeysOverride = null;
         }
 
+        expect(controller.undoCount, greaterThan(undoCount));
         expectLineMatchesTransformedPoints(
           controller: controller,
           line: line,
