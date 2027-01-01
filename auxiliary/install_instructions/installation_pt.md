@@ -165,7 +165,7 @@ O Mapiah não é adicionado ao menu de aplicativos, e um duplo clique em um arqu
 Para atualizar, extraia o arquivo da nova versão e apague a pasta antiga. As suas configurações ficam em outro lugar e são mantidas.
 
 #### Mapiah Multiwindow (experimental)
-O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah. Abrir várias janelas requer uma sessão Wayland: no X11 ele funciona com uma única janela, como o Mapiah. No Linux, ele é só para computadores Intel e AMD de 64 bits.
+O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah. Abrir várias janelas requer uma sessão Wayland: no X11 ele funciona com uma única janela, como o Mapiah. Em computadores ARM de 64 bits com Linux, ele está disponível a partir da versão 2.1.0, como Flatpak, deb, rpm ou tar.xz.
 
 Um duplo clique em um arquivo do Therion continua abrindo o Mapiah, não o Mapiah Multiwindow.
 

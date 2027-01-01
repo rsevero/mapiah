@@ -38,6 +38,7 @@ void main() {
     expect(manifest, contains('app-id: org.mapiah.mapiah_multiwindow\n'));
     expect(manifest, contains('--release --flavor multiwindow '));
     expect(manifest, contains('linux/x64/multiwindow/release/bundle'));
+    expect(manifest, contains('linux/arm64/multiwindow/release/bundle'));
     expect(manifest, contains('tag: 1.2.3\n'));
     expect(manifest, isNot(contains('mime.xml')));
     expect(manifest, isNot(contains('/org.mapiah.mapiah.png')));

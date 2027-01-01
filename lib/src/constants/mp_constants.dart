@@ -1315,8 +1315,6 @@ const String mpMapiahFlatpakVersionMarkerURL =
 const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
     'https://flatpak.mapiah.org/mapiah_multiwindow_version.json';
 // The same for the Flatpaks for 64-bit ARM, which a release may also lack.
-// There is none of the Multiwindow build yet: without its file, Mapiah tells
-// about no new version.
 const String mpMapiahFlatpakVersionMarkerArm64URL =
     'https://flatpak.mapiah.org/mapiah_version_aarch64.json';
 const String mpMapiahMultiWindowFlatpakVersionMarkerArm64URL =

@@ -322,6 +322,7 @@ void main() {
           (false, false, 'mapiah_version.json'),
           (false, true, 'mapiah_version_aarch64.json'),
           (true, false, 'mapiah_multiwindow_version.json'),
+          (true, true, 'mapiah_multiwindow_version_aarch64.json'),
         ]) {
       expect(
         flatpakVersionMarkerURL(isMultiWindow: isMultiWindow, isArm64: isArm64),

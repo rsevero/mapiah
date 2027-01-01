@@ -159,6 +159,12 @@ cp -r . "\$TARGET"
           'x86_64',
           mpMapiahReleaseAssetTarballSuffix,
         ),
+        (
+          true,
+          '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix',
+          'aarch64',
+          mpMapiahReleaseAssetTarballArm64Suffix,
+        ),
       ]) {
     test(
       'the ${prefix}tar.xz made on $machine has the program in one folder, ready to run',
