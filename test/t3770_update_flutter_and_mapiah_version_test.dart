@@ -91,6 +91,11 @@ flutter: "3.44.6"
     expect(changelogReleaseDate(changelog, '1.7.0'), '2026-12-24');
     expect(changelogReleaseDate(changelog, '1.8.0'), isNull);
     expect(changelogReleaseDate(changelog, '1.7'), isNull);
+    // A release without a name.
+    expect(
+      changelogReleaseDate('## 1.9.0 - 2027-01-02\n\n## 1.8.0', '1.9.0'),
+      '2027-01-02',
+    );
     expect('<release '.allMatches(updated), hasLength(1));
     expect(updated, contains('version="9.8.7" date="2030-01-02"'));
     expect(
