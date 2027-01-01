@@ -30,12 +30,15 @@ SECOND="${2:+$(realpath "$2")}"
 SECONDS_RUNNING=15
 # The status for unavailable repositories, which check_in_container.sh knows.
 UNAVAILABLE=75
+# The socket of the display of the host, if check_in_container.sh offers it.
+HOST_DISPLAY=/host-display
 . /etc/os-release
 echo "== $PRETTY_NAME: $(basename "$FIRST")${SECOND:+ and $(basename "$SECOND")} =="
 
 # DISPLAY_PACKAGES has only the virtual display and the software drivers: a
 # library Mapiah needs must come with its package, or this check would hide
-# that it is missing. TAR_PACKAGES has what extracts a tar.xz.
+# that it is missing. Xvfb comes first: start_display installs only the others
+# when the distribution doesn't have it. TAR_PACKAGES has what extracts a tar.xz.
 #
 # refresh only reads the repositories, apart from installing: the package
 # managers end with the same status for a server that fails and for a package
@@ -113,15 +116,24 @@ check_files() {
 # Whether there is a display to start Mapiah in: empty until it is known.
 HAS_DISPLAY=
 start_display() {
+  export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
+  unset WAYLAND_DISPLAY XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME
   if ! add "${DISPLAY_PACKAGES[@]}" 2> /dev/null; then
-    # RHEL 10 and its clones have no Xvfb.
-    echo "::warning::$PRETTY_NAME has no Xvfb: not started."
-    HAS_DISPLAY=false
+    # RHEL 10 and its clones have no Xvfb: use the one of the host.
+    if [[ ! -S "$HOST_DISPLAY" ]]; then
+      echo "::warning::$PRETTY_NAME has no Xvfb, nor has the host: not started."
+      HAS_DISPLAY=false
+      return
+    fi
+    add "${DISPLAY_PACKAGES[@]:1}"
+    mkdir -p /tmp/.X11-unix
+    ln -s "$HOST_DISPLAY" /tmp/.X11-unix/X99
+    export DISPLAY=:99
+    HAS_DISPLAY=true
+    echo "$PRETTY_NAME has no Xvfb: using the one of the host."
     return
   fi
   HAS_DISPLAY=true
-  export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
-  unset WAYLAND_DISPLAY XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME
   # Xvfb picks a free display and writes its number once it is ready.
   Xvfb -displayfd 3 -screen 0 1280x800x24 3> /tmp/display > /dev/null 2>&1 &
   DISPLAY_PROCESS=$!
