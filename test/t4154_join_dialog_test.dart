@@ -604,6 +604,9 @@ void main() {
         expect(textOf(tester, 0), name);
         expect(textOf(tester, 1), isEmpty);
 
+        /// The suggestions of the empty field cover the button.
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
         await tester.tap(byKey('MPJoinDialogCancel'));
         await tester.pumpAndSettle();
         expect(find.byType(MPJoinDialogWidget), findsNothing);
