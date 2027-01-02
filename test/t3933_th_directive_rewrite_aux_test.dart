@@ -28,24 +28,30 @@ String _canonical(String path) =>
     THProjectPathResolver.canonicalize(p.absolute(path));
 
 /// A move in a project whose files all exist. The file rewritten is taken
-/// for the root one, so its `source` lines start from its own folder.
+/// for the root one, so its `source` lines start from its own folder. Therion
+/// knows [namesWithDirectory] by a name with a folder, before the move, and
+/// [newNamesWithDirectory] after it.
 THDirectiveMove _move({
   required String oldPath,
   required String newPath,
   required String oldRootPath,
   required String newRootPath,
+  List<String> namesWithDirectory = const <String>[],
+  List<String> newNamesWithDirectory = const <String>[],
 }) {
-  THIncludePathResolver resolver(String rootPath) => THIncludePathResolver(
-    projectRootDirectory: p.dirname(rootPath),
-    fileExists: (String path) => true,
-  );
+  THIncludePathResolver resolver(String rootPath, List<String> names) =>
+      THIncludePathResolver(
+        projectRootDirectory: p.dirname(rootPath),
+        fileExists: (String path) => true,
+        namesWithDirectory: names,
+      );
 
   return THDirectiveMove(
     oldPath: oldPath,
     newPath: newPath,
     newRootPath: newRootPath,
-    oldResolver: resolver(oldRootPath),
-    newResolver: resolver(newRootPath),
+    oldResolver: resolver(oldRootPath, namesWithDirectory),
+    newResolver: resolver(newRootPath, newNamesWithDirectory),
   );
 }
 
@@ -112,6 +118,31 @@ int _rewriteIncomingDataDirectives({
     newRootPath: _canonical(dependentAbsolutePath),
   ),
 );
+
+/// Rewrites [dataFile], a .th file at `/project/sub.th` that moves to
+/// `/project/other/sub.th`, where its name has a folder. It had one before too
+/// when [hadDirectory].
+int _rewriteMovedIncludedData({
+  required THDataFile dataFile,
+  required bool hadDirectory,
+}) {
+  final String from = _canonical('/project/sub.th');
+  final String to = _canonical('/project/other/sub.th');
+  final String root = _canonical('/project/thconfig');
+
+  return THDirectiveRewriteAux.rewriteDataDirectives(
+    dataFile: dataFile,
+    canonicalPath: from,
+    move: _move(
+      oldPath: from,
+      newPath: to,
+      oldRootPath: root,
+      newRootPath: root,
+      namesWithDirectory: <String>[if (hadDirectory) from],
+      newNamesWithDirectory: <String>[to],
+    ),
+  );
+}
 
 void main() {
   group('THDirectiveRewriteAux own-outgoing (config)', () {
@@ -409,6 +440,40 @@ void main() {
       },
     );
 
+    test('writes ./ before a file name only where there was one, or a '
+        'folder', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        'input cave.thconfig\n'
+        'input "cave.thconfig"\n'
+        'input ./cave.thconfig\n'
+        'input sub/../cave.thconfig\n'
+        'source\n'
+        '  input cave.thconfig\n'
+        '  input ./cave.thconfig\n'
+        'endsource\n',
+      );
+
+      final int count = _rewriteIncomingConfigDirectives(
+        dependentConfigFile: configFile,
+        dependentAbsolutePath: '/project/root.thconfig',
+        oldTargetCanonicalPath: _canonical('/project/cave.thconfig'),
+        newTargetCanonicalPath: _canonical('/project/new.thconfig'),
+      );
+
+      expect(count, 6);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        'input new.thconfig\n'
+        'input new.thconfig\n'
+        'input ./new.thconfig\n'
+        'input ./new.thconfig\n'
+        'source\n'
+        '  input new.thconfig\n'
+        '  input ./new.thconfig\n'
+        'endsource\n',
+      );
+    });
+
     test('keeps an absolute reference to the moved target absolute', () {
       final THConfigFile dependentConfigFile = THConfigFile(
         lineEnding: '\n',
@@ -481,6 +546,40 @@ void main() {
         expect((survey.children[0] as THImport).filePath, '../scraps/plan.th2');
       },
     );
+  });
+
+  group('THDirectiveRewriteAux absolute paths of a file whose name has a '
+      'folder after the move', () {
+    /// An absolute path on every platform, as Therion files write it.
+    String absolute(String path) =>
+        MPDirectoryAux.forwardSlashPath(_canonical(path));
+
+    test('become relative in an input line that Therion read before, and stay '
+        'in the others', () {
+      final String import = 'import ${absolute('/project/plan.th2')} # plan\n';
+      final String text =
+          'input ${absolute('/project/b.th')} # b\n'
+          '$import';
+      final THDataFile dataFile = THFileParser().parseString(text);
+
+      expect(
+        _rewriteMovedIncludedData(dataFile: dataFile, hadDirectory: false),
+        1,
+      );
+      expect(
+        THFileWriter().serialize(dataFile),
+        'input ../b.th # b\n'
+        '$import',
+      );
+
+      final THDataFile unreadDataFile = THFileParser().parseString(text);
+
+      expect(
+        _rewriteMovedIncludedData(dataFile: unreadDataFile, hadDirectory: true),
+        0,
+      );
+      expect(THFileWriter().serialize(unreadDataFile), text);
+    });
   });
 
   group('THDirectiveRewriteAux incoming (data)', () {

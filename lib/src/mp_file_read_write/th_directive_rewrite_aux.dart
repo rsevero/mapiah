@@ -22,6 +22,11 @@ import 'package:path/path.dart' as p;
 /// of the project find their files before and after it. All the paths are
 /// canonical ones.
 class THDirectiveMove {
+  /// The only folder separator Therion knows, on every platform.
+  static const String _folderSeparator = '/';
+
+  static const String _currentFolderPrefix = './';
+
   final String oldPath;
   final String newPath;
 
@@ -42,7 +47,11 @@ class THDirectiveMove {
 
   /// The path the [command] line of the file at [includingPath] must have to
   /// go on reading the same file, the moved one in its new place. Null when
-  /// [rawPath] already does. An absolute path stays absolute.
+  /// [rawPath] already does, and when Therion couldn't read it before the move
+  /// either. An absolute path stays absolute as long as Therion reads it.
+  ///
+  /// [newResolver] records the file the line reads, so ask for the lines of a
+  /// file before those of the files it reads.
   String? newRawPathOf({
     required THIncludeCommand command,
     required String rawPath,
@@ -50,7 +59,15 @@ class THDirectiveMove {
   }) {
     final String newIncludingPath = _movedPath(includingPath);
 
-    return _newRawPath(
+    String targetAfterMove(String path, THIncludePathResolver resolver) =>
+        THIncludeLinesAux.targetPathOf(
+          command: command,
+          rawPath: path,
+          includingPath: newIncludingPath,
+          resolver: resolver,
+        );
+
+    final String? newRawPath = _newRawPath(
       rawPath: rawPath,
       target: THIncludeLinesAux.targetPathOf(
         command: command,
@@ -58,20 +75,23 @@ class THDirectiveMove {
         includingPath: includingPath,
         resolver: oldResolver,
       ),
-      targetAfterMove: () => THIncludeLinesAux.targetPathOf(
-        command: command,
-        rawPath: rawPath,
-        includingPath: newIncludingPath,
-        resolver: newResolver,
-      ),
+      targetAfterMove: (String path) =>
+          targetAfterMove(path, _copyOfNewResolver()),
       referencePath: (command == THIncludeCommand.source)
           ? newRootPath
           : newIncludingPath,
+      wasAbsolutePathRead: () =>
+          (command == THIncludeCommand.source) ||
+          !oldResolver.namesWithDirectory.contains(includingPath),
     );
+
+    targetAfterMove(newRawPath ?? rawPath, newResolver);
+
+    return newRawPath;
   }
 
   /// Like [newRawPathOf], for an `import` line, which is read from the
-  /// folder of its file.
+  /// folder of its file, or by its absolute path.
   String? newImportPathOf({
     required String rawPath,
     required String includingPath,
@@ -81,10 +101,20 @@ class THDirectiveMove {
     return _newRawPath(
       rawPath: rawPath,
       target: _importTarget(rawPath, includingPath),
-      targetAfterMove: () => _importTarget(rawPath, newIncludingPath),
+      targetAfterMove: (String path) => _importTarget(path, newIncludingPath),
       referencePath: newIncludingPath,
+      wasAbsolutePathRead: () => true,
     );
   }
+
+  /// A copy of [newResolver] to try a path with: resolving one records the
+  /// file it leads to, even when the line gets another path in the end.
+  THIncludePathResolver _copyOfNewResolver() => newResolver.afterMove(
+    oldPath: newPath,
+    newPath: newPath,
+    isConfig: false,
+    newProjectRootDirectory: newResolver.projectRootDirectory,
+  );
 
   String _movedPath(String path) => (path == oldPath) ? newPath : path;
 
@@ -96,30 +126,69 @@ class THDirectiveMove {
         ),
       );
 
+  /// The path to write in the place of [rawPath], which led to [target], or
+  /// null to keep it. [wasAbsolutePathRead] tells whether Therion read an
+  /// absolute path in this line before the move.
   String? _newRawPath({
     required String rawPath,
     required String target,
-    required String Function() targetAfterMove,
+    required String Function(String path) targetAfterMove,
     required String referencePath,
+    required bool Function() wasAbsolutePathRead,
   }) {
     final String newTarget = _movedPath(target);
 
-    if (p.isAbsolute(rawPath)) {
-      return (newTarget == target)
-          ? null
-          : MPDirectoryAux.forwardSlashPath(newTarget);
-    }
-
-    if (targetAfterMove() == newTarget) {
+    if (targetAfterMove(rawPath) == newTarget) {
       return null;
     }
 
-    return MPDirectoryAux.forwardSlashPath(
+    if (p.isAbsolute(rawPath)) {
+      if ((newTarget == target) && !wasAbsolutePathRead()) {
+        return null;
+      }
+
+      final String newAbsolutePath = MPDirectoryAux.forwardSlashPath(newTarget);
+
+      if (targetAfterMove(newAbsolutePath) == newTarget) {
+        return newAbsolutePath;
+      }
+    }
+
+    return _relativePath(
+      rawPath: rawPath,
+      newTarget: newTarget,
+      referencePath: referencePath,
+    );
+  }
+
+  /// The path of [newTarget] from the folder of [referencePath]. A file of
+  /// that folder gets a leading `./` only when [rawPath] has a folder: with
+  /// one, Therion would no longer read the absolute `input` paths of the file
+  /// (see [THIncludePathResolver.namesWithDirectory]).
+  static String _relativePath({
+    required String rawPath,
+    required String newTarget,
+    required String referencePath,
+  }) {
+    final String relativePath = MPDirectoryAux.forwardSlashPath(
       MPDirectoryAux.relativePathFromReferencePath(
         targetPath: newTarget,
         referencePath: referencePath,
       ),
     );
+
+    if (rawPath.contains(_folderSeparator) ||
+        !relativePath.startsWith(_currentFolderPrefix)) {
+      return relativePath;
+    }
+
+    final String pathInFolder = relativePath.substring(
+      _currentFolderPrefix.length,
+    );
+
+    return pathInFolder.contains(_folderSeparator)
+        ? relativePath
+        : pathInFolder;
   }
 }
 
