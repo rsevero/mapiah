@@ -31,6 +31,8 @@ import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_config/th_config_file.dart';
+import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
@@ -2602,6 +2604,8 @@ abstract class THProjectControllerBase with Store {
   /// the lines keep reading the same files ([THDirectiveMove]). A moved
   /// configuration file, the root above all, can change where the lines of
   /// any file look for theirs; a moved data file, only those that read it.
+  /// The files either one reads can also get a name with a folder, which their
+  /// absolute `input` paths depend on, and so can those they read in turn.
   /// Operates on freshly
   /// shallow-parsed copies of each file's *effective* (pending-if-dirty)
   /// content, never on the live tree's nodes, so nothing is mutated before
@@ -2611,9 +2615,8 @@ abstract class THProjectControllerBase with Store {
     required String oldPath,
     required String newPath,
   }) async {
-    final THProjectShape ownShape = (node is THConfigFileNode)
-        ? THProjectShape.config
-        : THProjectShape.data;
+    // Read before any wait, as it must be the text of the requested revision.
+    final String ownText = fileContentsCache[oldPath] ?? '';
 
     final THIncludePathResolver resolver = includePathResolver();
     final String newRootPath = (oldPath == rootConfigPath)
@@ -2632,111 +2635,120 @@ abstract class THProjectControllerBase with Store {
       ),
     );
 
-    final THProjectFileNode ownParsedNode = await _operations.parseFileContent(
-      canonicalPath: oldPath,
-      content: fileContentsCache[oldPath] ?? '',
-      shape: ownShape,
-      sourceFilePath: oldPath,
-      lineNumber: 0,
-    );
-
-    final Uint8List destinationBytes;
-    final String destinationContent;
-
-    if (ownParsedNode is THConfigFileNode) {
-      THDirectiveRewriteAux.rewriteConfigDirectives(
-        configFile: ownParsedNode.configFile,
-        canonicalPath: oldPath,
-        move: move,
-      );
-
-      destinationContent = THConfigFileWriter().serialize(
-        ownParsedNode.configFile,
-      );
-      destinationBytes = THConfigFileWriter().serializeToBytes(
-        ownParsedNode.configFile,
-      );
-    } else if (ownParsedNode is THDataFileNode) {
-      THDirectiveRewriteAux.rewriteDataDirectives(
-        dataFile: ownParsedNode.dataFile,
-        canonicalPath: oldPath,
-        move: move,
-      );
-
-      destinationContent = THFileWriter().serialize(ownParsedNode.dataFile);
-      destinationBytes = THFileWriter().serializeToBytes(
-        ownParsedNode.dataFile,
-      );
-    } else {
-      throw StateError(
-        'THProjectController: unsupported node type '
-        '${ownParsedNode.runtimeType} for Save As rewrite.',
-      );
-    }
-
     final Map<String, String> dependentRewrittenContent = <String, String>{};
+    _THRewrittenFile? destination;
 
-    final Set<String> dependentPaths = <String>{
-      if (node is THConfigFileNode) ...writableTextFileCanonicalPaths(),
+    // The lines that read a file say whether its name has a folder, which its
+    // own lines depend on: the files that read the copy come first, and a file
+    // whose name gains a folder is read again. It gains it once, so no file is
+    // read more than twice.
+    final Set<String> waitingPaths = <String>{
       ...dependentsOf(oldPath),
-    }..remove(oldPath);
+      oldPath,
+      if (node is THConfigFileNode) ...writableTextFileCanonicalPaths(),
+    };
 
-    for (final String dependentPath in dependentPaths) {
-      final THProjectFileNode? dependentNode =
-          _nodesByCanonicalPath[dependentPath];
+    while (waitingPaths.isNotEmpty) {
+      final String path = waitingPaths.first;
 
-      if ((dependentNode is! THConfigFileNode) &&
-          (dependentNode is! THDataFileNode)) {
+      waitingPaths.remove(path);
+
+      final THProjectFileNode? fileNode = (path == oldPath)
+          ? node
+          : _nodesByCanonicalPath[path];
+
+      if ((fileNode is! THConfigFileNode) && (fileNode is! THDataFileNode)) {
         continue;
       }
 
-      final THProjectShape dependentShape = (dependentNode is THConfigFileNode)
-          ? THProjectShape.config
-          : THProjectShape.data;
+      final Set<String> namesWithDirectory =
+          move.newResolver.namesWithDirectory;
 
-      final THProjectFileNode dependentParsedNode = await _operations
-          .parseFileContent(
-            canonicalPath: dependentPath,
-            content: fileContentsCache[dependentPath] ?? '',
-            shape: dependentShape,
-            sourceFilePath: dependentPath,
-            lineNumber: 0,
-          );
+      final _THRewrittenFile rewrittenFile = await _rewriteFileAfterMove(
+        text: (path == oldPath) ? ownText : (fileContentsCache[path] ?? ''),
+        canonicalPath: path,
+        isConfig: fileNode is THConfigFileNode,
+        move: move,
+      );
 
-      final int rewrittenCount;
-      final String rewrittenContent;
-
-      if (dependentParsedNode is THConfigFileNode) {
-        rewrittenCount = THDirectiveRewriteAux.rewriteConfigDirectives(
-          configFile: dependentParsedNode.configFile,
-          canonicalPath: dependentPath,
-          move: move,
-        );
-        rewrittenContent = THConfigFileWriter().serialize(
-          dependentParsedNode.configFile,
-        );
+      if (path == oldPath) {
+        destination = rewrittenFile;
+      } else if (rewrittenFile.rewrittenCount == 0) {
+        dependentRewrittenContent.remove(path);
       } else {
-        final THDataFileNode dataDependentNode =
-            dependentParsedNode as THDataFileNode;
-
-        rewrittenCount = THDirectiveRewriteAux.rewriteDataDirectives(
-          dataFile: dataDependentNode.dataFile,
-          canonicalPath: dependentPath,
-          move: move,
-        );
-        rewrittenContent = THFileWriter().serialize(dataDependentNode.dataFile);
+        dependentRewrittenContent[path] = rewrittenFile.content;
       }
 
-      if (rewrittenCount > 0) {
-        dependentRewrittenContent[dependentPath] = rewrittenContent;
-      }
+      waitingPaths.addAll(
+        move.newResolver.namesWithDirectory
+            .difference(namesWithDirectory)
+            .map((String name) => (name == newPath) ? oldPath : name),
+      );
+    }
+
+    if (destination == null) {
+      throw StateError(
+        'THProjectController: unsupported node type '
+        '${node.runtimeType} for Save As rewrite.',
+      );
     }
 
     return _THSaveAsRewritePlan(
-      destinationBytes: destinationBytes,
-      destinationContent: destinationContent,
+      destinationBytes: destination.toBytes(),
+      destinationContent: destination.content,
       dependentRewrittenContent: dependentRewrittenContent,
     );
+  }
+
+  /// Parses [text], of the file at [canonicalPath], a configuration file when
+  /// [isConfig] and a `.th` file otherwise, and writes it again with the paths
+  /// that [move] changes.
+  Future<_THRewrittenFile> _rewriteFileAfterMove({
+    required String text,
+    required String canonicalPath,
+    required bool isConfig,
+    required THDirectiveMove move,
+  }) async {
+    final THProjectFileNode parsedNode = await _operations.parseFileContent(
+      canonicalPath: canonicalPath,
+      content: text,
+      shape: isConfig ? THProjectShape.config : THProjectShape.data,
+      sourceFilePath: canonicalPath,
+      lineNumber: 0,
+    );
+
+    switch (parsedNode) {
+      case THConfigFileNode(:final THConfigFile configFile):
+        final int rewrittenCount =
+            THDirectiveRewriteAux.rewriteConfigDirectives(
+              configFile: configFile,
+              canonicalPath: canonicalPath,
+              move: move,
+            );
+
+        return (
+          content: THConfigFileWriter().serialize(configFile),
+          rewrittenCount: rewrittenCount,
+          toBytes: () => THConfigFileWriter().serializeToBytes(configFile),
+        );
+      case THDataFileNode(:final THDataFile dataFile):
+        final int rewrittenCount = THDirectiveRewriteAux.rewriteDataDirectives(
+          dataFile: dataFile,
+          canonicalPath: canonicalPath,
+          move: move,
+        );
+
+        return (
+          content: THFileWriter().serialize(dataFile),
+          rewrittenCount: rewrittenCount,
+          toBytes: () => THFileWriter().serializeToBytes(dataFile),
+        );
+      default:
+        throw StateError(
+          'THProjectController: unsupported node type '
+          '${parsedNode.runtimeType} for Save As rewrite.',
+        );
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -5452,6 +5464,15 @@ class _THFileRenameOutcome {
     this.overrides = const <String, THProjectContentOverride>{},
   });
 }
+
+/// A file written again after a _Save as_: its text, how many of its lines
+/// have another path, and its bytes, encoded only when asked for. The count
+/// tells whether the file changes, as writing it can also normalize its text.
+typedef _THRewrittenFile = ({
+  String content,
+  int rewrittenCount,
+  Uint8List Function() toBytes,
+});
 
 /// Staged, unmutated result of [THProjectControllerBase._buildSaveAsRewritePlan]:
 /// what to write to the destination, and what content each affected
