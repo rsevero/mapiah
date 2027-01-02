@@ -2,18 +2,23 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_recovery.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
+import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
@@ -86,6 +91,14 @@ const String _recoveredThconfig =
     'source cave.th\n'
     '# recovered\n';
 
+/// Its encoding has é, but not €.
+const String _latin1TH2 =
+    'encoding ISO8859-1\n'
+    '# Entrée\n'
+    'scrap s1\n'
+    '  point 1 1 label -text é\n'
+    'endscrap\n';
+
 /// Auto save backups plan, phase 3 (decisions 7, 8 and 11, step 5.4): the
 /// recovery choices and how each kind of backup comes back.
 void main() {
@@ -148,8 +161,9 @@ void main() {
     for (final MapEntry<MPAutosaveEntry, String> backup in backups.entries) {
       final int number = backup.key.number;
 
-      File(p.join(directory.path, '$number.backup'))
-          .writeAsStringSync(backup.value);
+      File(p.join(directory.path, '$number.backup')).writeAsBytesSync(
+        MPEncodingAux.encode(backup.value, backup.key.encoding),
+      );
       File(p.join(directory.path, '$number.json'))
           .writeAsStringSync(jsonEncode(backup.key.toJson()));
     }
@@ -165,6 +179,7 @@ void main() {
     int? modifiedMS,
     int? size,
     int backupTimeMS = 5000,
+    String encoding = 'UTF-8',
   }) {
     final FileStat? stat = originalPath.isEmpty
         ? null
@@ -178,7 +193,7 @@ void main() {
       originalPath: originalPath,
       belongsToSessionProject: inProject,
       displayName: originalPath.isEmpty ? 'new' : p.basename(originalPath),
-      encoding: 'UTF-8',
+      encoding: encoding,
       lineEnding: '\n',
       originalModifiedMS:
           modifiedMS ?? (exists ? stat.modified.millisecondsSinceEpoch : null),
@@ -187,12 +202,7 @@ void main() {
     );
   }
 
-  setUp(() async {
-    await TH2TextModeTestAux.setUp();
-    workDirectory = TH2TextModeTestAux.tempDirectory();
-    autosaveRoot = Directory(p.join(workDirectory.path, 'Autosave'))
-      ..createSync();
-    sessionCount = 0;
+  Future<void> startAutosave() async {
     autosave = MPAutosaveController(
       settingsController: locator.mpSettingsController,
       generalController: locator.mpGeneralController,
@@ -202,13 +212,49 @@ void main() {
     );
     await autosave.start();
     addTearDown(autosave.endSession);
-    addTearDown(locator.thProjectController.closeProject);
     recoverer = MPAutosaveRecoverer(
       autosaveController: autosave,
       generalController: locator.mpGeneralController,
       projectController: locator.thProjectController,
     );
+  }
+
+  setUp(() async {
+    await TH2TextModeTestAux.setUp();
+    workDirectory = TH2TextModeTestAux.tempDirectory();
+    autosaveRoot = Directory(p.join(workDirectory.path, 'Autosave'))
+      ..createSync();
+    sessionCount = 0;
+    await startAutosave();
+    addTearDown(locator.thProjectController.closeProject);
   });
+
+  /// Stops Mapiah as `kill -9` does, then starts it again: only what its
+  /// session folder held at that moment is left, without a lock.
+  Future<void> crashAndRestart() async {
+    final Map<String, Uint8List> left = <String, Uint8List>{
+      for (final File file
+          in autosave.session!.directory.listSync().whereType<File>())
+        if (p.basename(file.path) != 'session.lock')
+          p.basename(file.path): file.readAsBytesSync(),
+    };
+
+    await autosave.endSession();
+    locator.thProjectController.closeProject();
+    locator.mpGeneralController.reset();
+    sessionCount++;
+
+    final Directory dead = Directory(
+      p.join(autosaveRoot.path, '${1000 + sessionCount}-$sessionCount'),
+    )..createSync();
+
+    File(p.join(dead.path, 'session.lock')).createSync();
+    for (final MapEntry<String, Uint8List> file in left.entries) {
+      File(p.join(dead.path, file.key)).writeAsBytesSync(file.value);
+    }
+
+    await startAutosave();
+  }
 
   Future<MPAutosaveRecoveryModel> model() async =>
       MPAutosaveRecoveryModel.build(await autosave.findRecoverable());
@@ -549,6 +595,269 @@ void main() {
       );
       expect((await model()).isEmpty, isTrue);
     });
+
+    /// Adds a € to the drawing [contents], which its encoding lacks, on the
+    /// canvas or in its text. Returns its path and the text lost by a crash.
+    Future<(String, String)> openWithEuro(
+      String contents, {
+      required bool inTextMode,
+    }) async {
+      final String path = canonical(p.join(workDirectory.path, 'euro.th2'));
+
+      File(path).writeAsBytesSync(latin1.encode(contents));
+
+      final TH2FileEditController controller = locator.mpGeneralController
+          .getTH2FileEditController(filename: path);
+
+      await controller.load();
+      locator.mpGeneralController.addFileTab(path);
+
+      if (inTextMode) {
+        final TH2TextEditController session = await TH2TextModeTestAux.enter(
+          controller,
+        );
+        final String edited = session.content.replaceFirst(
+          '-text é',
+          '-text "3 €"',
+        );
+
+        TH2TextModeTestAux.edit(controller, edited);
+
+        return (path, edited);
+      }
+
+      TH2TextModeTestAux.setPointText(controller, '3 €');
+
+      return (path, controller.serializeForTextMode().$1);
+    }
+
+    for (final (String name, bool inTextMode, String contents)
+        in <(String, bool, String)>[
+          ('on the canvas', false, _latin1TH2),
+          ('in its text', true, _latin1TH2),
+          (
+            'with Windows line endings',
+            false,
+            _latin1TH2.replaceAll('\n', '\r\n'),
+          ),
+        ]) {
+      test('a drawing with a character its encoding lacks, $name, survives '
+          'two crashes, and can be corrected and saved', () async {
+        final (String path, String lost) = await openWithEuro(
+          contents,
+          inTextMode: inTextMode,
+        );
+        final Uint8List onDisk = File(path).readAsBytesSync();
+
+        expect(lost, contains('€'));
+        expect(lost, startsWith('encoding ISO8859-1'));
+        await autosave.backupNow();
+
+        for (int crash = 1; crash <= 2; crash++) {
+          await crashAndRestart();
+
+          final MPAutosaveRecoveryModel offered = await model();
+
+          expect(
+            offered.rows.single.originalState,
+            MPAutosaveOriginalState.unchanged,
+          );
+          expect((await recoverer.recover(offered)).failed, isEmpty);
+
+          final TH2FileEditController recovered = locator.mpGeneralController
+              .getTH2FileEditControllerIfExists(path)!;
+
+          expect(recovered.editMode, TH2EditMode.text);
+          expect(recovered.textEditController!.content, lost);
+          expect(recovered.hasUnsavedChanges, isTrue);
+          expect(recovered.th2File.encoding, 'ISO8859-1');
+          expect(File(path).readAsBytesSync(), onDisk);
+        }
+
+        /// The message above the text leads to the character.
+        final TH2FileEditController controller = locator.mpGeneralController
+            .getTH2FileEditControllerIfExists(path)!;
+
+        expect(
+          await controller.saveTH2File(),
+          TH2FileSaveStatus.textHasProblems,
+        );
+
+        final TH2TextDiagnostic problem =
+            controller.textApplyRejection!.diagnostics.single;
+
+        expect(problem.kind, TH2TextDiagnosticKind.unencodableCharacter);
+        expect(
+          problem.line,
+          lost.split('\n').indexWhere((String line) => line.contains('€')),
+        );
+        expect(File(path).readAsBytesSync(), onDisk);
+
+        final String corrected = lost.replaceFirst('€', 'è');
+
+        TH2TextModeTestAux.edit(controller, corrected);
+        expect(await controller.saveTH2File(), TH2FileSaveStatus.saved);
+        expect(File(path).readAsBytesSync(), latin1.encode(corrected));
+      });
+    }
+
+    test('a deleted drawing with a character its encoding lacks comes back '
+        'as a new file in that encoding', () async {
+      final (String path, String lost) = await openWithEuro(
+        _latin1TH2,
+        inTextMode: false,
+      );
+
+      await autosave.backupNow();
+      File(path).deleteSync();
+
+      /// The second time, it comes from the backup of a new file.
+      for (int crash = 1; crash <= 2; crash++) {
+        await crashAndRestart();
+        expect((await recoverer.recover(await model())).failed, isEmpty);
+
+        final TH2FileEditController controller =
+            locator.mpGeneralController.th2FileEditControllers.single;
+
+        expect(controller.th2File.isNewFile, isTrue);
+        expect(controller.textEditController!.content, lost);
+      }
+
+      /// Corrected, it is saved in the encoding its text names.
+      final TH2FileEditController controller =
+          locator.mpGeneralController.th2FileEditControllers.single;
+      final String corrected = lost.replaceFirst('€', 'è');
+
+      TH2TextModeTestAux.installPicker().result = Uri.file(path);
+      TH2TextModeTestAux.edit(controller, corrected);
+      expect(await controller.saveAsTH2File(), TH2FileSaveStatus.saved);
+      expect(File(path).readAsBytesSync(), latin1.encode(corrected));
+    });
+
+    test('a new drawing with a character its encoding lacks comes back in '
+        'that encoding', () async {
+      final TH2FileEditController controller = locator.mpGeneralController
+          .getTH2FileEditControllerForNewFile(
+            scrapTHID: 'new',
+            scrapOptions: const <THCommandOption>[],
+            encoding: 'ISO8859-1',
+          );
+
+      locator.mpGeneralController.addFileTab(controller.th2File.filename);
+
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
+      final String lost = '${session.content}# €\n';
+
+      TH2TextModeTestAux.edit(controller, lost);
+      await autosave.backupNow();
+      await crashAndRestart();
+      expect((await recoverer.recover(await model())).failed, isEmpty);
+
+      final TH2FileEditController recovered =
+          locator.mpGeneralController.th2FileEditControllers.single;
+
+      expect(recovered.th2File.isNewFile, isTrue);
+      expect(recovered.textEditController!.content, lost);
+    });
+
+    test('a backup Mapiah 1.7.0 or earlier wrote, in the encoding of the '
+        'drawing, comes back exactly', () async {
+      final String existing = canonical(
+        p.join(workDirectory.path, 'existing.th2'),
+      );
+      final String missing = canonical(
+        p.join(workDirectory.path, 'missing.th2'),
+      );
+      final String backup = _latin1TH2.replaceFirst('-text é', '-text "é è"');
+
+      File(existing).writeAsBytesSync(latin1.encode(_latin1TH2));
+
+      final Directory dead = writeDeadSession(<MPAutosaveEntry, String>{
+        entry(1, MPAutosaveEntryKind.th2, existing, encoding: 'ISO8859-1'):
+            backup,
+        entry(2, MPAutosaveEntryKind.th2Text, missing, encoding: 'ISO8859-1'):
+            backup,
+      });
+
+      /// Those versions wrote no encoding of the file.
+      for (final int number in <int>[1, 2]) {
+        final File description = File(p.join(dead.path, '$number.json'));
+        final Map<String, dynamic> json =
+            jsonDecode(description.readAsStringSync()) as Map<String, dynamic>;
+
+        json.remove('fileEncoding');
+        description.writeAsStringSync(jsonEncode(json));
+        expect(
+          File(p.join(dead.path, '$number.backup')).readAsBytesSync(),
+          latin1.encode(backup),
+        );
+      }
+
+      expect((await recoverer.recover(await model())).failed, isEmpty);
+
+      final List<TH2FileEditController> controllers = locator
+          .mpGeneralController
+          .th2FileEditControllers
+          .toList();
+
+      expect(controllers, hasLength(2));
+      for (final TH2FileEditController controller in controllers) {
+        expect(controller.textEditController!.content, backup);
+      }
+    });
+
+    /// The text of a backup, then the text and the bytes of its copy.
+    for (final (String name, String backup, String copy, List<int> bytes)
+        in <(String, String, String, List<int>)>[
+          (
+            'the encoding its text names',
+            '# Entrée\r\nencoding ISO8859-1 # été\r\nsource cave.th\r\n',
+            '# Entrée\r\nencoding ISO8859-1 # été\r\nsource cave.th\r\n',
+            latin1.encode(
+              '# Entrée\r\nencoding ISO8859-1 # été\r\nsource cave.th\r\n',
+            ),
+          ),
+          (
+            'UTF-8, which its encoding line then names, when the encoding its '
+                'text names lacks a character',
+            '# encoding ISO8859-1\r\n\r\n  Encoding  iso8859-1 # 3 €\r\n'
+                'source cave.th\r\n# encoding ISO8859-1\r\n',
+            '# encoding ISO8859-1\r\n\r\n  Encoding  UTF-8 # 3 €\r\n'
+                'source cave.th\r\n# encoding ISO8859-1\r\n',
+            utf8.encode(
+              '# encoding ISO8859-1\r\n\r\n  Encoding  UTF-8 # 3 €\r\n'
+              'source cave.th\r\n# encoding ISO8859-1\r\n',
+            ),
+          ),
+          (
+            'UTF-8 without an encoding line, with its invalid bytes',
+            'source cave.th\n# €\uF7E9\n',
+            'source cave.th\n# €\uF7E9\n',
+            <int>[...utf8.encode('source cave.th\n# €'), 0xE9, 0x0A],
+          ),
+        ]) {
+      test('a recovered copy is written in $name', () async {
+        final String root = copyProject('gone');
+
+        writeDeadSession(<MPAutosaveEntry, String>{
+          entry(1, MPAutosaveEntryKind.text, root, inProject: true): backup,
+        }, projectRootPath: root);
+        File(root).deleteSync();
+
+        final MPAutosaveRecoveryResult result = await recoverer.recover(
+          await model(),
+        );
+
+        expect(result.failed, isEmpty);
+
+        final String copyPath = result.writtenCopies.single;
+
+        expect(File(copyPath).readAsBytesSync(), bytes);
+        expect(THProjectParser.readFileContent(copyPath).content, copy);
+      });
+    }
 
     test('Discard deletes every offered backup', () async {
       final String path = p.join(workDirectory.path, 'gone.th2');

@@ -40,7 +40,14 @@ class MPAutosaveEntry {
 
   /// The name the file's tab shows.
   final String displayName;
+
+  /// The encoding of the backup itself. Mapiah 1.7.0 and earlier wrote a
+  /// `.th2` file's backup in the encoding of the file.
   final String encoding;
+
+  /// The encoding of the backed-up file, which may lack characters of the
+  /// backup. [encoding] when the description doesn't tell it.
+  final String fileEncoding;
   final String lineEnding;
 
   /// The original file's modification time and size when it was opened or
@@ -59,11 +66,12 @@ class MPAutosaveEntry {
     required this.belongsToSessionProject,
     required this.displayName,
     required this.encoding,
+    String? fileEncoding,
     required this.lineEnding,
     required this.originalModifiedMS,
     required this.originalSize,
     required this.backupTimeMS,
-  });
+  }) : fileEncoding = fileEncoding ?? encoding;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'number': number,
@@ -72,6 +80,7 @@ class MPAutosaveEntry {
     'belongsToSessionProject': belongsToSessionProject,
     'displayName': displayName,
     'encoding': encoding,
+    'fileEncoding': fileEncoding,
     'lineEnding': lineEnding,
     'originalModifiedMS': originalModifiedMS,
     'originalSize': originalSize,
@@ -88,6 +97,7 @@ class MPAutosaveEntry {
       belongsToSessionProject: json['belongsToSessionProject'] as bool,
       displayName: json['displayName'] as String,
       encoding: json['encoding'] as String,
+      fileEncoding: json['fileEncoding'] as String?,
       lineEnding: json['lineEnding'] as String,
       originalModifiedMS: json['originalModifiedMS'] as int?,
       originalSize: json['originalSize'] as int?,
@@ -104,6 +114,7 @@ class MPAutosaveEntry {
       (other.belongsToSessionProject == belongsToSessionProject) &&
       (other.displayName == displayName) &&
       (other.encoding == encoding) &&
+      (other.fileEncoding == fileEncoding) &&
       (other.lineEnding == lineEnding) &&
       (other.originalModifiedMS == originalModifiedMS) &&
       (other.originalSize == originalSize) &&
@@ -117,6 +128,7 @@ class MPAutosaveEntry {
     belongsToSessionProject,
     displayName,
     encoding,
+    fileEncoding,
     lineEnding,
     originalModifiedMS,
     originalSize,

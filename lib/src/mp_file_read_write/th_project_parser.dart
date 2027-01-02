@@ -330,6 +330,12 @@ class THProjectParser {
     return parser._readContent(absolutePath);
   }
 
+  /// The encoding [readFileContent] reads a file with this [content] with.
+  /// Writing the content with it gives back the bytes it was read from.
+  static String encodingOfContent(String content) {
+    return THProjectParser._()._encodingNameFromString(content);
+  }
+
   static THProjectFileNode parseFileContent({
     required String canonicalPath,
     required String content,

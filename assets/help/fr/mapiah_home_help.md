@@ -780,6 +780,10 @@ Si le fichier racine du projet n'existe plus, le projet ne peut pas être rouver
 * Ses fichiers de configuration et ses fichiers `.th` sont enregistrés comme copies à côté des originaux, avec `.recovered-` et la date et l'heure de la sauvegarde dans leur nom, comme `cave.th.recovered-20261209-103000`. Un message en donne la liste. Aucun fichier existant n'est remplacé.
 * Ses fichiers `.th2` s'ouvrent quand même, hors de tout projet.
 
+Une copie garde l'encodage de son fichier. Si cet encodage n'a pas un caractère du texte, la copie est en UTF-8, et sa ligne `encoding` le dit.
+
+Un fichier `.th2` est sauvegardé même quand il ne peut pas être enregistré à cause d'un caractère absent de son encodage. Son texte revient avec ce caractère. Pour enregistrer le fichier, remplacez d'abord ce caractère.
+
 ### Plusieurs projets
 
 Un seul projet est récupéré à chaque démarrage : celui dont la sauvegarde est la plus récente. Mapiah propose les autres aux démarrages suivants.

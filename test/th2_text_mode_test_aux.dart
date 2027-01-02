@@ -8,10 +8,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path/path.dart' as p;
 
@@ -172,6 +174,19 @@ class TH2TextModeTestAux {
   /// Replaces the buffer, as typing does.
   static void edit(TH2FileEditController controller, String content) {
     expect(controller.textEditController!.setContent(content), isTrue);
+  }
+
+  /// Writes [text] on the canvas, as the text of the only point of the
+  /// drawing: one undo step.
+  static void setPointText(TH2FileEditController controller, String text) {
+    controller.execute(
+      MPSetOptionToElementCommand(
+        toOption: THTextCommandOption(
+          parentMPID: controller.th2File.getPoints().single.mpID,
+          textContent: text,
+        ),
+      ),
+    );
   }
 
   static String readFile(TH2FileEditController controller) {

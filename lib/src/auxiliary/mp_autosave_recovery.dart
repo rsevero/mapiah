@@ -19,6 +19,7 @@ import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:path/path.dart' as p;
 
 /// Recovery of the auto save backups of crashed sessions: see
@@ -198,6 +199,13 @@ class MPAutosaveRecoverer {
   final MPGeneralController generalController;
   final THProjectController projectController;
 
+  /// The `encoding` line of a text file, up to its encoding name: only
+  /// comments and empty lines may come before it.
+  static final RegExp _encodingLineRegex = RegExp(
+    r'^((?:\s|#[^\n]*\n)*encoding\s+)[a-zA-Z0-9-]+',
+    caseSensitive: false,
+  );
+
   MPAutosaveRecoverer({
     required this.autosaveController,
     required this.generalController,
@@ -348,7 +356,7 @@ class MPAutosaveRecoverer {
         controller = generalController.getTH2FileEditControllerForNewFile(
           scrapTHID: mpAutosaveRecoveredNewFileScrapTHID,
           scrapOptions: const [],
-          encoding: row.entry.encoding,
+          encoding: row.entry.fileEncoding,
         );
 
         /// A deleted original: Save As suggests its name and folder.
@@ -446,15 +454,42 @@ class MPAutosaveRecoverer {
     }
   }
 
+  /// The bytes of a recovered copy with this [text]: in the encoding the text
+  /// names, as saving the file writes it, so Therion and Mapiah read it back.
+  /// When that encoding lacks a character of the text, in UTF-8, which the
+  /// `encoding` line of the copy then names.
+  static Uint8List _recoveredCopyBytes(String text) {
+    try {
+      return MPEncodingAux.encode(
+        text,
+        THProjectParser.encodingOfContent(text),
+      );
+    } on Object {
+      return MPEncodingAux.encode(
+        text.replaceFirstMapped(
+          _encodingLineRegex,
+          (Match match) => '${match[1]}$mpDefaultEncoding',
+        ),
+        mpDefaultEncoding,
+      );
+    }
+  }
+
   /// Writes the backup next to its original as
   /// `<name>.recovered-<backup time>`, never over an existing file, and
-  /// returns the path written; null when its folder is gone or the write
-  /// fails (logged).
+  /// returns the path written; null when its folder is gone, or the backup
+  /// can't be read or the copy written (logged).
   Future<String?> _writeRecoveredCopy(MPAutosaveRecoveryRow row) async {
     final String originalPath = row.entry.originalPath;
 
     if (originalPath.isEmpty ||
         !await Directory(p.dirname(originalPath)).exists()) {
+      return null;
+    }
+
+    final String? text = await _readBackup(row);
+
+    if (text == null) {
       return null;
     }
 
@@ -468,9 +503,7 @@ class MPAutosaveRecoverer {
     }
 
     try {
-      final Uint8List bytes = await row.item.backupFile.readAsBytes();
-
-      await File(path).writeAsBytes(bytes, flush: true);
+      await File(path).writeAsBytes(_recoveredCopyBytes(text), flush: true);
 
       return path;
     } on Object catch (error, stackTrace) {
